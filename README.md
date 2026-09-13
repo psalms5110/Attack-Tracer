@@ -353,4 +353,206 @@ Incident에는 연결된 Event뿐만 아니라 `correlation_reason`과 필요 �
            [Log Collection]
                   │
                   ▼
+               [Parser]
+                  │
+                  ▼
+             [Normalizer]
+                  │
+                  ▼
+             [PostgreSQL]
+                  │
+          ┌───────┴────────┐
+          │                │
+          ▼                ▼
+    [Log Search]     [Detection Engine]
+                           │
+                           ▼
+                    [Correlation Engine]
+                           │
+                           ▼
+                     [Incident Model]
+                           │
+                           ▼
+                        [FastAPI]
+                           │
+                           ▼
+                    [React Dashboard]
+                 ┌─────────┼──────────┐
+                 ▼         ▼          ▼
+              Evidence   Timeline   Attack Path
 ```
+
+---
+
+## Expected Tech Stack
+
+현재 검토 중인 기술 스택이며 실제 구현 과정에서 변경될 수 있습니다.
+
+```text
+Language        Python
+Backend         FastAPI
+Database        PostgreSQL
+
+Host Telemetry  auditd
+Web Server      Nginx
+Network IDS     Suricata
+
+Frontend        React
+Visualization   Chart.js / Cytoscape.js
+
+Container       Docker / Docker Compose
+Version Control Git / GitHub
+```
+
+Elasticsearch / OpenSearch는 기본 구현 범위에 포함하지 않습니다.
+
+PostgreSQL 기반 분석 구조가 안정적으로 완성된 이후 필요성이 확인될 경우 확장 기능으로 검토합니다.
+
+---
+
+## Validation
+
+프로젝트 결과는 단순 시연으로 끝내지 않고 Scenario B와 정상·잡음 데이터를 이용하여 검증합니다.
+
+주요 검증 항목은 다음과 같습니다.
+
+```text
+Parser 정상 동작 여부
+
+Normalization 결과의 일관성
+
+Detection Rule 동작 여부
+
+False Positive / False Negative 분석
+
+관련 없는 Event가 같은 Incident에 포함되는지 여부
+
+Scenario B의 Event가 올바른 순서로 Correlation되는지 여부
+
+Incident Timeline과 실제 Scenario 진행 순서 비교
+
+Incident에서 원본 Evidence까지 추적 가능한지 여부
+```
+
+정상적인 Web Request와 일반적인 Network Traffic 등도 함께 사용하여 Detection과 Correlation이 정상 Event를 공격 흐름으로 잘못 판단하지 않는지 확인합니다.
+
+---
+
+## Roadmap
+
+### September
+
+```text
+프로젝트 세부 범위 확정
+Scenario B 설계
+Ubuntu 실습 서버 구축
+Test Web Application 제작
+Nginx / auditd / Suricata 환경 구성
+실제 로그 생성 및 분석
+공통 Event Schema 설계
+```
+
+### October
+
+```text
+Log Collection
+Parser 구현
+Normalization 구현
+PostgreSQL 저장 구조 개발
+Rule-based Detection 구현
+Detection 단위 테스트
+```
+
+### November
+
+```text
+Event Correlation 구현
+Incident Model 구현
+Incident Reconstruction
+FastAPI Backend 개발
+Frontend Dashboard 개발
+Timeline / Attack Path 구현
+```
+
+### December
+
+```text
+전체 시스템 통합
+Scenario B End-to-End Test
+Benign / Noise Test
+False Positive 및 Correlation 오류 분석
+Detection / Correlation Rule 보완
+오류 수정 및 안정화
+최종 시연 환경 구성
+문서화
+```
+
+---
+
+## Project Success Criteria
+
+프로젝트의 성공 기준은 지원하는 로그나 공격 종류의 수가 아니라 다음 분석 흐름이 실제 데이터에서 정상적으로 동작하는지 여부입니다.
+
+```text
+Observed Logs
+      ↓
+Explainable Detection
+      ↓
+Evidence-based Correlation
+      ↓
+Incident Reconstruction
+      ↓
+Timeline / Reconstructed Attack Path
+      ↓
+Evidence Review
+```
+
+최종적으로 Scenario B의 Network → Web → Host → Network 흐름을 재현하고, 서로 다른 데이터 소스에 기록된 Event가 하나의 Incident로 정상적으로 재구성되는지를 확인합니다.
+
+또한 정상·잡음 데이터를 함께 사용하여 관련 없는 Event가 동일 Incident에 잘못 포함되지 않는지도 검증합니다.
+
+---
+
+## Future Improvements
+
+핵심 기능이 안정적으로 완성된 이후 다음 기능을 확장 사항으로 검토할 수 있습니다.
+
+```text
+Scenario A. Authentication Attack
+추가 Attack Scenario
+MITRE ATT&CK Mapping
+Risk / Severity Scoring 고도화
+Incident Report Generation
+Detection Rule 관리 기능
+Elasticsearch / OpenSearch 기반 검색 확장
+LLM-based Security Analyst Assistant
+```
+
+LLM 기능을 추가하는 경우 공격 Detection의 핵심 Engine으로 사용하는 것이 아니라, 완성된 Incident 데이터를 기반으로 사고 요약, 분석 지원, 대응 가이드 또는 자연어 질의 등을 제공하는 보조 기능으로 검토합니다.
+
+---
+
+## Documentation
+
+* [Project Overview & Development Plan](docs/project-overview.md)
+* [Project Scope](docs/project-scope.md)
+
+---
+
+## Team
+
+```text
+Team Size: 4
+Semester: 2026 Fall
+```
+
+### Primary Roles
+
+```text
+1. Telemetry / Lab
+2. Detection / Correlation
+3. Backend / Data
+4. Frontend / Visualization
+```
+
+각 담당자는 주 담당 영역을 중심으로 개발하되 Event Schema, Database, API, Detection / Correlation 결과 구조 등 여러 모듈에 영향을 주는 사항은 공동으로 검토합니다.
