@@ -2,112 +2,287 @@
 
 침해사고 로그 분석 및 공격 추적 플랫폼
 
-> 2026 Fall Semester Capstone Design Project  
+> 2026 Fall Semester Capstone Design Project
 > Status: Planning & Design
 
 ## Overview
 
-본 프로젝트는 Linux 서버, 웹 서버, 네트워크/IDS 등 서로 다른 위치에서 발생하는 보안 로그를 수집·정규화하고, 규칙 기반 탐지와 이벤트 연관 분석을 통해 하나의 침해사고(Incident) 흐름으로 재구성하는 보안 분석 플랫폼입니다.
+본 프로젝트는 Network, Web, Host 등 서로 다른 영역에서 발생하는 로그를 수집·정규화하고, Rule-based Detection과 Event Correlation을 통해 관련 Event를 하나의 Incident 흐름으로 재구성하는 침해사고 분석 플랫폼입니다.
 
-단순히 로그를 모아 검색하거나 그래프로 보여주는 데서 끝나지 않고, 각 탐지 결과의 근거를 유지한 상태에서 관련 이벤트를 연결하여 공격 타임라인과 추정 공격 경로를 시각화하는 것을 핵심 목표로 합니다.
+단순히 로그를 수집하거나 개별 탐지 결과를 나열하는 것에 그치지 않고, 서로 다른 시스템에 분산된 Event 사이의 관계를 분석하여 Attack Timeline과 Reconstructed Attack Path 형태로 표현하는 것을 목표로 합니다.
+
+또한 분석 결과가 어떠한 근거를 통해 생성되었는지 확인할 수 있도록 Correlation Reason과 원본 Evidence를 함께 유지하는 구조를 지향합니다.
+
+---
 
 ## Core Objective
 
 ```text
-Log Collection
-      ↓
-Parsing & Normalization
-      ↓
+Raw Logs
+    ↓
+Parsing
+    ↓
+Normalization
+    ↓
 Rule-based Detection
-      ↓
+    ↓
 Event Correlation
-      ↓
+    ↓
 Incident Reconstruction
-      ↓
+    ↓
 Attack Timeline / Reconstructed Attack Path
-      ↓
+    ↓
 Visualization & Evidence Review
 ```
 
-본 프로젝트에서 Attack Path는 로그를 통해 관측된 사실과 연관 분석 결과를 바탕으로 재구성한 공격 흐름을 의미합니다. 로그만으로 확인할 수 없는 인과관계를 사실로 단정하지 않고, 어떤 근거로 이벤트가 연결되었는지 함께 제공하는 방향으로 설계합니다.
+본 프로젝트에서 Attack Path는 로그를 통해 관측된 사실과 Event Correlation 결과를 바탕으로 재구성한 공격 흐름을 의미합니다.
 
-## MVP Scope
+로그만으로 확인할 수 없는 인과관계를 사실로 단정하지 않고, 어떠한 근거를 통해 Event가 연결되었는지를 함께 제공하는 방향으로 설계합니다.
 
-3~4개월 안에 안정적으로 완성할 기본 범위는 다음과 같습니다.
+---
 
-- 4종의 핵심 로그 소스 수집
-  - Linux authentication / system logs
-  - Linux auditd logs
-  - Nginx access logs
-  - Suricata EVE JSON
-- 공통 이벤트 스키마 기반 Parsing & Normalization
-- 약 5종의 설명 가능한 Rule-based Detection
-- 시간, IP, Host, User 등의 정보를 이용한 Event Correlation
-- 연관 이벤트의 Incident 단위 구성
-- Attack Timeline 생성
-- Reconstructed Attack Path / Attack Graph 시각화
-- 탐지 및 연관 분석 결과에 대한 테스트와 성능 평가
+## Validation Scenario
 
-## Initial Detection Scope
-
-초기 탐지 범위는 지나치게 넓히지 않고 다음 항목을 우선적으로 검토합니다.
-
-- Port Scan
-- SSH Brute Force
-- Repeated Failure 이후의 Suspicious Login Success
-- Web Attack Attempt
-  - SQL Injection
-  - Path Traversal
-  - Command Injection 패턴 등
-- Suspicious Host Activity
-  - 웹 서비스 계정의 비정상 프로세스/쉘 실행 등
-
-웹 로그만으로 공격 성공 여부를 단정하지 않고, 웹 요청 로그와 host/network telemetry가 함께 확인될 때 Incident의 후속 단계로 연결하는 것을 기본 원칙으로 합니다.
-
-## Expected Architecture
+현재 프로젝트의 대표 검증 시나리오로 `Scenario B. Web-to-Host Activity`를 사용합니다.
 
 ```text
-[Lab / Log Sources]
-
-Nginx Web Server
-Linux Auth / System
-Linux auditd
-Suricata IDS
-       │
-       ▼
-[Collector / Ingestion]
-       │
-       ▼
-[Parser / Normalizer]
-       │
-       ▼
-[PostgreSQL]
- Raw Event + Normalized Fields
-       │
-       ├──────────────┐
-       ▼              ▼
-[Detection Engine] [Log Search]
-       │
-       ▼
-[Correlation Engine]
-       │
-       ▼
-[Incident Model]
-       │
-       ▼
-[FastAPI]
-       │
-       ▼
-[React Dashboard]
- ├─ Log / Evidence Viewer
- ├─ Detection Events
- ├─ Incident Timeline
- └─ Attack Graph
+Network Recon
+    ↓
+Web Attack Attempt
+    ↓
+Suspicious Host Activity
+    ↓
+Outbound Network Event
+    ↓
+Incident Reconstruction
 ```
+
+Scenario B의 핵심은 특정 공격 기법 하나를 구현하는 것이 아니라 다음과 같이 서로 다른 보안 영역의 Event를 하나의 흐름으로 연결하는 것입니다.
+
+```text
+Network
+   ↓
+Web
+   ↓
+Host
+   ↓
+Network
+```
+
+세부 공격 방식과 Detection Rule은 실습 환경 및 실제 생성되는 로그를 기준으로 조정할 수 있습니다.
+
+Scenario B 자체를 프로그램 로직에 고정하지 않고, 공통 Event Schema와 Detection / Correlation Rule을 기반으로 향후 다른 Scenario에도 확장할 수 있도록 설계합니다.
+
+---
+
+## Lab Environment
+
+Scenario B를 재현하고 실제 분석 데이터를 생성하기 위해 별도의 실습 환경을 구성합니다.
+
+```text
+[Test / Attack Client]
+        │
+        │ Network / HTTP Traffic
+        ▼
+[Network Monitoring]
+    Suricata
+        │
+        ▼
+[Ubuntu Test Server]
+ ├─ Nginx
+ ├─ Test Web Application
+ └─ auditd
+        │
+        │ Raw Logs
+        ▼
+[Analysis Platform]
+```
+
+### Test Web Application
+
+Ubuntu 서버에는 Scenario B를 재현하기 위한 간단한 Test Web Application을 구성합니다.
+
+해당 Web Application은 실제 서비스용 웹사이트를 개발하는 것이 목적이 아니라 다음과 같은 실험 환경을 제공하는 역할을 합니다.
+
+```text
+정상 HTTP Request 발생
+Web Attack Attempt 재현
+Host Activity 발생
+Nginx / auditd Log 생성
+```
+
+따라서 Test Web Application은 필요한 기능만 포함하는 최소한의 형태로 구성합니다.
+
+분석 플랫폼에서 사용하는 Frontend Dashboard와 Test Web Application은 서로 다른 목적의 프로그램입니다.
+
+---
+
+## Core Log Sources
+
+현재 Scenario B를 기준으로 다음 데이터 소스를 중심으로 분석 환경을 구성합니다.
+
+### Suricata
+
+Network 영역의 데이터를 담당합니다.
+
+주요 분석 대상:
+
+```text
+Source / Destination IP
+Source / Destination Port
+Network Flow
+IDS Alert
+Network Recon
+Outbound Network Activity
+```
+
+### Nginx
+
+Web 영역의 데이터를 담당합니다.
+
+Access Log를 이용하여 다음과 같은 HTTP Request 정보를 분석합니다.
+
+```text
+Timestamp
+Source IP
+HTTP Method
+Request URI
+Status Code
+User-Agent
+```
+
+### auditd
+
+Host 영역의 데이터를 담당합니다.
+
+Scenario B에서 Web Request 이후 실제 서버 내부에서 발생하는 행위를 확인하기 위해 활용합니다.
+
+주요 분석 대상:
+
+```text
+Process
+Command
+Executable
+User / UID
+File Activity
+필요한 System Activity
+```
+
+### Linux Authentication / System Logs
+
+Scenario B 구현 과정에서 인증 또는 시스템 상태와 관련된 추가 근거가 필요한 경우 보조 데이터로 활용할 수 있습니다.
+
+현재 핵심 분석 흐름은 Suricata, Nginx, auditd를 중심으로 구성합니다.
+
+---
+
+## Analysis Pipeline
+
+### 1. Log Collection
+
+Nginx, auditd, Suricata 등에서 생성되는 Raw Log를 수집합니다.
+
+```text
+Nginx Access Log
+auditd Log
+Suricata EVE JSON
+```
+
+### 2. Parsing
+
+각 로그 형식에 맞는 Parser를 이용하여 분석에 필요한 Field를 추출합니다.
+
+```text
+timestamp
+src_ip
+dst_ip
+host
+user
+process
+event_type
+...
+```
+
+### 3. Normalization
+
+서로 다른 로그에서 추출한 데이터를 공통 Event Schema로 변환합니다.
+
+예를 들어 로그마다 서로 다른 이름으로 표현되는 Source IP 정보를 공통된 `src_ip` Field로 처리합니다.
+
+### 4. Rule-based Detection
+
+정규화된 Event를 대상으로 사전에 정의한 Rule을 이용하여 보안적으로 의미 있는 Event를 탐지합니다.
+
+### 5. Event Correlation
+
+탐지된 Event 사이의 관계를 분석합니다.
+
+주요 판단 요소는 다음과 같습니다.
+
+```text
+Temporal Proximity
+Source / Destination IP
+Host
+User
+Process
+Flow / Session
+Event Type
+Event Order
+```
+
+### 6. Incident Reconstruction
+
+서로 관련성이 있다고 판단된 Event를 하나의 Incident로 구성합니다.
+
+### 7. Visualization
+
+Incident 내부의 Event를 다음 형태로 표현합니다.
+
+```text
+Attack Timeline
+Reconstructed Attack Path
+Evidence Viewer
+```
+
+---
+
+## Detection Scope
+
+현재 Scenario B를 기준으로 다음 Event를 우선적으로 검토합니다.
+
+### Network Recon / Port Scan
+
+짧은 시간 동안 동일 Source에서 여러 Port 또는 Service를 탐색하는 Network Activity를 분석합니다.
+
+### Web Attack Attempt
+
+Nginx Access Log에서 공격성이 의심되는 HTTP Request를 탐지합니다.
+
+검토 가능한 예:
+
+```text
+SQL Injection Pattern
+Path Traversal Pattern
+Command Injection Pattern
+```
+
+단, 공격성 Request가 관측되었다는 사실만으로 실제 서버 침해 성공을 판단하지 않습니다.
+
+### Suspicious Host Activity
+
+Web Attack Attempt 이후 auditd 등에서 관측되는 Host 내부의 의심스러운 Process 또는 Command Activity를 분석합니다.
+
+### Outbound Network Event
+
+Host Activity 이후 서버에서 외부 시스템으로 발생하는 Network Connection을 분석합니다.
+
+세부 Rule은 실제 실습 환경에서 확보한 로그를 기반으로 설계·조정합니다.
+
+---
 
 ## Event Model
 
-핵심 필드는 공통 컬럼으로 정규화하고, 원본 로그와 소스별 추가 필드는 JSON 형태로 함께 보존하는 방식을 고려합니다.
+핵심 Field는 공통 컬럼으로 정규화하고, 원본 로그와 Source별 추가 정보는 별도로 보존하는 구조를 고려합니다.
 
 ```json
 {
@@ -119,6 +294,7 @@ Suricata IDS
   "dst_ip": "",
   "dst_port": null,
   "user": "",
+  "process": "",
   "event_category": "",
   "event_action": "",
   "severity": "",
@@ -126,105 +302,55 @@ Suricata IDS
 }
 ```
 
+정규화된 정보만 저장하는 것이 아니라 원본 Event도 함께 보존하여 Detection 및 Correlation 결과에서 실제 Evidence까지 다시 확인할 수 있도록 합니다.
+
+---
+
 ## Correlation Strategy
 
-연관 분석은 단순히 동일 IP라는 이유만으로 이벤트를 하나의 공격으로 묶지 않습니다.
+Event Correlation은 단순히 동일 IP라는 이유만으로 여러 Event를 하나의 공격으로 연결하지 않습니다.
 
-다음 정보를 조합하여 연관 점수 또는 규칙을 적용하는 방식을 기본으로 합니다.
-
-- 시간적 근접성
-- Source / Destination IP
-- Host
-- User
-- Flow / Session 정보
-- 탐지 이벤트의 순서와 유형
-
-Incident에는 연결된 이벤트뿐 아니라 `correlation reason`과 `confidence`를 저장하여 왜 같은 공격 흐름으로 판단했는지 확인할 수 있도록 설계합니다.
-
-## Expected Tech Stack
-
-현재 검토 중인 기술 스택이며 개발 과정에서 변경될 수 있습니다.
+다음 정보를 함께 이용하여 Event 사이의 연관성을 판단합니다.
 
 ```text
-Language        Python
-Backend         FastAPI
-Database        PostgreSQL
-Host Telemetry  auditd
-Web Server      Nginx
-Network IDS     Suricata
-Frontend        React
-Visualization   Chart.js / Cytoscape.js
-Container       Docker / Docker Compose
-Version Control Git / GitHub
+시간적 근접성
+Source / Destination IP
+Target Host
+User
+Process
+Flow / Session
+Detection Type
+Event 발생 순서
 ```
 
-Elasticsearch/OpenSearch는 기본 범위에 포함하지 않고, PostgreSQL 기반 MVP가 안정적으로 완성된 이후 필요성이 확인될 경우 확장 기능으로 검토합니다.
-
-## Validation
-
-프로젝트 결과는 단순 시연으로 끝내지 않고 재현 가능한 테스트 시나리오를 이용해 검증합니다.
-
-예상 검증 항목:
-
-- Parser 정상 동작 여부
-- Detection Precision / Recall / F1-score
-- False Positive / False Negative 분석
-- Incident에 올바른 이벤트가 포함되는지 여부
-- 예상 Attack Timeline과 실제 재구성 결과 비교
-- 로그 재생 시 처리 시간 및 탐지 지연 측정
-
-## Roadmap
+예를 들어 다음 Event가 존재할 수 있습니다.
 
 ```text
-Weeks 1–2   요구사항 / 실습 환경 / 공통 스키마 확정
-Weeks 3–5   로그 수집 / Parser / PostgreSQL 저장
-Weeks 6–7   Detection Rules 구현 및 단위 테스트
-Weeks 8–9   Correlation Engine / Incident Model
-Weeks 10–11 Timeline / Attack Graph / Dashboard
-Week 12     MVP 통합 및 기능 동결
-Weeks 13–14 공격 시나리오 검증 / 성능 평가 / 문서화
-Weeks 15–16 Buffer + 선택적 확장 기능
+14:01  Network Recon
+14:04  Web Attack Attempt
+14:06  Suspicious Host Activity
+14:08  Outbound Network Event
 ```
 
-12주 안에 핵심 MVP를 완성하는 것을 우선하고, 남은 기간은 안정화와 평가에 사용합니다. 확장 기능은 핵심 기능이 안정적으로 동작할 때만 추가합니다.
+이때 발생 시간, IP, Host 및 Event Sequence 등을 함께 분석하여 동일 Incident에 포함할 수 있는지를 판단합니다.
 
-## Future Improvements
+Incident에는 연결된 Event뿐만 아니라 `correlation_reason`과 필요 시 `confidence`를 함께 저장하여 분석 근거를 확인할 수 있도록 설계합니다.
 
-- MITRE ATT&CK Mapping
-- Risk / Severity Scoring 고도화
-- Incident Report Generation
-- Elasticsearch / OpenSearch 기반 로그 검색 확장
-- Detection Rule 관리 기능
-- 추가 Attack Scenario
-- LLM-based Security Analyst Assistant
+---
 
-LLM은 공격 탐지의 핵심 엔진이 아니라, 완성된 Incident 데이터를 기반으로 사고 요약·대응 가이드·자연어 질의를 지원하는 선택적 확장 기능으로 고려합니다.
-
-## Project Success Criteria
-
-프로젝트의 성공 기준은 화려한 대시보드가 아니라 다음 흐름이 실제 데이터로 재현되는 것입니다.
+## Expected Architecture
 
 ```text
-Observed Logs
-    ↓
-Explainable Detection
-    ↓
-Evidence-based Correlation
-    ↓
-Incident Reconstruction
-    ↓
-Timeline / Attack Graph
-```
-
-최종 시연에서는 최소 2개의 다단계 공격 시나리오와 정상/잡음 데이터를 이용하여 탐지와 연관 분석 결과를 검증하는 것을 목표로 합니다.
-
-## Documentation
-
-- [Project Overview & Development Plan](docs/project-overview.md)
-
-## Team
-
-```text
-Team Size: 4
-Semester: 2026 Fall
+┌──────────────────────────────────────┐
+│          Lab Environment             │
+│                                      │
+│  Suricata     Nginx       auditd     │
+│  Network      Web         Host       │
+└──────┬──────────┬──────────┬─────────┘
+       │          │          │
+       └──────────┼──────────┘
+                  ▼
+           [Log Collection]
+                  │
+                  ▼
 ```
