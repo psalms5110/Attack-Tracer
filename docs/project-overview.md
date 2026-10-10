@@ -2,163 +2,364 @@
 
 Incident Log Analysis & Attack Trace Platform
 
-> 문서 목적: 팀 회의, 역할 분담, 구현 범위 확정 및 개발 일정 수립을 위한 프로젝트 기준 문서  
+> 문서 목적: 프로젝트의 기준 방향, 구현 범위, 아키텍처, 검증 방식 및 팀 협업 기준을 정리한다.  
 > 예상 기간: 3~4개월  
 > 개발 인원: 4명  
-> 현재 상태: Planning & Design
+> 현재 상태: AWS Lab 구축 완료 / 팀 Onboarding 진행
 
 ---
 
 ## 1. 프로젝트 개요
 
-본 프로젝트는 서버, 웹, 네트워크 및 보안 장비에서 발생하는 다양한 로그를 수집하고 분석하여 침해사고의 흔적과 공격자의 행동 흐름을 추적하고 시각화하는 보안 분석 플랫폼을 구현하는 것을 목표로 한다.
+본 프로젝트는 네트워크, 웹, 호스트 영역에서 발생하는 서로 다른 로그를 수집하고 분석하여 침해사고의 흔적과 공격자의 행동 흐름을 추적하고 시각화하는 보안 분석 플랫폼을 구현하는 것을 목표로 한다.
 
-실제 침해사고에서는 공격 흔적이 하나의 로그에 모두 남지 않는다. 네트워크 탐색은 IDS나 네트워크 로그에서 확인될 수 있고, 웹 공격 흔적은 웹 서버 접근 로그에 기록될 수 있으며, 로그인이나 권한 사용은 인증 로그에서, 프로세스 실행과 같은 host activity는 Linux audit 로그에서 확인될 수 있다.
+실제 침해사고에서 공격 흔적은 하나의 로그에 모두 기록되지 않는다. Network Recon은 Network Telemetry에서, Web Attack Attempt는 웹 서버 Access Log에서, Process 또는 Command Activity는 Host Telemetry에서 관찰될 수 있다.
 
-따라서 개별 로그만 확인하는 것으로는 전체 공격 흐름을 파악하기 어렵다. 본 프로젝트에서는 서로 다른 로그를 공통된 구조로 정규화하고, 탐지된 이벤트를 시간·IP·Host·User 등의 정보를 기준으로 연관 분석하여 하나의 Incident로 구성한다. 이후 Incident에 포함된 이벤트를 시간 순서와 시스템 간 관계에 따라 재구성하여 Attack Timeline과 Reconstructed Attack Path로 시각화한다.
+따라서 개별 로그를 독립적으로 조회하는 것만으로는 전체 공격 흐름을 파악하기 어렵다.
+
+본 프로젝트에서는 서로 다른 로그를 공통 Event Schema로 정규화하고, Rule-based Detection으로 의미 있는 Security Event를 생성한 뒤, 시간·IP·Host·Process·Event Order 등의 관계를 이용하여 Event Correlation을 수행한다.
+
+연관된 Event는 하나의 Incident로 구성하고, Incident 내부의 Event를 Attack Timeline과 Reconstructed Attack Path 형태로 표현한다.
 
 ```text
-로그 발생
-↓
-로그 수집
-↓
+Log Generation
+      ↓
+Log Collection
+      ↓
 Parsing / Normalization
-↓
+      ↓
 Security Event Detection
-↓
+      ↓
 Event Correlation
-↓
+      ↓
 Incident Reconstruction
-↓
+      ↓
 Attack Timeline / Reconstructed Attack Path
-↓
+      ↓
 Visualization / Evidence Review
 ```
 
-본 프로젝트의 핵심은 “로그를 많이 모으는 것”이 아니라 “서로 다른 로그에 흩어진 근거를 연결하여 설명 가능한 침해사고 흐름으로 재구성하는 것”이다.
+프로젝트의 핵심은 로그를 많이 수집하는 것이 아니라, 서로 다른 로그에 흩어진 Evidence를 연결하여 설명 가능한 Incident로 재구성하는 것이다.
 
 ---
 
-## 2. 프로젝트 방향을 정할 때 보완해야 했던 문제
+## 2. 프로젝트 방향
 
-초기 계획은 전체적인 방향은 적절했지만 실제 구현 단계에서는 몇 가지 문제가 발생할 가능성이 있었다.
+### 2.1 설명 가능한 분석
 
-첫째, Linux 인증 로그와 웹 로그, IDS 로그만으로는 서버 내부에서 실행된 프로세스나 명령을 충분히 관찰하기 어렵다. 따라서 Command Execution이나 내부 행위를 추적한다고 표현하면서 이를 뒷받침할 telemetry가 부족할 수 있었다.
+Detection 결과에는 단순한 공격 Label만 저장하지 않고 어떤 Rule이 어떤 Event에 적용되었는지 추적할 수 있도록 한다.
 
-이를 보완하기 위해 Linux auditd를 host telemetry에 포함한다. auditd 로그를 통해 인증 로그만으로 부족했던 프로세스 실행, 권한 관련 이벤트 등 host-level evidence를 추가로 확보하는 방향으로 설계한다.
+Correlation 역시 Event를 단순히 같은 IP라는 이유만으로 묶지 않는다.
 
-둘째, 여러 이벤트가 시간적으로 가깝거나 동일 IP에서 발생했다는 사실만으로 실제 인과관계를 확정할 수는 없다. 따라서 본 시스템의 Attack Path는 완전한 공격 인과관계를 증명하는 기능이 아니라, 관측된 로그와 연관 분석 규칙을 기반으로 공격 흐름을 재구성하는 기능으로 정의한다.
+```text
+Temporal Proximity
+Source / Destination IP
+Host
+User
+Process
+Flow / Session
+Detection Type
+Event Order
+```
 
-이를 위해 각 Incident에는 어떤 조건 때문에 이벤트가 연결되었는지를 나타내는 correlation reason과 confidence 정보를 함께 저장하는 것을 목표로 한다.
+와 같은 여러 조건을 조합한다.
 
-셋째, 프로젝트 범위를 지나치게 확장하면 3~4개월 동안 핵심 기능을 완성하지 못할 가능성이 있다. Elasticsearch, 대규모 스트리밍, MITRE ATT&CK 자동 매핑, LLM 등을 처음부터 필수 기능으로 포함하지 않고, 기본 MVP 완성 이후 추가할 수 있는 확장 기능으로 구분한다.
+가능한 경우 Incident에는 다음 정보를 보존한다.
 
-넷째, 단순히 기능이 동작하는 모습을 보여주는 것만으로는 보안 포트폴리오로서 기술적 깊이를 충분히 증명하기 어렵다. 따라서 프로젝트 후반부에 공격 시나리오와 정상 데이터를 이용한 Detection 및 Correlation 평가 과정을 포함한다.
+```text
+correlation_reason
+confidence
+evidence_reference
+```
+
+### 2.2 Observed와 Inferred의 구분
+
+본 프로젝트의 Attack Path는 완전한 공격 인과관계를 증명하는 기능이 아니다.
+
+```text
+Observed
+→ 실제 로그에서 직접 확인된 사실
+
+Inferred
+→ 여러 Evidence의 관계를 분석하여 재구성한 연결
+```
+
+을 구분하여 시스템이 로그에 없는 사실을 확정적으로 표현하지 않도록 한다.
+
+### 2.3 MVP 우선
+
+3~4개월의 프로젝트 기간과 4명의 개발 인원을 고려하여 Enterprise SIEM 전체 기능을 구현하지 않는다.
+
+MVP에서 우선하는 것은 다음이다.
+
+```text
+Parsing / Normalization
+Detection
+Correlation
+Incident Reconstruction
+Timeline / Attack Path
+Evidence Review
+```
+
+Elasticsearch/OpenSearch, Kafka, SOAR, AI/ML Detection, LLM 기반 핵심 공격 판정 등은 MVP 완료 이후 필요성이 확인될 때만 확장한다.
 
 ---
 
-## 3. 프로젝트 목표
+## 3. 대표 검증 시나리오
 
-본 프로젝트는 다음 네 가지 목표를 중심으로 진행한다.
+현재 대표 검증 시나리오는 `Scenario B. Web-to-Host Activity`이다.
 
-### 3.1 로그 통합
+```text
+Network Recon / Port Scan
+        ↓
+Web Attack Attempt
+        ↓
+Suspicious Host Activity
+        ↓
+Outbound Network Event
+        ↓
+Incident Reconstruction
+```
 
-서로 다른 시스템에서 발생하는 보안 로그를 수집하고 공통된 이벤트 구조로 변환하여 하나의 플랫폼에서 분석할 수 있도록 한다.
+Scenario B는 다음처럼 서로 다른 Layer의 Evidence를 연결한다.
 
-### 3.2 설명 가능한 공격 탐지
+```text
+Suricata
+→ Network
 
-초기 단계에서는 Machine Learning이나 LLM이 아닌 Rule-based Detection을 사용한다.
+Nginx
+→ Web
 
-탐지 결과에는 단순히 “공격”이라는 결과만 저장하는 것이 아니라 어떤 규칙이 어떤 로그에 적용되었는지 확인할 수 있도록 한다.
+auditd
+→ Host
 
-### 3.3 이벤트 연관 분석과 Incident 재구성
+Suricata
+→ Network
+```
 
-개별적으로 탐지된 이벤트를 시간, IP 주소, Host, User, Flow 등의 정보를 기준으로 연결한다.
+이 구조는 본 프로젝트의 핵심인 Cross-source Event Correlation을 검증하기에 적합하다.
 
-연관된 이벤트를 하나의 Incident로 구성하고, 왜 같은 Incident로 묶였는지 근거를 제공하는 것을 목표로 한다.
+### Scenario A. Authentication Attack
 
-### 3.4 공격 흐름 시각화
+```text
+Repeated SSH Failure
+        ↓
+Brute Force Detection
+        ↓
+Login Success
+        ↓
+sudo / Host Activity
+        ↓
+Incident Reconstruction
+```
 
-Incident 내부 이벤트를 시간 순서대로 구성하여 Attack Timeline을 생성하고, 공격자와 대상 시스템 사이의 관계를 Graph 형태로 표현한다.
+Scenario A는 추가 검증 또는 확장 시나리오로 유지한다.
+
+### Benign / Noise
+
+정상 웹 요청, 일반적인 Network Connection, 관계없는 Source IP의 Event 등을 공격 데이터와 함께 사용한다.
+
+목적은 다음을 확인하는 것이다.
+
+```text
+정상 Event가 공격으로 잘못 탐지되는가?
+
+관계없는 Event가 동일 Incident에 포함되는가?
+
+Correlation Rule이 지나치게 넓은가?
+```
 
 ---
 
-## 4. 구현 범위
+## 4. 현재 AWS Lab 환경
 
-### 4.1 MVP에 포함되는 로그 소스
+초기 로컬 VMware 중심 실습 계획은 팀원이 동시에 접근하기 어렵고 환경 공유가 번거로운 문제가 있어 팀 공용 AWS EC2 Lab Server 구조로 전환하였다.
 
-초기 구현에서는 로그 종류를 무리하게 늘리지 않고 다음 네 가지를 핵심 대상으로 한다.
+현재 구조:
 
-#### Linux Authentication / System Logs
+```text
+Team Member / Kali
+        │
+        │ Tailscale
+        ▼
+AWS EC2 - capstone-lab
+        │
+        ├─ Nginx :80
+        │      │
+        │      ▼
+        │  127.0.0.1:8000
+        │      │
+        │      ▼
+        │   DVWA Docker
+        │      │
+        │      ▼
+        │    MariaDB
+        │
+        ├─ Suricata
+        │    └─ tailscale0
+        │
+        ├─ auditd
+        │
+        └─ Tailscale
+```
 
-주요 분석 정보:
+현재 확인된 Lab 환경:
 
-- SSH 로그인 성공 및 실패
-- 사용자 및 인증 관련 이벤트
-- sudo 등 권한 사용 이벤트
-- 시스템 서비스 관련 일부 이벤트
+```text
+Cloud           AWS EC2
+Region          ap-northeast-2
+Instance        t3.small
+OS              Ubuntu 26.04.1 LTS
+Storage         30 GiB
+Swap            2 GiB
+Private Access  Tailscale
+Target Web App  DVWA
+Reverse Proxy   Nginx
+Network Sensor  Suricata
+Host Telemetry  auditd
+```
 
-#### Linux auditd Logs
+### 4.1 접근 원칙
 
-인증 로그에서 확인하기 어려운 host-level activity를 보완하기 위해 사용한다.
+팀원은 동일한 Linux 계정을 공유하지 않는다.
 
-주요 분석 정보:
+```text
+Tailscale User
+      +
+Individual Linux Account
+      +
+Individual SSH Key
+```
 
-- 프로세스/명령 실행 관련 이벤트
-- 사용자 및 UID 정보
-- 파일 또는 시스템 호출 관련 감사 이벤트
-- 권한이 필요한 행위에 대한 추가 근거
+를 사용한다.
 
-auditd의 모든 이벤트를 수집하기보다 프로젝트에서 필요한 이벤트를 중심으로 규칙을 최소화하여 로그 폭증을 방지한다.
+팀원 일반 계정에는 기본적으로 sudo 권한을 부여하지 않고, 서버 관리가 필요한 사용자만 별도 관리자 권한을 가진다.
 
-#### Nginx Access Logs
+### 4.2 DVWA 노출 원칙
 
-주요 분석 정보:
+DVWA는 공격 실습을 위해 의도적으로 취약하게 만들어진 Web Application이므로 인터넷 전체에 공개하지 않는다.
 
-- Source IP
+```text
+DVWA
+127.0.0.1:8000 -> Container :80
+```
+
+외부 접근은 다음 흐름을 사용한다.
+
+```text
+Tailscale
+   ↓
+Nginx :80
+   ↓
+127.0.0.1:8000
+   ↓
+DVWA
+```
+
+AWS Security Group에서 Public `80`, `8000`, `3306`은 허용하지 않는다.
+
+---
+
+## 5. Log / Telemetry Scope
+
+### 5.1 Nginx Access Log
+
+역할:
+
+```text
+Web Request Evidence
+```
+
+주요 Field:
+
+- Timestamp
+- Client IP
 - HTTP Method
 - Request URI
-- HTTP Status Code
+- HTTP Status
 - User-Agent
-- 요청 시간
+- Request Time
+- 필요한 경우 Session Correlation 정보
 
-웹 로그에서는 공격 패턴을 탐지할 수 있지만, 공격 요청이 존재한다는 사실만으로 실제 서버 침해 성공을 의미하지는 않는다. 이후 auditd 또는 network event와의 연관성을 통해 Incident 흐름을 재구성한다.
+주요 로그:
 
-#### Suricata EVE JSON
+```text
+/var/log/nginx/access.log
+```
 
-네트워크 및 IDS 정보를 확보하기 위해 Suricata의 EVE JSON을 사용한다.
+Nginx 로그에서 공격성 Request가 확인되더라도 Web Attack Success로 단정하지 않는다.
 
-주요 분석 정보:
+### 5.2 Suricata EVE JSON
+
+역할:
+
+```text
+Network Evidence
+```
+
+주요 Field:
 
 - Source / Destination IP
 - Source / Destination Port
 - Protocol
-- Flow 정보
-- IDS Alert
-- HTTP / DNS 등 일부 application protocol metadata
+- Flow
+- HTTP / DNS 등 Application Metadata
+- Alert
 
-### 4.2 현재 MVP에서 제외하는 범위
+주요 로그:
 
-다음 기능은 1차 MVP 완료 전에는 구현하지 않는다.
+```text
+/var/log/suricata/eve.json
+```
 
-- Enterprise 규모의 SIEM 성능 또는 고가용성
-- Kafka 기반 대규모 Streaming Pipeline
-- Elasticsearch/OpenSearch 필수 도입
-- 모든 공격 유형 탐지
-- 공격 인과관계의 완전 자동 판정
-- 자동 방화벽 차단이나 SOAR 기능
-- AI/ML 기반 이상 탐지
-- LLM 기반 핵심 공격 판정
+현재 Capture Interface:
 
-이 범위를 명확하게 제외함으로써 프로젝트의 핵심인 Detection, Correlation, Incident Reconstruction을 먼저 완성한다.
+```text
+tailscale0
+```
+
+Kali에서 Tailscale을 통해 전달한 실제 HTTP Request가 Nginx Access Log와 Suricata EVE JSON 양쪽에 동일 시간대와 Source IP로 기록되는 것을 확인하였다.
+
+Scenario B의 Outbound Network Event를 구현할 때는 AWS 기본 Interface에 대한 추가 관찰이 필요한지 실제 Traffic을 기반으로 검토한다.
+
+### 5.3 auditd
+
+역할:
+
+```text
+Host-level Evidence
+```
+
+주요 로그:
+
+```text
+/var/log/audit/audit.log
+```
+
+현재 audit subsystem 동작과 로그 기록은 검증되었다.
+
+초기 테스트용 Audit Rule은 제거되었으며, 현재 프로젝트 전용 Rule은 아직 적용하지 않았다.
+
+이것은 의도된 상태다.
+
+DVWA가 Docker Container에서 실행되므로 실제 공격 시나리오를 수행한 뒤 Host에서 어떤 Process / File / System Call Event가 관찰되는지 확인하여 필요한 Rule만 설계한다.
+
+### 5.4 Authentication / System Log
+
+Scenario B의 1차 핵심 Source는 Nginx, Suricata, auditd이다.
+
+Authentication / System Log는 다음 경우 보조적으로 활용한다.
+
+- Scenario A
+- SSH 관련 분석
+- sudo / Service Event 보강
+- Incident Evidence 보강
 
 ---
 
-## 5. 공통 이벤트 모델
+## 6. Common Event Model
 
-로그마다 형식이 다르기 때문에 분석 전에 공통 구조로 정규화한다.
-
-예상 공통 스키마는 다음과 같다.
+예상 공통 Event Schema:
 
 ```json
 {
@@ -171,6 +372,7 @@ auditd의 모든 이벤트를 수집하기보다 프로젝트에서 필요한 �
   "dst_ip": "",
   "dst_port": null,
   "user": "",
+  "process": "",
   "event_category": "",
   "event_action": "",
   "severity": "",
@@ -178,125 +380,126 @@ auditd의 모든 이벤트를 수집하기보다 프로젝트에서 필요한 �
 }
 ```
 
-공통 분석에 필요한 정보는 정규화된 필드로 저장하고, 각 로그 소스의 세부 정보와 원본 데이터는 `raw_event`에 보존한다.
-
-PostgreSQL에서는 주요 검색 필드는 일반 컬럼으로 관리하고, 원본 또는 소스별 추가 데이터는 JSONB 형태로 저장하는 방식을 우선 검토한다.
-
-이를 통해 초기 프로젝트에서는 별도의 Elasticsearch 없이도 다음 작업을 수행할 수 있다.
-
-- 시간 범위 검색
-- IP 또는 Host 기준 검색
-- 탐지 이벤트 조회
-- Incident 조회
-- 원본 이벤트 근거 확인
+정규화된 핵심 Field는 PostgreSQL 일반 Column으로 저장하고, 소스별 추가 정보 또는 원본 Event는 JSONB를 이용해 보존하는 방안을 우선 검토한다.
 
 ---
 
-## 6. 로그 수집과 처리 구조
+## 7. Log Collection / Parsing / Normalization
 
-초기에는 복잡한 메시지 큐나 대규모 수집 플랫폼을 도입하지 않는다.
+초기에는 복잡한 Streaming Architecture를 도입하지 않는다.
 
 ```text
-[Log Sources]
-    │
-    ▼
-[Lightweight Collector]
-    │
-    ▼
-[Parser]
-    │
-    ▼
-[Normalizer]
-    │
-    ▼
-[PostgreSQL]
+Raw Log
+   ↓
+Lightweight Collector
+   ↓
+Parser
+   ↓
+Normalizer
+   ↓
+PostgreSQL
 ```
 
-Collector는 파일 기반 로그를 읽어 Backend 또는 Ingestion API로 전달하는 단순한 구조로 시작한다.
+Parser는 각 로그 형식에서 값을 추출한다.
 
-프로젝트의 핵심은 로그 수집 제품을 만드는 것이 아니기 때문에 수집 계층은 안정성과 재현성을 우선하고, 개발 시간이 과도하게 소모되지 않도록 한다.
+Normalizer는 서로 다른 Source의 Field를 공통 Schema로 맞춘다.
 
----
-
-## 7. Detection Engine
-
-초기 탐지는 Rule-based 방식으로 구현한다.
-
-Rule-based 방식을 사용하는 이유는 다음과 같다.
-
-- 탐지 근거를 명확하게 설명할 수 있다.
-- 테스트 결과를 재현하기 쉽다.
-- 오탐과 미탐 원인을 분석하기 쉽다.
-- 3~4개월 프로젝트에서 구현 범위를 통제하기 좋다.
-- 향후 Sigma 또는 다른 탐지 규칙 체계로 확장할 기반을 만들 수 있다.
-
-### 7.1 초기 Detection Rule 후보
-
-#### Rule 1. Port Scan
-
-Suricata event를 이용해 동일 Source IP가 짧은 시간에 다수의 Destination Port 또는 Host에 접근하는 행위를 탐지한다.
-
-#### Rule 2. SSH Brute Force
-
-동일 Source IP에서 일정 시간 내 반복적인 SSH authentication failure가 발생하는 경우 탐지한다.
-
-#### Rule 3. Suspicious Login Success
-
-SSH Brute Force 또는 반복적인 인증 실패 이후 동일 Source IP 또는 계정에서 로그인 성공이 발생한 경우 별도의 보안 이벤트로 생성한다.
-
-이 이벤트 자체를 계정 탈취로 확정하지 않고 “Brute Force 이후 성공한 로그인”이라는 관찰 가능한 사실로 표현한다.
-
-#### Rule 4. Web Attack Attempt
-
-Nginx 요청에서 SQL Injection, Path Traversal, Command Injection 등 명확한 공격 패턴이 확인되는 경우 Web Attack Attempt로 탐지한다.
-
-웹 로그만으로 공격 성공 여부를 판정하지 않는다.
-
-#### Rule 5. Suspicious Host Activity
-
-auditd를 이용하여 웹 서비스 계정에서 비정상적인 shell 또는 command execution이 발생하는 등의 host-level activity를 탐지한다.
-
-이 규칙은 Web Attack Attempt 이후의 host event와 연관 분석하여 실제 침해 가능성을 판단하는 근거로 활용한다.
-
----
-
-## 8. Event Correlation
-
-본 프로젝트의 가장 중요한 기능 중 하나이다.
-
-Detection Engine이 생성한 개별 탐지 이벤트를 그대로 나열하는 것이 아니라 관련성이 높은 이벤트를 하나의 Incident로 연결한다.
-
-### 8.1 주요 연관 요소
+예:
 
 ```text
-Temporal Proximity
+Nginx remote_addr
+Suricata src_ip
+        ↓
+Common src_ip
+```
+
+Detection과 Parsing은 분리한다.
+
+```text
+Parser
+→ 데이터 구조를 읽는다.
+
+Detection
+→ 데이터가 보안적으로 의미가 있는지 판단한다.
+```
+
+---
+
+## 8. Detection Engine
+
+초기 Detection은 Rule-based 방식으로 구현한다.
+
+주요 이유:
+
+- 탐지 근거를 설명하기 쉽다.
+- 테스트 재현성이 높다.
+- False Positive / False Negative 분석이 쉽다.
+- 프로젝트 범위를 통제하기 쉽다.
+
+Scenario B 우선 Detection 후보:
+
+### 8.1 Network Recon / Port Scan
+
+짧은 시간에 동일 Source에서 여러 Port 또는 Service로 접근하는 행위를 분석한다.
+
+### 8.2 Web Attack Attempt
+
+Nginx Request에서 공격성 Pattern이 확인되는 경우 Event를 생성한다.
+
+예:
+
+```text
+SQL Injection Pattern
+Path Traversal Pattern
+Command Injection Pattern
+```
+
+이 Event 자체는 공격 성공 판정이 아니다.
+
+### 8.3 Suspicious Host Activity
+
+auditd에서 웹 서비스 또는 관련 Process의 비정상 Command / Process / File Activity가 관찰되는 경우 분석한다.
+
+정확한 Rule은 실제 Dockerized DVWA Scenario를 실행한 뒤 관찰 결과를 기준으로 설계한다.
+
+### 8.4 Outbound Network Event
+
+Host Activity 이후 서버에서 외부 Endpoint로 발생한 Network Connection을 분석한다.
+
+Suricata의 실제 Capture 범위는 Scenario 실행 결과를 기반으로 조정한다.
+
+---
+
+## 9. Event Correlation
+
+본 프로젝트의 핵심 기능이다.
+
+Detection Engine이 생성한 Event를 다음 기준으로 연결한다.
+
+```text
+Time
 Source IP
 Destination IP
 Host
 User
+Process
 Flow / Session
 Detection Type
 Event Order
 ```
 
-연관 분석은 하나의 조건만 사용하는 것이 아니라 여러 조건을 조합한다.
-
-예를 들어 다음 이벤트를 가정할 수 있다.
+예:
 
 ```text
-14:01 Port Scan
+14:01 Network Recon
 14:04 Web Attack Attempt
 14:06 Suspicious Host Activity
 14:08 Outbound Network Event
 ```
 
-Source IP, 대상 Host, 발생 시간, 이벤트 순서가 서로 연결되는 경우 동일 Incident 후보로 구성할 수 있다.
+이벤트가 시간적으로 가깝다는 이유만으로 연결하지 않는다.
 
-### 8.2 Correlation Score와 근거
-
-가능하다면 각 연관 결과에 점수 또는 Confidence Level을 사용한다.
-
-예:
+가능한 경우 다음과 같은 Correlation Reason을 저장한다.
 
 ```json
 {
@@ -306,54 +509,19 @@ Source IP, 대상 Host, 발생 시간, 이벤트 순서가 서로 연결되는 �
     "same_source_ip",
     "same_target_host",
     "within_time_window",
-    "expected_event_sequence"
+    "related_process_or_flow",
+    "compatible_event_sequence"
   ]
 }
 ```
 
-정확한 가중치는 테스트 결과를 토대로 조정하며, 프로젝트 초기에 복잡한 머신러닝 기반 점수 모델을 만들지 않는다.
-
-### 8.3 Observed와 Inferred 구분
-
-시각화에서는 가능하면 다음 두 종류의 관계를 구분한다.
-
-```text
-Observed
-실제 로그에서 직접 확인된 연결 또는 이벤트
-
-Inferred
-여러 로그의 상관관계를 기반으로 재구성한 연결
-```
-
-이 구분을 통해 시스템이 로그에 없는 사실을 확정적으로 표현하는 문제를 줄일 수 있다.
-
 ---
 
-## 9. Incident Reconstruction
+## 10. Incident Reconstruction
 
-연관된 이벤트는 하나의 Incident에 포함된다.
+연관된 Event는 하나의 Incident에 포함된다.
 
-예:
-
-```text
-Incident #001
-
-Attacker
-10.0.0.15
-
-Target
-Web-Server-01
-
-14:01 Port Scan
-        ↓
-14:04 Web Attack Attempt
-        ↓
-14:06 Suspicious Host Activity
-        ↓
-14:08 Outbound Network Event
-```
-
-Incident에는 다음 정보를 포함하는 것을 고려한다.
+Incident에 포함할 후보:
 
 - Incident ID
 - Start / End Time
@@ -361,498 +529,273 @@ Incident에는 다음 정보를 포함하는 것을 고려한다.
 - Target Host
 - Related Detection Events
 - Severity
-- Correlation Confidence
+- Confidence
 - Correlation Reasons
-- Attack Timeline
 - Evidence References
+- Attack Timeline
 
-이를 통해 사용자가 최종 그래프만 보는 것이 아니라 원본 근거까지 역추적할 수 있도록 한다.
+사용자가 최종 Timeline이나 Graph만 보는 것이 아니라 근거가 된 Raw Event까지 역추적할 수 있도록 설계한다.
 
 ---
 
-## 10. Attack Timeline과 Attack Graph
+## 11. Visualization
 
-### 10.1 Attack Timeline
-
-Incident에 포함된 이벤트를 시간 순서대로 정렬하여 공격 흐름을 표현한다.
+### Attack Timeline
 
 ```text
-14:01  Port Scan
-14:04  Web Attack Attempt
-14:06  Suspicious Process Execution
-14:08  External Network Connection
+14:01 Network Recon
+14:04 Web Attack Attempt
+14:06 Suspicious Host Activity
+14:08 Outbound Network Event
 ```
 
-### 10.2 Reconstructed Attack Path
-
-Attack Graph의 Node는 다음과 같은 Entity를 표현할 수 있다.
+### Reconstructed Attack Path
 
 ```text
-External IP
-Host
-User
-Process
-```
-
-Edge는 관찰되거나 연관 분석으로 추정된 행위를 표현한다.
-
-```text
-Attacker IP
-     │
-     │ Web Request
-     ▼
+External Source
+      │
+      │ Web Request
+      ▼
 Web Server
-     │
-     │ Suspicious Process
-     ▼
+      │
+      │ Suspicious Host Activity
+      ▼
 Process
-     │
-     │ Network Connection
-     ▼
-External IP
+      │
+      │ Network Connection
+      ▼
+External Endpoint
 ```
 
-Graph에서 특정 이벤트를 선택하면 해당 관계를 구성한 로그 또는 Detection 결과를 확인할 수 있도록 만드는 것이 이상적인 최종 형태이다.
+Node / Edge를 선택했을 때 해당 관계를 구성한 Evidence를 확인할 수 있는 구조를 지향한다.
 
 ---
 
-## 11. 테스트 환경
+## 12. Current Validation Status
 
-프로젝트는 실제 운영망이 아니라 격리된 실습 환경에서 검증한다.
-
-예상 구성은 다음과 같다.
+팀원 Onboarding 전에 Lab Server를 4단계로 점검하였다.
 
 ```text
-[Kali / Test Client]
-        │
-        ▼
-[Ubuntu Web Server]
- Nginx
- auditd
- SSH
-        │
-        ▼
-[Suricata Sensor]
-        │
-        ▼
-[Analysis Platform]
- FastAPI
- PostgreSQL
- React
+1. Host / Resource / Time / Core Service
+2. Docker / DVWA / Nginx / Network
+3. Nginx / Suricata / auditd Logging
+4. User / SSH / Permission / AWS Security Group
 ```
 
-환경 구성은 팀 장비와 네트워크 조건을 고려해 VM과 Docker를 혼합할 수 있다.
+추가로 서버 Reboot 이후 자동 복구를 검증하였다.
 
-Backend, Database, Frontend 등 애플리케이션 구성 요소는 Docker Compose를 사용하여 팀원들이 동일한 환경을 쉽게 재현할 수 있도록 하는 것을 우선 검토한다.
+검증 결과:
 
-공격 테스트는 반드시 격리된 실습 환경 또는 명시적으로 허가된 환경에서 수행한다.
+```text
+[PASS] Docker
+[PASS] DVWA / MariaDB
+[PASS] Nginx
+[PASS] Suricata
+[PASS] auditd
+[PASS] Tailscale
+[PASS] SSH Public Key Authentication
+[PASS] Nginx / Suricata 동일 HTTP Request 기록
+[PASS] Reboot Recovery
+```
+
+세부 내용:
+
+- [AWS Lab Server Validation](infrastructure/aws-lab-server-validation.md)
 
 ---
 
-## 12. 검증 시나리오
+## 13. Evaluation
 
-단순히 공격 탐지가 되는지만 보는 것이 아니라 여러 로그가 연결되는 상황을 검증한다.
+### Parser
 
-### Scenario A. Authentication Attack
+- 필수 Field 정상 Parsing
+- 비정상 Log Format 처리
+- Raw Event 보존
+
+### Detection
+
+- Precision
+- Recall
+- F1-score
+- False Positive
+- False Negative
+
+### Correlation
+
+- 필요한 Event가 같은 Incident에 포함되는가
+- 관계없는 Event가 잘못 포함되지 않는가
+- Event Order가 Ground Truth와 일치하는가
+- Correlation Reason이 실제 Rule과 일치하는가
+
+### Ground Truth
+
+Scenario 실행 시 실제 수행 시각과 행위를 기록한다.
 
 ```text
-Repeated SSH Login Failure
-        ↓
-Brute Force Detection
-        ↓
-Login Success
-        ↓
-sudo / Host Activity
-        ↓
-Incident Reconstruction
+Scenario ID
+Timestamp
+Action
+Expected Log Source
+Expected Detection
 ```
 
-확인할 내용:
-
-- 반복 로그인 실패가 정확하게 탐지되는가
-- 정상적인 로그인 실패가 과도하게 Brute Force로 판단되지 않는가
-- 실패 이후 성공한 로그인이 기존 이벤트와 연결되는가
-- 관련 auditd 또는 sudo 이벤트가 같은 Incident에 포함되는가
-
-### Scenario B. Web-to-Host Activity
-
-```text
-Port Scan
-    ↓
-Web Attack Attempt
-    ↓
-Suspicious Host Activity
-    ↓
-Outbound Network Event
-    ↓
-Incident Reconstruction
-```
-
-확인할 내용:
-
-- Network, Web, Host 로그가 하나의 흐름으로 연결되는가
-- 단순 공격 요청과 실제 host activity를 구분할 수 있는가
-- 연관 분석 이유와 Confidence가 기록되는가
-
-### Scenario C. Benign / Noise
-
-정상적인 웹 요청, 로그인 실패, 네트워크 연결 등을 함께 발생시켜 공격 이벤트와 정상 이벤트가 얼마나 잘 분리되는지 확인한다.
-
-이 시나리오는 False Positive를 확인하기 위해 반드시 포함한다.
+이 기록을 분석 결과와 비교한다.
 
 ---
 
-## 13. 평가 방법
-
-포트폴리오에서는 “동작한다”는 시연뿐 아니라 얼마나 잘 동작하는지를 보여주는 것이 중요하다.
-
-### 13.1 Parser 평가
-
-- 테스트 로그가 정상적으로 Parsing되는지 확인
-- 필수 필드 누락 여부 확인
-- 잘못된 형식의 로그 처리 여부 확인
-
-### 13.2 Detection 평가
-
-공격 시나리오와 정상 데이터를 사전에 라벨링하여 다음 값을 측정한다.
+## 14. Expected Tech Stack
 
 ```text
-Precision
-Recall
-F1-score
-False Positive
-False Negative
-```
-
-### 13.3 Correlation 평가
-
-정답 시나리오에서 서로 관련된 이벤트가 동일 Incident에 포함되었는지 비교한다.
-
-확인할 내용:
-
-- 필요한 이벤트가 Incident에 포함되었는가
-- 관계없는 이벤트가 잘못 포함되지 않았는가
-- 이벤트 순서가 올바르게 재구성되었는가
-- Correlation Reason이 실제 규칙과 일치하는가
-
-### 13.4 처리 성능
-
-대규모 SIEM 수준의 성능을 목표로 하지는 않지만, 저장된 테스트 로그를 재생하여 다음 정도는 측정할 수 있다.
-
-- 처리한 Event 수
-- 평균 또는 중앙 처리 시간
-- Ingestion부터 Detection까지의 지연
-- 특정 테스트 규모에서의 처리 안정성
-
-성능 수치는 프로젝트 완료 후 실제 측정 결과만 기록하며, 사전에 과도한 목표 수치를 설정하지 않는다.
-
----
-
-## 14. 예상 기술 스택
-
-```text
+Cloud / Lab     AWS EC2
+Private Access  Tailscale
 Language        Python
 Backend         FastAPI
 Database        PostgreSQL
-Host Telemetry  Linux auditd
+Host Telemetry  auditd
 Web Server      Nginx
 Network IDS     Suricata
+Test Web App    DVWA
 Frontend        React
 Visualization   Chart.js / Cytoscape.js
 Container       Docker / Docker Compose
 Version Control Git / GitHub
 ```
 
-### PostgreSQL
-
-정규화된 핵심 필드는 일반 컬럼으로 저장하고 원본 또는 소스별 부가 정보는 JSONB 형태로 보존하는 방안을 우선 검토한다.
-
-### Elasticsearch / OpenSearch
-
-프로젝트의 핵심 요구사항은 아니므로 MVP에서는 제외한다.
-
-PostgreSQL 기반 구조에서 검색 성능 또는 로그 규모 문제가 실제로 확인되고 개발 시간이 충분한 경우에만 확장 기능으로 검토한다.
-
 ---
 
-## 15. 예상 Repository 구조
+## 15. Repository Structure
 
-세부 구조는 개발 과정에서 변경할 수 있지만 다음과 같은 형태를 기준으로 시작할 수 있다.
+현재 Repository 구조:
 
 ```text
 .
-├── README.md
 ├── backend/
-│   ├── app/
-│   │   ├── api/
-│   │   ├── parsers/
-│   │   ├── detection/
-│   │   ├── correlation/
-│   │   ├── models/
-│   │   └── services/
-│   └── tests/
+├── detection-correlation/
 ├── frontend/
-├── collector/
-├── rules/
 ├── lab/
-│   ├── nginx/
-│   ├── auditd/
-│   └── suricata/
 ├── docs/
-│   └── project-overview.md
-├── docker-compose.yml
-└── .gitignore
+│   ├── infrastructure/
+│   │   ├── aws-lab-server-validation.md
+│   │   └── team-access-guide.md
+│   ├── roles/
+│   │   ├── backend-data-guide.md
+│   │   ├── detection-correlation-guide.md
+│   │   ├── frontend-visualization-guide.md
+│   │   └── telemetry-lab-guide.md
+│   ├── submissions/
+│   │   └── capstone-team-plan.hwp
+│   ├── git-github-guide.md
+│   ├── project-overview.md
+│   ├── project-scope.md
+│   └── team-roles.md
+└── README.md
 ```
 
-실제 로그 파일, 계정 정보, `.env` 파일과 같은 민감하거나 불필요한 데이터는 Git Repository에 포함하지 않는다.
-
-테스트 데이터가 필요한 경우 실제 운영 로그가 아닌 익명화되거나 실습 환경에서 생성된 데이터를 사용한다.
-
----
-
-## 16. 팀 역할 분담 방향
-
-역할은 완전히 독립적으로 분리하기보다 각 영역의 주 담당자를 두고 통합 과정에서는 서로 리뷰하는 방식이 적절하다.
-
-| 영역 | 주 담당 업무 |
-| --- | --- |
-| Telemetry / Lab | Linux, Nginx, auditd, Suricata 환경 및 로그 수집 |
-| Detection / Correlation | 탐지 규칙, Event Correlation, Incident Reconstruction |
-| Backend / Data | FastAPI, PostgreSQL, API, 공통 Event Model |
-| Frontend / Visualization | Dashboard, Timeline, Attack Graph |
-
-모든 팀원은 자신의 영역 외에도 최소한 전체 데이터 흐름과 Incident 생성 과정을 이해해야 한다.
-
-특히 Detection/Correlation 담당자와 Telemetry 담당자는 함께 로그가 실제 공격 행위를 충분히 설명할 수 있는지 검증하고, Backend와 Frontend 담당자는 데이터 모델과 API 계약을 초기에 합의해야 한다.
-
----
-
-## 17. 3~4개월 개발 일정
-
-프로젝트는 12주 안에 MVP를 확보하고, 이후 2~4주를 검증·안정화·확장에 사용하는 방향을 권장한다.
-
-| 기간 | 목표 | 핵심 결과물 |
-| --- | --- | --- |
-| 1주차 | 범위 확정 | 로그 소스, 공격 시나리오, 역할, Git 규칙 확정 |
-| 2주차 | Lab 구성 | Nginx, SSH, auditd, Suricata에서 테스트 로그 생성 |
-| 3~4주차 | 수집/파싱 | Collector, Parser, 공통 Event Schema |
-| 5주차 | DB/API 기초 | PostgreSQL 저장, 조회 API |
-| 6~7주차 | Detection | 약 5종 규칙 구현, Detection 근거 저장 |
-| 8~9주차 | Correlation | Incident Model, Correlation Reason/Confidence |
-| 10주차 | Timeline | Incident Timeline API 및 UI |
-| 11주차 | Attack Graph | Node/Edge 시각화와 Evidence 연결 |
-| 12주차 | MVP Freeze | 전체 통합, 핵심 기능 동결 |
-| 13주차 | Scenario Test | 공격/정상 시나리오 반복 실행 |
-| 14주차 | Evaluation | Precision, Recall, F1, Correlation 결과 분석 |
-| 15주차 | Documentation | README, 설계 문서, 결과 정리, 시연 준비 |
-| 16주차 | Buffer / Extension | 안정화 또는 MITRE ATT&CK/LLM 등 선택적 확장 |
-
-일정이 12주에 가까운 경우 13~16주차 작업 중 문서화와 최소 평가를 12주차까지 병행하고, 확장 기능은 전부 제외한다.
-
----
-
-## 18. Git / GitHub 협업 방향
-
-GitHub는 단순한 코드 저장소가 아니라 팀 개발 이력을 관리하는 용도로 사용한다.
-
-기본 방식은 다음을 권장한다.
-
-- `main`은 항상 실행 가능한 상태를 유지
-- 기능은 짧은 Feature Branch에서 개발
-- Merge 전에 Pull Request 사용
-- Issue를 이용해 기능 단위 작업 관리
-- 주요 설계 변경은 `docs/`에 기록
-- 실제 비밀번호, API Key, `.env`, 운영 로그는 Commit 금지
-- 기능 구현과 함께 테스트 및 관련 문서도 업데이트
-
-복잡한 Branch 전략보다 4명이 이해하고 계속 지킬 수 있는 단순한 규칙을 우선한다.
-
----
-
-## 19. 주요 위험 요소와 대응 방향
-
-### Scope Creep
-
-문제:
-
-기능을 계속 추가하다가 핵심 Correlation 기능이 미완성될 수 있다.
-
-대응:
-
-12주차 MVP Freeze를 기준으로 확장 기능을 분리한다.
-
-### Host Visibility 부족
-
-문제:
-
-Web/Authentication 로그만으로 Command Execution과 같은 내부 활동을 설명하기 어렵다.
-
-대응:
-
-auditd를 최소 범위로 사용하여 필요한 host telemetry를 확보한다.
-
-### 과도한 Correlation
-
-문제:
-
-같은 IP 또는 가까운 시간이라는 이유만으로 관계없는 이벤트가 하나의 Incident에 묶일 수 있다.
-
-대응:
-
-여러 Entity와 시간 조건을 조합하고 Correlation Reason과 Confidence를 저장한다.
-
-### 공격 성공 여부 과대 해석
-
-문제:
-
-SQL Injection 문자열이 로그에 있다는 이유만으로 서버가 침해되었다고 판단할 수 있다.
-
-대응:
-
-Web Attack Attempt와 실제 Host Activity를 구분하고, 여러 로그가 뒷받침될 때 Incident의 다음 단계로 연결한다.
-
-### 로그 데이터 과다
-
-문제:
-
-auditd 및 Suricata 설정을 과도하게 활성화하면 프로젝트 규모보다 많은 로그가 생성될 수 있다.
-
-대응:
-
-검증 시나리오에 필요한 이벤트 유형만 우선 수집한다.
-
----
-
-## 20. 확장 기능
-
-MVP와 평가가 완료된 뒤 일정이 남는 경우에만 다음 기능을 검토한다.
-
-### MITRE ATT&CK Mapping
-
-Detection Event 또는 Incident를 관련 ATT&CK Tactic/Technique과 연결하여 분석 결과를 표준화한다.
-
-### Risk / Severity Scoring
-
-공격 단계, 관련 자산, Detection 결과, Correlation Confidence 등을 이용하여 Incident Severity를 계산한다.
-
-### Incident Report Generation
-
-Incident Timeline과 주요 Evidence를 기반으로 분석 보고서를 자동 생성한다.
-
-### Elasticsearch / OpenSearch
-
-로그 규모나 검색 기능이 PostgreSQL만으로 부족하다고 판단될 경우 추가한다.
-
-### LLM-based Security Analyst Assistant
-
-LLM은 원본 로그 전체를 직접 판정하는 핵심 탐지 엔진으로 사용하지 않는다.
+Directory 역할:
 
 ```text
-Detection / Correlation Result
-          ↓
-Structured Incident Data
-          ↓
-LLM
-          ↓
-Incident Summary
-Response Recommendation
-Natural Language Query
-Report Draft
+backend/
+→ Parser, Normalization, DB, API 등 Backend / Data 코드
+
+detection-correlation/
+→ Detection Rule, Correlation, Incident Reconstruction 관련 코드
+
+frontend/
+→ Dashboard, Timeline, Attack Path UI
+
+lab/
+→ 실습 환경과 재현에 필요한 Script / Config
+
+docs/
+→ 프로젝트 설계, 역할, 검증, 협업 문서
 ```
 
-즉, 이미 검증된 분석 결과를 사람이 이해하기 쉽게 설명하는 분석 지원 계층으로만 추가하는 것을 기본 방향으로 한다.
+실제 Secret, Private Key, `.env`, 인증 Cookie, 민감한 Raw Log는 Repository에 포함하지 않는다.
 
 ---
 
-## 21. 프로젝트 성공 기준
+## 16. Team Collaboration
 
-본 프로젝트는 다음 조건을 충족하면 핵심 목표를 달성한 것으로 본다.
-
-1. Linux Auth/System, auditd, Nginx, Suricata 로그를 정상적으로 수집할 수 있다.
-2. 서로 다른 로그를 공통 이벤트 구조로 정규화할 수 있다.
-3. 약 5종의 Detection Rule이 동작하며 탐지 이유를 확인할 수 있다.
-4. 서로 다른 소스의 Detection Event를 하나의 Incident로 연관 분석할 수 있다.
-5. Correlation Reason 또는 Confidence를 통해 연결 근거를 설명할 수 있다.
-6. Incident를 Attack Timeline과 Graph로 표현할 수 있다.
-7. Graph 또는 Timeline에서 원본 Evidence까지 확인할 수 있다.
-8. 최소 2개의 다단계 공격 시나리오를 재구성할 수 있다.
-9. 정상/잡음 데이터를 포함해 False Positive를 검증한다.
-10. Detection 및 Correlation 결과를 수치 또는 재현 가능한 테스트 결과로 제시한다.
-
-UI의 화려함이나 기능의 개수보다 위 조건의 완성도를 우선한다.
-
----
-
-## 22. 첫 팀 회의에서 확정할 사항
-
-첫 회의에서는 다음 순서로 결정하는 것이 좋다.
-
-1. MVP 범위에 대한 팀원 합의
-2. 실제 사용할 Linux 배포판과 실습 환경
-3. Nginx / auditd / Suricata 로그 확보 방법
-4. 최종 Detection Rule 약 5종
-5. 검증할 다단계 공격 시나리오 2종 이상
-6. 공통 Event Schema
-7. Correlation 기준의 초기안
-8. 각 팀원의 주 담당 영역
-9. Git/GitHub 협업 규칙
-10. 12주 MVP 일정과 중간 통합 일정
-
-프로젝트 초반에는 기술 스택을 늘리기보다 실제 로그를 확보하고 하나의 간단한 공격 흐름을 처음부터 끝까지 연결하는 Vertical Slice를 빠르게 만드는 것이 중요하다.
-
-예를 들어 초기에 다음 흐름 하나가 완성되면 이후 확장이 쉬워진다.
+역할:
 
 ```text
-SSH Failure Logs
-      ↓
-Parser
-      ↓
-Normalized Events
-      ↓
-Brute Force Detection
-      ↓
-Incident
-      ↓
-Timeline
-      ↓
-Dashboard
+Telemetry / Lab
+Detection / Correlation
+Backend / Data
+Frontend / Visualization
 ```
 
-이 Vertical Slice를 먼저 완성한 뒤 Web, auditd, Suricata를 추가하면서 다중 로그 Correlation으로 확장하는 방식이 가장 안전하다.
+각 담당자는 자신의 영역을 주도하지만 전체 Pipeline의 Input / Output 계약을 함께 이해해야 한다.
 
----
-
-## 23. 최종 방향
-
-본 프로젝트는 완전한 상용 SIEM을 개발하는 것을 목표로 하지 않는다.
-
-대신 보안관제와 침해사고 대응에서 중요한 다음 과정을 직접 설계하고 구현하는 것을 목표로 한다.
+특히 다음 협업이 중요하다.
 
 ```text
-Telemetry
-    ↓
-Detection
-    ↓
-Correlation
-    ↓
-Incident Reconstruction
-    ↓
-Evidence-based Attack Tracking
-```
+Telemetry ↔ Detection
+→ 실제 Log가 Detection에 필요한 Evidence를 제공하는지 확인
 
-이 구조를 실제 실습 로그와 검증 시나리오를 이용해 끝까지 구현하고, 탐지 및 연관 분석 결과를 평가할 수 있다면 보안 전공에서 충분한 기술적 가치를 가진 프로젝트가 될 수 있다.
+Detection ↔ Backend
+→ Event / Detection / Incident Schema 합의
+
+Backend ↔ Frontend
+→ API Contract 합의
+
+All
+→ Scenario B Ground Truth와 최종 Pipeline 검증
+```
 
 ---
 
-## Technical References
+## 17. Development Plan
+
+현재 Lab 구축은 완료되었고 팀 Onboarding을 진행하고 있다.
+
+이후 우선순위:
+
+```text
+1. Team Tailscale / SSH Onboarding
+2. Normal / Benign Traffic Generation
+3. Scenario B Vertical Slice 생성
+4. Raw Log Sample 확보
+5. Common Event Schema 확정
+6. Parser / Normalization
+7. PostgreSQL / API
+8. Detection Rule
+9. Correlation / Incident
+10. Timeline / Attack Path
+11. Evaluation
+12. Documentation / Demo
+```
+
+처음부터 모든 Attack Type을 구현하지 않고 Scenario B의 한 Vertical Slice가 끝까지 동작하도록 만든 뒤 범위를 확장한다.
+
+---
+
+## 18. Security / Repository Rules
+
+Commit 금지:
+
+```text
+SSH Private Key
+AWS PEM Private Key
+Password
+Tailscale Auth Key
+API / Access Token
+Secret Key
+.env
+PHP Session ID
+Authentication Cookie
+```
+
+Sample Log를 Repository에 추가할 경우 인증 및 Session 관련 값을 제거하거나 마스킹한다.
+
+---
+
+## 19. References
 
 - [MITRE ATT&CK](https://attack.mitre.org/)
 - [Suricata EVE JSON Output](https://docs.suricata.io/en/latest/output/eve/eve-json-output.html)
 - [Linux auditd manual](https://man7.org/linux/man-pages/man8/auditd.8.html)
 - [PostgreSQL JSON Types](https://www.postgresql.org/docs/current/datatype-json.html)
-
-
-
-
-
-
+- [DVWA](https://github.com/digininja/DVWA)
+- [Tailscale Documentation](https://tailscale.com/docs/)
+- [AWS EC2 Documentation](https://docs.aws.amazon.com/ec2/)
