@@ -1,0 +1,10 @@
+scenario_id,timestamp_utc,action,label,http_method,request_path,expected_sources,note
+BASE-001,2026-10-14T12:48:02Z,home_page_view,normal,GET,/,nginx|suricata,Home page
+BASE-001,2026-10-14T12:48:06Z,instructions_page_view,normal,GET,/instructions.php,nginx|suricata,Instructions page
+BASE-001,2026-10-14T12:48:19Z,sqli_page_view,normal,GET,/vulnerabilities/sqli/,nginx|suricata,Opened SQL Injection page
+BASE-001,2026-10-14T12:48:24Z,sqli_normal_input,normal,GET,/vulnerabilities/sqli/?id=1&Submit=Submit,nginx|suricata,Submitted normal ID 1
+BASE-001,2026-10-14T12:48:32Z,command_page_view,normal,GET,/vulnerabilities/exec/,nginx|suricata,Opened Command Injection page
+BASE-001,2026-10-14T12:48:43Z,command_normal_input,normal,POST,/vulnerabilities/exec/,nginx|suricata,Submitted normal IP 127.0.0.1
+BASE-001,2026-10-14T12:48:49Z,home_page_view,normal,GET,/,nginx|suricata,Returned to Home
+BASE-001,2026-10-14T12:48:54Z,logout,normal,GET,/logout.php,nginx|suricata,User logout
+BASE-001,2026-10-14T12:48:54Z,login_page_redirect,normal,GET,/login.php,nginx|suricata,Redirect after logout
