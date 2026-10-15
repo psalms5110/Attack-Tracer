@@ -1,0 +1,71 @@
+# Development Progress
+
+침해사고 로그 분석 및 공격 추적 플랫폼의 개발 진행 기록을 관리한다.
+
+이 디렉터리는 팀 전체의 작업 이력(Development History)을 남기기 위한 곳이다. 서버 구성·실험 절차·구현 사양에 관한 상세 기술 문서를 대체하지 않으며, **언제, 누가, 무엇을 수행했고, 무엇을 검증했는지**를 기록하고 해당 결과물에 연결한다.
+
+## Development Log Index
+
+| Date | Work Area | Task | Author | Status | Log |
+| --- | --- | --- | --- | --- | --- |
+| 2026-10-14 | Telemetry / Lab | BASE-001 — Normal Traffic Baseline | L_kkkxn | Completed | [View log](2026-10-14/telemetry-lab-baseline.md) |
+
+새 기록을 작성한 사람은 이 표에도 한 행을 추가한다. 날짜가 같아도 서로 다른 작업이라면 각각 별도의 행을 사용한다. 가장 최근 작업이 위에 오도록 정렬한다.
+
+## Directory Structure
+
+```text
+docs/progress/
+├── README.md
+├── TEMPLATE.md
+└── 2026-10-14/
+    └── telemetry-lab-baseline.md
+```
+
+향후 기록은 작업한 날짜에 해당하는 디렉터리 아래 추가한다.
+
+```text
+docs/progress/YYYY-MM-DD/<work-area>-<task>.md
+```
+
+파일 이름의 `work-area`는 아래 표의 식별자 중 하나를 사용한다.
+
+| Work Area | File prefix | Examples |
+| --- | --- | --- |
+| Telemetry / Lab | `telemetry-lab` | `telemetry-lab-network-recon.md` |
+| Backend / Data | `backend-data` | `backend-data-nginx-parser.md` |
+| Detection / Correlation | `detection-correlation` | `detection-correlation-det-001.md` |
+| Frontend / Visualization | `frontend-visualization` | `frontend-visualization-timeline.md` |
+| 공통 작업 | `shared` | `shared-event-schema.md` |
+
+같은 날짜·영역에 여러 작업이 있으면 구체적인 `task` 이름으로 구분한다. 날짜 디렉터리는 실제 기록이 있을 때만 생성한다.
+
+## Recording Rules
+
+1. [TEMPLATE.md](TEMPLATE.md)를 복사하여 동일한 항목과 상태값을 사용한다.
+2. `Author`에는 실제로 작업한 사람의 GitHub ID 또는 팀 내에서 합의한 고유 식별자를 기입한다. 담당 영역과 실제 작업자가 다를 수 있으므로 둘을 구분한다.
+3. `Work Area`는 작업 내용의 성격을 기준으로 선택한다. 단순히 작성자의 고정 담당 역할로 결정하지 않는다.
+4. `Status`는 `Completed`, `In Progress`, `Blocked` 중 하나를 사용한다. 계획 단계의 작업은 실제 작업 기록으로 등록하지 않는다.
+5. 수행 내용과 검증 결과를 구별한다. 실제로 확인하지 않은 성공·탐지·공격 성립 여부를 완료했다고 기재하지 않는다.
+6. 작업 결과물의 저장소 상대 경로 및 관련 Issue / Commit / PR 링크를 가능한 범위에서 연결한다. 링크가 아직 없다면 `N/A`로 표시한다.
+7. 오류, 해결 내용, 미해결 한계, 다음 작업을 기록한다. 별다른 문제가 없었다면 `특이사항 없음`이라고 기입한다.
+8. 의미 있는 작업 단위로 기록한다. 매일 반드시 하나씩 만들 필요는 없다.
+9. 작업에 대응하는 코드·데이터·기술 문서가 있으면 가능한 한 동일한 PR에 개발 기록과 Index 변경을 포함한다. 이미 병합된 작업은 기록만 별도 PR로 추가할 수 있다.
+10. 비밀번호, 개인키, 토큰, 실제 세션 ID, 비익명화된 민감 로그를 개발 기록에 포함하거나 커밋하지 않는다.
+
+## Documentation Responsibilities
+
+| Location | Purpose |
+| --- | --- |
+| Repository [`README.md`](../../README.md) | 프로젝트 개요와 핵심 문서 안내 |
+| [`docs/infrastructure/`](../infrastructure/) | AWS 및 팀 실습 환경의 구축·검증 문서 |
+| [`docs/roles/`](../roles/) | 영역별 책임과 개발 가이드 |
+| `docs/progress/` | 날짜·작업·실제 수행자 기준의 개발 이력 |
+| [`lab/scenarios/`](../../lab/scenarios/) | 시나리오별 실험 절차·Ground Truth |
+| [`lab/samples/`](../../lab/samples/) | 공유 가능한 익명화 로그 샘플 |
+
+## Initial Milestone
+
+기존 AWS Lab 환경 구성과 기본 검증은 [`docs/infrastructure/aws-lab-server-validation.md`](../infrastructure/aws-lab-server-validation.md)에 기록되어 있다.
+
+2026-10-14의 BASE-001은 인프라 준비 이후 정상 HTTP 트래픽을 직접 생성하여 Nginx와 Suricata의 대응 기록을 검증하고, 공유용 데이터셋으로 병합한 첫 번째 데이터 수집 마일스톤이다. 상세 실험 절차 및 한계는 [BASE-001 시나리오 문서](../../lab/scenarios/baseline/README.md)를 기준으로 한다.
