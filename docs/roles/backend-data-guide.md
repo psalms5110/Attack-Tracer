@@ -16,26 +16,30 @@ Backend / Data 영역은 Lab에서 생성된 Raw Log와 Detection / Correlation 
 
 ```text
 Telemetry / Lab
-      │
       │ Raw Logs
       ▼
-Collector
-      ↓
-Parser
-      ↓
-Normalizer
-      ↓
+Collector → Parser → Normalizer
+      │
+      ▼
 Common Event Schema
-      ↓
-PostgreSQL
+      │
+      ▼
+PostgreSQL (Normalized Event)
       │
       ├────────────→ Detection / Correlation
+      │                         │
+      │        Detection / Incident / Reason / Evidence Reference
+      │                         │
+      ▼                         ▼
+PostgreSQL (Analysis Result 저장 및 조회)
       │
-      └────────────→ FastAPI
-                         │
-                         ▼
-                       Frontend
+      ▼
+FastAPI → Frontend / Visualization
 ```
+
+위 PostgreSQL 표기는 정규화 Event와 분석 결과의 저장 단계를 구분한 것이며, 별도의 DB 서버 두 대를 요구하는 것은 아니다.
+
+Detection / Correlation은 정규화된 Event를 분석하여 결과를 생성하고, Backend / Data는 합의된 계약에 따라 그 결과를 저장·조회할 수 있도록 지원한다. 탐지·연관분석의 보안적 판단 자체는 Detection / Correlation 영역의 책임이다.
 
 주요 책임은 다음과 같다.
 
@@ -85,7 +89,9 @@ Normalization
 
 정규화 과정에서 Source별 상세 정보를 버리지 않는다.
 
-공통 분석에 필요한 Field와 함께 원본 또는 Source별 추가 정보를 보존한다.
+공통 분석에 필요한 Field와 함께 원본 또는 Source별 추가 정보를 보존한다. Event ID를 기준으로 정규화 데이터에서 해당 Raw Evidence를 역추적할 수 있어야 한다.
+
+개발용 Sample과 화면에 제공할 Evidence는 민감정보를 제거하되, 제거 과정에서 분석에 필요한 의미가 훼손되지 않았는지 검증한다.
 
 ### 3.4 데이터 계약을 임의로 변경하지 않는다
 
@@ -138,6 +144,8 @@ Raw Record 구조
 - 특정 Field가 없는 경우 임의 값을 생성하지 않는다.
 - Null이 허용되는 Field와 반드시 필요한 Field를 구분한다.
 - Sample Log에 민감정보가 포함되었는지 확인한다.
+- Raw Log에 존재하지 않는 IP·User·Process 등은 `null` 또는 합의된 결측 표현으로 처리하고, 로그마다 실제로 관측 가능한 Field를 구분한다.
+- Nginx·Suricata를 우선 분석하되, auditd의 다중 Record 구조와 Host Field 요구사항도 이후 확장 단계에 포함한다.
 
 ---
 
@@ -190,23 +198,25 @@ docs/data/log-source-fields.md
 
 ```json
 {
-  "event_id": "",
-  "timestamp": "",
-  "source_type": "",
-  "host": "",
-  "src_ip": "",
+  "event_id": "<event-id>",
+  "timestamp": "<UTC ISO 8601>",
+  "source_type": "<nginx|suricata|auditd>",
+  "host": null,
+  "src_ip": null,
   "src_port": null,
-  "dst_ip": "",
+  "dst_ip": null,
   "dst_port": null,
-  "user": "",
-  "event_category": "",
-  "event_action": "",
-  "severity": "",
+  "user": null,
+  "event_category": "<category>",
+  "event_action": "<action>",
+  "severity": null,
   "raw_event": {}
 }
 ```
 
-최종 Schema는 실제 로그와 팀 요구사항을 바탕으로 조정한다.
+위 JSON은 Field의 형태를 설명하는 설계 예시이며, 실제 Event나 확정된 Schema가 아니다. `event_id`, `timestamp`, `source_type`처럼 공통 처리에 필요한 값은 생성·검증 정책을 정하고, 로그에 존재하지 않는 선택 Field는 임의 값이나 빈 문자열 대신 `null`로 표현한다. `raw_event`의 보관 형태는 원본·정제본·참조 ID 중 프로젝트의 Evidence 정책에 맞춰 확정한다.
+
+일반 Event의 `severity`는 원본에 근거가 있는 경우에만 사용하며, Detection Rule이 부여하는 탐지 심각도와 동일한 필드로 간주하지 않는다. 최종 Schema는 실제 로그와 팀 요구사항을 바탕으로 조정한다.
 
 ---
 
@@ -220,6 +230,8 @@ docs/data/log-source-fields.md
 - Event Category / Action Naming을 정한다.
 - Raw Evidence 보존 방식을 정한다.
 - Null 및 Optional Field 정책을 정한다.
+- Event 자체의 사실 정보와 Detection 결과(규칙, 심각도, 탐지 이유)를 구분한다.
+- Event ID와 Raw Evidence 참조 ID의 안정성 및 재처리 시 식별 정책을 정한다.
 
 ---
 
@@ -254,6 +266,8 @@ Event 조회 화면에서 필요한 정보가 누락되지 않았는지 검토�
 - [ ] Event Category Naming 규칙이 있다.
 - [ ] Raw Event 보존 방식이 있다.
 - [ ] Optional / Required Field가 구분되어 있다.
+- [ ] Event의 관측 정보와 Detection 결과의 의미가 분리되어 있다.
+- [ ] Event ID·Evidence 참조·결측치 처리 기준이 합의되어 있다.
 - [ ] 팀 공동 검토가 완료되어 있다.
 
 ---
@@ -285,15 +299,15 @@ docs/data/event-schema.md
 
 ## 6.2 Parser 범위
 
-초기 Parser는 다음을 우선한다.
+초기 Parser는 Nginx Access Log와 Suricata EVE JSON을 우선 구현하고, 이후 auditd Parser를 확장한다.
 
 ```text
-Nginx Parser
-Suricata EVE JSON Parser
-auditd Parser
+1차: Nginx Parser / Suricata EVE JSON Parser
+2차: auditd Parser (Host Activity 검증에 맞춰 추가)
+선택: Linux Auth / System Parser
 ```
 
-필요한 경우 Linux Auth / System Parser를 추가한다.
+모든 Source의 Parser가 완성되어야 다음 기능을 개발할 수 있는 구조로 만들지 않는다. 먼저 확보된 Sample을 사용해 Parsing → Normalization → 조회까지 수직적으로 검증하고, 새로운 Source를 점진적으로 연결한다.
 
 ---
 
@@ -331,7 +345,8 @@ Parse Result
 
 - [ ] Nginx Sample을 Parsing할 수 있다.
 - [ ] Suricata Sample을 Parsing할 수 있다.
-- [ ] auditd Sample을 Parsing할 수 있다.
+- [ ] auditd Sample을 Parsing할 수 있다(Host Telemetry 확장 단계).
+- [ ] Source별 Parser가 독립적으로 테스트된다.
 - [ ] 필수 Field 누락을 처리한다.
 - [ ] 잘못된 형식의 Input을 처리한다.
 - [ ] Parser Test가 존재한다.
@@ -372,6 +387,7 @@ Source별 Parser 결과를 Common Event Schema로 변환한다.
 - Event Category / Action을 변환한다.
 - Source Type을 기록한다.
 - Raw Event 또는 Evidence 참조를 유지한다.
+- Source가 제공하지 않는 필드를 추정값으로 채우지 않고 결측 상태를 유지한다.
 
 ---
 
@@ -436,7 +452,7 @@ docs/data/normalization.md
 
 Lab에서 생성된 로그가 반복 가능하게 Backend Pipeline으로 들어올 수 있도록 한다.
 
-초기 구조는 복잡한 Streaming Platform보다 단순하고 재현 가능한 방식을 우선한다.
+초기 구조는 복잡한 Streaming Platform보다 단순하고 재현 가능한 방식을 우선한다. 먼저 `lab/samples/`의 정제된 샘플 파일을 읽고 재생하는 경로로 Parser·Normalizer·저장 과정을 검증한 뒤, 필요 범위에서 실제 서버 로그를 수집하는 Collector로 확장한다.
 
 ```text
 Log Source
@@ -455,7 +471,7 @@ Database
 ## 8.2 수행 작업
 
 - 로그 파일을 읽는 방식 또는 Ingestion API 방식을 결정한다.
-- 중복 수집 방지 방식을 검토한다.
+- 중복 수집 방지 방식을 검토한다(파일 재읽기·재시도·동일 샘플 재생 포함).
 - 수집 실패 및 Parsing 실패를 구분한다.
 - 테스트 로그를 재생할 수 있는 방법을 마련한다.
 - 실시간성이 필요한 범위를 정의한다.
@@ -514,6 +530,8 @@ Evidence
 
 필요하면 Host, Entity, Rule 등의 테이블을 추가할 수 있다.
 
+저장 책임은 명확히 분리한다. Backend / Data는 Event 및 분석 결과의 데이터 모델·영속화·조회 기능을 담당하고, Detection / Correlation은 탐지·연관분석 결과의 생성 기준을 담당한다. 실제 데이터 전달 방식은 함수 반환값, 모듈 인터페이스, 배치 처리 또는 API 중 팀의 구현 구조에 맞춰 합의한다.
+
 ---
 
 ## 9.3 설계 원칙
@@ -541,6 +559,9 @@ Raw Evidence
 - Event와 Detection을 같은 개념으로 합치지 않는다.
 - Incident와 Event의 관계를 명확히 한다.
 - Evidence를 최종적으로 원본 데이터까지 추적할 수 있게 한다.
+- Detection → Event, Incident → Event/Detection, Correlation Reason → 근거 Event의 참조 관계와 ID를 일관되게 유지한다.
+- Detection 결과의 저장 형식에는 최소 Rule 식별자, 관련 Event 참조, 판단 이유 및 해당되는 심각도를 포함하도록 Detection 담당자와 합의한다.
+- Confidence는 산정 근거가 존재하는 경우에만 저장하며, 산정되지 않은 값을 임의로 생성하지 않는다.
 - Schema 변경 시 Frontend와 Detection 영향을 검토한다.
 
 ---
@@ -600,6 +621,8 @@ Normalized Event와 분석 결과를 안정적으로 저장하고 필요한 조�
 - Incident 저장
 - Incident ↔ Event 관계 저장
 - Correlation Reason 저장
+- Detection / Correlation 담당 모듈의 결과를 수신·검증·저장하는 인터페이스 구현
+- Event ID 기반 중복 저장 방지와 결과 참조 무결성 확인
 - Evidence 조회
 - 시간 / IP / Host 기반 Event 검색
 - Pagination 기준 검토
@@ -618,6 +641,7 @@ MVP에 필요한 조회를 우선한다.
 
 - [ ] Event 저장 및 조회가 가능하다.
 - [ ] Detection 저장 및 조회가 가능하다.
+- [ ] 분석 모듈과 합의한 Result Contract로 Detection / Incident를 전달·저장할 수 있다.
 - [ ] Incident 저장 및 조회가 가능하다.
 - [ ] Evidence 조회가 가능하다.
 - [ ] 필요한 Filtering이 동작한다.
@@ -639,6 +663,8 @@ MVP에 필요한 조회를 우선한다.
 ## 11.1 목적
 
 Frontend와 분석 모듈이 저장된 데이터를 일관된 방식으로 조회할 수 있는 API Contract를 정의한다.
+
+이 Phase에서는 실제 FastAPI 구현과 통합 검증을 수행하지만, 화면별 필수 데이터·응답 구조·ID 참조·결측값 표현에 대한 초안은 Common Event Schema 설계 단계부터 Frontend와 조기에 합의한다. 따라서 Frontend의 Wireframe 및 Mock Data 작업은 API 전체 구현 완료를 기다리지 않아도 된다.
 
 ---
 
@@ -666,6 +692,8 @@ Attack Path Data
 - Error Response 형식을 정한다.
 - Incident Detail에 필요한 Nested Data 범위를 결정한다.
 - Frontend Mock Data와 실제 API Response를 맞춘다.
+- Event / Detection / Incident / Evidence의 식별자 및 참조 관계를 정의한다.
+- `null`과 미산정 값, Severity와 Confidence, Observed와 Inferred의 의미를 응답 Schema에 반영한다.
 
 ---
 
@@ -693,7 +721,8 @@ Reason, Confidence, Timeline, Evidence의 표현을 합의한다.
 
 - [ ] API Resource 범위가 정의되어 있다.
 - [ ] Request / Response Schema가 정의되어 있다.
-- [ ] Frontend와 Contract를 합의했다.
+- [ ] Frontend와 Contract를 합의했고 Mock Data도 같은 구조를 사용한다.
+- [ ] Evidence와 Correlation Reason 참조 구조가 정의되어 있다.
 - [ ] Error Response 기준이 있다.
 - [ ] API Test가 존재한다.
 
@@ -755,7 +784,7 @@ Raw Evidence
 - Event ID 관계를 유지한다.
 - Detection이 어떤 Event를 근거로 했는지 저장한다.
 - Incident가 어떤 Detection / Event를 포함하는지 저장한다.
-- Raw Evidence 접근 방식을 정한다.
+- Raw Evidence 접근 방식을 정한다(원본 참조, 정제된 Sample, 접근 제한 정책 포함).
 - Frontend에서 필요한 Evidence 필드를 제공한다.
 
 ---
@@ -858,7 +887,7 @@ Frontend
 ## 14.2 수행 작업
 
 - Scenario B Log를 처음부터 처리한다.
-- 각 Pipeline 단계에서 Event 수를 확인한다.
+- 각 Pipeline 단계에서 Event 수와 ID 연속성을 확인한다.
 - Parsing 누락을 확인한다.
 - Database 저장 여부를 확인한다.
 - Detection / Incident 연결을 확인한다.
@@ -974,15 +1003,24 @@ backend/
 
 collector/
 
+lab/
+├─ samples/
+│  ├─ nginx/
+│  └─ suricata/
+└─ scenarios/
+
 docs/
 ├─ data/
-└─ api/
+├─ api/
+└─ progress/
 
 tests/
-└─ fixtures/
+└─ fixtures/             # 필요한 경우 테스트 전용으로 분리
 ```
 
-세부 구조는 실제 구현 과정에서 조정할 수 있다.
+`lab/samples/`는 Lab에서 제공한 정제 샘플의 기준 위치이고, `lab/scenarios/`는 실험 조건과 Ground Truth 등을 관리하는 영역이다. `backend/tests/` 또는 `tests/fixtures/`에는 원본 샘플의 재사용·변형 규칙을 명시한 테스트 전용 데이터를 둘 수 있다. 두 경로가 같은 역할인 것처럼 중복 관리하지 않는다.
+
+`docs/progress/`에는 실제 수행 내용과 검증 결과를 남기며, 본 가이드에는 날짜별 진행률을 기록하지 않는다. 세부 구조는 실제 구현 과정에서 조정할 수 있다.
 
 ---
 
@@ -1022,6 +1060,8 @@ Frontend ↔ Backend
 ---
 
 # 19. 단계별 진행 흐름
+
+다음은 구현 순서를 이해하기 위한 기준 흐름이다. 실제 개발에서는 Nginx·Suricata 기반의 최소 수직 파이프라인을 먼저 동작시키고 auditd를 확장하며, API Contract 초안과 Frontend Mock Data 설계는 초기 단계부터 병렬로 진행한다.
 
 ```text
 [1. Raw Log 분석]
