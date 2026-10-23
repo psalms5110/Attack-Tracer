@@ -89,7 +89,11 @@ Detection과 Evidence의 의미를 그대로 반영한다.
 
 ### 3.4 Evidence 접근성을 우선한다
 
-그래프나 Timeline의 각 요소에서 가능하면 관련 Event 또는 Raw Evidence로 이동할 수 있어야 한다.
+그래프나 Timeline의 각 요소에서 가능하면 관련 Event 또는 Raw Evidence로 이동할 수 있어야 한다. 연결 정보가 없는 경우 근거가 있는 것처럼 보이게 하지 않는다.
+
+### 3.5 API Contract와 분석 의미를 일치시킨다
+
+Backend의 공통 Event·Detection·Incident·Evidence 식별자 및 참조 규칙을 기준으로 화면을 구현한다. UI에 필요한 필드가 아직 제공되지 않는다면 임의의 보안 판단 값을 만들지 말고 Backend·Detection 담당자와 계약을 조정한다.
 
 ---
 
@@ -153,7 +157,7 @@ Dashboard는 프로젝트 진행 상황에 따라 요약 지표를 제공하는 
 
 ### Backend / Data
 
-각 화면에서 필요한 API와 Field를 초기 단계에 합의한다.
+각 화면에서 필요한 API와 Field를 초기 단계에 합의한다. 최소한 Event·Detection·Incident의 ID, 시간, 관련 Evidence 참조, 목록/상세 응답의 관계, 선택 Field의 `null` 처리 방식을 Mock Data 작성 전에 협의한다.
 
 ### Detection / Correlation
 
@@ -225,6 +229,8 @@ Detection 또는 Correlation 판단을 뒷받침하는 실제 Event / Raw Data.
 - Source / Destination 표현을 정한다.
 - Severity / Confidence 표현을 정한다.
 - Evidence 표시 범위를 정한다.
+- Severity는 사건 또는 탐지의 심각도, Confidence는 해당 분석 관계의 신뢰 수준으로 구분한다.
+- Confidence가 계산되지 않았거나 Field가 없는 경우 임의 수치를 생성하지 않고 `미산정` 또는 합의된 결측 표현을 사용한다.
 
 ---
 
@@ -234,6 +240,7 @@ Detection 또는 Correlation 판단을 뒷받침하는 실제 Event / Raw Data.
 - [ ] 공통 Timestamp 표기 기준이 있다.
 - [ ] Source / Target 표현이 일관된다.
 - [ ] Severity와 Confidence가 혼동되지 않는다.
+- [ ] 미산정 Confidence와 선택 Field의 결측 상태가 일관되게 표현된다.
 - [ ] Evidence 표시 기준이 있다.
 
 ---
@@ -263,7 +270,8 @@ Backend API가 완성되기 전에도 화면 구조를 검증할 수 있도록 W
 - Timeline 구조 작성
 - Attack Path 구조 작성
 - Evidence Panel 구조 작성
-- Backend와 합의한 Schema를 기준으로 Mock Data 작성
+- Backend와 초기 합의한 API Response Schema를 기준으로 Mock Data 작성
+- 필드가 없거나 `null`인 Event·Detection·Incident와 Evidence가 비어 있는 상태도 Mock으로 구성
 
 ---
 
@@ -271,7 +279,9 @@ Backend API가 완성되기 전에도 화면 구조를 검증할 수 있도록 W
 
 Mock Data를 Frontend 편의에 맞춰 임의의 별도 Schema로 만들지 않는다.
 
-Backend API Contract와 동일하거나 최대한 가까운 구조를 사용한다.
+API 구현 전에 Backend와 Response의 최소 계약(ID·참조 관계·필드 타입·필수/선택 여부)을 문서로 합의하고, Mock Data도 동일한 구조를 사용한다. 초기 계약이 변경되면 변경 사유와 영향을 양쪽 모듈에서 확인한다.
+
+Mock Data는 화면 동작 검증을 위한 가상 자료이며 실제 수집·탐지·침해 성공의 증거로 제시하지 않는다.
 
 ---
 
@@ -290,7 +300,8 @@ Scenario B Event와 Incident Sample을 제공받아 현실적인 Mock Data를 �
 ## 6.5 완료 확인 항목
 
 - [ ] 주요 화면 Wireframe이 존재한다.
-- [ ] Mock Data가 API Contract와 일치한다.
+- [ ] Mock Data가 Backend와 합의한 최소 API Contract와 일치한다.
+- [ ] 결측 Field·빈 목록·미산정 Confidence를 처리한다.
 - [ ] Scenario B의 전체 Event 흐름을 Mock으로 표현할 수 있다.
 - [ ] Evidence까지 화면 흐름이 연결된다.
 
@@ -479,7 +490,9 @@ Incident Summary
 
 Confidence를 공격 성공 확률처럼 오해하게 표현하지 않는다.
 
-Incident가 Correlation 기반 재구성 결과라는 점을 유지한다.
+Incident가 Correlation 기반 재구성 결과라는 점을 유지한다. Confidence는 반드시 Backend / Detection에서 정의된 의미와 산정 근거에 따라 표시하며, 결과에 포함되지 않은 수치를 화면에서 자체 계산해 보충하지 않는다.
+
+분석 근거가 부족한 경우에는 `미산정` 또는 `근거 확인 필요` 등 합의된 표현을 사용하고, 공격 단계나 관계를 확정된 사실처럼 단정하지 않는다.
 
 ---
 
@@ -488,7 +501,7 @@ Incident가 Correlation 기반 재구성 결과라는 점을 유지한다.
 - [ ] Incident 목록을 조회할 수 있다.
 - [ ] Incident 상세로 이동할 수 있다.
 - [ ] Correlation Reason을 확인할 수 있다.
-- [ ] Confidence를 확인할 수 있다.
+- [ ] Confidence 또는 미산정 상태를 정확하게 확인할 수 있다.
 - [ ] 관련 Detection과 Event를 확인할 수 있다.
 
 ---
@@ -536,7 +549,7 @@ Incident에 포함된 Event를 시간 순서대로 보여주어 공격 진행 �
 
 Timeline은 Scenario B의 정해진 네 단계를 하드코딩해서 보여주는 기능이 아니다.
 
-Incident에 실제 포함된 Event 데이터를 시간 순서대로 표현해야 한다.
+Incident에 실제 포함된 Event 데이터를 시간 순서대로 표현해야 한다. 누락된 단계가 있어도 Scenario B의 전체 단계를 채우기 위해 Event를 임의로 생성하지 않는다.
 
 ---
 
@@ -634,6 +647,7 @@ External IP
 - Observed / Inferred 표현을 구분한다.
 - Node / Edge 선택 시 관련 Event를 확인할 수 있도록 한다.
 - Edge의 Correlation Reason과 Evidence를 표시할 수 있게 한다.
+- Node / Edge에서 참조하는 Event ID와 Evidence ID를 API Contract에 따라 보존한다.
 - Graph가 복잡해질 경우 최소한의 정보만 우선 표시한다.
 
 ---
@@ -643,6 +657,8 @@ External IP
 Graph의 시각적 연결이 실제 인과관계를 확정하는 것처럼 보이지 않도록 한다.
 
 특히 Inferred Edge는 Correlation에 의해 재구성된 관계임을 확인할 수 있어야 한다.
+
+분석 모듈이 관계와 근거를 제공하지 않았다면 UI에서 확정적인 Edge를 임의로 생성하지 않는다. Mock 단계에서는 예시 데이터임을 구분하고, 실제 운영 화면에서는 근거가 없는 관계를 임의의 공격 경로로 표시하지 않는다.
 
 ---
 
@@ -663,7 +679,8 @@ Graph Data Response 구조를 합의한다.
 - [ ] 주요 Entity가 Node로 표시된다.
 - [ ] 관계가 Edge로 표시된다.
 - [ ] Observed / Inferred를 구분할 수 있다.
-- [ ] Edge의 Reason을 확인할 수 있다.
+- [ ] Edge의 Reason과 Observed / Inferred 근거를 확인할 수 있다.
+- [ ] 근거가 없는 관계를 확정된 공격 경로로 표시하지 않는다.
 - [ ] Event 또는 Evidence로 이동할 수 있다.
 
 ---
@@ -715,6 +732,7 @@ Raw Event
 - Log Source를 표시한다.
 - 관련 Event Field를 표시한다.
 - 필요한 경우 Raw Event를 별도 영역에서 확인할 수 있도록 한다.
+- Raw Evidence가 없거나 접근이 제한된 경우에도 분석 결과와 결측 사유를 구분하여 표시한다.
 - JSON이나 긴 Raw Log가 UI를 방해하지 않도록 구조화된 View와 Raw View를 구분하는 것을 검토한다.
 
 ---
@@ -762,6 +780,7 @@ Mock Data 기반 UI를 실제 Backend API와 연결한다.
 - Evidence API 연결
 - Error / Loading 처리
 - Pagination 및 Filtering 연동
+- ID 참조 무결성, 필수/선택 Field 및 API 오류 응답을 계약에 맞춰 처리
 
 ---
 
@@ -780,6 +799,7 @@ Frontend 내부에서 Backend Data를 과도하게 재해석하지 않는다.
 - [ ] API Error를 처리한다.
 - [ ] Empty State를 처리한다.
 - [ ] 동일 Incident를 여러 화면에서 일관되게 표현한다.
+- [ ] API 응답의 `null`·미산정 Confidence·Evidence 부재를 안전하게 처리한다.
 
 ---
 
@@ -829,6 +849,8 @@ Evidence 확인
 - Detection Reason이 보이는가
 - Evidence까지 이동할 수 있는가
 - 정상 / Noise Event가 Incident에 잘못 표시되지 않는가
+- 실제 로그에 없는 공격 단계·관계가 UI에서 임의로 추가되지 않는가
+- Confidence가 미산정일 때 임의 수치가 표시되지 않는가
 
 ---
 
@@ -946,8 +968,12 @@ frontend/
 └─ tests/
 
 docs/
-└─ frontend/
+├─ frontend/
+├─ api/
+└─ progress/
 ```
+
+Mock Data는 `docs/api/`의 공통 API Contract와 일치해야 하며, 실제 구현 결과와 검증 이력은 해당 구현 문서 및 `docs/progress/`에 기록한다. 본 가이드는 날짜별 작업 보고가 아니라 개발 방향과 완료 기준을 정의한다.
 
 구체적인 Framework 구조는 실제 팀 구현 방식에 따라 조정한다.
 
@@ -990,6 +1016,8 @@ Lab ↔ Frontend
 ---
 
 # 19. 단계별 진행 흐름
+
+아래 단계는 화면 개발의 기준 순서다. 다만 API Contract 초안은 Wireframe·Mock Data 작성 이전부터 Backend와 협의하고, UI 구현과 Backend 개발은 합의된 계약을 기준으로 병렬 진행한다.
 
 ```text
 [1. User Flow / Screen Scope]
