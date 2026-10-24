@@ -1,0 +1,11 @@
+{
+  "incident_id": "inc_synthetic_001",
+  "items": [
+    {
+      "event_id": "evt_synthetic_web_001",
+      "observed_at": "2026-10-14T15:00:01Z",
+      "label": "Web Attack Attempt (synthetic)",
+      "event_category": "web"
+    }
+  ]
+}
