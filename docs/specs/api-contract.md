@@ -1,0 +1,81 @@
+# FastAPI ↔ Frontend API Contract v0.1.0
+
+## 1. 범위
+
+초기 MVP는 **읽기 전용 조회 API**로 제한한다. 요청·응답 모델은 [Common Event](common-event-schema.md), [Detection Result](detection-result-schema.md), [Incident Model](incident-model.md)을 참조하고 **같은 필드를 다른 이름으로 재정의하지 않는다**. 실제 라우터/DB 연동은 Backend 구현 단계의 작업이며, 아래는 *구현 전 계약 초안*이다.
+
+- URL Prefix: `/api/v1`
+- Content-Type: `application/json; charset=utf-8`
+- 타임스탬프: UTC ISO 8601 `Z`
+- 식별자: 불투명 문자열. 화면은 문자열 파싱으로 의미를 유추하지 않는다.
+- 결측·미산정: `null`; 빈 목록: `[]`; 필드 누락과 `null`은 다르다.
+
+## 2. 엔드포인트
+
+| Method | Endpoint | 응답 |
+|---|---|---|
+| GET | `/api/v1/events` | Event 목록(요약 포함) |
+| GET | `/api/v1/events/{event_id}` | Event 상세(민감 Raw 제외) |
+| GET | `/api/v1/detections` | Detection 목록 |
+| GET | `/api/v1/detections/{detection_id}` | Detection 상세 |
+| GET | `/api/v1/incidents` | Incident 목록 |
+| GET | `/api/v1/incidents/{incident_id}` | Incident 상세 |
+| GET | `/api/v1/incidents/{incident_id}/timeline` | `{incident_id, items:[{event_id,observed_at,label,event_category}]}` |
+| GET | `/api/v1/incidents/{incident_id}/attack-path` | `{incident_id,nodes:[...],edges:[...]}` |
+| GET | `/api/v1/events/{event_id}/evidence` | `{event_id,source_type,raw_ref,redacted_raw_event,redacted}` |
+
+### 목록 조회 정책
+
+모든 목록 조회는 `limit`(기본 20, 최대 100), `offset`(기본 0)을 사용한다. Event 검색에서 `source_type`, `from`, `to`, `src_ip`는 선택 필터이며 범위/포맷은 Backend에서 검증한다. 목록 응답은 다음 형태로 통일한다.
+
+```json
+{
+  "items": [],
+  "total": 0,
+  "limit": 20,
+  "offset": 0
+}
+```
+
+- `total`은 필터링된 전체 건수이며 pagination 이후의 `items.length`와 다를 수 있다.
+- 정렬 기본값: `timestamp DESC, event_id ASC` (Event), `detected_at DESC, detection_id ASC` (Detection), `start_time DESC, incident_id ASC` (Incident). 중복 타임스탬프 정렬 결정성을 확보한다.
+- 조회 성공 `200`, 대상 없음 `404`, 잘못된 검색 조건 `422`, 인증 거부 `401/403`.
+
+### 오류 응답
+
+```json
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "Resource not found"
+  }
+}
+```
+
+미구현 Endpoint를 빈 성공 결과로 위장하지 않고 구현·테스트 단계에서 상태를 구분한다.
+
+## 3. 내부 Event와 API EventView 분리
+
+[Common Event](common-event-schema.md)는 수집·정규화·근거 추적용 **내부 모델**이다. API의 Event 목록 및 상세 조회는 별도 [`EventView` 구조](schemas/event-view.schema.json)로 반환한다. EventView는 공통 관측 필드 및 HTTP 요약만 포함하고 내부의 `raw_ref`, `raw_event`, `source_fields`는 제외한다. 원본 증거 위치·내용을 확인하려면 권한이 통제된 Evidence Endpoint를 거쳐야 한다. 따라서 내부 JSON Schema를 API 응답에 그대로 적용하지 않는다.
+
+## 4. 응답과 참조 정합성
+
+- Event 상세에서 `raw_event`는 기본적으로 제외한다. 정제된 Evidence는 별도 Endpoint에서 최소 정보만 노출한다.
+- Detection의 `event_ids`, Incident의 `event_ids`/`detection_ids`, Timeline `event_id`, Graph Edge `event_ids`는 식별자가 일치해야 한다.
+- API 응답에서 관측 사실/추론 관계를 구분하는 `evidence_kind`를 유지한다. Frontend는 이를 임의로 바꾸지 않는다.
+- 인증, 사용자 권한, 로깅/보관 정책은 별도 보안 설계에서 확정한다. **계약 초안이 완성됐다는 이유로 API를 공용 인터넷에 공개하면 안 된다.**
+
+## 5. 예시 응답
+
+- [Event List](examples/events-list-response.json): 정제된 BASE-001 샘플 기반
+- [Incident Timeline](examples/synthetic-timeline.json): 가상의 Incident 예시
+- [Attack Path](examples/synthetic-attack-path.json): 가상 Entity 관계 예시
+- Detection/Incident 상세는 `examples/synthetic-detection.json`, `examples/synthetic-incident.json` 형태를 기준으로 구현한다.
+
+## 6. 구현 계약과 문서의 동기화
+
+1. Backend는 Pydantic 응답 모델로 자료형/결측값/ID 연결을 검증한다.
+2. FastAPI `/openapi.json`이 실제 Endpoint의 **구현 기준 명세**가 된다. 본 문서와 차이가 발생하면 불일치를 PR에서 해결한다.
+3. Frontend는 OpenAPI 기반 타입 생성 또는 수동 타입 정의를 선택하되, 동일한 필드와 null 정책을 따른다.
+4. MVP 통합 테스트: 샘플 Event 조회 → Detection/Event 참조 → Incident 상세 → Timeline/Path → 정제 Evidence 확인.
+5. API path/타입/의미의 호환되지 않는 변경은 버전/변경 내역/영향 모듈을 함께 갱신한다.
