@@ -246,4 +246,5 @@ MVP 완료 이후 MITRE ATT&CK Mapping, 추가 공격 시나리오, 탐지 규�
 
 ---
 
+
 Project Goal: 서로 다른 로그에서 관측한 Evidence를 설명 가능한 Detection과 Correlation으로 연결하고, 하나의 Incident를 Timeline 및 Reconstructed Attack Path로 검증 가능하게 표현한다.
