@@ -87,3 +87,5 @@ docs/progress/YYYY-MM-DD/<work-area>-<task>.md
 - [관측 요약 CSV](../../lab/scenarios/kali-validation-2026-10-25/observation-summary.csv): 관측 이벤트 집계이며, 요청별 정답을 확정한 Ground Truth CSV가 아니다.
 
 이번 기록으로 **Scenario B 전체 Incident Reconstruction이 완료된 것은 아니다.** Stage 3에 해당하는 호스트 auditd 증거, 개별 실험의 정제 로그·Ground Truth, 하나의 연속된 Scenario B 재현 및 기능별 통합 검증은 계속 진행해야 한다.
+
+| 2026-10-16 | Frontend / Visualization | nagyeong-lee | Completed | [2026-10-31-frontend.md](./2026-10-16-frontend-setup.md) |
