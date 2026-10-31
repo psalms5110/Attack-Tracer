@@ -1,8 +1,6 @@
 # Frontend UI Naming / Display Conventions
 
 > 대상: Frontend / Visualization 영역
-> 기준 문서: `docs/roles/frontend-visualization-guide.md`, `docs/specs/api-contract.md` (v0.1.0)
-> 상태: **초안 (팀 리뷰 필요)**
 
 ## 1. 목적
 
