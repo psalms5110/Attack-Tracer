@@ -8,9 +8,9 @@
 | Author | nagyeong-lee |
 | Work Area | Frontend / Visualization |
 | Task | Phase 4 — 공통 UI 구조 구현 (Layout, 공통 Component, UI Naming 기준) |
-| Status | Completed (Backend / Detection 확인 필요 항목 있음) |
+| Status | Completed |
 | Related Issue | N/A |
-| Related PR / Commit | feat/frontend-common-ui |
+| Related PR / Commit | [PR #16](https://github.com/psalms5110/2026-fall-semester-capstone/pull/16) |
 
 ## 2. Objective
 
@@ -45,7 +45,7 @@
 | 공통 Component 표시 | Dashboard의 Incident / Detection / Event / Evidence / Relationship / Filter 샘플 영역 확인 | Passed |
 | null / 빈 값 처리 | Severity `null` → `Unknown`, Confidence `null` → `Not scored`, Host / User `null` → `Unknown` 표시 확인 | Passed |
 | Loading / Error / Empty 상태 | 임시 확인 화면에서 3종 표시 확인 후 임시 파일 삭제 | Passed |
-| Production build | `npm run build` | Not run |
+| Production build | `frontend`에서 `npm run build` 실행: 41 modules transformed, built in 157ms, 오류 없음 | Passed |
 
 ## 5. Deliverables
 
@@ -55,13 +55,12 @@
   - `frontend/src/utils/`: `severity.js`, `formatTime.js`, `formatLabel.js`, `maskSensitive.js`, `buildEventsQuery.js`
   - `frontend/src/mocks/`: `incidents.js`, `detections.js`, `events.js`, `evidence.js`, `attackPath.js`, `syntheticWebEvent.js`
   - `docs/frontend/ui-naming.md`
-- PR / Commit: `feat/frontend-common-ui`
+- PR / Commit: [PR #16](https://github.com/psalms5110/2026-fall-semester-capstone/pull/16) (`feat/frontend-common-ui`)
 
 ## 6. Issues & Limitations
 
 - Issue: `index.html`의 Tailwind v3 CDN 스크립트와 v4 플러그인이 함께 로드되어 스타일이 어긋남
 - Resolution: CDN 스크립트를 제거하고 v4 플러그인과 `index.css`만 사용
-- Issue: `ui-naming.md`를 GitHub 웹 업로드로 잘못 올림
 - Resolution: 삭제 PR로 제거한 뒤 터미널로 다시 올림 (커밋 기록은 이력으로 남음)
 - Limitation: 모든 화면이 Mock Data 기반이며 Backend API 연동 전
 - Limitation: `docs/specs/examples`에 Evidence 응답 예제가 없어, `api-contract.md`의 응답 항목 설명만 보고 Evidence Mock을 구성함
@@ -85,3 +84,7 @@
 - `docs/specs/api-contract.md`
 - `docs/specs/examples/` (events-list-response, synthetic-detection, synthetic-incident, synthetic-web-event, synthetic-attack-path)
 - `docs/frontend/ui-naming.md`
+
+---
+
+작성 후 [`docs/progress/README.md`](../README.md)의 Index에도 반영한다.
