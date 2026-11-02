@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-02 | Backend / Data | Phase 4 — Common Event Normalization | somm3122 | Completed | [View log](2026-11-02/backend-data-phase4-normalization.md) |
 | 2026-10-14 | Telemetry / Lab | BASE-001 — Normal Traffic Baseline | L_kkkxn | Completed | [View log](2026-10-14/telemetry-lab-baseline.md) |
 
 새 기록을 작성한 사람은 이 표에도 한 행을 추가한다. 날짜가 같아도 서로 다른 작업이라면 각각 별도의 행을 사용한다. 가장 최근 작업이 위에 오도록 정렬한다.
