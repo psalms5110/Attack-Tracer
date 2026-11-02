@@ -50,32 +50,6 @@ def assert_common_event_valid(test_case, event):
     )
 
 
-
-
-def assert_common_event_valid(test_case, event):
-    errors = sorted(
-        COMMON_EVENT_VALIDATOR.iter_errors(event),
-        key=lambda error: list(error.absolute_path),
-    )
-
-    messages = "\n".join(
-        f"- {list(error.absolute_path)}: {error.message}"
-        for error in errors
-    )
-
-    test_case.assertEqual(
-        errors,
-        [],
-        f"Common Event 스키마 검증 실패:\n{messages}",
-    )
-
-from app.normalizers.common_event import (
-    NormalizationError,
-    normalize_nginx,
-    normalize_suricata,
-)
-
-
 class TestNginxNormalizer(unittest.TestCase):
 
     def test_normalize_nginx_event(self):
@@ -99,6 +73,7 @@ class TestNginxNormalizer(unittest.TestCase):
             source_id="baseline-001-nginx",
             record_locator="line:1",
         )
+
         assert_common_event_valid(self, event)
 
         self.assertEqual(event["schema_version"], "0.1.0")
@@ -106,8 +81,8 @@ class TestNginxNormalizer(unittest.TestCase):
         self.assertEqual(event["timestamp"], "2026-10-14T12:48:02Z")
         self.assertEqual(event["event_action"], "http_request")
         self.assertEqual(event["src_ip"], "192.0.2.10")
-        self.assertEqual(event["dst_ip"], None)
-        self.assertEqual(event["http"]["url_path"], "/")
+        self.assertIsNone(event["dst_ip"])
+        self.assertEqual(event["http"]["url_path"], "/?page=1")
         self.assertEqual(event["http"]["status_code"], 200)
         self.assertEqual(event["raw_event"], "original nginx line")
         self.assertEqual(
@@ -117,6 +92,29 @@ class TestNginxNormalizer(unittest.TestCase):
                 "record_locator": "line:1",
             },
         )
+
+    def test_nginx_sensitive_query_is_redacted(self):
+        parsed = {
+            "timestamp": "14/Oct/2026:12:48:02 +0000",
+            "request_method": "GET",
+            "request_uri": "/login?token=abc123&page=1",
+            "status_code": 200,
+            "raw_line": 'GET /login?token=abc123&page=1 HTTP/1.1',
+        }
+
+        event = normalize_nginx(
+            parsed,
+            event_id="test-nginx-secret",
+            source_id="s1",
+            record_locator="line:1",
+        )
+
+        self.assertEqual(
+            event["http"]["url_path"],
+            "/login?token=%5BREDACTED%5D&page=1",
+        )
+        self.assertNotIn("abc123", event["raw_event"])
+        self.assertIn("page=1", event["raw_event"])
 
     def test_invalid_timestamp_raises_error(self):
         with self.assertRaises(NormalizationError):
@@ -136,6 +134,22 @@ class TestNginxNormalizer(unittest.TestCase):
             normalize_nginx(
                 parsed,
                 event_id="",
+                source_id="s1",
+                record_locator="line:1",
+            )
+
+    def test_fractional_http_status_raises_error(self):
+        parsed = {
+            "timestamp": "14/Oct/2026:12:48:02 +0000",
+            "request_method": "GET",
+            "request_uri": "/",
+            "status_code": 200.5,
+        }
+
+        with self.assertRaises(NormalizationError):
+            normalize_nginx(
+                parsed,
+                event_id="e1",
                 source_id="s1",
                 record_locator="line:1",
             )
@@ -179,8 +193,45 @@ class TestSuricataNormalizer(unittest.TestCase):
         self.assertEqual(event["src_port"], 12345)
         self.assertEqual(event["dst_ip"], "192.0.2.20")
         self.assertEqual(event["dst_port"], 80)
-        self.assertEqual(event["http"]["url_path"], "/index.php")
+        self.assertEqual(event["http"]["url_path"], "/index.php?id=1")
         self.assertEqual(event["http"]["status_code"], 200)
+
+    def test_suricata_nested_sensitive_data_is_redacted(self):
+        parsed = {
+            "timestamp": "2026-10-14T12:48:02Z",
+            "event_type": "http",
+            "http": {
+                "http_method": "GET",
+                "url": "/login?token=abc123&page=1",
+            },
+            "raw_event": {
+                "event_type": "http",
+                "http": {
+                    "password": "my-secret",
+                    "url": "/login?token=abc123&page=1",
+                },
+            },
+        }
+
+        event = normalize_suricata(
+            parsed,
+            event_id="test-suricata-secret",
+            source_id="s1",
+            record_locator="line:1",
+        )
+
+        self.assertEqual(
+            event["raw_event"]["http"]["password"],
+            "[REDACTED]",
+        )
+        self.assertNotIn(
+            "abc123",
+            json.dumps(event["raw_event"]),
+        )
+        self.assertEqual(
+            event["http"]["url_path"],
+            "/login?token=%5BREDACTED%5D&page=1",
+        )
 
     def test_normalize_flow_event(self):
         parsed = {
@@ -211,6 +262,21 @@ class TestSuricataNormalizer(unittest.TestCase):
             "timestamp": "2026-10-14T12:48:02Z",
             "event_type": "flow",
             "src_port": 70000,
+        }
+
+        with self.assertRaises(NormalizationError):
+            normalize_suricata(
+                parsed,
+                event_id="e1",
+                source_id="s1",
+                record_locator="line:1",
+            )
+
+    def test_fractional_port_raises_error(self):
+        parsed = {
+            "timestamp": "2026-10-14T12:48:02Z",
+            "event_type": "flow",
+            "src_port": 80.9,
         }
 
         with self.assertRaises(NormalizationError):

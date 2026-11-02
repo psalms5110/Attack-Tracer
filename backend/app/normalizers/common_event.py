@@ -3,6 +3,12 @@ from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import urlsplit
 
+from app.normalizers.sanitization import (
+    sanitize_data,
+    sanitize_raw_event,
+    sanitize_url,
+)
+
 
 SCHEMA_VERSION = "0.1.0"
 
@@ -19,13 +25,19 @@ def _required_identifier(value: str, field_name: str) -> str:
     return value
 
 
-
 def _normalize_timestamp(value: str, source_type: str) -> str:
+    if not isinstance(value, str):
+        raise NormalizationError(
+            f"Invalid timestamp for {source_type}: {value!r}"
+        )
+
     try:
         if source_type == "nginx":
             parsed = datetime.strptime(value, "%d/%b/%Y:%H:%M:%S %z")
         else:
-            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            parsed = datetime.fromisoformat(
+                value.replace("Z", "+00:00")
+            )
     except (TypeError, ValueError) as exc:
         raise NormalizationError(
             f"Invalid timestamp for {source_type}: {value!r}"
@@ -37,8 +49,6 @@ def _normalize_timestamp(value: str, source_type: str) -> str:
         )
 
     utc = parsed.astimezone(timezone.utc)
-
-    # 초 단위 뒤에 실제로 필요한 소수 초만 남기고 UTC 표기를 Z로 통일한다.
     timestamp = utc.strftime("%Y-%m-%dT%H:%M:%S")
 
     if utc.microsecond:
@@ -46,7 +56,6 @@ def _normalize_timestamp(value: str, source_type: str) -> str:
         timestamp += f".{fraction}"
 
     return timestamp + "Z"
-
 
 
 def _optional_string(value: Any) -> str | None:
@@ -57,20 +66,35 @@ def _optional_string(value: Any) -> str | None:
     return None
 
 
-def _optional_port(value: Any) -> int | None:
+def _optional_integer(
+    value: Any,
+    field_name: str,
+) -> int | None:
     if value is None:
         return None
 
-    # bool은 Python에서 int의 하위 타입이므로 별도 거부한다.
     if isinstance(value, bool):
-        raise NormalizationError("Port는 정수여야 합니다.")
-
-    try:
-        port = int(value)
-    except (TypeError, ValueError) as exc:
         raise NormalizationError(
-            f"Port를 정수로 변환할 수 없습니다: {value!r}"
-        ) from exc
+            f"{field_name}은(는) 정수여야 합니다."
+        )
+
+    if isinstance(value, int):
+        return value
+
+    # 로그에서 숫자가 문자열로 들어오는 경우만 허용한다.
+    if isinstance(value, str) and value.isdigit():
+        return int(value)
+
+    raise NormalizationError(
+        f"{field_name}은(는) 정수여야 합니다: {value!r}"
+    )
+
+
+def _optional_port(value: Any) -> int | None:
+    port = _optional_integer(value, "Port")
+
+    if port is None:
+        return None
 
     if not 0 <= port <= 65535:
         raise NormalizationError(
@@ -81,18 +105,10 @@ def _optional_port(value: Any) -> int | None:
 
 
 def _optional_http_status(value: Any) -> int | None:
-    if value is None:
+    status = _optional_integer(value, "HTTP 상태 코드")
+
+    if status is None:
         return None
-
-    if isinstance(value, bool):
-        raise NormalizationError("HTTP 상태 코드는 정수여야 합니다.")
-
-    try:
-        status = int(value)
-    except (TypeError, ValueError) as exc:
-        raise NormalizationError(
-            f"HTTP 상태 코드를 변환할 수 없습니다: {value!r}"
-        ) from exc
 
     if not 100 <= status <= 599:
         raise NormalizationError(
@@ -106,10 +122,18 @@ def _http_url_path(value: Any) -> str | None:
     if not isinstance(value, str) or not value:
         return None
 
-    # Query string이나 fragment를 제거하고 URL 경로만 보존한다.
-    # 절대 URL과 상대 경로 모두 처리한다.
-    path = urlsplit(value).path
-    return path or "/"
+    # 민감한 Query Parameter 값만 정제한다.
+    sanitized = sanitize_url(value)
+    parts = urlsplit(sanitized)
+
+    # 경로와 관측된 Query String을 보존한다.
+    # Fragment는 Common Event URL 경로에 포함하지 않는다.
+    path = parts.path or "/"
+
+    if parts.query:
+        path += "?" + parts.query
+
+    return path
 
 
 def _base_event(
@@ -188,7 +212,6 @@ def normalize_nginx(
     uri = _optional_string(parsed.get("request_uri"))
     status = _optional_http_status(parsed.get("status_code"))
 
-    # http_request이면 스키마 규칙에 따라 http 객체가 필수다.
     is_http_request = method is not None or uri is not None
     event_action = "http_request" if is_http_request else "access_log"
 
@@ -200,11 +223,11 @@ def normalize_nginx(
             "status_code": status,
         }
 
-    source_fields = {
+    source_fields = sanitize_data({
         key: value
         for key, value in parsed.items()
         if key != "raw_line"
-    }
+    })
 
     return _base_event(
         event_id=event_id,
@@ -223,7 +246,7 @@ def normalize_nginx(
         dst_port=None,
         http=http,
         source_fields=source_fields,
-        raw_event=parsed.get("raw_line"),
+        raw_event=sanitize_raw_event(parsed.get("raw_line")),
     )
 
 
@@ -258,9 +281,10 @@ def normalize_suricata(
         )
 
     http_source = parsed.get("http")
-    http_source = http_source if isinstance(http_source, dict) else {}
+    http_source = (
+        http_source if isinstance(http_source, dict) else {}
+    )
 
-    # Source event type만으로 보안 공격 여부를 판단하지 않는다.
     if event_type == "http":
         category = "web"
         action = "http_request"
@@ -288,21 +312,19 @@ def normalize_suricata(
         action = "flow"
         http = None
     else:
-        # 아직 별도 분류 규칙이 없는 이벤트는 임의로
-        # host/authentication/web로 추측하지 않는다.
         category = "network"
         action = event_type
+        http = None
 
-    source_fields = {
+    source_fields = sanitize_data({
         key: value
         for key, value in parsed.items()
         if key not in {"raw_event", "raw_line"}
-    }
+    })
 
     raw_event = parsed.get("raw_event")
-    if raw_event is None:
-        raw_event = None
-    elif not isinstance(raw_event, dict):
+
+    if raw_event is not None and not isinstance(raw_event, dict):
         raise NormalizationError(
             "Suricata raw_event는 JSON 객체여야 합니다."
         )
@@ -324,5 +346,5 @@ def normalize_suricata(
         dst_port=_optional_port(parsed.get("dest_port")),
         http=http,
         source_fields=source_fields,
-        raw_event=raw_event,
+        raw_event=sanitize_raw_event(raw_event),
     )
