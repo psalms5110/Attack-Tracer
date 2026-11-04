@@ -1,0 +1,556 @@
+
+"""PostgreSQL repositories for Detection and related result records."""
+
+from datetime import datetime, timezone
+
+from sqlalchemy import insert, select
+from sqlalchemy.engine import Engine
+
+from app.repositories.postgres import (
+    detections_table,
+    detection_events_table,
+    incidents_table,
+    incident_events_table,
+    incident_detections_table,
+    correlation_reasons_table,
+    correlation_reason_events_table,
+)
+
+
+class PostgresDetectionRepository:
+    """Store and query Detection Result records."""
+
+    def __init__(self, engine: Engine) -> None:
+        self.engine = engine
+
+    @staticmethod
+    def _parse_utc_timestamp(
+        value: object,
+        field_name: str,
+    ) -> datetime:
+        if not isinstance(value, str) or not value.endswith("Z"):
+            raise ValueError(
+                f"{field_name} must be a UTC ISO 8601 timestamp ending in Z"
+            )
+
+        try:
+            parsed = datetime.fromisoformat(value[:-1] + "+00:00")
+        except ValueError as exc:
+            raise ValueError(
+                f"{field_name} must be a valid ISO 8601 timestamp"
+            ) from exc
+
+        if parsed.utcoffset() != timezone.utc.utcoffset(parsed):
+            raise ValueError(f"{field_name} must use UTC")
+
+        return parsed.astimezone(timezone.utc)
+
+    @staticmethod
+    def _validate_detection(
+        detection: dict[str, object],
+    ) -> list[str]:
+        required_fields = {
+            "schema_version",
+            "detection_id",
+            "rule_id",
+            "rule_version",
+            "detected_at",
+            "detection_type",
+            "severity",
+            "confidence",
+            "reason",
+            "event_ids",
+            "matched_fields",
+            "assessment",
+        }
+
+        if set(detection) != required_fields:
+            missing = required_fields - set(detection)
+            extra = set(detection) - required_fields
+            raise ValueError(
+                f"Invalid Detection fields. Missing: {missing}; extra: {extra}"
+            )
+
+        if detection["schema_version"] != "0.1.0":
+            raise ValueError("schema_version must be 0.1.0")
+
+        for field_name in (
+            "detection_id",
+            "rule_id",
+            "rule_version",
+            "detection_type",
+            "reason",
+        ):
+            value = detection[field_name]
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(
+                    f"{field_name} must be a non-empty string"
+                )
+
+        severity = detection["severity"]
+        if (
+            not isinstance(severity, str)
+            or severity not in {
+                "informational",
+                "low",
+                "medium",
+                "high",
+                "critical",
+            }
+        ):
+            raise ValueError("Invalid Detection severity")
+
+        assessment = detection["assessment"]
+        if (
+            not isinstance(assessment, str)
+            or assessment not in {
+                "suspicious_activity",
+                "attack_attempt",
+                "confirmed_activity",
+            }
+        ):
+            raise ValueError("Invalid Detection assessment")
+
+        confidence = detection["confidence"]
+        if confidence is not None:
+            if (
+                isinstance(confidence, bool)
+                or not isinstance(confidence, (int, float))
+                or not 0 <= confidence <= 1
+            ):
+                raise ValueError(
+                    "confidence must be between 0 and 1 or null"
+                )
+
+        event_ids = detection["event_ids"]
+        if (
+            not isinstance(event_ids, list)
+            or not event_ids
+            or any(
+                not isinstance(item, str) or not item.strip()
+                for item in event_ids
+            )
+        ):
+            raise ValueError(
+                "event_ids must be a non-empty string list"
+            )
+
+        if len(event_ids) != len(set(event_ids)):
+            raise ValueError("event_ids must not contain duplicates")
+
+        if not isinstance(detection["matched_fields"], dict):
+            raise ValueError("matched_fields must be an object")
+
+        return event_ids
+
+    def save(self, detection: dict[str, object]) -> None:
+        """Save one Detection and its Event relationships atomically."""
+        event_ids = self._validate_detection(detection)
+
+        detected_at = self._parse_utc_timestamp(
+            detection["detected_at"],
+            "detected_at",
+        )
+
+        values = {
+            "detection_id": detection["detection_id"],
+            "schema_version": detection["schema_version"],
+            "rule_id": detection["rule_id"],
+            "rule_version": detection["rule_version"],
+            "detected_at": detected_at,
+            "detection_type": detection["detection_type"],
+            "severity": detection["severity"],
+            "confidence": detection["confidence"],
+            "reason": detection["reason"],
+            "matched_fields": detection["matched_fields"],
+            "assessment": detection["assessment"],
+        }
+
+        with self.engine.begin() as connection:
+            connection.execute(
+                insert(detections_table).values(**values)
+            )
+
+            connection.execute(
+                insert(detection_events_table),
+                [
+                    {
+                        "detection_id": detection["detection_id"],
+                        "event_id": event_id,
+                    }
+                    for event_id in event_ids
+                ],
+            )
+
+    def get_by_id(
+        self,
+        detection_id: str,
+    ) -> dict[str, object] | None:
+        """Return a Detection Result with its linked Event IDs."""
+        statement = select(detections_table).where(
+            detections_table.c.detection_id == detection_id
+        )
+
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                statement
+            ).mappings().first()
+
+            if row is None:
+                return None
+
+            event_statement = (
+                select(detection_events_table.c.event_id)
+                .where(
+                    detection_events_table.c.detection_id == detection_id
+                )
+                .order_by(detection_events_table.c.event_id)
+            )
+
+            event_ids = connection.execute(
+                event_statement
+            ).scalars().all()
+
+        result = dict(row)
+
+        result["detected_at"] = (
+            result["detected_at"]
+            .astimezone(timezone.utc)
+            .isoformat()
+            .replace("+00:00", "Z")
+        )
+
+        if result["confidence"] is not None:
+            result["confidence"] = float(result["confidence"])
+
+        result["event_ids"] = list(event_ids)
+
+        return result
+
+
+class PostgresIncidentRepository(PostgresDetectionRepository):
+    """Store and query Incident records and their relationships."""
+
+    def __init__(self, engine: Engine) -> None:
+        self.engine = engine
+
+    @staticmethod
+    def _validate_incident(
+        incident: dict[str, object],
+    ) -> tuple[list[str], list[str], list[dict[str, object]]]:
+        required_fields = {
+            "schema_version",
+            "incident_id",
+            "title",
+            "status",
+            "start_time",
+            "end_time",
+            "severity",
+            "confidence",
+            "event_ids",
+            "detection_ids",
+            "correlation_reasons",
+        }
+
+        if set(incident) != required_fields:
+            missing = required_fields - set(incident)
+            extra = set(incident) - required_fields
+            raise ValueError(
+                f"Invalid Incident fields. Missing: {missing}; extra: {extra}"
+            )
+
+        if incident["schema_version"] != "0.1.0":
+            raise ValueError("schema_version must be 0.1.0")
+
+        for field_name in ("incident_id", "title"):
+            value = incident[field_name]
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(
+                    f"{field_name} must be a non-empty string"
+                )
+
+        status = incident["status"]
+        if (
+            not isinstance(status, str)
+            or status not in {
+                "candidate",
+                "under_review",
+                "closed",
+            }
+        ):
+            raise ValueError("Invalid Incident status")
+
+        severity = incident["severity"]
+        if severity is not None and (
+            not isinstance(severity, str)
+            or severity not in {
+                "informational",
+                "low",
+                "medium",
+                "high",
+                "critical",
+            }
+        ):
+            raise ValueError("Invalid Incident severity")
+
+        confidence = incident["confidence"]
+        if confidence is not None:
+            if (
+                isinstance(confidence, bool)
+                or not isinstance(confidence, (int, float))
+                or not 0 <= confidence <= 1
+            ):
+                raise ValueError(
+                    "confidence must be between 0 and 1 or null"
+                )
+
+        event_ids = incident["event_ids"]
+        detection_ids = incident["detection_ids"]
+        reasons = incident["correlation_reasons"]
+
+        if (
+            not isinstance(event_ids, list)
+            or not event_ids
+            or any(
+                not isinstance(item, str) or not item.strip()
+                for item in event_ids
+            )
+        ):
+            raise ValueError(
+                "event_ids must be a non-empty string list"
+            )
+
+        if len(event_ids) != len(set(event_ids)):
+            raise ValueError("event_ids must not contain duplicates")
+
+        if (
+            not isinstance(detection_ids, list)
+            or any(
+                not isinstance(item, str) or not item.strip()
+                for item in detection_ids
+            )
+        ):
+            raise ValueError("detection_ids must be a string list")
+
+        if len(detection_ids) != len(set(detection_ids)):
+            raise ValueError("detection_ids must not contain duplicates")
+
+        if not isinstance(reasons, list):
+            raise ValueError("correlation_reasons must be a list")
+
+        reason_ids = set()
+
+        for reason in reasons:
+            if not isinstance(reason, dict):
+                raise ValueError(
+                    "Each correlation reason must be an object"
+                )
+
+            if set(reason) != {
+                "reason_id",
+                "description",
+                "event_ids",
+            }:
+                raise ValueError("Invalid correlation reason fields")
+
+            reason_id = reason["reason_id"]
+            description = reason["description"]
+            reason_event_ids = reason["event_ids"]
+
+            if not isinstance(reason_id, str) or not reason_id.strip():
+                raise ValueError("reason_id must be a non-empty string")
+
+            if reason_id in reason_ids:
+                raise ValueError("reason_ids must not contain duplicates")
+
+            reason_ids.add(reason_id)
+
+            if (
+                not isinstance(description, str)
+                or not description.strip()
+            ):
+                raise ValueError(
+                    "description must be a non-empty string"
+                )
+
+            if (
+                not isinstance(reason_event_ids, list)
+                or not reason_event_ids
+                or any(
+                    not isinstance(item, str) or not item.strip()
+                    for item in reason_event_ids
+                )
+            ):
+                raise ValueError(
+                    "correlation reason event_ids must be non-empty"
+                )
+
+            if len(reason_event_ids) != len(set(reason_event_ids)):
+                raise ValueError(
+                    "correlation reason event_ids must not contain duplicates"
+                )
+
+        return event_ids, detection_ids, reasons
+
+    def save(self, incident: dict[str, object]) -> None:
+        """Save an Incident and all relationships atomically."""
+        event_ids, detection_ids, reasons = self._validate_incident(
+            incident
+        )
+
+        start_time = self._parse_utc_timestamp(
+            incident["start_time"],
+            "start_time",
+        )
+
+        end_time = self._parse_utc_timestamp(
+            incident["end_time"],
+            "end_time",
+        )
+
+        if start_time > end_time:
+            raise ValueError(
+                "start_time must not be later than end_time"
+            )
+
+        values = {
+            "incident_id": incident["incident_id"],
+            "schema_version": incident["schema_version"],
+            "title": incident["title"],
+            "status": incident["status"],
+            "start_time": start_time,
+            "end_time": end_time,
+            "severity": incident["severity"],
+            "confidence": incident["confidence"],
+        }
+
+        with self.engine.begin() as connection:
+            connection.execute(
+                insert(incidents_table).values(**values)
+            )
+
+            connection.execute(
+                insert(incident_events_table),
+                [
+                    {
+                        "incident_id": incident["incident_id"],
+                        "event_id": event_id,
+                    }
+                    for event_id in event_ids
+                ],
+            )
+
+            if detection_ids:
+                connection.execute(
+                    insert(incident_detections_table),
+                    [
+                        {
+                            "incident_id": incident["incident_id"],
+                            "detection_id": detection_id,
+                        }
+                        for detection_id in detection_ids
+                    ],
+                )
+
+            for reason in reasons:
+                connection.execute(
+                    insert(correlation_reasons_table).values(
+                        reason_id=reason["reason_id"],
+                        incident_id=incident["incident_id"],
+                        description=reason["description"],
+                    )
+                )
+
+                connection.execute(
+                    insert(correlation_reason_events_table),
+                    [
+                        {
+                            "reason_id": reason["reason_id"],
+                            "event_id": event_id,
+                        }
+                        for event_id in reason["event_ids"]
+                    ],
+                )
+
+    def get_by_id(
+        self,
+        incident_id: str,
+    ) -> dict[str, object] | None:
+        """Return an Incident with its linked records."""
+        statement = select(incidents_table).where(
+            incidents_table.c.incident_id == incident_id
+        )
+
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                statement
+            ).mappings().first()
+
+            if row is None:
+                return None
+
+            event_ids = connection.execute(
+                select(incident_events_table.c.event_id)
+                .where(
+                    incident_events_table.c.incident_id == incident_id
+                )
+                .order_by(incident_events_table.c.event_id)
+            ).scalars().all()
+
+            detection_ids = connection.execute(
+                select(incident_detections_table.c.detection_id)
+                .where(
+                    incident_detections_table.c.incident_id == incident_id
+                )
+                .order_by(incident_detections_table.c.detection_id)
+            ).scalars().all()
+
+            reason_rows = connection.execute(
+                select(
+                    correlation_reasons_table.c.reason_id,
+                    correlation_reasons_table.c.description,
+                )
+                .where(
+                    correlation_reasons_table.c.incident_id == incident_id
+                )
+                .order_by(correlation_reasons_table.c.reason_id)
+            ).mappings().all()
+
+            reasons = []
+
+            for reason_row in reason_rows:
+                reason_event_ids = connection.execute(
+                    select(correlation_reason_events_table.c.event_id)
+                    .where(
+                        correlation_reason_events_table.c.reason_id
+                        == reason_row["reason_id"]
+                    )
+                    .order_by(correlation_reason_events_table.c.event_id)
+                ).scalars().all()
+
+                reasons.append(
+                    {
+                        "reason_id": reason_row["reason_id"],
+                        "description": reason_row["description"],
+                        "event_ids": list(reason_event_ids),
+                    }
+                )
+
+        result = dict(row)
+
+        for field_name in ("start_time", "end_time"):
+            result[field_name] = (
+                result[field_name]
+                .astimezone(timezone.utc)
+                .isoformat()
+                .replace("+00:00", "Z")
+            )
+
+        if result["confidence"] is not None:
+            result["confidence"] = float(result["confidence"])
+
+        result["event_ids"] = list(event_ids)
+        result["detection_ids"] = list(detection_ids)
+        result["correlation_reasons"] = reasons
+
+        return result

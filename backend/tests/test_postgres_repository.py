@@ -1,0 +1,222 @@
+
+"""Integration tests for the PostgreSQL EventRepository."""
+
+import os
+import unittest
+
+from numpy import info
+from sqlalchemy import delete
+from sqlalchemy.exc import IntegrityError
+
+from app.database import create_database_engine
+from app.repositories.event_repository import EventFilters
+from app.repositories.postgres import (
+    PostgresEventRepository,
+    events_table,
+)
+
+
+TEST_EVENT_IDS = [
+    "test-postgres-001",
+    "test-postgres-002",
+    "test-postgres-003",
+]
+
+
+def make_event(
+    event_id: str,
+    timestamp: str,
+    *,
+    source_type: str = "nginx",
+    src_ip: str | None = "192.0.2.10",
+) -> dict[str, object]:
+    """Create a complete Common Event-shaped test record."""
+    return {
+        "schema_version": "0.1.0",
+        "event_id": event_id,
+        "timestamp": timestamp,
+        "source_type": source_type,
+        "event_category": "web" if source_type == "nginx" else "network",
+        "event_action": "http_request" if source_type == "nginx" else "flow",
+        "host": None,
+        "user": None,
+        "process": None,
+        "src_ip": src_ip,
+        "src_port": None,
+        "dst_ip": None,
+        "dst_port": 80,
+        "http": {
+            "method": "GET",
+            "url_path": "/",
+            "status_code": 200,
+        } if source_type == "nginx" else None,
+        "source_fields": {"test": True},
+        "raw_ref": {
+            "source_id": "postgres-test",
+            "record_locator": "test:1",
+        },
+        "raw_event": {"test": True},
+    }
+
+
+@unittest.skipUnless(
+    os.getenv("RUN_POSTGRES_TESTS") == "1",
+    "Set RUN_POSTGRES_TESTS=1 to run PostgreSQL integration tests.",
+)
+class TestPostgresEventRepository(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.engine = create_database_engine()
+        cls.repository = PostgresEventRepository(cls.engine)
+        cls.repository.create_tables()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.engine.dispose()
+
+    def setUp(self) -> None:
+        # Remove only this test file's records.
+        with self.engine.begin() as connection:
+            connection.execute(
+                delete(events_table).where(
+                    events_table.c.event_id.in_(TEST_EVENT_IDS)
+                )
+            )
+
+    def tearDown(self) -> None:
+        with self.engine.begin() as connection:
+            connection.execute(
+                delete(events_table).where(
+                    events_table.c.event_id.in_(TEST_EVENT_IDS)
+                )
+            )
+
+    def test_save_and_get_by_id(self) -> None:
+        event = make_event(
+            TEST_EVENT_IDS[0],
+            "2026-10-14T12:48:02Z",
+        )
+
+        self.repository.save(event)
+
+        stored = self.repository.get_by_id(TEST_EVENT_IDS[0])
+
+        self.assertIsNotNone(stored)
+        self.assertEqual(stored["event_id"], TEST_EVENT_IDS[0])
+        self.assertEqual(stored["source_type"], "nginx")
+        self.assertEqual(stored["http"]["url_path"], "/")
+        self.assertIsNone(
+            self.repository.get_by_id("missing-postgres-event")
+        )
+
+    def test_timestamp_is_normalized_to_utc(self) -> None:
+        event = make_event(
+            TEST_EVENT_IDS[0],
+            "2026-10-14T21:48:02+09:00",
+        )
+
+        self.repository.save(event)
+
+        stored = self.repository.get_by_id(TEST_EVENT_IDS[0])
+
+        self.assertEqual(
+            stored["timestamp"],
+            "2026-10-14T12:48:02Z",
+        )
+
+
+    def test_list_events_filters_sorts_and_paginates(self) -> None:
+        test_src_ip = "203.0.113.254"
+
+        self.repository.save(
+            make_event(
+                TEST_EVENT_IDS[0],
+                "2026-10-14T12:48:02Z",
+                source_type="nginx",
+                src_ip=test_src_ip,
+            )
+        )
+        self.repository.save(
+            make_event(
+                TEST_EVENT_IDS[1],
+                "2026-10-14T12:49:00Z",
+                source_type="suricata",
+                src_ip=test_src_ip,
+            )
+        )
+        self.repository.save(
+            make_event(
+                TEST_EVENT_IDS[2],
+                "2026-10-14T12:48:02Z",
+                source_type="nginx",
+                src_ip=test_src_ip,
+            )
+        )
+
+        page, total = self.repository.list_events(
+            filters=EventFilters(src_ip=test_src_ip),
+            limit=2,
+            offset=0,
+        )
+
+        self.assertEqual(total, 3)
+        self.assertEqual(
+            [event["event_id"] for event in page],
+            [TEST_EVENT_IDS[1], TEST_EVENT_IDS[0]],
+        )
+
+        filtered, filtered_total = self.repository.list_events(
+            filters=EventFilters(
+                source_type="suricata",
+                src_ip=test_src_ip,
+            ),
+            limit=20,
+            offset=0,
+        )
+
+        self.assertEqual(filtered_total, 1)
+        self.assertEqual(
+            filtered[0]["event_id"],
+            TEST_EVENT_IDS[1],
+        )
+
+
+    def test_rejects_duplicate_event_id(self) -> None:
+        event = make_event(
+            TEST_EVENT_IDS[0],
+            "2026-10-14T12:48:02Z",
+        )
+
+        self.repository.save(event)
+
+        with self.assertRaises(IntegrityError):
+            self.repository.save(event)
+
+    def test_rejects_timestamp_without_timezone(self) -> None:
+        event = make_event(
+            TEST_EVENT_IDS[0],
+            "2026-10-14T12:48:02",
+        )
+
+        with self.assertRaisesRegex(ValueError, "timezone"):
+            self.repository.save(event)
+
+    def test_rejects_invalid_pagination(self) -> None:
+        with self.assertRaises(ValueError):
+            self.repository.list_events(
+                filters=EventFilters(),
+                limit=0,
+                offset=0,
+            )
+
+        with self.assertRaises(ValueError):
+            self.repository.list_events(
+                filters=EventFilters(),
+                limit=20,
+                offset=-1,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
