@@ -19,15 +19,16 @@ Correlation은 별도 단계이며 서로 다른 실험의 사건을 억지로 �
 
 ## Phase 1·2 합의가 필요한 사항
 
-1. Lab: WEB-001 GET 요청의 공개 가능한 정제 Nginx/Suricata 샘플과 요청별 Ground Truth 확보.
+1. Lab: WEB-001의 비공개 정제 Nginx/Suricata 후보 자료로 DET-002 동작을 검증했음. 공개용 샘플 승인과 요청별 최종 Ground Truth는 추가 검토가 필요함.
 2. Backend: Common Event의 `http.url_path`와 `event_id` 일관성 확인, Result Repository로 Detection 저장할 인계 인터페이스 합의.
 3. Frontend: `assessment=suspicious_activity`, `severity=low`, `confidence=null`, `event_ids`와 안전한 `matched_fields` 표시 확인.
 4. Detection: BASE-001 정상 로그뿐 아니라 NOISE 및 다양한 비공격 작은따옴표 입력을 대상으로 오탐 평가.
 
 ## 우선순위
 
-첫 단계에서는 하나의 작은 규칙을 끝까지 검증한다. WEB-001의 GET 요청이 실제로
-해당 입력 형태를 포함할 때 탐지되는지 확인하고, BASE-001 18건에서 오탐이 없는지
-확인한다. 그 이후 Port Scan 규칙의 시간 창, Host 근거와 Correlation 설계를 검토한다.
+첫 단계에서는 하나의 작은 규칙을 끝까지 검증한다. WEB-001 정제 실제 로그에서
+GET 의심 요청을 각 소스별로 1건씩 탐지했으며, 두 소스에 대한 Correlation 후보 1건을 생성했다.
+BASE-001 18건과 추가 NOISE·비공격 특수문자 입력의 정량 평가 및 최종 Ground Truth 검증은
+별도로 진행한다. 그 이후 Port Scan 규칙의 시간 창, Host 근거 및 다단계 Correlation 설계를 검토한다.
 
 위 우선순위는 구현 범위의 초안이며 Phase 1 전체 검토 완료를 의미하지 않는다.
