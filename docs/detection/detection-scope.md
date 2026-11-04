@@ -1,6 +1,6 @@
 # Detection 범위와 Scenario B 분석 계획 (초안)
 
-Status: Phase 1 초안 / 담당자 간 검토 필요. 실제 탐지 성과를 주장하지 않는다.
+Status: Phase 1 분석 범위 초안 유지 / DET-002 MVP 구현 및 WEB-001 비공개 정제본 처리·탐지·초기 Correlation 검증 완료. 전체 Phase 및 정량 성능 평가는 미완료.
 
 ## 목표
 

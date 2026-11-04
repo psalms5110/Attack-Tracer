@@ -71,9 +71,43 @@ PY
 여기서 출력되는 결과는 **합성 데이터에 대한 탐지**다. 실제 공격 성공이나
 실제 WEB-001 탐지 검증이 끝났다는 의미는 아니다.
 
-## 5. 다음 작업
+## 5. 실제 WEB-001 정제본: Ingestion → Detection → Correlation
 
-- Lab: 실제 WEB-001의 공개 가능한 정제 Event/요청별 Ground Truth 확보
-- Backend: `Detection Result v0.1.0`를 Repository에 저장하는 인계 규칙 협의
-- Detection: 실제 WEB-001과 NOISE로 오탐·미탐 평가, 규칙 수정 이력 기록
-- Correlation: 동일 IP·가까운 시각만으로 사건을 합치지 않는 기준 설계
+실제 WEB-001 후보 데이터셋은 비공개 로컬 경로에 있으며 이 저장소에는 포함되지 않는다. 전제 조건은 Kali 환경에 `$HOME/capstone-private/web001/web001-nginx.log`(3줄), `web001-suricata.jsonl`(3줄)가 존재하는 것이다. 두 파일은 최종 Ground Truth가 아닌 **정제 후보 데이터**다.
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+umask 077
+WEB001_OUT=$(mktemp -d)
+
+PYTHONPATH=backend python3 -m app.ingestion.cli \
+  --nginx "$HOME/capstone-private/web001/web001-nginx.log" \
+  --suricata "$HOME/capstone-private/web001/web001-suricata.jsonl" \
+  --nginx-source-id WEB-001-nginx \
+  --suricata-source-id WEB-001-suricata \
+  --output-dir "$WEB001_OUT"
+
+for source in nginx suricata; do
+  PYTHONPATH=detection-correlation python3 -m detection_engine.cli \
+    --input "$WEB001_OUT/events-$source.jsonl" \
+    > "$WEB001_OUT/detections-$source.jsonl"
+done
+
+PYTHONPATH=detection-correlation python3 -m detection_engine.correlation \
+  --events-nginx "$WEB001_OUT/events-nginx.jsonl" \
+  --events-suricata "$WEB001_OUT/events-suricata.jsonl" \
+  --detections-nginx "$WEB001_OUT/detections-nginx.jsonl" \
+  --detections-suricata "$WEB001_OUT/detections-suricata.jsonl" \
+  > "$WEB001_OUT/correlation-candidates.jsonl"
+
+wc -l "$WEB001_OUT"/*.jsonl
+```
+
+2026-11-04 실제 Kali 검증에서는 Nginx/Suricata Event 각 3건, Detection 각 1건, Correlation 후보 1건이 생성됐다. 후보가 연결한 Event·Detection은 각 2개였고 시간 차이는 0.211초, `evidence_kind=inferred`였다. 이는 같은 HTTP 요청의 복수 관측 가능성을 나타내며 공격 성공·완전한 Incident 재구성의 증거가 아니다. 세부 조건과 검증 한계는 [진행 기록](../docs/progress/2026-11-04/detection-correlation-det002-web001-validation.md)을 참고한다.
+
+## 6. 다음 작업
+
+- Lab: WEB-001 공유 가능한 익명화 샘플 검토 및 요청별 최종 Ground Truth 확정
+- Backend: Detection Result 영속 저장과 Correlation Reason 연동 계약 합의
+- Detection: BASE-001과 NOISE, 비공격 작은따옴표 사례로 오탐·미탐 평가
+- Correlation: 시간 창, Reverse Proxy 주소 의미, 중복 요청 모호성, Incident Model 매핑 추가 검증
