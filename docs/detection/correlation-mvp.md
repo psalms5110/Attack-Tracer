@@ -42,7 +42,7 @@ PYTHONPATH=detection-correlation python3 -m unittest discover \
   -s detection-correlation/tests -p 'test_correlation.py' -v
 ```
 
-기대 결과는 WEB-001에 대해 후보 1건이다. **실제 Kali 실행 결과는 별도 진행 기록에 남긴다.**
+WEB-001 정제 실제 로그를 Kali에서 실행한 결과, 후보 1건(연결 Event 2건, Detection 2건, 관측 시간 차이 0.211초, `inferred`)이 출력됐다. 증거와 검증 한계는 [2026-11-04 진행 기록](../progress/2026-11-04/detection-correlation-det002-web001-validation.md)에 남겼다.
 
 ## 테스트와 다음 계획
 
