@@ -1,0 +1,15 @@
+experiment_id,first_known_time_utc,ground_truth_action,evidence_source,observed_type,observed_count,matching_key,verification,notes
+NOISE-001,2026-10-24,benign_repeated_http,nginx,access,10,request_query_marker,retested_success,Repeat normal GET only; first Zsh attempt failed
+NOISE-001,2026-10-24,benign_repeated_http,suricata,http,10,request_query_marker,observed,One HTTP event for each verified GET
+NOISE-001,2026-10-24,benign_repeated_http,suricata,alert,10,sid_2221036,observed,Response excessive header repetition; exact repeated header unverified
+NOISE-001,2026-10-24,benign_repeated_http,suricata,fileinfo,5,request_query_marker,observed,Network metadata; not host file creation
+RECON-001,2026-10-24T17:28:45Z,limited_tcp_recon,nmap,port_scan,4,ports_22_80_443_8000,observed,22/80 open; 443/8000 closed; scan 0.33s
+RECON-001,2026-10-24T17:29:48Z,limited_tcp_recon,suricata,flow,4,ports_22_80_443_8000,observed,Flow log timestamp after Nmap time; starts/ends unverified
+WEB-001,2026-10-24T17:47:34Z,sql_injection_test,nginx,access,3,path_/vulnerabilities/sqli/,observed,GET page/normal id=1/test id=1%27
+WEB-001,2026-10-24T17:47:34Z,sql_injection_test,suricata,http,3,path_/vulnerabilities/sqli/,observed,Observed HTTP only; separate alerts not exhaustively checked
+WEB-002,2026-10-24T18:03:56Z,command_injection_test,nginx,access,3,path_/vulnerabilities/exec/,observed,GET 1 POST 2; body not logged
+WEB-002,2026-10-24T18:03:56Z,command_injection_test,suricata,http,3,path_/vulnerabilities/exec/,observed,All three share Suricata flow_id
+WEB-002,,command_execution,dvwa_ui,process_output,1,uid_33_www-data,observed,UI confirmed id executed as www-data; UI event timestamp not independently verified
+OUTBOUND-001,2026-10-24T18:42:39Z,controlled_app_outbound,kali_receiver,http_access,1,scenario_OUTBOUND-001-DVWA,observed,HTTP 200 received
+OUTBOUND-001,2026-10-24T18:42:39Z,controlled_app_outbound,suricata,http,1,dest_port_8765,observed,App-originated HTTP request
+OUTBOUND-001,2026-10-24T18:43:46Z,controlled_app_outbound,suricata,flow,1,dest_port_8765,observed,Flow event logged after HTTP event

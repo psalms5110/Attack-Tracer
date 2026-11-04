@@ -442,21 +442,33 @@ Docker 안에서 발생한 행위가 호스트 auditd에 기대하는 사용자�
 ## 13. Phase 8 — 시간 기준과 실험 식별 체계
 
 ### 목표
-
 서로 다른 로그 소스에서 생성된 이벤트를 동일 실험의 행위와 시간 범위에 연결할 수 있도록 한다.
 
-### 수행 기준
+### 수행 기준 및 메타데이터 표준
+1. **타임존 및 포맷 표준**
+   - 모든 로그, 이벤트 시각, 그리고 정답표(Ground Truth)는 **전 세계 공통 표준인 UTC(협정 세계시)**를 엄격히 사용합니다.
+   - 시간 포맷: **ISO 8601 확장 포맷** (`YYYY-MM-DDTHH:MM:SSZ` 또는 밀리초 포함 `YYYY-MM-DDTHH:MM:SS.ffffff+00:00`)
 
-- 정규화 및 Ground Truth의 시간 기준은 UTC로 통일한다.
-- Timestamp는 시간대가 포함된 ISO 8601 형식으로 기록한다.
-- 실험마다 `run_id`, 각 행위마다 `step_id`를 부여한다.
-- 시작·종료 시각, 실행 주체, 출발지·대상, 입력 조건, 예상·관찰 로그를 함께 기록한다.
-- Nginx와 Suricata의 시간 정밀도 또는 기록 시점이 다를 수 있음을 고려한다.
+2. **실험 고유 ID (`run_id`) 네이밍 규칙**
+   - **베이스라인/노이즈:** `BASELINE-001`, `NOISE-001` 등
+   - **공격 시나리오:** `SCENARIO-B-001`, `ATTACK-SQLI-001` 등
+
+3. **Ground Truth (정답표) 스키마 규격**
+   - 모든 실험의 정답표는 `lab/scenarios/[실험이름]/ground-truth.csv` 경로에 위치하며, 다음 7가지 컬럼 구조를 고정으로 사용합니다.
+
+| 컬럼명 | 설명 | 예시 값 |
+| :--- | :--- | :--- |
+| `run_id` | 실험 고유 식별자 | `NOISE-001` |
+| `step_id` | 프로젝트 진행 단계 | `phase-9` |
+| `start_time_utc` | 실험 시작 시각 (UTC) | `2026-10-26T14:37:24Z` |
+| `end_time_utc` | 실험 종료 시각 (UTC) | `2026-10-26T14:38:37Z` |
+| `event_type` | 이벤트 성격 (noise / attack 등) | `noise` |
+| `description` | 상세 설명 | `Automated Python requests script` |
+| `expected_label` | 탐지 기대값 (benign / malicious) | `benign` |
 
 단순히 Timestamp가 같거나 IP가 같다는 이유만으로 동일 이벤트라고 판정하지 않는다. 메서드, URI, 포트, 연결 흐름, 실행 순서 등 복수의 근거를 비교한다.
 
 ### 완료 기준
-
 - 각 실험의 행위·시간·로그가 추적 가능하다.
 - 데이터 소스 간 시간대 차이와 정밀도 한계가 정리되어 있다.
 - 후속 Correlation이 실험별 이벤트의 실제 대응 관계를 검증할 수 있다.

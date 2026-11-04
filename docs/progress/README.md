@@ -8,9 +8,20 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-04 | Backend / Data | Phase 6 ? PostgreSQL Repository | psalms5110 | Completed | [View log](2026-11-04/backend-data-phase6-postgres-repository.md) |
+<<<<<<< HEAD
+| Date | Work Area | Task | Author | Status | Log |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-04 | Backend / Data | Phase 6 — PostgreSQL Repository | psalms5110 | Completed | [View log](2026-11-04/backend-data-phase6-postgres-repository.md) |
 | 2026-11-02 | Backend / Data | Phase 4 — Common Event Normalization | somm3122 | Completed | [View log](2026-11-02/backend-data-phase4-normalization.md) |
+| 2026-11-02 | Telemetry / Lab | Phase 7 — auditd 최소 감사 규칙 설계 및 Host Telemetry 검증 | kimmi | Completed | [View log](2026-11-02/telemetry-lab-auditd-validation.md) |
+| 2026-11-01 | Frontend / Visualization | Phase 4 — 공통 UI 구조 구현 (Layout, 공통 Component, UI Naming 기준) | nagyeong-lee | Completed | [View log](2026-11-01/frontend-visualization-common-ui.md) |
+| 2026-10-31 | Frontend / Visualization | Phase 1~3 — 화면 흐름, 정보 구조, Wireframe 및 Mock Data | nagyeong-lee | Completed | [View log](2026-10-31/frontend-visualization-screen-flow-and-mock.md) |
+| 2026-10-25 | Telemetry / Lab | Kali 실습 결과 정리 및 후속 작업 인계 문서 작성 | L_kkkxn | Completed | [View log](2026-10-25/telemetry-lab-kali-handoff.md) |
+| 2026-10-25 | Telemetry / Lab | NOISE-001 · RECON-001 · WEB-001 · WEB-002 · OUTBOUND-001 — Kali 개별 실험 및 로그 관측 | L_kkkxn | Completed | [View log](2026-10-25/telemetry-lab-kali-scenario-execution.md) |
 | 2026-10-14 | Telemetry / Lab | BASE-001 — Normal Traffic Baseline | L_kkkxn | Completed | [View log](2026-10-14/telemetry-lab-baseline.md) |
+| 2026-10-14 | Telemetry / Lab | BASE-001 — Normal Traffic Baseline | L_kkkxn | Completed | [View log](2026-10-14/telemetry-lab-baseline.md) |
+
+> 2026-10-25 기록의 `Completed`는 **문서 작성과 Kali 개별 실험·확인된 로그 관측 범위**에만 적용한다. 익명화 샘플, 요청별 Ground Truth, auditd 검증, Scenario B 연속 재현 및 통합 검증은 별도 후속 작업이다.
 
 새 기록을 작성한 사람은 이 표에도 한 행을 추가한다. 날짜가 같아도 서로 다른 작업이라면 각각 별도의 행을 사용한다. 가장 최근 작업이 위에 오도록 정렬한다.
 
@@ -20,8 +31,11 @@
 docs/progress/
 ├── README.md
 ├── TEMPLATE.md
-└── 2026-10-14/
-    └── telemetry-lab-baseline.md
+├── 2026-10-14/
+│   └── telemetry-lab-baseline.md
+└── 2026-10-25/
+    ├── telemetry-lab-kali-scenario-execution.md
+    └── telemetry-lab-kali-handoff.md
 ```
 
 향후 기록은 작업한 날짜에 해당하는 디렉터리 아래 추가한다.
@@ -71,3 +85,16 @@ docs/progress/YYYY-MM-DD/<work-area>-<task>.md
 기존 AWS Lab 환경 구성과 기본 검증은 [`docs/infrastructure/aws-lab-server-validation.md`](../infrastructure/aws-lab-server-validation.md)에 기록되어 있다.
 
 2026-10-14의 BASE-001은 인프라 준비 이후 정상 HTTP 트래픽을 직접 생성하여 Nginx와 Suricata의 대응 기록을 검증하고, 공유용 데이터셋으로 병합한 첫 번째 데이터 수집 마일스톤이다. 상세 실험 절차 및 한계는 [BASE-001 시나리오 문서](../../lab/scenarios/baseline/README.md)를 기준으로 한다.
+
+## Additional Milestone — Kali Scenario Validation (2026-10-25)
+
+2026-10-25의 작업 기록은 Kali를 사용해 NOISE-001(반복 정상 HTTP 요청), RECON-001(제한적 포트 조사), WEB-001(SQL Injection 시험), WEB-002(Command Injection 시험), OUTBOUND-001(DVWA에서 Kali로 HTTP 통신) 등 **5개 개별 실험**을 진행하고, Nginx·Suricata에서 대응하는 이벤트를 확인한 내용을 정리한 것이다.
+
+- [Kali 실습 실행 및 검증 기록](2026-10-25/telemetry-lab-kali-scenario-execution.md): 실행 시각·명령·관측 결과·실패 및 해결 과정.
+- [Lab 인계 및 후속 작업](2026-10-25/telemetry-lab-kali-handoff.md): 원본 보존, 익명화·Ground Truth, auditd 및 통합 검증의 미완료 사항.
+- [실험 재현 및 관측 문서](../../lab/scenarios/kali-validation-2026-10-25/README.md): 개별 시나리오 절차와 검증 범위.
+- [관측 요약 CSV](../../lab/scenarios/kali-validation-2026-10-25/observation-summary.csv): 관측 이벤트 집계이며, 요청별 정답을 확정한 Ground Truth CSV가 아니다.
+
+이번 기록으로 **Scenario B 전체 Incident Reconstruction이 완료된 것은 아니다.** Stage 3에 해당하는 호스트 auditd 증거, 개별 실험의 정제 로그·Ground Truth, 하나의 연속된 Scenario B 재현 및 기능별 통합 검증은 계속 진행해야 한다.
+
+|
