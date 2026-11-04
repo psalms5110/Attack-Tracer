@@ -4,6 +4,7 @@
 import os
 import unittest
 
+from numpy import info
 from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
 
@@ -124,12 +125,16 @@ class TestPostgresEventRepository(unittest.TestCase):
             "2026-10-14T12:48:02Z",
         )
 
+
     def test_list_events_filters_sorts_and_paginates(self) -> None:
+        test_src_ip = "203.0.113.254"
+
         self.repository.save(
             make_event(
                 TEST_EVENT_IDS[0],
                 "2026-10-14T12:48:02Z",
                 source_type="nginx",
+                src_ip=test_src_ip,
             )
         )
         self.repository.save(
@@ -137,7 +142,7 @@ class TestPostgresEventRepository(unittest.TestCase):
                 TEST_EVENT_IDS[1],
                 "2026-10-14T12:49:00Z",
                 source_type="suricata",
-                src_ip="198.51.100.20",
+                src_ip=test_src_ip,
             )
         )
         self.repository.save(
@@ -145,11 +150,12 @@ class TestPostgresEventRepository(unittest.TestCase):
                 TEST_EVENT_IDS[2],
                 "2026-10-14T12:48:02Z",
                 source_type="nginx",
+                src_ip=test_src_ip,
             )
         )
 
         page, total = self.repository.list_events(
-            filters=EventFilters(),
+            filters=EventFilters(src_ip=test_src_ip),
             limit=2,
             offset=0,
         )
@@ -161,7 +167,10 @@ class TestPostgresEventRepository(unittest.TestCase):
         )
 
         filtered, filtered_total = self.repository.list_events(
-            filters=EventFilters(source_type="suricata"),
+            filters=EventFilters(
+                source_type="suricata",
+                src_ip=test_src_ip,
+            ),
             limit=20,
             offset=0,
         )
@@ -171,6 +180,7 @@ class TestPostgresEventRepository(unittest.TestCase):
             filtered[0]["event_id"],
             TEST_EVENT_IDS[1],
         )
+
 
     def test_rejects_duplicate_event_id(self) -> None:
         event = make_event(

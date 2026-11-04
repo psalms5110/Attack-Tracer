@@ -4,12 +4,17 @@
 from datetime import datetime, timezone
 
 from sqlalchemy import (
+    CheckConstraint,
     Column,
     DateTime,
+    ForeignKey,
+    Index,
     Integer,
     MetaData,
+    Numeric,
     String,
     Table,
+    Text,
     asc,
     create_engine,
     desc,
@@ -48,6 +53,201 @@ events_table = Table(
 )
 
 
+# ---------------------------------------------------------------------
+# Detection tables
+# ---------------------------------------------------------------------
+
+detections_table = Table(
+    "detections",
+    metadata,
+    Column("detection_id", String, primary_key=True),
+    Column("schema_version", String, nullable=False),
+    Column("rule_id", String, nullable=False),
+    Column("rule_version", String, nullable=False),
+    Column("detected_at", DateTime(timezone=True), nullable=False),
+    Column("detection_type", String, nullable=False),
+    Column("severity", String, nullable=False),
+    Column("confidence", Numeric, nullable=True),
+    Column("reason", Text, nullable=False),
+    Column("matched_fields", JSONB, nullable=False),
+    Column("assessment", String, nullable=False),
+    CheckConstraint(
+        "schema_version = '0.1.0'",
+        name="ck_detections_schema_version",
+    ),
+    CheckConstraint(
+        "severity IN "
+        "('informational', 'low', 'medium', 'high', 'critical')",
+        name="ck_detections_severity",
+    ),
+    CheckConstraint(
+        "confidence IS NULL OR "
+        "(confidence >= 0 AND confidence <= 1)",
+        name="ck_detections_confidence",
+    ),
+    CheckConstraint(
+        "assessment IN "
+        "('suspicious_activity', 'attack_attempt', 'confirmed_activity')",
+        name="ck_detections_assessment",
+    ),
+)
+
+Index("ix_detections_detected_at", detections_table.c.detected_at)
+Index("ix_detections_rule_id", detections_table.c.rule_id)
+Index("ix_detections_severity", detections_table.c.severity)
+
+
+detection_events_table = Table(
+    "detection_events",
+    metadata,
+    Column(
+        "detection_id",
+        String,
+        ForeignKey("detections.detection_id"),
+        primary_key=True,
+    ),
+    Column(
+        "event_id",
+        String,
+        ForeignKey("events.event_id"),
+        primary_key=True,
+    ),
+)
+
+
+# ---------------------------------------------------------------------
+# Incident tables
+# ---------------------------------------------------------------------
+
+incidents_table = Table(
+    "incidents",
+    metadata,
+    Column("incident_id", String, primary_key=True),
+    Column("schema_version", String, nullable=False),
+    Column("title", Text, nullable=False),
+    Column("status", String, nullable=False),
+    Column("start_time", DateTime(timezone=True), nullable=False),
+    Column("end_time", DateTime(timezone=True), nullable=False),
+    Column("severity", String, nullable=True),
+    Column("confidence", Numeric, nullable=True),
+    CheckConstraint(
+        "schema_version = '0.1.0'",
+        name="ck_incidents_schema_version",
+    ),
+    CheckConstraint(
+        "status IN ('candidate', 'under_review', 'closed')",
+        name="ck_incidents_status",
+    ),
+    CheckConstraint(
+        "severity IS NULL OR severity IN "
+        "('informational', 'low', 'medium', 'high', 'critical')",
+        name="ck_incidents_severity",
+    ),
+    CheckConstraint(
+        "confidence IS NULL OR "
+        "(confidence >= 0 AND confidence <= 1)",
+        name="ck_incidents_confidence",
+    ),
+    CheckConstraint(
+        "start_time <= end_time",
+        name="ck_incidents_time_range",
+    ),
+)
+
+Index("ix_incidents_start_time", incidents_table.c.start_time)
+Index("ix_incidents_status", incidents_table.c.status)
+
+
+incident_events_table = Table(
+    "incident_events",
+    metadata,
+    Column(
+        "incident_id",
+        String,
+        ForeignKey("incidents.incident_id"),
+        primary_key=True,
+    ),
+    Column(
+        "event_id",
+        String,
+        ForeignKey("events.event_id"),
+        primary_key=True,
+    ),
+)
+
+
+incident_detections_table = Table(
+    "incident_detections",
+    metadata,
+    Column(
+        "incident_id",
+        String,
+        ForeignKey("incidents.incident_id"),
+        primary_key=True,
+    ),
+    Column(
+        "detection_id",
+        String,
+        ForeignKey("detections.detection_id"),
+        primary_key=True,
+    ),
+)
+
+
+# ---------------------------------------------------------------------
+# Correlation reason tables
+# ---------------------------------------------------------------------
+
+correlation_reasons_table = Table(
+    "correlation_reasons",
+    metadata,
+    Column("reason_id", String, primary_key=True),
+    Column(
+        "incident_id",
+        String,
+        ForeignKey("incidents.incident_id"),
+        nullable=False,
+    ),
+    Column("description", Text, nullable=False),
+)
+
+
+correlation_reason_events_table = Table(
+    "correlation_reason_events",
+    metadata,
+    Column(
+        "reason_id",
+        String,
+        ForeignKey("correlation_reasons.reason_id"),
+        primary_key=True,
+    ),
+    Column(
+        "event_id",
+        String,
+        ForeignKey("events.event_id"),
+        primary_key=True,
+    ),
+)
+
+
+# ---------------------------------------------------------------------
+# Attack path storage
+# ---------------------------------------------------------------------
+
+incident_attack_paths_table = Table(
+    "incident_attack_paths",
+    metadata,
+    Column(
+        "incident_id",
+        String,
+        ForeignKey("incidents.incident_id"),
+        primary_key=True,
+    ),
+    Column("nodes", JSONB, nullable=False),
+    Column("edges", JSONB, nullable=False),
+)
+
+
 class PostgresEventRepository:
     """Store and query Common Event records in PostgreSQL."""
 
@@ -55,7 +255,7 @@ class PostgresEventRepository:
         self.engine = engine
 
     def create_tables(self) -> None:
-        """Create the events table if it does not exist."""
+        """Create all registered database tables if they do not exist."""
         metadata.create_all(self.engine)
 
     def save(self, event: EventRecord) -> None:
@@ -99,7 +299,9 @@ class PostgresEventRepository:
         }
 
         with self.engine.begin() as connection:
-            connection.execute(insert(events_table).values(**values))
+            connection.execute(
+                insert(events_table).values(**values)
+            )
 
     def get_by_id(self, event_id: str) -> EventRecord | None:
         statement = (
@@ -108,7 +310,9 @@ class PostgresEventRepository:
         )
 
         with self.engine.connect() as connection:
-            row = connection.execute(statement).mappings().first()
+            row = connection.execute(
+                statement
+            ).mappings().first()
 
         if row is None:
             return None
@@ -124,6 +328,7 @@ class PostgresEventRepository:
     ) -> tuple[list[EventRecord], int]:
         if limit < 1:
             raise ValueError("limit must be at least 1")
+
         if offset < 0:
             raise ValueError("offset must be non-negative")
 
@@ -155,7 +360,10 @@ class PostgresEventRepository:
                 .select_from(events_table)
                 .where(*conditions)
             )
-            total = connection.execute(total_statement).scalar_one()
+
+            total = connection.execute(
+                total_statement
+            ).scalar_one()
 
             page_statement = (
                 select(events_table)
