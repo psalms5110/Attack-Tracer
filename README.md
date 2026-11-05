@@ -3,8 +3,8 @@
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
-> 현재 단계: 공용 Lab 및 초기 로그 검증 완료 / 데이터 계약 v0.1 검토 / MVP 기능 개발 준비·진행  
-> README 기준일: 2026-10-28
+> 현재 단계: 공용 Lab 및 개별 실험·정규화·PostgreSQL Repository·DET-002/초기 Correlation 구현 / 통합 API·Incident 재구성은 미완료  
+> README 기준일: 2026-11-04 (KST)
 
 ## Overview
 
@@ -122,16 +122,21 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 - [x] Common Event·Detection Result·Incident·API 계약 v0.1 검토 초안과 예제·구조 검증 스크립트 추가
 - [x] React + Vite 프런트엔드 초기 프로젝트 구성
 - [x] 실습 결과 및 후속 작업 인계를 위한 Development Log 정리
+- [x] Backend: Nginx·Suricata Parser / Common Event v0.1.0 정규화·파일 Ingestion CLI 구현
+- [x] Backend: PostgreSQL Event, Detection, Incident, Attack Path Repository 구현 (담당 영역 통합 테스트 결과는 개발 기록 참조)
+- [x] Detection: DET-002(DVWA SQLi GET `id` 인용부호) 및 Nginx·Suricata Correlation 후보 기능 구현 (PR #23)
+- [x] WEB-001 비공개 정제본 6개 Event → Detection 2건 → `inferred` Correlation 후보 1건 검증 (정식 Ground Truth는 미확정)
+- [x] auditd 최소 감사 규칙 적용 및 호스트 명령 실행 이벤트 관측 (2026-11-02 Lab 기록 범위)
 
 ### Next / In Progress
 
 - [ ] Schema/API 계약 v0.1 팀 리뷰 및 확정
 - [ ] 개별 실험의 원본 보존, 익명화 샘플과 요청별 Ground Truth 보강
-- [ ] Dockerized DVWA의 Host Activity에 대한 auditd 관측 범위 검증
+- [ ] Dockerized DVWA 공격 행위와 호스트 auditd 이벤트의 실제 연결 근거 검증
 - [ ] 연속된 Scenario B 재현 및 각 단계의 Evidence 확보
-- [ ] Nginx·Suricata·auditd Parser / Normalizer 구현 및 검증
-- [ ] PostgreSQL Event / Detection / Incident Storage 구현
-- [ ] Detection Rules 및 Event Correlation 구현
+- [ ] auditd 및 나머지 Host Telemetry의 Parser / Normalizer 확장·검증
+- [ ] Detection/Correlation 실제 결과의 PostgreSQL 저장 및 API 경유 통합 검증 (저장소 클래스 구현과 별도)
+- [ ] DET-002의 정상·잡음/다중 요청 평가 및 다단계 Correlation·Incident 생성 기능 확장
 - [ ] FastAPI 조회 API와 React 화면 연동
 - [ ] Incident Timeline / Attack Path / Evidence 역추적 구현
 - [ ] End-to-End 테스트 및 정량 평가
@@ -151,6 +156,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 10월 24일(UTC)의 개별 실험 결과는 10월 25일(KST) 작업일지에 정리했다. 추가로 NOISE-001 생성 스크립트와 초기 Ground Truth 파일이 저장소에 포함되어 있으나, 그것만으로 전체 Noise Dataset 검증이 완료된 것으로 간주하지 않는다.
 
+2026-11-04에는 WEB-001 정제 후보 데이터셋을 Backend Ingestion CLI와 Detection/Correlation MVP에 입력해 **Nginx 3건 + Suricata 3건 → Detection 2건 → Correlation 후보 1건**을 확인했다. 두 Detection은 동일한 요청의 복수 관측에 관한 결과이며, 최종 Ground Truth·공격 성공·전체 Incident 생성 검증이 아니다. [실측 검증 기록](docs/progress/2026-11-04/detection-correlation-det002-web001-validation.md)을 참고한다.
+
 - [BASE-001 Dataset](lab/scenarios/baseline/README.md)
 - [Kali Scenario Validation](lab/scenarios/kali-validation-2026-10-25/README.md)
 - [Development Progress](docs/progress/README.md)
@@ -163,20 +170,20 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 | Language | Python, JavaScript |
 | Lab / Infrastructure | AWS EC2, Ubuntu, Docker, Docker Compose, Tailscale |
 | Web / Network Telemetry | Nginx, Suricata, Linux auditd |
-| Backend *(예정)* | FastAPI |
-| Database *(예정)* | PostgreSQL (필요 시 JSONB) |
+| Backend / Data | Python Parser·Normalizer·Ingestion CLI, SQLAlchemy Core Repository 구현 / FastAPI 조회 API는 예정 |
+| Database | PostgreSQL, JSONB 기반 Repository 구현 (실제 전체 서비스 연동은 미완료) |
 | Frontend | React + Vite (초기 구성 완료) |
 | Visualization *(예정)* | Chart.js, Cytoscape.js 등 후보 검토 |
 | Collaboration | Git, GitHub, Branch / Pull Request |
 
-사용 기술과 도입 예정 기술은 구분한다. 데이터 계약 문서와 예제는 존재하지만, 해당 계약을 구현한 실제 Parser·API·Incident Engine의 동작까지 검증됐다는 뜻은 아니다.
+사용 기술과 도입 예정 기술은 구분한다. Parser·Repository·초기 탐지/상관분석 코드는 구현됐지만, FastAPI 조회 라우터·다단계 Incident Engine·전체 화면 연동의 완료를 뜻하지 않는다.
 
 ## Repository Structure
 
 ```text
 .
-├── backend/                    # Parser / Normalizer / DB / API 작업 영역
-├── detection-correlation/      # Detection / Correlation / Incident 작업 영역
+├── backend/                    # Nginx·Suricata Parser/Normalizer, Ingestion CLI, DB Repository; API는 후속
+├── detection-correlation/      # DET-002·초기 Correlation 구현; Incident는 후속
 ├── frontend/                   # React + Vite 기반 Frontend
 ├── lab/
 │   ├── scenarios/              # Baseline, Noise, Kali 시나리오 및 실험 기록
@@ -224,6 +231,7 @@ Task Branch → Commit → Pull Request / Review → main
 - [Project Overview](docs/project-overview.md) — 프로젝트 목표, 구조, 검증 방식 및 설계 배경
 - [Project Scope](docs/project-scope.md) — MVP 범위와 제외·확장 항목
 - [Team Roles](docs/team-roles.md) — 영역별 책임과 협업 관계
+- [Backend Module](backend/README.md) / [Detection Module](detection-correlation/README.md) / [Lab Guide](lab/README.md) — 구현·실험 자료 및 실행 위치
 - [Data & API Contracts v0.1](docs/specs/README.md) — Common Event, Detection, Incident, API 초안과 예시
 - [Development Progress](docs/progress/README.md) — 실제 실행·검증 및 미완료 이력
 - [Telemetry / Lab Guide](docs/roles/telemetry-lab-guide.md)

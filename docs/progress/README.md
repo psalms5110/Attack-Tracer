@@ -8,6 +8,8 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-05 | Backend / Data | Phase 7 — Result Repository 구현 및 검증 | psalms5110 | Completed |[View log](2026-11-05/backend-data-phase7-result-repository.md) |
+| 2026-11-04 | Detection / Correlation | DET-002 및 WEB-001 실제 로그 Correlation 검증 | L_kkkxn | Completed (MVP) | [View log](2026-11-04/detection-correlation-det002-web001-validation.md) |
 | 2026-11-04 | Backend / Data | Phase 6 — PostgreSQL Repository | psalms5110 | Completed | [View log](2026-11-04/backend-data-phase6-postgres-repository.md) |
 | 2026-11-02 | Backend / Data | Phase 4 — Common Event Normalization | somm3122 | Completed | [View log](2026-11-02/backend-data-phase4-normalization.md) |
 | 2026-11-02 | Telemetry / Lab | Phase 7 — auditd 최소 감사 규칙 설계 및 Host Telemetry 검증 | kimmi | Completed | [View log](2026-11-02/telemetry-lab-auditd-validation.md) |
@@ -15,7 +17,6 @@
 | 2026-10-31 | Frontend / Visualization | Phase 1~3 — 화면 흐름, 정보 구조, Wireframe 및 Mock Data | nagyeong-lee | Completed | [View log](2026-10-31/frontend-visualization-screen-flow-and-mock.md) |
 | 2026-10-25 | Telemetry / Lab | Kali 실습 결과 정리 및 후속 작업 인계 문서 작성 | L_kkkxn | Completed | [View log](2026-10-25/telemetry-lab-kali-handoff.md) |
 | 2026-10-25 | Telemetry / Lab | NOISE-001 · RECON-001 · WEB-001 · WEB-002 · OUTBOUND-001 — Kali 개별 실험 및 로그 관측 | L_kkkxn | Completed | [View log](2026-10-25/telemetry-lab-kali-scenario-execution.md) |
-| 2026-10-14 | Telemetry / Lab | BASE-001 — Normal Traffic Baseline | L_kkkxn | Completed | [View log](2026-10-14/telemetry-lab-baseline.md) |
 | 2026-10-14 | Telemetry / Lab | BASE-001 — Normal Traffic Baseline | L_kkkxn | Completed | [View log](2026-10-14/telemetry-lab-baseline.md) |
 
 > 2026-10-25 기록의 `Completed`는 **문서 작성과 Kali 개별 실험·확인된 로그 관측 범위**에만 적용한다. 익명화 샘플, 요청별 Ground Truth, auditd 검증, Scenario B 연속 재현 및 통합 검증은 별도 후속 작업이다.
@@ -30,9 +31,21 @@ docs/progress/
 ├── TEMPLATE.md
 ├── 2026-10-14/
 │   └── telemetry-lab-baseline.md
-└── 2026-10-25/
-    ├── telemetry-lab-kali-scenario-execution.md
-    └── telemetry-lab-kali-handoff.md
+├── 2026-10-25/
+│   ├── telemetry-lab-kali-scenario-execution.md
+│   └── telemetry-lab-kali-handoff.md
+├── 2026-10-31/
+│   └── frontend-visualization-screen-flow-and-mock.md
+├── 2026-11-01/
+│   └── frontend-visualization-common-ui.md
+├── 2026-11-02/
+│   ├── backend-data-phase4-normalization.md
+│   └── telemetry-lab-auditd-validation.md
+├── 2026-11-04/
+│   ├── backend-data-phase6-postgres-repository.md
+│   └── detection-correlation-det002-web001-validation.md
+└── 2026-11-05/
+    └── backend-data-phase7-result-repository.md
 ```
 
 향후 기록은 작업한 날짜에 해당하는 디렉터리 아래 추가한다.
@@ -92,6 +105,5 @@ docs/progress/YYYY-MM-DD/<work-area>-<task>.md
 - [실험 재현 및 관측 문서](../../lab/scenarios/kali-validation-2026-10-25/README.md): 개별 시나리오 절차와 검증 범위.
 - [관측 요약 CSV](../../lab/scenarios/kali-validation-2026-10-25/observation-summary.csv): 관측 이벤트 집계이며, 요청별 정답을 확정한 Ground Truth CSV가 아니다.
 
-이번 기록으로 **Scenario B 전체 Incident Reconstruction이 완료된 것은 아니다.** Stage 3에 해당하는 호스트 auditd 증거, 개별 실험의 정제 로그·Ground Truth, 하나의 연속된 Scenario B 재현 및 기능별 통합 검증은 계속 진행해야 한다.
+이번 기록으로 **Scenario B 전체 Incident Reconstruction이 완료된 것은 아니다.** 이후 2026-11-02 호스트 auditd 최소 규칙 검증과 2026-11-04 WEB-001 비공개 정제 후보를 이용한 초기 Detection/Correlation 검증이 추가됐으나, **DVWA 공격과 Host Evidence의 직접 연결**, 최종 요청별 Ground Truth, 하나의 연속된 Scenario B 재현 및 기능별 통합 검증은 계속 진행해야 한다.
 
-|

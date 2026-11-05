@@ -267,9 +267,7 @@ Host Activity Evidence
 /var/log/audit/audit.log
 ```
 
-현재 auditd 기본 동작은 검증되었으나 Scenario-specific Rule은 아직 적용하지 않는다.
-
-Dockerized DVWA에서 실제 공격 Traffic을 실행한 뒤 Host Visibility를 확인하여 필요한 Rule을 최소 범위로 설계한다.
+auditd의 기본 동작뿐 아니라 2026-11-02 최소 감사 규칙 로드 및 호스트 명령 실행 로그 검증도 기록됐다([Lab 검증 기록](progress/2026-11-02/telemetry-lab-auditd-validation.md)). 다만 **Dockerized DVWA 공격 단계와 연결되는 Host Evidence**는 아직 검증되지 않았으므로, 해당 연계 조건은 Scenario B 후속 실험에서 확인한다.
 
 ### 5.3 Suricata
 

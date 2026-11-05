@@ -5,7 +5,7 @@ Incident Log Analysis & Attack Trace Platform
 > 문서 목적: 프로젝트의 기준 방향, 구현 범위, 아키텍처, 검증 방식 및 팀 협업 기준을 정리한다.  
 > 예상 기간: 3~4개월  
 > 개발 인원: 4명  
-> 현재 상태: AWS Lab 구축 완료 / 팀 Onboarding 진행
+> 현재 구현 상태(2026-11-04): Lab·개별 실험·Nginx/Suricata 정규화·PostgreSQL Repository·DET-002/초기 Correlation 확보. API·전체 Incident 재구성·화면 연동은 미완료. 상세 검증은 [개발 기록](progress/README.md) 참조.
 
 ---
 
@@ -336,13 +336,9 @@ Host-level Evidence
 /var/log/audit/audit.log
 ```
 
-현재 audit subsystem 동작과 로그 기록은 검증되었다.
+audit subsystem의 기본 동작과 로그 기록은 검증되었다. 2026-11-02에는 Lab 담당자가 최소 감사 규칙(예: `execve`, 중요 파일 변경, 네트워크 소켓 관련)을 적용하고 호스트 명령 실행 시 SYSCALL 로그 생성도 확인했다. [auditd 검증 기록](progress/2026-11-02/telemetry-lab-auditd-validation.md)을 참고한다.
 
-초기 테스트용 Audit Rule은 제거되었으며, 현재 프로젝트 전용 Rule은 아직 적용하지 않았다.
-
-이것은 의도된 상태다.
-
-DVWA가 Docker Container에서 실행되므로 실제 공격 시나리오를 수행한 뒤 Host에서 어떤 Process / File / System Call Event가 관찰되는지 확인하여 필요한 Rule만 설계한다.
+다만 **호스트 수준 `whoami` 이벤트가 관측된 사실과 DVWA Docker 내부 공격 행위의 Host Evidence를 확보한 사실은 다르다.** 컨테이너 내부 행위에 대한 관측 가능성과 실제 공격 단계의 연계는 별도로 검증한다.
 
 ### 5.4 Authentication / System Log
 
@@ -747,7 +743,7 @@ All
 
 ## 17. Development Plan
 
-현재 Lab 구축은 완료되었고 팀 Onboarding을 진행하고 있다.
+초기 Lab 구축·Onboarding과 독립적인 실험 기록은 확보했다. 2026-11-04 현재 정규화·저장소·초기 탐지/상관분석 구현이 진행됐으나, 아래 목록은 **최초 개발 계획의 단계 순서**이며 개별 항목의 현재 완료 상태를 뜻하지 않는다. 최신 구현·검증 상태는 루트 [README](../README.md)와 [Development Progress](progress/README.md)를 참고한다.
 
 이후 우선순위:
 

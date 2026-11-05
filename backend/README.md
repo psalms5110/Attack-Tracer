@@ -1,0 +1,88 @@
+# Backend / Data — Parser, Normalizer & Repository
+
+본 디렉터리는 `Nginx Access Log`와 `Suricata EVE JSON`을 정규화하고, Common Event와 이후 분석 결과를 PostgreSQL에 저장·조회하는 구현 영역이다.
+
+> 확인 기준: 2026-11-04 `main`. 이 문서는 **구현된 코드와 후속 구현 목표를 구별**한다. 실제 서비스에 연결된 FastAPI 서버가 완성됐다는 의미는 아니다.
+
+## 1. 현재 구현 범위
+
+| 단계 | 실제 코드 | 현재 상태 |
+| --- | --- | --- |
+| Nginx Parser | `app/parsers/nginx.py` | 구현됨, 관련 단위 테스트 존재 |
+| Suricata Parser | `app/parsers/suricata.py` | 구현됨, EVE JSON 입력 |
+| Common Event Normalization | `app/normalizers/` | v0.1.0 정규화·정제 구현 |
+| File Ingestion | `app/ingestion/cli.py` | JSONL Event/Error 출력 CLI 구현 |
+| Event Repository | `app/repositories/in_memory.py`, `postgres.py` | 메모리·PostgreSQL 구현 |
+| Detection/Incident Repository | `app/repositories/result_repository.py` | 저장·조회 및 참조 검증 구현 |
+| Attack Path Repository | `app/repositories/attack_path_repository.py` | 저장·조회 구현 |
+| FastAPI 조회 Router | — | 아직 구현 확인되지 않음 |
+| Detection / Correlation 실행 | `../detection-correlation/` | 독립 모듈; DB/API 자동 연동은 별도 작업 |
+
+PostgreSQL 통합 테스트 수행에 대한 팀원 기록은 [2026-11-04 Backend 개발 로그](../docs/progress/2026-11-04/backend-data-phase6-postgres-repository.md)에 있다. 이 README를 작성하면서 운영 DB나 팀원 개발 환경의 테스트를 다시 실행한 것은 아니다.
+
+## 2. 환경 및 의존성
+
+- Python 3 사용. `backend/requirements.txt` 기준 SQLAlchemy 2.x와 Psycopg 3.x를 요구한다.
+- 설치 전 프로젝트별 가상환경을 이용한다. 개발 환경에서 사용하는 Python 버전은 팀이 확인해 기록한다.
+
+```bash
+cd /path/to/2026-fall-semester-capstone
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r backend/requirements.txt
+```
+
+## 3. BASE-001 정제 샘플을 처리하는 방법
+
+다음은 저장소에 공개된 BASE-001 파일을 읽고 **새로운 임시 폴더**에 Common Event 및 오류 보고서를 출력하는 예시다. 원본 파일은 수정하지 않는다.
+
+```bash
+cd /path/to/2026-fall-semester-capstone
+umask 077
+OUT_DIR=$(mktemp -d)
+
+PYTHONPATH=backend python3 -m app.ingestion.cli \
+  --nginx lab/samples/nginx/baseline-001.log \
+  --suricata lab/samples/suricata/baseline-001.jsonl \
+  --nginx-source-id baseline-001-nginx \
+  --suricata-source-id baseline-001-suricata \
+  --output-dir "$OUT_DIR"
+
+wc -l "$OUT_DIR"/*.jsonl
+```
+
+출력 파일은 `events-nginx.jsonl`, `events-suricata.jsonl`, `errors-nginx.jsonl`, `errors-suricata.jsonl`이다. BASE-001 데이터는 원래 Nginx 9건·Suricata HTTP 9건의 대응 관측을 기록했다. 실제 처리 건수와 오류 유무는 실행 시 CLI 출력으로 다시 확인해야 한다.
+
+- `--nginx-source-id` 및 `--suricata-source-id`는 같은 원본 소스의 재수집에서 안정적으로 유지해 Event ID 생성 정책과 일관성을 맞춘다.
+- CLI는 **출력 파일이 이미 존재하는 디렉터리에는 덮어쓰지 않는다.** 다른 데이터 실험에는 새 출력 디렉터리를 사용한다.
+- `http.url_path`는 분석용 URI이며 필요한 경우 쿼리를 포함한다. 로그 정제·외부 공유 시 비밀값 유출 여부를 별도 확인한다.
+
+## 4. 테스트
+
+```bash
+cd /path/to/2026-fall-semester-capstone
+PYTHONPATH=backend python3 -m unittest discover -s backend/tests -v
+```
+
+테스트 구현은 `backend/tests/`에 있다. PostgreSQL에 실제 접속하는 일부 통합 테스트는 기본적으로 건너뛰도록 구성되어 있다. 해당 테스트 실행에는 별도 준비된 **격리 테스트 데이터베이스**, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `RUN_POSTGRES_TESTS=1` 등이 필요하다. 임의로 운영 DB에 연결하거나 실제 데이터를 삭제하는 방식으로 확인하지 않는다.
+
+`metadata.create_all()`은 기존 테이블을 자동 마이그레이션하지 않는다. 기존 DB 변경은 별도의 Migration/운영 전략이 필요하다.
+
+## 5. 데이터 계약 및 협업
+
+- [Common Event Schema](../docs/specs/common-event-schema.md): 정규화 후 필드와 `raw_ref` 의미
+- [Normalization Mapping](../docs/data/normalization.md): 소스별 필드 변환 기준
+- [Database Schema](../docs/data/database-schema.md): 테이블·제약·연결 관계
+- [Detection Result](../docs/specs/detection-result-schema.md) / [Incident Model](../docs/specs/incident-model.md): 결과 저장 계약
+- [API Contract](../docs/specs/api-contract.md): 구현 예정 읽기 전용 API의 설계 초안
+- [Detection Module](../detection-correlation/README.md): 탐지 및 초기 관계 후보 생성
+
+### 인계 시 확인할 사항
+
+1. Common Event v0.1.0의 필드·시간대·Event ID가 Detection Rule의 입력 가정과 맞는가?
+2. 동일 HTTP 요청의 Nginx/Suricata 기록을 단순 Event ID로 동일시하지 않았는가?
+3. Detector가 출력한 `event_ids`를 DB에서 실제 Event로 역추적할 수 있는가?
+4. Correlation MVP 내부의 `reason_id`와 Incident Repository의 `correlation_reasons` 계약을 어떻게 매핑할 것인가?
+5. Evidence API를 만들 때 `raw_event`·세션·Cookie 등 비공개 정보를 직접 제공하지 않도록 설계했는가?
+
+작업 완료 기준은 코드 존재가 아니라 **테스트 방법·입력 데이터·관측 출력·미검증 영역**을 함께 기록하는 것이다. 관련 진행 기록은 [Development Progress](../docs/progress/README.md)에서 확인한다.
