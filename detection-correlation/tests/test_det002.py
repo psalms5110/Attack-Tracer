@@ -69,6 +69,49 @@ class TestDet002(unittest.TestCase):
         event["http"] = None
         self.assertIsNone(detect_det002(event))
 
+    def test_benign_looking_apostrophe_is_still_flagged_as_suspicious(self):
+        # Synthetic benign-labelled example: this is a known heuristic limitation,
+        # NOT evidence of a false-positive rate measured in real traffic.
+        event = sample_event()
+        event["http"]["url_path"] = "/vulnerabilities/sqli/?id=O%27Reilly"
+        result = detect_det002(event, detected_at=UTC_TEST_TIME)
+        self.assertIsNotNone(result)
+        self.assertEqual(result["assessment"], "suspicious_activity")
+        self.assertEqual(result["severity"], "low")
+        self.assertIsNone(result["confidence"])
+        self.assertNotIn("O%27Reilly", json.dumps(result))
+
+    def test_quote_free_sqli_shaped_input_is_outside_rule_scope(self):
+        # Synthetic pattern only. This does not establish that an exploit
+        # succeeded or quantify a real-world false-negative rate.
+        event = sample_event()
+        event["http"]["url_path"] = (
+            "/vulnerabilities/sqli/?id=1%20OR%201%3D1&Submit=Submit"
+        )
+        self.assertIsNone(detect_det002(event))
+
+    def test_double_encoded_quote_is_outside_single_decode_scope(self):
+        event = sample_event()
+        event["http"]["url_path"] = "/vulnerabilities/sqli/?id=1%2527"
+        self.assertIsNone(detect_det002(event))
+
+    def test_literal_quote_and_percent_encoded_quote_both_match(self):
+        event = sample_event()
+        for query in ("?id=1'", "?id=1%27", "?id=1%27&id=2"):
+            with self.subTest(query=query):
+                event["http"]["url_path"] = "/vulnerabilities/sqli/" + query
+                self.assertIsNotNone(detect_det002(event))
+
+    def test_parameter_name_is_case_sensitive(self):
+        event = sample_event()
+        event["http"]["url_path"] = "/vulnerabilities/sqli/?ID=1%27"
+        self.assertIsNone(detect_det002(event))
+
+    def test_http_event_action_is_required_even_for_matching_url(self):
+        event = sample_event()
+        event["event_action"] = "access_log"
+        self.assertIsNone(detect_det002(event))
+
     def test_same_event_has_stable_detection_id(self):
         a = detect_det002(sample_event(), detected_at=UTC_TEST_TIME)
         b = detect_det002(sample_event(), detected_at=datetime.now(timezone.utc))

@@ -12,6 +12,7 @@ from collections import Counter
 from datetime import datetime
 import hashlib
 import json
+import math
 from pathlib import Path
 import sys
 from typing import Any
@@ -54,19 +55,28 @@ def _event_index(events: list[dict[str, Any]], source: str) -> dict[str, dict[st
 def _detected_events(detections: list[dict[str, Any]], index: dict[str, dict[str, Any]]):
     """Only DET-002 results referencing exactly one existing event are eligible."""
     selected = []
-    seen = set()
+    seen_event_ids = set()
+    seen_detection_ids = set()
     for det in detections:
         if det.get("rule_id") != RULE_ID:
             continue
         ids = det.get("event_ids")
         det_id = det.get("detection_id")
-        if not isinstance(ids, list) or len(ids) != 1 or ids[0] not in index:
+        if (
+            not isinstance(ids, list)
+            or len(ids) != 1
+            or not isinstance(ids[0], str)
+            or ids[0] not in index
+        ):
             raise ValueError("DET-002 must reference exactly one existing Event")
         if not isinstance(det_id, str) or not det_id:
             raise ValueError("DET-002 is missing detection_id")
-        if ids[0] in seen:
+        if ids[0] in seen_event_ids:
             raise ValueError("duplicate DET-002 for the same Event")
-        seen.add(ids[0])
+        if det_id in seen_detection_ids:
+            raise ValueError("duplicate DET-002 detection_id")
+        seen_event_ids.add(ids[0])
+        seen_detection_ids.add(det_id)
         selected.append((index[ids[0]], det))
     return selected
 
@@ -127,8 +137,13 @@ def correlate_det002(
     The source IP match on sanitized samples is only a consistency check and
     must NOT be taken as independent proof of client identity.
     """
-    if not 0 <= window_seconds <= 10:
-        raise ValueError("window_seconds must be between 0 and 10")
+    if (
+        isinstance(window_seconds, bool)
+        or not isinstance(window_seconds, (int, float))
+        or not math.isfinite(window_seconds)
+        or not 0 <= window_seconds <= 10
+    ):
+        raise ValueError("window_seconds must be a finite number between 0 and 10")
     nginx = _detected_events(nginx_detections, _event_index(nginx_events, "nginx"))
     suricata = _detected_events(suricata_detections, _event_index(suricata_events, "suricata"))
     candidates = []

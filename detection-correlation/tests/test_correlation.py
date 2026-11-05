@@ -8,6 +8,9 @@ import sys
 import tempfile
 import unittest
 
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "detection-correlation"))
+
 from detection_engine.correlation import correlate_det002, main
 
 
@@ -98,6 +101,61 @@ class CorrelationTests(unittest.TestCase):
     def test_invalid_window_rejected(self):
         with self.assertRaisesRegex(ValueError, "window_seconds"):
             correlate_det002([self.n], [self.s], [self.nd], [self.sd], window_seconds=11)
+
+    def test_exact_time_window_boundary_matches(self):
+        self.s["timestamp"] = "2026-10-24T17:47:51Z"
+        result = self.run_pair()
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["matching_criteria"]["timestamp_delta_seconds"], 3.0)
+
+    def test_just_outside_time_window_does_not_match(self):
+        self.s["timestamp"] = "2026-10-24T17:47:51.000001Z"
+        self.assertEqual(self.run_pair(), [])
+
+    def test_many_to_many_identical_requests_remain_unpaired(self):
+        n2 = event("evt_n2", "nginx", "2026-10-24T17:47:48.100Z")
+        s2 = event("evt_s2", "suricata", "2026-10-24T17:47:48.300Z")
+        result = self.run_pair(
+            n=[self.n, n2], s=[self.s, s2],
+            nd=[self.nd, detection("evt_n2", "det_n2")],
+            sd=[self.sd, detection("evt_s2", "det_s2")],
+        )
+        self.assertEqual(result, [])
+
+    def test_unambiguous_pair_survives_unrelated_ambiguous_requests(self):
+        n2 = event("evt_n2", "nginx", "2026-10-24T17:48:48Z")
+        s2 = event("evt_s2", "suricata", "2026-10-24T17:48:48.100Z")
+        s3 = event("evt_s3", "suricata", "2026-10-24T17:48:48.200Z")
+        result = self.run_pair(
+            n=[self.n, n2], s=[self.s, s2, s3],
+            nd=[self.nd, detection("evt_n2", "det_n2")],
+            sd=[self.sd, detection("evt_s2", "det_s2"),
+                detection("evt_s3", "det_s3")],
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["event_ids"], ["evt_n", "evt_s"])
+
+    def test_duplicate_detection_id_across_events_rejected(self):
+        n2 = event("evt_n2", "nginx", "2026-10-24T17:47:49Z")
+        with self.assertRaisesRegex(ValueError, "duplicate.*detection_id"):
+            self.run_pair(
+                n=[self.n, n2],
+                nd=[self.nd, detection("evt_n2", "det_n")],
+            )
+
+    def test_nonstring_event_reference_rejected_cleanly(self):
+        invalid = {"rule_id": "DET-002", "detection_id": "det_n", "event_ids": [["evt_n"]]}
+        with self.assertRaisesRegex(ValueError, "exactly one existing Event"):
+            self.run_pair(nd=[invalid])
+
+    def test_non_finite_time_windows_rejected(self):
+        for window in (float("nan"), float("inf"), float("-inf"), True):
+            with self.subTest(window=window):
+                with self.assertRaisesRegex(ValueError, "window_seconds"):
+                    correlate_det002(
+                        [self.n], [self.s], [self.nd], [self.sd],
+                        window_seconds=window,
+                    )
 
     def test_cli_writes_one_jsonl_record(self):
         with tempfile.TemporaryDirectory() as temp:
