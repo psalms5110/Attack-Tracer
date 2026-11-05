@@ -8,9 +8,6 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
-| Date | Work Area | Task | Author | Status | Log |
-| --- | --- | --- | --- | --- | --- |
 | 2026-11-04 | Backend / Data | Phase 6 — PostgreSQL Repository | psalms5110 | Completed | [View log](2026-11-04/backend-data-phase6-postgres-repository.md) |
 | 2026-11-02 | Backend / Data | Phase 4 — Common Event Normalization | somm3122 | Completed | [View log](2026-11-02/backend-data-phase4-normalization.md) |
 | 2026-11-02 | Telemetry / Lab | Phase 7 — auditd 최소 감사 규칙 설계 및 Host Telemetry 검증 | kimmi | Completed | [View log](2026-11-02/telemetry-lab-auditd-validation.md) |

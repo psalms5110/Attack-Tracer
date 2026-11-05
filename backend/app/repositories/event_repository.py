@@ -21,6 +21,7 @@ class EventFilters:
     timestamp_from: datetime | None = None
     timestamp_to: datetime | None = None
     src_ip: str | None = None
+    host: str | None = None
 
 
 class EventRepository(Protocol):

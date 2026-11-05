@@ -217,6 +217,70 @@ class TestPostgresEventRepository(unittest.TestCase):
                 offset=-1,
             )
 
+    def test_get_evidence_by_event_id(self) -> None:
+        event = make_event(
+            TEST_EVENT_IDS[0],
+            "2026-10-14T12:48:02Z",
+        )
+        event["raw_event"] = {
+            "request": "/login",
+            "token": "sensitive-token",
+            "status": 200,
+        }
+
+        self.repository.save(event)
+
+        evidence = self.repository.get_evidence_by_event_id(
+            TEST_EVENT_IDS[0]
+        )
+
+        self.assertIsNotNone(evidence)
+        self.assertEqual(evidence["event_id"], TEST_EVENT_IDS[0])
+        self.assertEqual(evidence["source_type"], "nginx")
+        self.assertEqual(evidence["raw_ref"], event["raw_ref"])
+        self.assertEqual(
+            evidence["redacted_raw_event"]["token"],
+            "[REDACTED]",
+        )
+        self.assertTrue(evidence["redacted"])
+
+    def test_get_evidence_returns_none_for_missing_event(self) -> None:
+        evidence = self.repository.get_evidence_by_event_id(
+            "missing-evidence-event"
+        )
+
+        self.assertIsNone(evidence)
+
+    def test_get_evidence_does_not_modify_stored_raw_event(self) -> None:
+        original_raw_event = {
+            "request": "/login",
+            "token": "original-token",
+        }
+
+        event = make_event(
+            TEST_EVENT_IDS[0],
+            "2026-10-14T12:48:02Z",
+        )
+        event["raw_event"] = original_raw_event
+
+        self.repository.save(event)
+
+        evidence = self.repository.get_evidence_by_event_id(
+            TEST_EVENT_IDS[0]
+        )
+
+        stored = self.repository.get_by_id(TEST_EVENT_IDS[0])
+
+        self.assertTrue(evidence["redacted"])
+        self.assertEqual(
+            evidence["redacted_raw_event"]["token"],
+            "[REDACTED]",
+        )
+        self.assertEqual(
+            stored["raw_event"],
+            original_raw_event,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
