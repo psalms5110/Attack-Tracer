@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Date | 2026-11-02 |
-| Author | `[실제 GitHub ID 입력 필요]` |
+| Author | somm3122 |
 | Work Area | Backend / Data |
 | Task | Phase 4 — Common Event Normalization |
 | Status | Completed |
