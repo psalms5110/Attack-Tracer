@@ -30,9 +30,19 @@ docs/progress/
 ├── TEMPLATE.md
 ├── 2026-10-14/
 │   └── telemetry-lab-baseline.md
-└── 2026-10-25/
-    ├── telemetry-lab-kali-scenario-execution.md
-    └── telemetry-lab-kali-handoff.md
+├── 2026-10-25/
+│   ├── telemetry-lab-kali-scenario-execution.md
+│   └── telemetry-lab-kali-handoff.md
+├── 2026-10-31/
+│   └── frontend-visualization-screen-flow-and-mock.md
+├── 2026-11-01/
+│   └── frontend-visualization-common-ui.md
+├── 2026-11-02/
+│   ├── backend-data-phase4-normalization.md
+│   └── telemetry-lab-auditd-validation.md
+└── 2026-11-04/
+    ├── backend-data-phase6-postgres-repository.md
+    └── detection-correlation-det002-web001-validation.md
 ```
 
 향후 기록은 작업한 날짜에 해당하는 디렉터리 아래 추가한다.
@@ -92,5 +102,5 @@ docs/progress/YYYY-MM-DD/<work-area>-<task>.md
 - [실험 재현 및 관측 문서](../../lab/scenarios/kali-validation-2026-10-25/README.md): 개별 시나리오 절차와 검증 범위.
 - [관측 요약 CSV](../../lab/scenarios/kali-validation-2026-10-25/observation-summary.csv): 관측 이벤트 집계이며, 요청별 정답을 확정한 Ground Truth CSV가 아니다.
 
-이번 기록으로 **Scenario B 전체 Incident Reconstruction이 완료된 것은 아니다.** Stage 3에 해당하는 호스트 auditd 증거, 개별 실험의 정제 로그·Ground Truth, 하나의 연속된 Scenario B 재현 및 기능별 통합 검증은 계속 진행해야 한다.
+이번 기록으로 **Scenario B 전체 Incident Reconstruction이 완료된 것은 아니다.** 이후 2026-11-02 호스트 auditd 최소 규칙 검증과 2026-11-04 WEB-001 비공개 정제 후보를 이용한 초기 Detection/Correlation 검증이 추가됐으나, **DVWA 공격과 Host Evidence의 직접 연결**, 최종 요청별 Ground Truth, 하나의 연속된 Scenario B 재현 및 기능별 통합 검증은 계속 진행해야 한다.
 

@@ -67,11 +67,11 @@ Suricata에는 어떤 Network Event가 남는가?
 - 테스트 계정 및 서비스 환경 구성
 - Scenario B 실행에 필요한 기본 환경 준비
 
-### Test Web Application 제작 및 배포
+### Test Web Application 준비 및 배포 (현재 DVWA 활용)
 
-Scenario B를 재현하기 위한 간단한 Test Web Application을 제작합니다.
+초기 역할 설계에서는 간단한 테스트 웹 애플리케이션의 직접 제작도 고려했으나, 확정된 현재 실습 범위에서는 **의도적으로 취약한 DVWA(Docker)를 사용**한다. 별도 테스트 웹 애플리케이션 신규 개발을 필수 과업으로 강제하지 않는다.
 
-Test Web Application은 실제 서비스용 웹사이트가 아니라 다음 목적을 가진 실험용 서비스입니다.
+Test Web Application은 실제 서비스용 웹사이트가 아니라 다음 목적을 가진 실험 대상이다.
 
 ```text
 정상 HTTP Request 발생
@@ -88,7 +88,7 @@ Nginx / auditd Log 생성
 ### Nginx 구성
 
 - Nginx 설치
-- Test Web Application과 연결
+- DVWA 테스트 웹 애플리케이션과 연결 (Nginx Reverse Proxy)
 - 필요 시 Reverse Proxy 구성
 - Access Log 생성 확인
 - HTTP Request / Response 로그 구조 확인
@@ -162,7 +162,7 @@ Outbound Network Event
 
 ```text
 Ubuntu Test Server
-Test Web Application
+DVWA 테스트 환경 (기존 이미지 활용)
 Nginx 설정
 auditd 설정
 Suricata 설정
@@ -509,7 +509,7 @@ API
 
 Frontend / Visualization 담당은 분석 플랫폼에서 생성된 Event, Detection, Incident 및 Evidence 정보를 사용자가 실제로 확인하고 이해할 수 있도록 Dashboard와 시각화 기능을 개발합니다.
 
-Scenario B를 재현하기 위한 Test Web Application과는 별개의 역할입니다.
+Scenario B를 재현하기 위한 DVWA Test Web Application과는 별개의 역할입니다.
 
 ```text
 Test Web Application
