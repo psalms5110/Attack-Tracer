@@ -5,7 +5,7 @@
 | Field | Value |
 | --- | --- |
 | Date | 2026-11-04 |
-| Author | psalms5110 |
+| Author | somm3122 |
 | Work Area | Backend / Data |
 | Task | Phase 6 — PostgreSQL Result 및 Attack Path Repository 구현 |
 | Status | Completed |
