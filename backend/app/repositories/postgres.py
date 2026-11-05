@@ -1,6 +1,6 @@
-
 """PostgreSQL implementation of EventRepository."""
 
+import json
 from datetime import datetime, timezone
 
 from sqlalchemy import (
@@ -25,6 +25,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import Engine
 
+from app.normalizers.sanitization import sanitize_raw_event
 from app.repositories.event_repository import EventFilters, EventRecord
 
 
@@ -344,6 +345,11 @@ class PostgresEventRepository:
                 events_table.c.src_ip == filters.src_ip
             )
 
+        if filters.host is not None:
+            conditions.append(
+                events_table.c.host == filters.host
+            )
+
         if filters.timestamp_from is not None:
             conditions.append(
                 events_table.c.timestamp >= filters.timestamp_from
@@ -381,6 +387,56 @@ class PostgresEventRepository:
             ).mappings().all()
 
         return [self._to_event_record(row) for row in rows], total
+
+    def get_evidence_by_event_id(
+        self,
+        event_id: str,
+    ) -> dict[str, object] | None:
+        """Return redacted raw evidence for an event."""
+
+        statement = (
+            select(
+                events_table.c.event_id,
+                events_table.c.source_type,
+                events_table.c.raw_ref,
+                events_table.c.raw_event,
+            )
+            .where(events_table.c.event_id == event_id)
+        )
+
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                statement
+            ).mappings().first()
+
+        if row is None:
+            return None
+
+        raw_event = row["raw_event"]
+        sanitized_raw_event = sanitize_raw_event(raw_event)
+
+        # JSON 문자열은 직렬화 공백 차이 등이 redacted 판정에
+        # 영향을 주지 않도록 파싱한 구조끼리 비교한다.
+        if isinstance(raw_event, str):
+            try:
+                original_comparable = json.loads(raw_event)
+                sanitized_comparable = json.loads(sanitized_raw_event)
+            except (json.JSONDecodeError, TypeError):
+                original_comparable = raw_event
+                sanitized_comparable = sanitized_raw_event
+        else:
+            original_comparable = raw_event
+            sanitized_comparable = sanitized_raw_event
+
+        redacted = original_comparable != sanitized_comparable
+
+        return {
+            "event_id": row["event_id"],
+            "source_type": row["source_type"],
+            "raw_ref": row["raw_ref"],
+            "redacted_raw_event": sanitized_raw_event,
+            "redacted": redacted,
+        }
 
     @staticmethod
     def _to_event_record(row) -> EventRecord:

@@ -90,6 +90,10 @@ class InMemoryEventRepository:
             if event.get("src_ip") != filters.src_ip:
                 return False
 
+        if filters.host is not None:
+            if event.get("host") != filters.host:
+                return False
+
         timestamp = cls._timestamp(event)
 
         if filters.timestamp_from is not None:

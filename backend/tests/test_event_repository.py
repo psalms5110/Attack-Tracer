@@ -1,4 +1,5 @@
 
+from asyncio import events
 import unittest
 from datetime import datetime, timezone
 
@@ -171,6 +172,33 @@ class TestInMemoryEventRepository(unittest.TestCase):
 
         stored = self.repository.get_by_id("evt-001")
         self.assertEqual(stored["http"]["url_path"], "/original")
+
+
+    def test_list_events_filters_by_host(self) -> None:
+        event1 = make_event(
+            "host-test-001",
+            "2026-10-14T12:48:02Z",
+        )
+        event1["host"] = "web-server-01"
+
+        event2 = make_event(
+            "host-test-002",
+            "2026-10-14T12:49:02Z",
+        )
+        event2["host"] = "db-server-01"
+
+        self.repository.save(event1)
+        self.repository.save(event2)
+
+        events, total = self.repository.list_events(
+            filters=EventFilters(host="web-server-01"),
+            limit=20,
+            offset=0,
+        )
+
+        self.assertEqual(total, 1)
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["event_id"], "host-test-001")
 
 
 if __name__ == "__main__":
