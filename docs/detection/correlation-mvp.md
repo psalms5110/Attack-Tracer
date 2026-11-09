@@ -46,4 +46,4 @@ WEB-001 정제 실제 로그를 Kali에서 실행한 결과, 후보 1건(연결 
 
 ## 테스트와 다음 계획
 
-합성 테스트는 매칭·비매칭, 시간 임계값, 중복 ID, 참조 누락, 후보 모호성, CLI 출력 제한을 검증한다. 다음으로 실제 정상/잡음 데이터에서 False Positive를 검토하고, 시각 차이·Reverse Proxy 출발지 주소 의미 및 요청 중복 조건을 재평가한다. 이후 Backend의 Incident `correlation_reasons` 계약에 맞춰 어댑터를 설계한다.
+합성 테스트는 매칭·비매칭, 시간 임계값, 중복 ID, 참조 누락, 후보 모호성, CLI 출력 제한을 검증한다. 다음으로 실제 정상/잡음 데이터에서 False Positive를 검토하고, 시각 차이·Reverse Proxy 출발지 주소 의미 및 요청 중복 조건을 재평가한다. Backend의 Incident `correlation_reasons` 계약에 맞춰 `detection_engine/handoff.py`의 `prepare_incident_reason()`을 구현했다. 이 함수는 이미 선정된 Incident 후보의 Event·Detection 참조를 검사하고, `reason_id`·`description`·`event_ids`만 반환한다. 추정 관계임을 `[inferred]`로 표시하지만, 기존 Backend 계약에 `evidence_kind` 전용 필드는 없으므로 상세 매칭 조건·한계는 원래 Correlation 후보에서 별도로 보존해야 한다. 이 작업은 Incident 자동 구성, DB 저장, 실제 API 조회 검증을 포함하지 않는다.
