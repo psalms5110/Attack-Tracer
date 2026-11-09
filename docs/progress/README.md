@@ -8,9 +8,10 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-05 | Backend / Data | Phase 7 — Result Repository 구현 및 검증 | psalms5110 | Completed |[View log](2026-11-05/backend-data-phase7-result-repository.md) |
+| 2026-11-09 | Backend / Data | Phase 8 — FastAPI Read-only API 구현 및 검증 | somm3122 | In Progress | [View log](2026-11-09/backend-data-phase8-fastapi-api.md) |
+| 2026-11-05 | Backend / Data | Phase 7 — Result Repository 구현 및 검증 | somm3122 | Completed |[View log](2026-11-05/backend-data-phase7-result-repository.md) |
 | 2026-11-04 | Detection / Correlation | DET-002 및 WEB-001 실제 로그 Correlation 검증 | L_kkkxn | Completed (MVP) | [View log](2026-11-04/detection-correlation-det002-web001-validation.md) |
-| 2026-11-04 | Backend / Data | Phase 6 — PostgreSQL Repository | psalms5110 | Completed | [View log](2026-11-04/backend-data-phase6-postgres-repository.md) |
+| 2026-11-04 | Backend / Data | Phase 6 — PostgreSQL Repository | somm3122 | Completed | [View log](2026-11-04/backend-data-phase6-postgres-repository.md) |
 | 2026-11-02 | Backend / Data | Phase 4 — Common Event Normalization | somm3122 | Completed | [View log](2026-11-02/backend-data-phase4-normalization.md) |
 | 2026-11-02 | Telemetry / Lab | Phase 7 — auditd 최소 감사 규칙 설계 및 Host Telemetry 검증 | kimmi | Completed | [View log](2026-11-02/telemetry-lab-auditd-validation.md) |
 | 2026-11-01 | Frontend / Visualization | Phase 4 — 공통 UI 구조 구현 (Layout, 공통 Component, UI Naming 기준) | nagyeong-lee | Completed | [View log](2026-11-01/frontend-visualization-common-ui.md) |
