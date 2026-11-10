@@ -281,6 +281,46 @@ class TestPostgresEventRepository(unittest.TestCase):
             original_raw_event,
         )
 
+    def test_get_evidence_without_sensitive_data(self) -> None:
+        event = make_event(
+            TEST_EVENT_IDS[1],
+            "2026-10-14T12:48:02Z",
+        )
+        event["raw_event"] = {
+            "request": "/health",
+            "status": 200,
+        }
+
+        self.repository.save(event)
+
+        evidence = self.repository.get_evidence_by_event_id(
+            TEST_EVENT_IDS[1]
+        )
+
+        self.assertIsNotNone(evidence)
+        self.assertEqual(
+            evidence["redacted_raw_event"],
+            {"request": "/health", "status": 200},
+        )
+        self.assertFalse(evidence["redacted"])
+
+    def test_get_evidence_with_null_raw_event(self) -> None:
+        event = make_event(
+            TEST_EVENT_IDS[2],
+            "2026-10-14T12:48:02Z",
+        )
+        event["raw_event"] = None
+
+        self.repository.save(event)
+
+        evidence = self.repository.get_evidence_by_event_id(
+            TEST_EVENT_IDS[2]
+        )
+
+        self.assertIsNotNone(evidence)
+        self.assertIsNone(evidence["redacted_raw_event"])
+        self.assertFalse(evidence["redacted"])
+
 
 if __name__ == "__main__":
     unittest.main()
