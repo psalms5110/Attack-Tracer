@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-10 | Backend / Data | Phase 9 — Evidence Traceability 개선 및 검증 | somm3122 | In Progress | [View log](2026-11-10/backend-data-phase9-evidence-traceability.md) |
 | 2026-11-09 | Backend / Data | Phase 8 — FastAPI Read-only API 구현 및 검증 | somm3122 | In Progress | [View log](2026-11-09/backend-data-phase8-fastapi-api.md) |
 | 2026-11-05 | Backend / Data | Phase 7 — Result Repository 구현 및 검증 | somm3122 | Completed |[View log](2026-11-05/backend-data-phase7-result-repository.md) |
 | 2026-11-04 | Detection / Correlation | DET-002 및 WEB-001 실제 로그 Correlation 검증 | L_kkkxn | Completed (MVP) | [View log](2026-11-04/detection-correlation-det002-web001-validation.md) |

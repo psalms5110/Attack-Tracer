@@ -20,6 +20,10 @@ from app.parsers.suricata import (
 )
 
 
+# pipeline.py 위치 기준으로 프로젝트 저장소 루트 계산
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+
 @dataclass
 class IngestionErrorRecord:
     """An in-memory record describing a failed source line."""
@@ -37,6 +41,24 @@ class IngestionReport:
 
     events: list[dict]
     errors: list[IngestionErrorRecord]
+
+
+def _build_record_locator(
+    log_path: Path,
+    line_number: int,
+) -> str:
+    """Build a traceable locator without exposing external directories."""
+    resolved_path = log_path.resolve()
+    project_root = PROJECT_ROOT.resolve()
+
+    try:
+        relative_path = resolved_path.relative_to(project_root)
+        file_reference = relative_path.as_posix()
+    except ValueError:
+        # External files: expose only the filename, not the directory.
+        file_reference = resolved_path.name
+
+    return f"{file_reference}#L{line_number}"
 
 
 def _ingest_file(
@@ -61,11 +83,21 @@ def _ingest_file(
         if not line.strip():
             continue
 
-        record_locator = f"line:{line_number}"
+                # Event ID 생성용 식별값은 기존 정책을 유지한다.
+        identity_locator = f"line:{line_number}"
+
+        # Raw Evidence 추적용 Locator는 실제 파일 경로를 사용한다.
+        record_locator = _build_record_locator(
+            log_path,
+            line_number,
+        )
 
         try:
             parsed = parser(line)
-            event_id = generate_event_id(source_id, record_locator)
+            event_id = generate_event_id(
+                source_id,
+                identity_locator,
+            )
 
             event = normalizer(
                 parsed,
