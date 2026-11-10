@@ -8,7 +8,7 @@
 | Author | somm3122 |
 | Work Area | Backend / Data |
 | Task | Phase 8 — FastAPI Read-only API 구현 및 검증 |
-| Status | In Progress |
+| Status | Completed |
 | Related Issue | N/A |
 | Related PR / Commit | N/A |
 
@@ -99,6 +99,18 @@ API Contract v0.1.0을 기준으로 Backend 조회 전용 REST API를 구현하�
 - `backend/app/normalizers/sanitization.py`
 - `backend/tests/test_api.py`
 
----
+### 추가 검증 결과 — PostgreSQL 실제 API 연동
 
-기록 작성일 기준 Phase 8 API 구현 및 기본 검증은 진행했으나, PostgreSQL 통합 테스트와 실제 Incident 기반 응답 검증이 남아 있어 Status는 `In Progress`로 기록한다.
+- PostgreSQL 통합 테스트: 12 passed
+- 전체 테스트: 103 passed, 28 subtests passed, 1 warning
+- 실제 PostgreSQL 데이터 기반 FastAPI 검증 성공
+- Detection 목록 및 상세 조회 확인
+- Incident 목록 및 상세 조회 확인
+- Incident Timeline의 Event 참조 확인
+- Attack Path의 노드, 간선, Event 및 Correlation Reason 참조 확인
+- Evidence API에서 비밀번호 및 URL 토큰 마스킹 확인
+- Event 상세 응답에서 raw_event, raw_ref, source_fields 미노출 확인
+- 검증용 데이터는 테스트 전용 DB(capstone_test_db)에서 생성 후 정리 완료
+- 개발 DB(capstone_db)는 테스트 대상에서 제외
+
+**최종 상태: Completed**
