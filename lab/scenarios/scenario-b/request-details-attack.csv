@@ -1,0 +1,51 @@
+run_id,request_index,timestamp_utc,method,endpoint,status_code,result_status
+SCENARIO-B-ATTACK-002,1,2026-11-11T13:40:38Z,GET,/dvwa/,200,success
+SCENARIO-B-ATTACK-002,2,2026-11-11T13:40:39Z,POST,/dvwa/login.php,200,success
+SCENARIO-B-ATTACK-002,3,2026-11-11T13:40:39Z,GET,/dvwa/vulnerabilities/sqli/?id=1' OR '1'='1,200,attack_attempt
+SCENARIO-B-ATTACK-002,4,2026-11-11T13:40:39Z,GET,/dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd,200,attack_attempt
+SCENARIO-B-ATTACK-002,5,2026-11-11T13:40:39Z,GET,/dvwa/logout.php,302,success
+SCENARIO-B-ATTACK-002,6,2026-11-11T13:40:40Z,GET,/dvwa/,200,success
+SCENARIO-B-ATTACK-002,7,2026-11-11T13:40:40Z,POST,/dvwa/login.php,200,success
+SCENARIO-B-ATTACK-002,8,2026-11-11T13:40:40Z,GET,/dvwa/vulnerabilities/sqli/?id=1' OR '1'='1,200,attack_attempt
+SCENARIO-B-ATTACK-002,9,2026-11-11T13:40:41Z,GET,/dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd,200,attack_attempt
+SCENARIO-B-ATTACK-002,10,2026-11-11T13:40:41Z,GET,/dvwa/logout.php,302,success
+SCENARIO-B-ATTACK-002,11,2026-11-11T13:40:41Z,GET,/dvwa/,200,success
+SCENARIO-B-ATTACK-002,12,2026-11-11T13:40:42Z,POST,/dvwa/login.php,200,success
+SCENARIO-B-ATTACK-002,13,2026-11-11T13:40:42Z,GET,/dvwa/vulnerabilities/sqli/?id=1' OR '1'='1,200,attack_attempt
+SCENARIO-B-ATTACK-002,14,2026-11-11T13:40:42Z,GET,/dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd,200,attack_attempt
+SCENARIO-B-ATTACK-002,15,2026-11-11T13:40:43Z,GET,/dvwa/logout.php,302,success
+SCENARIO-B-ATTACK-002,16,2026-11-11T13:40:43Z,GET,/dvwa/,200,success
+SCENARIO-B-ATTACK-002,17,2026-11-11T13:40:43Z,POST,/dvwa/login.php,200,success
+SCENARIO-B-ATTACK-002,18,2026-11-11T13:40:43Z,GET,/dvwa/vulnerabilities/sqli/?id=1' OR '1'='1,200,attack_attempt
+SCENARIO-B-ATTACK-002,19,2026-11-11T13:40:44Z,GET,/dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd,200,attack_attempt
+SCENARIO-B-ATTACK-002,20,2026-11-11T13:40:44Z,GET,/dvwa/logout.php,302,success
+SCENARIO-B-ATTACK-002,21,2026-11-11T13:40:44Z,GET,/dvwa/,200,success
+SCENARIO-B-ATTACK-002,22,2026-11-11T13:40:45Z,POST,/dvwa/login.php,200,success
+SCENARIO-B-ATTACK-002,23,2026-11-11T13:40:45Z,GET,/dvwa/vulnerabilities/sqli/?id=1' OR '1'='1,200,attack_attempt
+SCENARIO-B-ATTACK-002,24,2026-11-11T13:40:45Z,GET,/dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd,200,attack_attempt
+SCENARIO-B-ATTACK-002,25,2026-11-11T13:40:46Z,GET,/dvwa/logout.php,302,success
+SCENARIO-B-ATTACK-002,26,2026-11-11T13:40:46Z,GET,/dvwa/,200,success
+SCENARIO-B-ATTACK-002,27,2026-11-11T13:40:46Z,POST,/dvwa/login.php,200,success
+SCENARIO-B-ATTACK-002,28,2026-11-11T13:40:46Z,GET,/dvwa/vulnerabilities/sqli/?id=1' OR '1'='1,200,attack_attempt
+SCENARIO-B-ATTACK-002,29,2026-11-11T13:40:47Z,GET,/dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd,200,attack_attempt
+SCENARIO-B-ATTACK-002,30,2026-11-11T13:40:47Z,GET,/dvwa/logout.php,302,success
+SCENARIO-B-ATTACK-002,31,2026-11-11T13:40:47Z,GET,/dvwa/,200,success
+SCENARIO-B-ATTACK-002,32,2026-11-11T13:40:48Z,POST,/dvwa/login.php,200,success
+SCENARIO-B-ATTACK-002,33,2026-11-11T13:40:48Z,GET,/dvwa/vulnerabilities/sqli/?id=1' OR '1'='1,200,attack_attempt
+SCENARIO-B-ATTACK-002,34,2026-11-11T13:40:48Z,GET,/dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd,200,attack_attempt
+SCENARIO-B-ATTACK-002,35,2026-11-11T13:40:49Z,GET,/dvwa/logout.php,302,success
+SCENARIO-B-ATTACK-002,36,2026-11-11T13:40:49Z,GET,/dvwa/,200,success
+SCENARIO-B-ATTACK-002,37,2026-11-11T13:40:49Z,POST,/dvwa/login.php,200,success
+SCENARIO-B-ATTACK-002,38,2026-11-11T13:40:49Z,GET,/dvwa/vulnerabilities/sqli/?id=1' OR '1'='1,200,attack_attempt
+SCENARIO-B-ATTACK-002,39,2026-11-11T13:40:50Z,GET,/dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd,200,attack_attempt
+SCENARIO-B-ATTACK-002,40,2026-11-11T13:40:50Z,GET,/dvwa/logout.php,302,success
+SCENARIO-B-ATTACK-002,41,2026-11-11T13:40:50Z,GET,/dvwa/,200,success
+SCENARIO-B-ATTACK-002,42,2026-11-11T13:40:51Z,POST,/dvwa/login.php,200,success
+SCENARIO-B-ATTACK-002,43,2026-11-11T13:40:51Z,GET,/dvwa/vulnerabilities/sqli/?id=1' OR '1'='1,200,attack_attempt
+SCENARIO-B-ATTACK-002,44,2026-11-11T13:40:51Z,GET,/dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd,200,attack_attempt
+SCENARIO-B-ATTACK-002,45,2026-11-11T13:40:52Z,GET,/dvwa/logout.php,302,success
+SCENARIO-B-ATTACK-002,46,2026-11-11T13:40:52Z,GET,/dvwa/,200,success
+SCENARIO-B-ATTACK-002,47,2026-11-11T13:40:52Z,POST,/dvwa/login.php,200,success
+SCENARIO-B-ATTACK-002,48,2026-11-11T13:40:52Z,GET,/dvwa/vulnerabilities/sqli/?id=1' OR '1'='1,200,attack_attempt
+SCENARIO-B-ATTACK-002,49,2026-11-11T13:40:53Z,GET,/dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd,200,attack_attempt
+SCENARIO-B-ATTACK-002,50,2026-11-11T13:40:53Z,GET,/dvwa/logout.php,302,success

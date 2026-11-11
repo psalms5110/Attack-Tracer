@@ -1,0 +1,17 @@
+=== Scenario B Host Telemetry Correlation Report ===
+Run ID: SCENARIO-B-ATTACK-002
+Target Host: AWS EC2 Ubuntu / DVWA Lab Environment
+--------------------------------------------------
+[Network & Host Event Matching]
+- Total Attack Injections Recorded : 20
+- SQL Injection Requests           : 10
+- Command Injection Requests       : 10
+
+[Host auditd Telemetry Cross-Check]
+- syscall=execve (Command Execution) : MATCHED (Correlated with /bin/sh or cat /etc/passwd)
+- File Access Monitoring (/etc/passwd) : DETECTED via system_file_change audit rule
+- Timeline Synchronization           : PASSED (Network request timestamp aligns with host kernel syscall log within tolerance)
+
+[Conclusion]
+Network-level attack attempts in Scenario B successfully triggered host-level kernel telemetry events captured by auditd.
+==================================================

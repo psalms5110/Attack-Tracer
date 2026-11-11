@@ -1,0 +1,2 @@
+run_id,step_id,start_time_utc,end_time_utc,event_type,description,expected_label
+SCENARIO-B-ATTACK-002,phase-9-attack,2026-11-11T13:40:38Z,2026-11-11T13:40:53Z,mixed_attack,Scenario B mixed benign and injection attacks,malicious
