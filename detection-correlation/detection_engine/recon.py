@@ -77,7 +77,7 @@ def _flow_record(event: dict[str, Any]) -> tuple | None:
     return (source_id, src, dst, port, str(flow_id), _event_time(event.get("timestamp")))
 
 
-def _detection(events: list[tuple[datetime, str, int]]) -> dict[str, Any]:
+def _detection(events: list[tuple[datetime, str, int]], min_ports: int) -> dict[str, Any]:
     event_ids = [event_id for _, event_id, _ in events]
     key = json.dumps([RULE_ID, RULE_VERSION, sorted(event_ids)], separators=(",", ":"))
     detection_id = "det_" + hashlib.sha256(key.encode("utf-8")).hexdigest()
@@ -92,8 +92,8 @@ def _detection(events: list[tuple[datetime, str, int]]) -> dict[str, Any]:
         "severity": "low",
         "confidence": None,
         "reason": (
-            "같은 정규화 로그 수집 범위에서 동일한 출발지/목적지 간 TCP Flow가 "
-            "짧은 시간에 서로 다른 목적지 포트 4개 이상에 기록됨. "
+            f"같은 정규화 로그 수집 범위에서 동일한 출발지/목적지 간 TCP Flow가 "
+            f"짧은 시간에 서로 다른 목적지 포트 {min_ports}개 이상에 기록됨. "
             "정찰 가능성을 검토할 후보이며 악성 의도나 스캔 성공은 확정하지 않음."
         ),
         "event_ids": event_ids,
@@ -170,7 +170,7 @@ def detect_det001(
             if last_used is None:
                 start += 1
                 continue
-            result = _detection(selected)
+            result = _detection(selected, min_ports)
             result["detected_at"] = effective_detected_at
             # Do not expose actual src/dst IP or destination ports in output.
             result["matched_fields"]["unique_dst_port_count"] = len(ports)
