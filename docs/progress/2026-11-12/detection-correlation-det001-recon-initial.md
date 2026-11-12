@@ -10,7 +10,7 @@
 | Task | DET-001 Suricata Network Recon 후보 구현 (Phase 3~4, Phase 5~6 선행 작업) |
 | Status | In Progress |
 | Related Issue | N/A |
-| Related PR / Commit | DET-001 작업 PR (본 브랜치, 병합 전) |
+| Related PR / Commit | [PR #34](https://github.com/psalms5110/2026-fall-semester-capstone/pull/34) (Draft) |
 
 ## 2. Objective
 
@@ -30,7 +30,7 @@ Phase 5~6 다단계 Correlation 확장에 필요한 독립 Network Recon Detecti
 | Check | Method / Evidence | Result |
 | --- | --- | --- |
 | DET-001 합성 이벤트 단위 테스트 | `python3 -m unittest discover -s detection-correlation/tests -p 'test_recon.py' -v` | Not Tested (Kali 전체 저장소 실행 대기) |
-| Detection 모듈 회귀 테스트 | `python3 -m unittest discover -s detection-correlation/tests -v` | Not Tested (이 브랜치 기준) |
+| Detection 모듈 회귀 테스트 | `python3 -m unittest discover -s detection-correlation/tests -v` | **Ran 60 tests in 0.250s / OK** (Kali 사용자 제공 콘솔 출력) |
 | RECON-001 실제 Suricata Flow 입력 | 원본 정제 Flow JSONL 및 Manifest 필요 | Not Tested |
 | BASE-001 정상 Flow 평가 | 공개 BASE-001 샘플은 HTTP 9건이며 Flow 샘플이 아님 | Not Tested |
 | Recon→Web→Host→Outbound Correlation | 실제 데이터 연결 근거 및 별도 모듈 필요 | Not Implemented |
@@ -52,10 +52,10 @@ Phase 5~6 다단계 Correlation 확장에 필요한 독립 Network Recon Detecti
 
 ## 7. Next Steps & Dependencies
 
-1. Kali 전체 checkout에서 DET-001 테스트 및 Detection 전체 회귀 테스트 실행.
+1. Kali 전체 Detection 회귀 테스트는 60건 OK로 확인. 필요시 개별 DET-001 테스트의 상세 실행 로그 및 테스트 기준 커밋을 추가 보존.
 2. 정상·탐지 RECON-001 자료의 원본 출처·정제본 유효성을 확인하고 실제 Flow 이벤트를 정규화하여 탐지 결과를 점검.
 3. Phase 5~6에서 동일 실행 증명, src/dst 의미, 시간 오차, 유일 매칭, 관측 vs 추론 규칙을 합의하고 다단계 Correlation 기능으로 확장.
-4. 테스트 완료 시 본 기록의 실제 실행 증거와 미검증 항목을 업데이트한다.
+4. 실제 RECON-001 재생 검증 후 본 기록의 검증 표와 미검증 항목을 업데이트한다.
 
 ## 8. References
 
