@@ -1,6 +1,6 @@
 # Detection 범위와 Scenario B 분석 계획 (초안)
 
-Status: Phase 1 분석 범위 초안 유지 / DET-002 MVP 구현 및 WEB-001 비공개 정제본 처리·탐지·초기 Correlation 검증 완료. 전체 Phase 및 정량 성능 평가는 미완료.
+Status: Phase 1 범위 초안 유지 / DET-002 WEB-001 정제본 검증 완료 / DET-001 TCP Flow 다중 포트 후보 규칙 및 합성 테스트 코드 작성(실측 미검증). 전체 Phase 및 정량 성능 평가는 미완료.
 
 ## 목표
 
@@ -12,7 +12,7 @@ Correlation은 별도 단계이며 서로 다른 실험의 사건을 억지로 �
 
 | Scenario B 단계 | 필요한 실제 증거 | 첫 구현 범위 | 현재 제약 |
 | --- | --- | --- | --- |
-| Network Recon | Suricata flow/alert, 포트·시간·출발지 | 보류 | 정상 연결과 스캔 구분을 위한 시간 창·임계값 미확정 |
+| Network Recon | Suricata flow, 포트·시간·출발지·목적지 | DET-001: 기본 60초 이내 4개 이상 서로 다른 TCP 목적지 포트(합성 테스트 단계) | 임계값 초기값이며 실제 RECON-001 Flow·정상 트래픽 평가 전; 공격 확정 불가 |
 | Web Attack Attempt | Nginx/Suricata HTTP method·path·query | **DET-002: DVWA SQLi GET `id` 작은따옴표** | SQLi 일반 탐지 아님; POST 본문은 기본 Nginx Access Log에 없음 |
 | Suspicious Host Activity | auditd 실제 프로세스·사용자·시간, 컨테이너 관련성 | 보류 | `whoami` 호스트 감사만으로 DVWA 실행을 입증할 수 없음 |
 | Outbound Network Event | Suricata HTTP/flow, 프로세스/선행 행위 근거 | 보류 | Outbound 자체는 유출이나 악성 행위의 증거가 아님 |
@@ -29,6 +29,6 @@ Correlation은 별도 단계이며 서로 다른 실험의 사건을 억지로 �
 첫 단계에서는 하나의 작은 규칙을 끝까지 검증한다. WEB-001 정제 실제 로그에서
 GET 의심 요청을 각 소스별로 1건씩 탐지했으며, 두 소스에 대한 Correlation 후보 1건을 생성했다.
 BASE-001 18건과 추가 NOISE·비공격 특수문자 입력의 정량 평가 및 최종 Ground Truth 검증은
-별도로 진행한다. 그 이후 Port Scan 규칙의 시간 창, Host 근거 및 다단계 Correlation 설계를 검토한다.
+별도로 진행한다. Port Scan 후보 규칙 DET-001의 60초/4포트 초기값을 구현했으나 RECON-001 정제 Flow에서의 실측 검증과 정상 트래픽 평가가 남아 있다. Host 근거 및 다단계 Correlation은 검증 가능한 Event 관계가 확보된 후 구현한다.
 
 위 우선순위는 구현 범위의 초안이며 Phase 1 전체 검토 완료를 의미하지 않는다.
