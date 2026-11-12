@@ -1,5 +1,18 @@
 # Detection Event / Rule Catalog v0.1 (draft)
 
+## DET-001 — Suricata TCP Destination Port Fan-out (초기 후보)
+
+| 항목 | 내용 |
+| --- | --- |
+| 구현 상태 | 독립 CLI 및 합성 테스트 코드 작성; 실제 RECON-001 자료 검증 미수행 |
+| 입력 | Common Event v0.1.0의 Suricata `network/flow` + `source_fields.proto=TCP` |
+| 조건 | 같은 수집 구획(`raw_ref.source_id`)·출발지·목적지에서 기본 60초 이내 4개 이상의 서로 다른 목적지 포트; flow_id 중복 제외 |
+| Detection | `detection_type=network_recon`, `assessment=suspicious_activity`, `severity=low`, `confidence=null` |
+| 근거 | `event_ids`는 실제 참여 Flow 이벤트만 연결; IP·원본 네트워크 값은 Detection 출력에서 제외 |
+| 한계 | 정규화된 Flow 관측 시각과 스캔 시작 시각은 다를 수 있음. 정상 관리 점검도 유사한 패턴을 만들 수 있음. 임계값 검증·실제 로그 평가 및 다른 공격 단계와의 연계는 미완료 |
+
+구체적인 조건, Phase 5~6 인계 제한 및 실행 방법은 [DET-001 규칙 설명](recon-det001.md)에서 관리한다.
+
 ## DET-002 — DVWA SQLi Query Indicator
 
 | 항목 | 내용 |
@@ -35,7 +48,6 @@
 
 | 후보 | 입력 | 고려할 조건 | 주의점 |
 | --- | --- | --- | --- |
-| Network Recon | Suricata flow | 일정 시간 동안 여러 포트 연결, 출발지·목적지·프로토콜 | 단일 포트 연결로 공격 확정 불가 |
 | Suspicious Host Activity | auditd | 실제 프로세스 실행과 사용자 문맥 | 컨테이너 프로세스와 웹 요청 관계 검증 필요 |
 | Outbound Network Event | Suricata flow/http | 선행 활동과 목적지·시간 관련성 | Outbound 자체를 유출로 해석 금지 |
 
