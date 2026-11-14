@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-14 | Detection / Correlation | Phase 5/7 — Correlation Model 및 Reason Provenance 보존 프로토타입 | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-reason-provenance-prototype.md) |
 | 2026-11-14 | Detection / Correlation | Phase 7 — Recon → Web Reason Backend 인계 및 Evidence 보존 경계 검증 | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-phase7-recon-web-handoff.md) |
 | 2026-11-14 | Detection / Correlation | Phase 5~6 — Recon → Web Verified-Run Correlation Gate | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-recon-web-gate.md) |
 | 2026-11-12 | Detection / Correlation | DET-001 Suricata Recon 후보 구현 (Phase 3~4, Phase 5~6 선행) | L_kkkxn | In Progress | [View log](2026-11-12/detection-correlation-det001-recon-initial.md) |
