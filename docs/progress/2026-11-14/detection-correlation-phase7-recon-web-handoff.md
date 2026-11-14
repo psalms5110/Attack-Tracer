@@ -10,7 +10,7 @@
 | Task | Phase 7 — Recon → Web Correlation Reason의 Backend v0.1.0 인계 검증 |
 | Status | In Progress |
 | Related Issue | N/A |
-| Related PR / Commit | [PR #35](https://github.com/psalms5110/2026-fall-semester-capstone/pull/35) (선행), Phase 7 인계 PR (Draft, 본 브랜치) |
+| Related PR / Commit | [PR #35](https://github.com/psalms5110/2026-fall-semester-capstone/pull/35) (선행), [PR #36](https://github.com/psalms5110/2026-fall-semester-capstone/pull/36) (Draft) |
 
 ## 2. Objective
 
