@@ -11,6 +11,7 @@
 | Cross-source Correlation | Nginx·Suricata DET-002 Event의 HTTP 특징·시각 대응 비교 | MVP 후보 생성, `inferred` |
 | Recon → Web Correlation Gate | 외부에서 검증된 동일 Run, 네트워크 식별자, 순서 확인 시에만 `inferred` 후보 | 초기 구현, 합성 테스트 26개 통과·실측 미검증 |
 | Recon → Web Reason Handoff | Phase 6 후보를 Incident v0.1 Reason과 미영속화 Provenance로 분리·검증 | Phase 7 초기 구현, 합성 18건 중 17 통과·1 Skip (실측·DB 미검증) |
+| Reason Provenance Record | 기존 Backend Reason과 구조적 Evidence 메타데이터를 오프라인 객체로 결합·검증 | Phase 5/7 프로토타입, 합성 22건 통과·DB 영속화 미구현 |
 | Incident Reconstruction | Recon → Web → Host → Outbound의 근거 기반 연계 | 미구현 |
 | Detection 평가 | Ground Truth 기반 TP/FP/TN/FN, Precision/Recall/F1 | 진행 필요 |
 
@@ -22,6 +23,7 @@
 - [DET-001 Network Recon 규칙](detection_engine/recon.py) / [규칙 설명](../docs/detection/recon-det001.md)
 - [Recon → Web 증거 검증 게이트](detection_engine/recon_web.py) / [검증 전제와 사용법](../docs/correlation/recon-web-evidence-gate.md)
 - [Recon → Web Reason 인계 어댑터](detection_engine/recon_web_handoff.py) / [Phase 7 인계 계약·저장 제약](../docs/correlation/recon-web-handoff.md)
+- [Reason Provenance Record 프로토타입](detection_engine/reason_provenance.py) / [Phase 5 Correlation Model·저장 제안](../docs/correlation/correlation-model.md)
 - [테스트](tests/)
 - [분석 범위](../docs/detection/detection-scope.md)
 - [규칙 카탈로그](../docs/detection/event-catalog.md)
@@ -43,6 +45,7 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.cli \
 
 ## 주의사항
 
+- Reason Provenance Record의 SHA-256은 내용의 우발적 변형 감지용이다. 원본 증거 인증·서명·DB 저장·API 조회 기능으로 간주하지 않는다.
 - Recon→Web Reason Handoff는 `backend_reason` 외 상세 Provenance를 반환하지만 현재 Backend DB/API에 영속화하지 않는다. 보존 계약 합의 전에는 Evidence 상세 조회 완료로 표시하지 않는다.
 - Recon→Web 연동은 실제 검증된 단일 Run Manifest가 없으면 `[]`를 반환한다. 별도 실험인 RECON-001과 WEB-001은 연결하지 않는다.
 - 현재 탐지는 실습용 제한적 규칙이며 `suspicious_activity`를 침해 성공으로 해석하지 않는다.
