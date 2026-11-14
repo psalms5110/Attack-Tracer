@@ -8,7 +8,7 @@
 | Author | L_kkkxn |
 | Work Area | Detection / Correlation |
 | Task | PR 자동 회귀 테스트 및 Incident v0.1.0 계약 검증 워크플로 도입 |
-| Status | In Progress |
+| Status | Completed |
 | Related Issue | N/A |
 | Related PR / Commit | 선행 [PR #38](https://github.com/psalms5110/2026-fall-semester-capstone/pull/38), [PR #39](https://github.com/psalms5110/2026-fall-semester-capstone/pull/39) (Draft) |
 
@@ -22,8 +22,10 @@ Kali 및 AWS Lab에 접속할 수 없을 때도 Detection/Correlation 변경을 
 
 1. `.github/workflows/detection-correlation-tests.yml` 추가. Pull Request에서 Detection 코드, Backend Repository, 공식 Contract, 워크플로 변경을 감지하면 최소 권한으로 Ubuntu 24.04·Python 3.11 검증을 실행하도록 구성했다.
 2. Backend 및 Detection 개발 의존성 목록을 재사용하도록 설정하고 Python 컴파일, Detection 전체 `unittest`, Backend Incident/Detection Repository 인메모리 Validator 테스트, `docs/specs/scripts/validate_contracts.py` 실행을 각각 분리했다.
-3. `detection-correlation/GETTING_STARTED.md`에 PR Checks와 로컬 재현 절차, 이 테스트가 실제 AWS·Kali·PostgreSQL 검증을 대신하지 못한다는 점을 명시했다.
-5. GitHub의 사설 실습 로그·실제 접속 키를 CI 환경에 주입하지 않도록 했다. `contents: read`만 허용한다.
+3. 최초 CI Run #43597029420에서 Detection 테스트 169개, Backend 검증 테스트 16개 및 계약 정합성 검사가 통과한 사실을 GitHub Actions 로그로 확인했다.
+4. GitHub Actions의 Node 20 사용 경고를 확인해 checkout/setup-python을 공식 최신 `v7`으로 변경했고, Run #43597249043에서 동일한 테스트가 재통과함을 확인했다.
+5. `detection-correlation/GETTING_STARTED.md`에 PR Checks와 로컬 재현 절차, 이 테스트가 실제 AWS·Kali·PostgreSQL 검증을 대신하지 못한다는 점을 명시했다.
+6. GitHub의 사설 실습 로그·실제 접속 키를 CI 환경에 주입하지 않도록 했다. `contents: read`만 허용한다.
 
 ## 4. Verification & Results
 
@@ -31,10 +33,10 @@ Kali 및 AWS Lab에 접속할 수 없을 때도 Detection/Correlation 변경을 
 | --- | --- | --- |
 | 워크플로 및 안내 파일 커밋 | GitHub 해당 작업 브랜치 파일 조회 | Implemented |
 | GitHub Actions 최초 PR 검사 실행 | [Run #43597029420](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/43597029420) (초기 checkout v4/setup-python v5 구성) | **Passed** (모든 작업 Step success) |
-| Detection 전체 회귀 | Run #43597029420 로그의 \`python -m unittest discover -s detection-correlation/tests -v\` | **169 tests / OK**, 실패·Skip 없음 |
-| Backend Incident/Detection Repository Validator | 대상 테스트에 실제 `backend/` 코드를 연결 | Not Tested (CI 실행 필요) |
-| Common Event/Detection/Incident JSON Schema 예시 정합성 | `docs/specs/scripts/validate_contracts.py` | Not Tested (CI 실행 필요) |
-| GitHub Actions v7 버전 변경 후 재실행 | CI 재실행 로그 확인 필요 | Not Tested (수정된 Workflow 기준) |\n| PostgreSQL 실제 쓰기·조회와 FastAPI/Frontend 연동 | 이번 워크플로에 포함하지 않음 | Not Tested |
+| Detection 전체 회귀 | Run #43597029420 로그의 `python -m unittest discover -s detection-correlation/tests -v` | **169 tests / OK**, 실패·Skip 없음 |
+| Backend Incident/Detection Repository Validator | Run #43597249043, `backend/tests/test_incident_repository.py` 및 `test_result_repository.py` | **9 tests / OK**, **7 tests / OK** |
+| Common Event/Detection/Incident JSON Schema 예시 정합성 | Run #43597249043, `docs/specs/scripts/validate_contracts.py` | **Passed** (예시 5개 + 정적 참조 검사) |
+| GitHub Actions v7 전환 후 PR 검사 | [Run #43597249043](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/43597249043) | **Passed** (컴파일, 169+16 테스트 및 스키마 검사 모두 성공) |
 | AWS/Kali 실측 및 단일 Scenario B Ground Truth | 네트워크·원본 Evidence 접근 없음 | Not Tested |
 
 ## 5. Deliverables
@@ -42,20 +44,20 @@ Kali 및 AWS Lab에 접속할 수 없을 때도 Detection/Correlation 변경을 
 - [GitHub Actions Workflow](../../../.github/workflows/detection-correlation-tests.yml)
 - [Detection 실행 및 CI 재현 안내](../../../detection-correlation/GETTING_STARTED.md)
 - [PR #38 통합 결과](../../../docs/correlation/incident-integration.md)
-- CI Draft PR (번호 발급 후 링크 반영)
+- [PR #39 — Detection CI](https://github.com/psalms5110/2026-fall-semester-capstone/pull/39) (Draft)
 
 ## 6. Issues & Limitations
 
 - Issue: 기존 로컬 테스트는 PR #33 일부 의존 코드를 현지에 재구성한 환경으로 수행되어, GitHub 통합 브랜치 전체 코드의 정확한 회귀 테스트가 아니었다.
-- Resolution: GitHub 체크아웃 및 명시된 Python 의존성을 사용하는 CI를 별도 PR로 제안했다. 최초 GitHub Actions Run #43597029420에서 Detection 169건, Backend Validator 16건, 정적 계약 검사가 모두 통과했다. 후속 v7 워크플로 수정의 재검증은 별도 확인이 필요하다.
+- Resolution: GitHub 체크아웃 및 명시된 Python 의존성을 사용하는 CI를 별도 PR로 제안했다. 최초 GitHub Actions Run #43597029420에서 Detection 169건, Backend Validator 16건, 정적 계약 검사가 모두 통과했다. 후속 v7 워크플로 Run #43597249043에서도 동일한 테스트가 통과했다. 자동화 검증 구성과 실행은 완료됐지만 실측 데이터·PostgreSQL 통합 검증은 미완료다.
 - Limitation: GitHub Actions 실행 가능 여부는 저장소의 Actions 허용 설정·분당 사용량·러너 가용성의 영향을 받을 수 있다.
 - Limitation: 검증 작업은 합성 데이터와 코드 계약만 대상으로 하며 DB 저장·실제 로그 무결성·원본 추적을 검증하지 않는다.
 - Limitation: 워크플로가 추후 `main`에 병합되기 전에는 다른 Draft PR 모두에서 자동 실행된다고 보장하지 않는다.
 
 ## 7. Next Steps & Dependencies
 
-1. v7 워크플로 변경 이후의 GitHub Actions Run과 로그를 다시 확인한다. 실패가 있다면 소스·계약 오류와 환경/의존성 문제를 구분하여 수정한다.
-2. 최신 CI 결과를 실제 출력에 맞춰 이 개발 기록과 PR 본문에 최종 반영한다.
+1. 이후 Detection/Contract 변경 PR에서 CI 검사 결과를 확인하고 실패 시 소스·계약 오류와 환경/의존성 문제를 구분하여 수정한다.
+2. 선행 PR #38과 본 CI PR의 리뷰·병합 순서를 협의하고, main에 Workflow 반영 후 후속 PR에 대한 자동 검사를 확인한다.
 3. 코드 검토와 전체 회귀 통과 후 선행 PR #30/#33, #34~38의 병합 순서와 Backend 증거 보존 정책을 검토한다.
 4. Lab 단일 Run의 EVE/auditd/Outbound 원본 및 Ground Truth 검증은 별도 실습으로 진행한다.
 
