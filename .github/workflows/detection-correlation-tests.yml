@@ -1,0 +1,55 @@
+name: Detection Correlation Unit and Contract Tests
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/detection-correlation-tests.yml"
+      - "detection-correlation/**"
+      - "backend/app/repositories/**"
+      - "backend/tests/test_incident_repository.py"
+      - "backend/tests/test_result_repository.py"
+      - "docs/specs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: detection-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detection-contracts:
+    name: Detection & Incident v0.1.0 contract tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out PR merge commit
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            detection-correlation/requirements-dev.txt
+      - name: Install existing project dependencies
+        run: |
+          python -m pip install -r backend/requirements.txt -r detection-correlation/requirements-dev.txt
+      - name: Compile Detection sources
+        run: python -m compileall -q detection-correlation/detection_engine detection-correlation/tests
+      - name: Detection unit tests (including incident integration)
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/detection-correlation
+        run: python -m unittest discover -s detection-correlation/tests -v
+      - name: Backend Incident validation tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+        run: |
+          python -m unittest discover -s backend/tests -p test_incident_repository.py -v
+          python -m unittest discover -s backend/tests -p test_result_repository.py -v
+      - name: Shared JSON schema and reference contract checks
+        run: python docs/specs/scripts/validate_contracts.py
