@@ -15,6 +15,9 @@ import json
 import math
 from typing import Any
 
+from .recon import detect_det001
+from .rules import detect_det002
+
 VERSION = "0.1.0"
 RELATION = "candidate_recon_precedes_web"
 DEFAULT_WINDOW_SECONDS = 1800.0
@@ -135,6 +138,20 @@ def _recon(det: Mapping[str, Any], event_index: Mapping[str, Mapping[str, Any]])
             (max(stamps) - min(stamps)).total_seconds() > window or
             criteria.get("unique_dst_port_count") != len(ports)):
         raise ValueError("DET-001 supporting Flow evidence is inconsistent")
+    # Rerun the actual detector: matching metadata is insufficient to prove
+    # that a DET-001 result came from the committed rule implementation.
+    regenerated = detect_det001(
+        [dict(event) for event in events],
+        min_ports=len(refs),
+        window_seconds=window,
+    )
+    if (len(regenerated) != 1
+            or regenerated[0]["detection_id"] != det.get("detection_id")
+            or regenerated[0]["matched_fields"] != dict(criteria)
+            or regenerated[0]["event_ids"] != refs
+            or det.get("severity") != regenerated[0]["severity"]
+            or det.get("confidence") is not None):
+        raise ValueError("DET-001 does not match regenerated detector result")
     src, dst = next(iter(endpoints))
     return refs, max(stamps), src, dst
 
@@ -152,6 +169,11 @@ def _web(det: Mapping[str, Any], event_index: Mapping[str, Mapping[str, Any]]) -
     event = event_index.get(refs[0])
     if event is None:
         raise ValueError("DET-002 references missing Event")
+    # The real DET-002 engine emits both Nginx and Suricata results.
+    # Nginx has no reliable destination IP in Common Event v0.1.0, so skip
+    # its valid detection rather than aborting the entire correlation batch.
+    if event.get("source_type") == "nginx":
+        return None
     http = event.get("http")
     if (event.get("schema_version") != VERSION or event.get("source_type") != "suricata"
             or event.get("event_category") != "web" or event.get("event_action") != "http_request"
@@ -159,6 +181,13 @@ def _web(det: Mapping[str, Any], event_index: Mapping[str, Mapping[str, Any]]) -
             or http.get("method") != "GET" or not isinstance(http.get("url_path"), str)
             or not http["url_path"]):
         raise ValueError("DET-002 requires traceable Suricata HTTP Event")
+    regenerated = detect_det002(event)
+    if (regenerated is None
+            or regenerated["detection_id"] != det.get("detection_id")
+            or regenerated["matched_fields"] != det.get("matched_fields")
+            or regenerated["severity"] != det.get("severity")
+            or det.get("confidence") is not None):
+        raise ValueError("DET-002 does not match regenerated detector result")
     return refs[0], _utc(event.get("timestamp")), _ip(event.get("src_ip")), _ip(event.get("dst_ip"))
 
 
@@ -185,10 +214,21 @@ def correlate_recon_web(
     recon = []
     web = []
     for det in indexed_detections.values():
+        if det.get("rule_id") not in {"DET-001", "DET-002"}:
+            continue
+        refs = det.get("event_ids")
+        # Only inspected and attested Events are eligible for this run.
+        # A repository query may contain detections from unrelated runs.
+        if not isinstance(refs, list) or any(not isinstance(v, str) for v in refs):
+            raise ValueError("invalid detection Event references")
+        if not set(refs).issubset(approved_ids):
+            continue
         if det.get("rule_id") == "DET-001":
             recon.append((det["detection_id"], _recon(det, indexed_events)))
-        elif det.get("rule_id") == "DET-002":
-            web.append((det["detection_id"], _web(det, indexed_events)))
+        else:
+            w = _web(det, indexed_events)
+            if w is not None:
+                web.append((det["detection_id"], w))
 
     matches = []
     for rid, r in recon:
