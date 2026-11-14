@@ -9,7 +9,7 @@
 | DET-001 | Suricata TCP Flow 4개 고유 목적지 포트/60초 후보 | 합성 60개 전체 회귀 테스트 통과(2026-11-12), 실제 RECON-001 미검증 |
 | DET-002 | DVWA SQLi 실습 경로에서 GET `id` 파라미터의 작은따옴표 관측 | MVP 구현, WEB-001 정제 로그로 검증 |
 | Cross-source Correlation | Nginx·Suricata DET-002 Event의 HTTP 특징·시각 대응 비교 | MVP 후보 생성, `inferred` |
-| Recon → Web Correlation Gate | 외부에서 검증된 동일 Run, 네트워크 식별자, 순서 확인 시에만 `inferred` 후보 | 초기 구현, 합성 테스트 20개 통과·실측 미검증 |
+| Recon → Web Correlation Gate | 외부에서 검증된 동일 Run, 네트워크 식별자, 순서 확인 시에만 `inferred` 후보 | 초기 구현, 합성 테스트 26개 통과·실측 미검증 |
 | Incident Reconstruction | Recon → Web → Host → Outbound의 근거 기반 연계 | 미구현 |
 | Detection 평가 | Ground Truth 기반 TP/FP/TN/FN, Precision/Recall/F1 | 진행 필요 |
 
