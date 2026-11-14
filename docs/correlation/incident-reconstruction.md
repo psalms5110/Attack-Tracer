@@ -30,13 +30,16 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.incident \
   > "$HOME/capstone-private/web001/incident-candidates-preview.jsonl"
 ```
 
-출력은 비공개 로컬 디렉터리에만 보관한다. 실제 WEB-001 자료에 대해 해당 명령을 실행한 결과는 아직 확인되지 않았으며, 합성 테스트 통과를 실제 검증 완료로 해석하지 않는다.
+출력은 비공개 로컬 디렉터리에만 보관한다. 이후 사용자가 Kali에서 WEB-001 정제 자료로 후보 1건(`status=candidate`, Event 2, Detection 2, Reason 1, Severity/Confidence `null`)을 생성했다고 보고했고, 해당 브랜치에서 Detection 테스트 `Ran 69 tests / OK` 요약도 공유했다. 원본 Suricata Evidence의 무결성·PostgreSQL 저장·API 조회·연속 Scenario B는 검증되지 않았다. [11월 12일 개발 일지](../progress/2026-11-12/detection-correlation-phase7-incident-candidate-validation.md)를 참고한다.
 
 ## 이후 작업과 제약
 
 1. 원본 WEB-001 Suricata Manifest가 지칭하는 압축 로그는 현재 서버에서 다른 날짜의 레코드로 확인되어 원본 Evidence 추적이 미완료다. 입력 Event의 정규화/식별자 재현성이 곧 원본 증거 무결성을 뜻하지 않는다.
 2. Backend의 `correlation_reasons` 구조에는 별도 `evidence_kind` 및 매칭 기준을 저장할 필드가 없어 현재는 `[inferred]` 문자열만 저장한다. Structured `observed/inferred` 및 Attack Path 영속화 규칙은 Backend와 별도 협의해야 한다.
-3. Phase 5~6의 다단계 Correlation, Phase 7의 Host/Outbound 연결, Phase 8 Scenario B, Phase 9 Noise 검증이 남아 있다. 실제 Event/Detection/Incident DB 저장 및 API 연결은 별도 통합 검증이 필요하다.
+3. Recon→Web Phase 6 코드 및 통합 Preview는 별도 PR로 존재하지만 단일 Run 실측 검증을 마치지 않았다. Phase 7의 Host/Outbound 연결, Phase 8 Scenario B, Phase 9 Noise 검증이 남아 있다. 실제 Event/Detection/Incident DB 저장 및 API 연결은 별도 통합 검증이 필요하다.
 4. `candidate`를 침해 성공 또는 확정 Incident로 표시하지 않는다. 여러 관측을 서로 다른 공격 횟수로 중복 계산하지 않는다.
 
 테스트: `python3 -m unittest discover -s detection-correlation/tests -p 'test_incident.py' -v`.
+
+
+통합 후보의 추가 조건과 별도 실행 범위의 제한은 [Phase 7 Incident 통합 Preview](incident-integration.md)를 참고한다. 기존 `reconstruct_http_candidate()` 경로는 독립적으로 유지된다.
