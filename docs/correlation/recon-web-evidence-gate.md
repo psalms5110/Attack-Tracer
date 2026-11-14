@@ -20,6 +20,9 @@
 5. Recon과 Web의 출발지·목적지 IP가 검증된 표기/매핑에서 일치해야 하고, Web Event가 마지막 Recon Flow timestamp 이후 지정한 관측 시간창에 존재해야 한다.
 6. Recon 후보 1건과 Web 후보 1건이 유일하게 대응해야 한다. 하나의 Recon에 여러 Web 후보가 붙거나 반대의 경우, 임의 선택하지 않는다.
 
+7. 전달된 Detection의 `rule_id`, 필드 및 Event 참조를 신뢰하는 대신 **현재 구현된 `detect_det001()`·`detect_det002()`를 재실행**하여 Detection ID, 원래 규칙의 `matched_fields`, Severity 및 Event ID가 일치하는지 확인한다. 변조된 탐지 결과나 의심 지표가 사라진 HTTP 요청은 연결하지 않는다.
+8. 실제 DET-002는 Nginx와 Suricata 양쪽에서 생성될 수 있으나 Recon→Web 연결에는 목적지 IP가 확인되는 **Suricata DET-002만 사용**한다. 정상적인 Nginx DET-002가 함께 들어와도 전체 처리를 실패시키지 않는다. 검증된 Run에 속하지 않은 Detection은 연결 후보에서 제외한다.
+
 위 조건이 모두 충족되어도 **서로 독립적으로 관측된 사건의 인과관계는 확정되지 않는다.**
 
 ## 3. Verified Run 입력 (테스트용 예시)
