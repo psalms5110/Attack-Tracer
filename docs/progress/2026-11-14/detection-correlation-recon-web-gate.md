@@ -5,7 +5,7 @@
 | Field | Value |
 | --- | --- |
 | Date | 2026-11-14 |
-| Author | L_kkkxn / Sophia collaboration |
+| Author | L_kkkxn |
 | Work Area | Detection / Correlation |
 | Task | Detection Phase 5~6 — Recon → Web Correlation의 Verified-Run 검증 게이트 |
 | Status | In Progress (합성 테스트 완료, 실제 Lab 검증 대기) |
