@@ -82,10 +82,16 @@ def _verified_http_pair(
         and len(d["event_ids"]) == 1
         and d["event_ids"][0] in attested_event_ids
     ]
-    relevant_events = [
-        event_index[d["event_ids"][0]] for d in relevant_dets
-        if d["event_ids"][0] in event_index
+    # Fail closed if a DET-002 within the externally attested Run refers
+    # to an Event absent from the supplied evidence set. Silently dropping
+    # it could make an otherwise ambiguous HTTP pair look unambiguous.
+    missing_ids = [
+        d["event_ids"][0] for d in relevant_dets
+        if d["event_ids"][0] not in event_index
     ]
+    if missing_ids:
+        raise ValueError("attested DET-002 references missing Event")
+    relevant_events = [event_index[d["event_ids"][0]] for d in relevant_dets]
     nginx = [e for e in relevant_events if e.get("source_type") == "nginx"]
     suricata = [e for e in relevant_events if e.get("source_type") == "suricata"]
     nginx_ids = {e["event_id"] for e in nginx}
