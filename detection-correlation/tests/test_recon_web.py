@@ -7,6 +7,8 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from detection_engine.recon_web import correlate_recon_web
+from detection_engine.recon import detect_det001
+from detection_engine.rules import detect_det002
 
 BASE = datetime(2026, 11, 14, 10, 0, tzinfo=timezone.utc)
 
@@ -36,7 +38,11 @@ class CorrelationGateTests(unittest.TestCase):
     def setUp(self):
         self.events = [event('r'+str(i), i*2, port=p, flow_id=i) for i,p in enumerate((22,80,443,8000),1)]
         self.events.append(event('web', 100, action='http_request'))
-        self.detections = [det('det_recon', 'DET-001', [x['event_id'] for x in self.events[:4]]), det('det_web','DET-002',['web'])]
+        self.detections = [
+            detect_det001(self.events[:4], detected_at=BASE)[0],
+            detect_det002(self.events[-1], detected_at=BASE),
+        ]
+        self.recon_id, self.web_id = [d['detection_id'] for d in self.detections]
         self.manifest = {
             'schema_version':'0.1.0', 'run_id':'synthetic-one-run', 'verification_ref':'private/synthetic-evidence-ref',
             'event_ids': [x['event_id'] for x in self.events],
@@ -52,7 +58,7 @@ class CorrelationGateTests(unittest.TestCase):
         item=result[0]
         self.assertEqual(item['relation_type'], 'candidate_recon_precedes_web')
         self.assertEqual(item['evidence_kind'], 'inferred')
-        self.assertEqual(item['detection_ids'],['det_recon','det_web'])
+        self.assertEqual(item['detection_ids'],[self.recon_id,self.web_id])
         self.assertEqual(len(item['event_ids']),5)
         self.assertNotIn('incident_id',item)
         self.assertEqual(item['matching_criteria']['observed_gap_seconds'],92.0)
@@ -134,7 +140,7 @@ class CorrelationGateTests(unittest.TestCase):
         ev=copy.deepcopy(self.events)
         web2=copy.deepcopy(ev[-1]);web2['event_id']='web2';web2['timestamp']=(BASE+timedelta(seconds=110)).isoformat().replace('+00:00','Z')
         ev.append(web2)
-        d=self.detections+[det('det_web2','DET-002',['web2'])]
+        d=self.detections+[detect_det002(web2, detected_at=BASE)]
         m=dict(self.manifest,event_ids=self.manifest['event_ids']+['web2'])
         self.assertEqual(correlate_recon_web(ev,d,verified_run=m),[])
 
@@ -151,6 +157,43 @@ class CorrelationGateTests(unittest.TestCase):
         for updates in ({'schema_version':'0.0.1'},{'event_ids':['r1','r1']},{'verification_ref':''}):
             with self.assertRaises(ValueError):
                 correlate_recon_web(self.events,self.detections,verified_run=dict(self.manifest,**updates))
+
+    def test_generated_detector_records_roundtrip(self):
+        self.assertEqual(self.detections[0]['rule_id'], 'DET-001')
+        self.assertEqual(self.detections[1]['rule_id'], 'DET-002')
+        self.assertEqual(len(self.run_gate()), 1)
+
+    def test_fake_detection_identity_rejected(self):
+        for index in (0, 1):
+            d=copy.deepcopy(self.detections)
+            d[index]['detection_id']='det_forged_'+str(index)
+            with self.subTest(index=index), self.assertRaisesRegex(ValueError,'regenerated detector result'):
+                correlate_recon_web(self.events,d,verified_run=self.manifest)
+
+    def test_web_rule_no_longer_matches_changed_url(self):
+        ev=copy.deepcopy(self.events)
+        ev[-1]['http']['url_path']='/vulnerabilities/sqli/?id=1'
+        with self.assertRaisesRegex(ValueError,'regenerated detector result'):
+            correlate_recon_web(ev,self.detections,verified_run=self.manifest)
+
+    def test_recon_criteria_tampering_rejected(self):
+        d=copy.deepcopy(self.detections)
+        d[0]['matched_fields']['indicator']='pretend_scan'
+        with self.assertRaisesRegex(ValueError,'regenerated detector result'):
+            correlate_recon_web(self.events,d,verified_run=self.manifest)
+
+    def test_normal_nginx_det002_result_is_skipped(self):
+        n=copy.deepcopy(self.events[-1]);n['event_id']='nginx_http';n['source_type']='nginx';n['dst_ip']=None
+        nginx_det=detect_det002(n,detected_at=BASE)
+        self.assertIsNotNone(nginx_det)
+        m=dict(self.manifest,event_ids=self.manifest['event_ids']+['nginx_http'])
+        output=correlate_recon_web(self.events+[n],self.detections+[nginx_det],verified_run=m)
+        self.assertEqual(len(output), 1)
+        self.assertEqual(output[0]['detection_ids'],[self.recon_id,self.web_id])
+
+    def test_unrelated_run_detection_cannot_block_attested_run(self):
+        other=copy.deepcopy(self.detections[0]);other['detection_id']='det_unrelated';other['event_ids']=['outside_run']
+        self.assertEqual(len(correlate_recon_web(self.events,self.detections+[other],verified_run=self.manifest)),1)
 
     def test_validation_does_not_mutate_input(self):
         before=copy.deepcopy([self.events,self.detections,self.manifest])
