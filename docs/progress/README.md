@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-14 | Detection / Correlation | PR 자동 회귀 및 Incident 계약 CI 구성 | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-ci-contract-validation.md) |
 | 2026-11-14 | Detection / Correlation | Phase 7 — HTTP 관측·Recon-Web Incident 후보 통합 Preview | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-incident-path-integration.md) |
 | 2026-11-14 | Detection / Correlation | Phase 5/7 — Correlation Model 및 Reason Provenance 보존 프로토타입 | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-reason-provenance-prototype.md) |
 | 2026-11-14 | Detection / Correlation | Phase 7 — Recon → Web Reason Backend 인계 및 Evidence 보존 경계 검증 | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-phase7-recon-web-handoff.md) |
