@@ -1,0 +1,83 @@
+# Phase 5~6 — Recon → Web Correlation 검증 게이트 (초기 구현)
+
+## 1. 목적과 상태
+
+`detection_engine/recon_web.py`는 DET-001(Network Recon)과 DET-002(Web 의심 요청) 결과를 **연관 후보**로 연결하기 위한 최소 조건을 검사한다. 기존 `correlate_det002()`의 Nginx↔Suricata 동일 요청 대응과는 별도 단계이다.
+
+- 상태: **초기 구현 / 합성 테스트만 완료**. 실제 RECON-001·WEB-001 연결은 검증되지 않았다.
+- 출력: `relation_type=candidate_recon_precedes_web`, `evidence_kind=inferred`, 참조한 Event/Detection ID, 설명 가능한 매칭 기준 및 한계.
+- 미구현: Incident 생성·업데이트, Backend 저장/조회, Attack Path, Host/Outbound 연결, 사용자 접근 제어, 파일 기반 실행 CLI.
+- 기본 연결 시간창: 이전 Recon의 마지막 **Flow 관측 timestamp**부터 Web HTTP 관측 timestamp까지 1,800초(30분). 이것은 임시 검토 기준일 뿐 공격 인과관계나 실제 포트 스캔 종료 시각을 증명하지 않는다.
+
+## 2. 연결을 허용하는 조건
+
+단일 Source IP나 단순 시간 근접만으로는 절대 연결하지 않는다. 다음 모두 필요하다.
+
+1. 실제 Lab 담당자가 검토한 **동일 실험 실행 범위(verified run)**에 해당 Event가 포함되어야 한다. `raw_ref.source_id`가 같다는 사실만으로 동일 Run이라고 보지 않는다.
+2. 해당 Run의 익명화/네트워크 식별자 매핑 및 센서 시계 정합성을 외부 증거로 검토했음을 명시해야 한다. 입력된 True 플래그는 검토자의 **주장**이지 암호학적 증명이 아니다.
+3. DET-001의 Suricata `network/flow` 4건 이상이 실제 존재하는 Event를 참조하며, TCP, 서로 다른 `flow_id`, 고유 목적지 포트, 동일 출발지·목적지·수집 구획 및 시간창 조건을 만족해야 한다.
+4. DET-002는 Suricata `web/http_request` Event 1건을 참조해야 한다. Nginx 단독 Event는 목적지 IP가 관측되지 않을 수 있으므로 여기서는 사용하지 않는다.
+5. Recon과 Web의 출발지·목적지 IP가 검증된 표기/매핑에서 일치해야 하고, Web Event가 마지막 Recon Flow timestamp 이후 지정한 관측 시간창에 존재해야 한다.
+6. Recon 후보 1건과 Web 후보 1건이 유일하게 대응해야 한다. 하나의 Recon에 여러 Web 후보가 붙거나 반대의 경우, 임의 선택하지 않는다.
+
+위 조건이 모두 충족되어도 **서로 독립적으로 관측된 사건의 인과관계는 확정되지 않는다.**
+
+## 3. Verified Run 입력 (테스트용 예시)
+
+`verified_run`은 외부에서 검토한 증거를 참조하는 입력 인터페이스이며 Common Event / Detection / Incident 공식 스키마 변경이 아니다.
+
+```json
+{
+  "schema_version": "0.1.0",
+  "run_id": "SYNTHETIC-SINGLE-RUN",
+  "verification_ref": "PRIVATE-REVIEW-REFERENCE",
+  "event_ids": ["evt_recon_1", "evt_recon_2", "evt_recon_3", "evt_recon_4", "evt_web_1"],
+  "identity_mapping_checked": true,
+  "clock_alignment_checked": true
+}
+```
+
+위 값은 **합성 테스트 설명용**이며 실제 Lab 담당자의 검증 결과가 아니다. 실제 값 작성 전에는 적어도 다음을 비공개 증거로 검토해야 한다.
+
+- Flow·HTTP Event 원본의 파일 식별, 레코드 위치와 불변 해시/보존본
+- 하나의 실행 절차 및 Run ID에 모든 Event가 속한다는 근거
+- 익명화 전후의 src/dst IP 의미와 Suricata 인터페이스 위치
+- Flow timestamp와 실제 시작·종료 시각의 관계, 로그 시계 정합성
+- 관련 Event ID 및 Detection ID의 정합성, 정상/잡음 이벤트의 혼입 여부
+
+이 코드는 외부 검토 자체를 자동으로 대체하지 않는다. `verified_run=None`이면 **항상 빈 후보 목록 `[]`**을 반환한다. 보안 민감 원본·개인키·세션 ID·전체 검증 자료는 Git에 올리지 않는다.
+
+## 4. 실행·테스트
+
+프로젝트 루트에서:
+
+```bash
+python3 -m unittest discover -s detection-correlation/tests -p 'test_recon_web.py' -v
+```
+
+함수 사용:
+
+```python
+from detection_engine.recon_web import correlate_recon_web
+
+candidates = correlate_recon_web(
+    events=normalized_events,
+    detections=detection_results,
+    verified_run=reviewed_run_manifest,
+)
+```
+
+`normalized_events`, `detection_results`, `reviewed_run_manifest`는 호출자가 준비하고 검증해야 하는 데이터이며 실제 파일 제공·DB 연동을 뜻하지 않는다.
+
+## 5. 분리 실험과의 관계
+
+2026-10-24에 수행된 RECON-001(17:29 UTC 전후)과 WEB-001(17:47 UTC 전후)은 **서로 다른 실험**이다. 시간 간격이 기본 30분 이내여도 동일한 검증된 Run에 속한다고 주장할 수 없으므로 **현재 두 실험을 연결하는 Manifest를 생성하거나 검증된 것으로 표시하지 않는다.**
+
+2026-11-11의 Scenario B 트래픽 기록 생성 스크립트와 Host 상관 리포트만으로 실제 원본 EVE/auditd 간 인과관계를 확정하지 않는다.
+
+## 6. 다음 작업
+
+- Lab: 단일 재현 실행에서 안전하게 보존된 Flow·HTTP·Host·Outbound 원본과 요청별 Ground Truth를 제공하고 Run 소속과 식별자 매핑을 검증
+- Detection: 검증된 Manifest를 사용해 실제 DET-001/DET-002 결과로 후보를 재생하고, 정상·잡음·동시 사용자·중복 HTTP에 대한 오탐을 평가
+- Backend: 후보 원본의 `evidence_kind`, `matching_criteria`, `limitations`을 어떻게 구조적으로 보존할지 검토. Incident `correlation_reasons` v0.1.0에는 현재 세 필드만 허용됨
+- 이후 Phase 7: 검증된 단일 Run에서만 Incident 재구성을 확대. 합성 테스트 통과를 Scenario B 성공으로 간주하지 않음
