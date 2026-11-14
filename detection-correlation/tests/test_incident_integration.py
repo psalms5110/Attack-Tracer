@@ -120,6 +120,30 @@ class IncidentPathIntegrationTests(unittest.TestCase):
         self.assertEqual(sidecar["evidence_kind"], "inferred")
         self.assertNotIn("evidence_kind", inc["correlation_reasons"][0])
 
+    def test_missing_attested_det002_event_rejected(self):
+        # This extra detection belongs to the attested Run but its referenced
+        # Event was omitted from the supplied evidence collection.
+        missing_det = copy.deepcopy(self.detections[-1])
+        missing_det["detection_id"] = "det_missing_run_event"
+        missing_det["event_ids"] = ["missing_nginx_event"]
+        manifest = copy.deepcopy(self.manifest)
+        manifest["event_ids"].append("missing_nginx_event")
+        with self.assertRaisesRegex(ValueError, "attested DET-002 references missing Event"):
+            self.build(
+                detections=self.detections + [missing_det],
+                verified_run=manifest,
+            )
+
+    def test_unattested_missing_det002_event_does_not_affect_run(self):
+        # An unrelated repository detection must not poison this Run.
+        unrelated_det = copy.deepcopy(self.detections[-1])
+        unrelated_det["detection_id"] = "det_unrelated_event"
+        unrelated_det["event_ids"] = ["unattested_nginx_event"]
+        self.assertEqual(
+            self.build()["incident"],
+            self.build(detections=self.detections + [unrelated_det])["incident"],
+        )
+
     def test_no_attested_nginx_event_is_rejected(self):
         manifest = copy.deepcopy(self.manifest)
         manifest["event_ids"].remove("web_n")
