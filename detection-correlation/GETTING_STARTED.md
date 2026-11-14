@@ -105,7 +105,28 @@ wc -l "$WEB001_OUT"/*.jsonl
 
 2026-11-04 실제 Kali 검증에서는 Nginx/Suricata Event 각 3건, Detection 각 1건, Correlation 후보 1건이 생성됐다. 후보가 연결한 Event·Detection은 각 2개였고 시간 차이는 0.211초, `evidence_kind=inferred`였다. 이는 같은 HTTP 요청의 복수 관측 가능성을 나타내며 공격 성공·완전한 Incident 재구성의 증거가 아니다. 세부 조건과 검증 한계는 [진행 기록](../docs/progress/2026-11-04/detection-correlation-det002-web001-validation.md)을 참고한다.
 
-## 6. 다음 작업
+
+## 6. GitHub Actions 자동 회귀 검증 (PR)
+
+[Detection Correlation Unit and Contract Tests](../.github/workflows/detection-correlation-tests.yml)는 Detection 코드, Backend Repository 검증 함수, 공통 JSON Schema 또는 워크플로 자체가 변경된 Pull Request에서 실행되도록 작성한 CI 구성이다. GitHub Actions는 `ubuntu-24.04`, Python `3.11`의 독립된 실행 환경을 사용한다.
+
+검증 순서는 Python 소스 컴파일 → Detection 전체 `unittest` → Backend Incident/Detection Repository의 인메모리 유효성 테스트 → JSON Schema 예시 및 참조 검증이다. 실제 PostgreSQL 서버를 띄우거나 실습 AWS/Kali에 접속하지 않는다.
+
+로컬에서 동일한 검증 절차를 재현하려면 프로젝트 루트에서 아래 명령을 사용한다.
+
+```bash
+python3 -m pip install -r backend/requirements.txt -r detection-correlation/requirements-dev.txt
+python3 -m compileall -q detection-correlation/detection_engine detection-correlation/tests
+PYTHONPATH=backend:detection-correlation python3 -m unittest discover -s detection-correlation/tests -v
+PYTHONPATH=backend python3 -m unittest discover -s backend/tests -p test_incident_repository.py -v
+PYTHONPATH=backend python3 -m unittest discover -s backend/tests -p test_result_repository.py -v
+python3 docs/specs/scripts/validate_contracts.py
+```
+
+새 패키지를 설치하기 전에는 프로젝트용 가상환경에서 실행한다. 위 명령은 코드와 합성 샘플을 시험하며 실제 로그의 무결성, RECON-001/WEB-001 Run 동일성, PostgreSQL 저장·API 응답의 정상 동작을 보증하지 않는다. GitHub Actions의 상태가 `success`인지, 실제로 워크플로가 시작됐는지는 PR의 **Checks**에서 별도로 확인해야 한다.
+
+## 7. 다음 작업
+
 
 - Lab: WEB-001 공유 가능한 익명화 샘플 검토 및 요청별 최종 Ground Truth 확정
 - Backend: Detection Result 영속 저장과 Correlation Reason 연동 계약 합의

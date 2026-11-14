@@ -46,4 +46,4 @@ WEB-001 정제 실제 로그를 Kali에서 실행한 결과, 후보 1건(연결 
 
 ## 테스트와 다음 계획
 
-합성 테스트는 매칭·비매칭, 시간 임계값, 중복 ID, 참조 누락, 후보 모호성, CLI 출력 제한을 검증한다. 다음으로 실제 정상/잡음 데이터에서 False Positive를 검토하고, 시각 차이·Reverse Proxy 출발지 주소 의미 및 요청 중복 조건을 재평가한다. 이후 Backend의 Incident `correlation_reasons` 계약에 맞춰 어댑터를 설계한다.
+합성 테스트는 매칭·비매칭, 시간 임계값, 중복 ID, 참조 누락, 후보 모호성, CLI 출력 제한을 검증한다. 다음으로 실제 정상/잡음 데이터에서 False Positive를 검토하고, 시각 차이·Reverse Proxy 출발지 주소 의미 및 요청 중복 조건을 재평가한다. 기존 Incident `correlation_reasons` 계약에 맞춘 `prepare_incident_reason()` 어댑터가 [PR #30](https://github.com/psalms5110/2026-fall-semester-capstone/pull/30)에 구현되어 있고, HTTP 동일 요청의 초기 Incident 후보 생성은 [PR #33](https://github.com/psalms5110/2026-fall-semester-capstone/pull/33)에서 검토 중이다. 구조적인 `evidence_kind`와 상세 매칭 근거는 현재 Backend Reason DB 계약으로 영속화되지 않는다. [Phase 7 기술 문서](../correlation/incident-reconstruction.md) 및 [통합 Preview](../correlation/incident-integration.md)를 참고한다.
