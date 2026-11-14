@@ -8,9 +8,11 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-14 | Detection / Correlation | Phase 7 — HTTP 관측·Recon-Web Incident 후보 통합 Preview | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-incident-path-integration.md) |
 | 2026-11-14 | Detection / Correlation | Phase 5/7 — Correlation Model 및 Reason Provenance 보존 프로토타입 | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-reason-provenance-prototype.md) |
 | 2026-11-14 | Detection / Correlation | Phase 7 — Recon → Web Reason Backend 인계 및 Evidence 보존 경계 검증 | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-phase7-recon-web-handoff.md) |
 | 2026-11-14 | Detection / Correlation | Phase 5~6 — Recon → Web Verified-Run Correlation Gate | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-recon-web-gate.md) |
+| 2026-11-12 | Detection / Correlation | Phase 7 — WEB-001 Incident 후보 생성 및 전체 테스트 검증 | L_kkkxn | In Progress | [View log](2026-11-12/detection-correlation-phase7-incident-candidate-validation.md) |
 | 2026-11-12 | Detection / Correlation | DET-001 Suricata Recon 후보 구현 (Phase 3~4, Phase 5~6 선행) | L_kkkxn | In Progress | [View log](2026-11-12/detection-correlation-det001-recon-initial.md) |
 | 2026-11-10 | Backend / Data | Phase 9 — Evidence Traceability 개선 및 검증 | somm3122 | In Progress | [View log](2026-11-10/backend-data-phase9-evidence-traceability.md) |
 | 2026-11-09 | Backend / Data | Phase 8 — FastAPI Read-only API 구현 및 검증 | somm3122 | In Progress | [View log](2026-11-09/backend-data-phase8-fastapi-api.md) |
