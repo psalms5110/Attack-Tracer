@@ -10,7 +10,7 @@
 | Task | Phase 5/7 — Correlation Model 조건 매트릭스 및 Reason Provenance 보존 프로토타입 |
 | Status | In Progress |
 | Related Issue | N/A |
-| Related PR / Commit | PR #34 → #35 → #36 의존 / 본 브랜치의 Draft PR (번호 부여 후 갱신) |
+| Related PR / Commit | PR #34 → #35 → #36 의존 / [PR #37](https://github.com/psalms5110/2026-fall-semester-capstone/pull/37) (Draft) |
 
 ## 2. Objective
 
