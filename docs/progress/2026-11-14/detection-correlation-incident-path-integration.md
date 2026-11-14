@@ -10,7 +10,7 @@
 | Task | Phase 7 — HTTP 1:1 관측 후보와 Recon→Web Incident 후보의 통합 검토 |
 | Status | In Progress |
 | Related Issue | N/A |
-| Related PR / Commit | PR #33 + PR #37의 코드 통합 Preview, 통합 PR Draft |
+| Related PR / Commit | [PR #38](https://github.com/psalms5110/2026-fall-semester-capstone/pull/38) (Draft; PR #33 및 #37 코드 통합 Preview) |
 
 ## 2. Objective
 
