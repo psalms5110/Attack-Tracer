@@ -36,7 +36,7 @@ Detection 역할 가이드 Phase 7의 Incident Reconstruction을 위해, 기존 
 | PostgreSQL 저장·API 조회 | 이번 범위에서 구현하지 않음 | Not Tested |
 | Host / Outbound 실제 인과관계 | 관련 독립 Evidence 미확인 | Not Implemented |
 
-테스트 수치 66건과 8개 스모크 검사는 서로 다른 검증 실행이다. 두 실행을 합쳐 전체 프로젝트의 테스트 통과 건수로 제시하지 않는다. 코드 통합 구현 및 테스트 작성이 실제 시나리오 재구성의 완료를 의미하지 않는다.
+별도 8개 스모크 검사와 부분 체크아웃 84개 단위 테스트를 수행했으나, 테스트 대상 PR #33 의존 모듈은 현지에 재구성한 등가 코드다. 원격 GitHub 브랜치의 정확한 전체 소스와 Backend SQLAlchemy Repository를 모두 검증한 결과로 일반화하지 않는다. 코드 통합 구현 및 테스트 작성이 실제 시나리오 재구성의 완료를 의미하지 않는다.
 
 ## 5. Deliverables
 
