@@ -3,7 +3,10 @@ import copy
 from datetime import datetime, timedelta, timezone
 import json
 import unittest
-from recon_web import correlate_recon_web
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from detection_engine.recon_web import correlate_recon_web
 
 BASE = datetime(2026, 11, 14, 10, 0, tzinfo=timezone.utc)
 
