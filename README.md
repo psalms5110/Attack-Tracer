@@ -3,7 +3,7 @@
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
-> 현재 단계: 공용 Lab·개별 실험, Nginx/Suricata 정규화, PostgreSQL Repository 및 FastAPI 조회 API, DET-001/002·초기 Correlation·Incident 후보 구현 / React API 연동 및 Scenario B 전체 End-to-End 검증 미완료  
+> 현재 단계: 공용 Lab·개별 실험, 정규화·PostgreSQL·FastAPI·DET-001/002·초기 Incident 후보 구현 / React Event 목록의 합성 DB 브라우저 E2E 검증 완료, Scenario B 전체 Incident·Attack Path 통합은 미완료  
 > README 진행도 기준일: 2026-11-15 (KST)
 
 ## Overview
@@ -112,17 +112,17 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 팀별 진행률 스냅샷 (2026-11-15, KST)
 
-> **전체 프로젝트: 약 55% (잠정 추정)**. 아래 퍼센트는 GitHub `main`의 코드·개발 기록·테스트 근거를 살펴 5% 단위로 추정한 **각 작업 영역의 MVP 완성도**이며, 개인의 기여도·성과 평가나 테스트 통과율이 아니다. 팀 전체의 공식 합의·실환경 End-to-End 검증이 끝난 값도 아니다. 4개 담당 영역의 단순 평균은 60%이며, 전체 약 55% 평가는 모듈 간 연결·실측 검증 미완료 상태를 별도로 고려한 값이다. 공통 통합 항목은 4인 개인 담당률에 합산하지 않는다.
+> **전체 프로젝트: 약 60% (잠정 추정)**. 아래 퍼센트는 GitHub `main`의 코드·개발 기록·테스트 근거를 살펴 5% 단위로 추정한 **각 작업 영역의 MVP 완성도**이며, 개인의 기여도·성과 평가나 테스트 통과율이 아니다. 팀 전체의 공식 합의·실환경 End-to-End 검증이 끝난 값도 아니다. 4개 담당 영역의 단순 평균은 61.25%이며, 전체 약 60% 평가는 실제 Event 조회의 브라우저 E2E 일부 검증을 반영하되 Scenario B 전체 통합·실측 평가 미완료를 고려한 값이다. 공통 통합 항목은 4인 개인 담당률에 합산하지 않는다.
 
 | 담당 영역 | 대표 담당 (개발 기록 기준) | 진행률 (추정) | 구현·검증 근거 | 핵심 미완료 항목 |
 | --- | --- | ---: | --- | --- |
 | Telemetry / Lab | `kimmi` | **65%** | AWS 격리 Lab, Nginx·Suricata·auditd 기반 수집 및 BASE-001·개별 실험 기록; [Lab Guide](lab/README.md) | 단일 연속 Run의 Recon→Web→Host→Outbound Evidence 및 요청별 Ground Truth 확정 |
 | Backend / Data | `somm3122` | **65%** | Parser/Normalizer, PostgreSQL Repository, FastAPI 조회 Router 구현; [Backend Module](backend/README.md) | Detection 결과의 실제 DB 저장→조회→API 통합 검증, Provenance 영속화 정책 |
 | Detection / Correlation | `L_kkkxn` | **70%** | DET-001/DET-002, HTTP·Recon-Web 후보, Incident 후보, 합성/정제 Baseline 회귀 및 CI; [Detection Module](detection-correlation/README.md), [PR #44](https://github.com/psalms5110/2026-fall-semester-capstone/pull/44) | 실제 단일 Run 검증, Host/Outbound 규칙·연관 분석, 실측 정량 평가 |
-| Frontend / Visualization | `nagyeong-lee` | **40%** | React/Vite 기반 공통 UI·Mock 데이터 컴포넌트; [Frontend Module](frontend/README.md) | 실제 API 연동, Event/Incident 상세, Timeline·Attack Path 시각화 검증 |
-| **공통 통합 / End-to-End** | **팀 전체 (별도 항목)** | **20%** | 개별 모듈·계약 및 일부 검증 경로 확보 | 실제 로그→DB→Detection→Incident→API→화면의 연속 재현 및 평가 |
+| Frontend / Visualization | `nagyeong-lee` | **45%** | React/Vite 공통 UI·Mock 유지, Event 목록 API 필터/페이지의 Chromium CI E2E 통과(팀장 지원); [Frontend Module](frontend/README.md) | 실제 Incident/Evidence 상세 API 연동 및 Timeline·Attack Path 시각화 검증 |
+| **공통 통합 / End-to-End** | **팀 전체 (별도 항목)** | **30%** | 합성 Event의 임시 PostgreSQL→FastAPI→Vite→Chromium 조회/필터/페이지/오류 E2E CI 통과 ([#53](https://github.com/psalms5110/2026-fall-semester-capstone/pull/53)) | 실제 Lab 로그→Detection→Incident→Timeline/Attack Path 및 권한·배포 검증 |
 
-담당 표기는 [Development Progress](docs/progress/README.md)의 대표 작업 기록을 기준으로 하며, 담당자 외 인원이 실험·리뷰·문서를 지원한 기여를 배제하지 않는다. 퍼센트를 올릴 때는 새 코드/테스트/실측 증거와 관련 PR 또는 개발 기록을 함께 남기며, 단순 커밋 수나 코드 줄 수로 올리지 않는다. [임시 PostgreSQL→FastAPI 통합 테스트](docs/progress/2026-11-15/team-backend-postgres-api-ci-integration.md)는 검증됐지만, 실제 서비스 전체 End-to-End가 완료된 것은 아니므로 잠정 수치는 유지한다. 팀장 지원으로 [Frontend/Backend CI](.github/workflows/team-quality-tests.yml)를 보강했지만 실제 통합 완료가 아니므로 진행률은 현재 잠정치를 유지한다. 2026-11-15의 [단일 Run 사전 검사 구현](docs/correlation/run-evidence-preflight.md)은 합성 테스트 단계이므로 실제 통합 진척 증거가 될 때까지 전체 55%·Detection 70% 추정치를 유지한다.
+담당 표기는 [Development Progress](docs/progress/README.md)의 대표 작업 기록을 기준으로 하며, 담당자 외 인원이 실험·리뷰·문서를 지원한 기여를 배제하지 않는다. 진행률은 커밋 수·코드 줄 수로 올리지 않고 검증 근거와 관련 PR을 함께 남긴다. [PostgreSQL→FastAPI 통합 #52](docs/progress/2026-11-15/team-backend-postgres-api-ci-integration.md)에 이어 [Chromium 브라우저 E2E #53](docs/progress/2026-11-15/team-browser-e2e-postgres-api.md)에서 합성 Event 조회 경로가 실제로 연결된 것을 확인해 전체 55→60%, Frontend 40→45%, 공통 E2E 20→30%로 잠정 조정했다. 이는 단일 Event 목록에 관한 개발·CI 성과이지 실제 Lab Scenario B의 전체 공격 흐름 성공률이나 개인 기여도 평가가 아니다. Detection·Backend·Lab의 개별 진척률은 변경하지 않는다.
 
 #### README 갱신 규칙 (의미 있는 작업 단위마다)
 
@@ -155,12 +155,12 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 - [x] 팀장 지원 / Frontend: 직렬화 JSON Raw Evidence·HTTP URL·Detection/Source 상세값의 표시 마스킹 보강, 신규 Unit 5건 포함 Frontend 9건·Backend API 33건 CI 통과 ([PR #48](https://github.com/psalms5110/2026-fall-semester-capstone/pull/48), [기록](docs/progress/2026-11-15/team-frontend-evidence-masking.md); 서버 측 민감정보 정제 필수)
 - [x] 팀 통합 지원 / Frontend: 기존 Mock 대시보드를 보존한 채 Recent Events 표만 선택적으로 로컬 FastAPI에 연결하는 Preview, 필드 제한/오류/빈목록 검사 구현; Frontend 18건·Backend API 33건 CI 통과 ([PR #49](https://github.com/psalms5110/2026-fall-semester-capstone/pull/49), [기록](docs/progress/2026-11-15/team-frontend-events-api-preview.md); 실제 DB·브라우저 E2E 미검증)
 - [x] 팀 통합 지원 / Frontend: 기존 EventFilter의 Apply/Reset과 Previous/Next 페이지 탐색을 선택적 Local Events API Preview에 연결, 필터·offset 보존 및 이전 응답 오표시 방지; Frontend 단위 24건·Backend 관련 33건 CI 통과 ([PR #50](https://github.com/psalms5110/2026-fall-semester-capstone/pull/50), [기록](docs/progress/2026-11-15/team-frontend-events-api-filter-pagination.md); 실제 DB/브라우저 E2E 미검증)
-- [x] 팀 통합 지원 / Backend·Frontend: GitHub Actions 임시 PostgreSQL에서 합성 Event 5건을 기존 Repository로 저장하고 FastAPI 조회·필터·페이지·Evidence 마스킹 경로를 6건 통합 테스트로 검증 ([PR #52](https://github.com/psalms5110/2026-fall-semester-capstone/pull/52), [개발 기록](docs/progress/2026-11-15/team-backend-postgres-api-ci-integration.md); 실제 React 브라우저/운영 DB/Scenario B는 미검증)
+- [x] 팀 통합 지원 / Backend·Frontend: GitHub Actions 임시 PostgreSQL에서 합성 Event 5건을 기존 Repository로 저장하고 FastAPI 조회·필터·페이지·Evidence 마스킹 경로를 6건 통합 테스트로 검증 ([PR #52](https://github.com/psalms5110/2026-fall-semester-capstone/pull/52), [개발 기록](docs/progress/2026-11-15/team-backend-postgres-api-ci-integration.md); 실제 React 브라우저/운영 DB/Scenario B는 별도)
+- [x] 팀 통합 지원 / Frontend·Backend: 일회용 PostgreSQL의 합성 Event 25건을 실제 Uvicorn→Vite→Chromium에서 조회, 기존 필터 Apply/Reset·Previous/Next·0건·503/Retry·Mock/API 분리를 E2E 검증 ([PR #53](https://github.com/psalms5110/2026-fall-semester-capstone/pull/53), [개발 기록](docs/progress/2026-11-15/team-browser-e2e-postgres-api.md); 프로덕션/Scenario B·인증은 미검증)
 
 ### Next / In Progress
 
-- [ ] 팀 통합 / Frontend·Backend: GitHub Actions의 일회용 PostgreSQL·실제 FastAPI·Vite·Chromium 브라우저에서 Sample→Local API, EventFilter, Previous/Next, 빈 결과·오류를 E2E 검증 중 (기존 컴포넌트/DB 모델·Lab 미변경)
-- [ ] 팀 통합 / Frontend·Backend: 격리된 테스트 환경에서 실제 FastAPI·임시 PostgreSQL·브라우저를 연결해 Sample→Local API, 필터 Apply/Reset, Previous/Next, 빈 결과 및 오류 처리 E2E 검증
+- [ ] 팀 통합 / Frontend·Backend: 브라우저에서 실제 API 기반 Incident·Detection·Evidence 상세 연결과 Error/권한 처리 검증 (Event 목록 경로는 합성 CI 통과)
 - [ ] 팀 통합 / Frontend·Backend: 실제 Evidence API 응답의 `redacted_raw_event`와 UI 표시 계약 연결·검증 (현재 Mock 사용, 서버측 정제·권한 통제 우선)
 - [ ] 팀 통합: Frontend Mock→FastAPI 실제 데이터 연결 및 API 결측·오류·권한 처리를 포함한 E2E 회귀 검증 (현재 Mock UI 유지, 기존 팀원 브랜치 보존)
 - [ ] Detection / Lab: 실제로 검토된 단일 연속 Run의 비공개 Event·Detection·Manifest 인계 후 Preflight 재생 및 Ground Truth·Host/Outbound 연계 검증 (기존 별개 실험 결합 금지)
