@@ -24,6 +24,10 @@ function Field({ label, children }) {
 
 const Unknown = () => <span className="italic text-slate-500">Unknown</span>;
 const show = (v) => (v === null || v === undefined || v === '' ? <Unknown /> : v);
+const formatMasked = (value) => {
+  const masked = maskSensitive(value);
+  return masked && typeof masked === 'object' ? JSON.stringify(masked) : String(masked);
+};
 
 export default function EvidencePanel({ event, detection }) {
   const [view, setView] = useState('structured');
@@ -31,8 +35,15 @@ export default function EvidencePanel({ event, detection }) {
   if (!event) return null;
 
   const { http, raw_ref: rawRef, raw_event: rawEvent, source_fields: sourceFields } = event;
-  const hasSourceFields = sourceFields && Object.keys(sourceFields).length > 0;
-  const matched = detection?.matched_fields ? Object.entries(detection.matched_fields) : [];
+  const safeSourceFields =
+    sourceFields && typeof sourceFields === 'object' && !Array.isArray(sourceFields)
+      ? maskSensitive(sourceFields)
+      : {};
+  const hasSourceFields = Object.keys(safeSourceFields).length > 0;
+  const matched =
+    detection?.matched_fields && typeof detection.matched_fields === 'object' && !Array.isArray(detection.matched_fields)
+      ? Object.entries(maskSensitive(detection.matched_fields))
+      : [];
 
   const rawText =
     rawEvent === null || rawEvent === undefined
@@ -66,7 +77,7 @@ export default function EvidencePanel({ event, detection }) {
                 <span className="font-mono">{show(rawRef.source_id)}</span>
               </Field>
               <Field label="Record Locator">
-                <span className="font-mono">{show(rawRef.record_locator)}</span>
+                <span className="font-mono">{show(maskSensitive(rawRef.record_locator))}</span>
               </Field>
             </>
           ) : (
@@ -101,7 +112,7 @@ export default function EvidencePanel({ event, detection }) {
                 <span className="font-mono">{show(http.method)}</span>
               </Field>
               <Field label="URL Path">
-                <span className="font-mono">{show(http.url_path)}</span>
+                <span className="font-mono">{show(maskSensitive(http.url_path))}</span>
               </Field>
               <Field label="Status Code">
                 <span className="font-mono text-slate-400">{show(http.status_code)}</span>
@@ -109,9 +120,9 @@ export default function EvidencePanel({ event, detection }) {
             </>
           )}
           {hasSourceFields &&
-            Object.entries(sourceFields).map(([k, v]) => (
+            Object.entries(safeSourceFields).map(([k, v]) => (
               <Field key={k} label={k}>
-                <span className="font-mono">{String(maskSensitive(v))}</span>
+                <span className="font-mono">{formatMasked(v)}</span>
               </Field>
             ))}
         </div>
@@ -126,12 +137,12 @@ export default function EvidencePanel({ event, detection }) {
                 {show(detection.rule_id)} {detection.rule_version && `v${detection.rule_version}`}
               </span>
             </Field>
-            <Field label="Reason">{show(detection.reason)}</Field>
+            <Field label="Reason">{show(maskSensitive(detection.reason))}</Field>
             {matched.map(([k, v]) => (
               <Field key={k} label="Matched Field">
                 <span className="font-mono text-slate-400">{k}</span>
                 <span className="mx-1.5 text-slate-600">=</span>
-                <span className="font-mono">{String(v)}</span>
+                <span className="font-mono">{formatMasked(v)}</span>
               </Field>
             ))}
           </div>
