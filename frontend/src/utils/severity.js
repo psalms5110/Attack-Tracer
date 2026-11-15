@@ -31,9 +31,16 @@ const unknownRow = 'border-white/10 bg-black/20';
 const normalize = (level) =>
   typeof level === 'string' ? level.trim().toLowerCase() : null;
 
+// Use own keys only: unexpected API values such as "constructor" must not
+// resolve inherited Object.prototype properties into CSS class names.
+const pick = (table, level, fallback) => {
+  const key = normalize(level);
+  return key !== null && Object.hasOwn(table, key) ? table[key] : fallback;
+};
+
 export const getSeverityStyle = (level) =>
-  severityStyle[normalize(level)] ?? unknownSeverityStyle;
+  pick(severityStyle, level, unknownSeverityStyle);
 export const getSeverityBar = (level) =>
-  severityBar[normalize(level)] ?? unknownBar;
+  pick(severityBar, level, unknownBar);
 export const getSeverityRow = (level) =>
-  severityRow[normalize(level)] ?? unknownRow;
+  pick(severityRow, level, unknownRow);
