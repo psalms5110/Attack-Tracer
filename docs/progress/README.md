@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-15 | Team Integration / Backend API | 임시 PostgreSQL→Repository→FastAPI 실제 쿼리 통합 테스트 6건·CI 추가 (PR #52) | L_kkkxn (팀장 지원) | Completed (ephemeral CI) | [View log](2026-11-15/team-backend-postgres-api-ci-integration.md) |
 | 2026-11-15 | Team Integration / Frontend | 기존 EventFilter의 Local API 적용·Previous/Next 페이지 및 Query 경합 보호 (PR #50) | L_kkkxn (팀장 지원) | Completed (unit/contract CI) | [View log](2026-11-15/team-frontend-events-api-filter-pagination.md) |
 | 2026-11-15 | Team Integration / Frontend | 기존 Mock 유지하는 로컬 Events API 선택적 연결 및 응답 계약 테스트 (PR #49) | L_kkkxn (팀장 지원) | Completed (contract tests) | [View log](2026-11-15/team-frontend-events-api-preview.md) |
 | 2026-11-15 | Frontend / Team QA | Evidence 민감값 표시 마스킹 보완 및 합성 테스트 5개 (PR #48) | L_kkkxn (팀장 지원) | Completed (CI only) | [View log](2026-11-15/team-frontend-evidence-masking.md) |
