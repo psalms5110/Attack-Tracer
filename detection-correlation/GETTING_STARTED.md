@@ -132,3 +132,36 @@ python3 docs/specs/scripts/validate_contracts.py
 - Backend: Detection Result 영속 저장과 Correlation Reason 연동 계약 합의
 - Detection: BASE-001과 NOISE, 비공격 작은따옴표 사례로 오탐·미탐 평가
 - Correlation: 시간 창, Reverse Proxy 주소 의미, 중복 요청 모호성, Incident Model 매핑 추가 검증
+
+## 8. BASE-001 실측 정상 로그 + 합성 SQLi 레코드로 HTTP Incident 경로 검증
+
+이 테스트는 저장소의 **정제된 실제 BASE-001 정상 로그**를 입력으로
+Backend Parser/Normalizer → DET-002 → 교차 소스 Correlation → HTTP-only Incident
+후보 생성까지 호출한다. 별도로 테스트 코드가 **가상 SQLi 요청**을 Nginx와
+Suricata 원본 형식으로 덧붙여 탐지 경로의 양성 사례를 만든다.
+
+```bash
+PYTHONPATH=backend:detection-correlation python3 -m unittest \
+  discover -s detection-correlation/tests -p test_raw_log_to_incident.py -v
+```
+
+검증 목표:
+
+- BASE-001 정상 9+9건은 DET-002 / Correlation 후보 **0건**
+- 합성 HTTP 요청을 각 원본 로그에 1건씩 추가했을 때 정상 Event 9+9건과
+  추가 Event 1+1건 → DET-002 각 1건 → inferred HTTP 후보 1건 →
+  `Incident v0.1.0` candidate 1건
+- Nginx/Suricata 가운데 한쪽만 합성 요청이 있으면 관계 후보 0건
+- 최초 생성한 HTTP 후보에 이후 중복 HTTP 관측이 추가되면 1:1 관계가
+  모호해지므로 Incident 재구성을 거부
+- 탐지 후보에는 실제 URL/IP를 출력하지 않으며, 구조는 공식 Incident
+  JSON Schema를 통과해야 함
+
+이 테스트는 외부 AWS/Kali 환경에 접속하지 않고 DB 쓰기도 수행하지 않는다.
+여기서 **양성 사례는 실측 공격이 아니라 테스트에서 생성한 합성 레코드**다.
+실제 WEB-001 정제본/요청별 Ground Truth와 연속된 Scenario B 검증을
+대체하지 않으며, 기존 RECON-001과 WEB-001을 동일 Run으로 취급하지 않는다.
+
+또한 HTTP 후보 재검증은 함수 호출자에게 **실제로 제공된 Event/Detection
+집합** 안에서만 모호성을 검사한다. 전체 Run 데이터가 빠짐없이 전달되었는지
+보증하거나 그 출처를 인증하는 기능은 아니다.

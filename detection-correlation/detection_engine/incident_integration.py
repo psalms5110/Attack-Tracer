@@ -40,10 +40,22 @@ def _verified_http_pair(
     attested_event_ids: set[str],
 ) -> dict[str, Any]:
     """Validate the HTTP observation pair against all DET-002s in its Run."""
+    # The HTTP-only helper now checks ambiguity across *all supplied* data.
+    # This integrated path instead has a stronger, separate gate below: only
+    # DET-002s within the externally attested Run may affect pairing. Scope
+    # the initial reconstruction to the selected pair to avoid rejecting
+    # unrelated repository records from another Run.
+    try:
+        refs = candidate.get("event_ids")
+        det_refs = candidate.get("detection_ids")
+        if not isinstance(refs, list) or not isinstance(det_refs, list):
+            raise ValueError("invalid HTTP candidate references")
+        pair_events = [event_index[x] for x in refs]
+        pair_detections = [detection_index[x] for x in det_refs]
+    except (KeyError, TypeError) as exc:
+        raise ValueError("HTTP pair references missing Event or Detection") from exc
     pair = reconstruct_http_candidate(
-        candidate,
-        events=list(event_index.values()),
-        detections=list(detection_index.values()),
+        candidate, events=pair_events, detections=pair_detections,
     )
     if not set(pair["event_ids"]).issubset(attested_event_ids):
         raise ValueError("HTTP pair is not fully covered by verified Run")
