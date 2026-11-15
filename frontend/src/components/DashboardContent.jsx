@@ -3,7 +3,7 @@ import SeverityBadge from './SeverityBadge';
 import Confidence from './Confidence';
 import Timestamp from './Timestamp';
 import EmptyState from './EmptyState';
-import EventTable from './EventTable';
+import EventsApiPreview from './EventsApiPreview';
 import EventFilter from './EventFilter';
 import EvidencePanel from './EvidencePanel';
 import RelationshipList from './RelationshipList';
@@ -155,11 +155,7 @@ export default function DashboardContent() {
       {/* Recent Events */}
       <div className="glass-card p-6">
         <h3 className="mb-3 text-base font-semibold text-white">Recent Events</h3>
-        <EventTable
-          items={eventsResponse.items}
-          total={eventsResponse.total}
-          offset={eventsResponse.offset}
-        />
+        <EventsApiPreview sample={eventsResponse} />
       </div>
 
       {/* Event filter sample (will move into the Events page) */}

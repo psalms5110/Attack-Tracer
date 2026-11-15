@@ -153,9 +153,11 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 - [x] Detection: 단일 Run Manifest의 Event 누락·Raw Ref·시간·탐지의 Run 경계를 검사하는 오프라인 Preflight 기능 및 합성 테스트 17건 통과 ([PR #46](https://github.com/psalms5110/2026-fall-semester-capstone/pull/46), [개발 기록](docs/progress/2026-11-15/detection-run-evidence-preflight.md); 실제 Run 인증은 별도)
 - [x] 팀장 지원 / Frontend·Backend: Severity 5단계(critical·informational 포함) 표시 수정, Frontend unit 4건·빌드·린트 및 Backend API·Ingestion 33건 자동 테스트 통과 ([PR #47](https://github.com/psalms5110/2026-fall-semester-capstone/pull/47), [검증 기록](docs/progress/2026-11-15/team-frontend-backend-qa.md); DB/React 실제 통합 미검증)
 - [x] 팀장 지원 / Frontend: 직렬화 JSON Raw Evidence·HTTP URL·Detection/Source 상세값의 표시 마스킹 보강, 신규 Unit 5건 포함 Frontend 9건·Backend API 33건 CI 통과 ([PR #48](https://github.com/psalms5110/2026-fall-semester-capstone/pull/48), [기록](docs/progress/2026-11-15/team-frontend-evidence-masking.md); 서버 측 민감정보 정제 필수)
+- [x] 팀 통합 지원 / Frontend: 기존 Mock 대시보드를 보존한 채 Recent Events 표만 선택적으로 로컬 FastAPI에 연결하는 Preview, 필드 제한/오류/빈목록 검사 구현; Frontend 18건·Backend API 33건 CI 통과 ([PR #49](https://github.com/psalms5110/2026-fall-semester-capstone/pull/49), [기록](docs/progress/2026-11-15/team-frontend-events-api-preview.md); 실제 DB·브라우저 E2E 미검증)
 
 ### Next / In Progress
 
+- [ ] 팀 통합 / Frontend: 로컬 Event API Preview에서 EventFilter·Pagination을 실제 API 요청에 연결하고, Mock/실데이터 분리 상태로 격리 DB·브라우저 E2E 검증 (현행 필터는 Query 예시만 표시)
 - [ ] 팀 통합 / Frontend·Backend: 실제 Evidence API 응답의 `redacted_raw_event`와 UI 표시 계약 연결·검증 (현재 Mock 사용, 서버측 정제·권한 통제 우선)
 - [ ] 팀 통합: Frontend Mock→FastAPI 실제 데이터 연결 및 API 결측·오류·권한 처리를 포함한 E2E 회귀 검증 (현재 Mock UI 유지, 기존 팀원 브랜치 보존)
 - [ ] Detection / Lab: 실제로 검토된 단일 연속 Run의 비공개 Event·Detection·Manifest 인계 후 Preflight 재생 및 Ground Truth·Host/Outbound 연계 검증 (기존 별개 실험 결합 금지)
@@ -201,7 +203,7 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 | Web / Network Telemetry | Nginx, Suricata, Linux auditd |
 | Backend / Data | Python Parser·Normalizer·Ingestion CLI, SQLAlchemy Core Repository 및 FastAPI Read-only API 구현 / 실제 통합 연동은 미완료 |
 | Database | PostgreSQL, JSONB 기반 Repository 구현 (실제 전체 서비스 연동은 미완료) |
-| Frontend | React + Vite (초기 구성 완료) |
+| Frontend | React + Vite 공통 UI·Mock Dashboard 구현, Recent Events의 선택적 로컬 API Preview 및 계약 테스트 (실 DB/실 브라우저 통합 미검증) |
 | Visualization *(예정)* | Chart.js, Cytoscape.js 등 후보 검토 |
 | Collaboration | Git, GitHub, Branch / Pull Request |
 
