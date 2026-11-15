@@ -154,6 +154,7 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### Next / In Progress
 
+- [ ] 팀장 지원: Frontend 심각도 5단계 표시 검증(critical·informational 누락 보완) 및 Frontend/Backend API 자동 회귀 검사 추가 중 — 팀원 기존 브랜치는 변경하지 않음
 - [ ] Detection / Lab: 실제로 검토된 단일 연속 Run의 비공개 Event·Detection·Manifest 인계 후 Preflight 재생 및 Ground Truth·Host/Outbound 연계 검증 (기존 별개 실험 결합 금지)
 - [ ] Schema/API 계약 v0.1 팀 리뷰 및 확정
 - [ ] 개별 실험의 원본 보존, 익명화 샘플과 요청별 Ground Truth 보강
