@@ -153,6 +153,7 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### Next / In Progress
 
+- [ ] Detection: 단일 Run Manifest와 정규화 Event/Detection의 참조 완전성·Run 경계 검사를 위한 오프라인 Preflight 도구 및 회귀 테스트 작성 중 (검증 전, 실제 Run 인증 기능 아님)
 - [ ] Schema/API 계약 v0.1 팀 리뷰 및 확정
 - [ ] 개별 실험의 원본 보존, 익명화 샘플과 요청별 Ground Truth 보강
 - [ ] Dockerized DVWA 공격 행위와 호스트 auditd 이벤트의 실제 연결 근거 검증
