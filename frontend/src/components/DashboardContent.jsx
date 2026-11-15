@@ -10,6 +10,7 @@ import RelationshipList from './RelationshipList';
 import { getSeverityBar, getSeverityRow } from '../utils/severity';
 import { formatLabel } from '../utils/formatLabel';
 import { buildEventsQuery } from '../utils/buildEventsQuery';
+import { withEventsOffset } from '../utils/eventsPagination';
 import { incidents } from '../mocks/incidents';
 import { detections } from '../mocks/detections';
 import { eventsResponse } from '../mocks/events';
@@ -155,7 +156,11 @@ export default function DashboardContent() {
       {/* Recent Events */}
       <div className="glass-card p-6">
         <h3 className="mb-3 text-base font-semibold text-white">Recent Events</h3>
-        <EventsApiPreview sample={eventsResponse} />
+        <EventsApiPreview
+          sample={eventsResponse}
+          query={query}
+          onPageChange={(nextOffset) => setQuery((current) => withEventsOffset(current, nextOffset))}
+        />
       </div>
 
       {/* Event filter sample (will move into the Events page) */}
@@ -174,7 +179,8 @@ export default function DashboardContent() {
           GET /api/v1/events?{decodeURIComponent(query)}
         </div>
         <p className="mt-2 text-[11px] text-slate-500">
-          Filtering is done by the API. This sample only shows the request that would be sent.
+          In Sample mode this only previews the request. In Local API Events mode, Apply/Reset
+          fetches filtered Events; the other Dashboard panels remain samples.
         </p>
       </div>
 
