@@ -114,6 +114,37 @@ def reconstruct_http_candidate(
     if len(validated) != 1 or dict(candidate) != validated[0]:
         raise ValueError("candidate does not match validated observation pair")
 
+    # A selected pair may be valid alone but no longer 1:1 after additional
+    # observations arrive. Recheck the *entire supplied* HTTP evidence set.
+    # This does not attest that all observations belong to one verified Run.
+    source_events = {"nginx": [], "suricata": []}
+    source_detections = {"nginx": [], "suricata": []}
+    for event in event_index.values():
+        source = event.get("source_type")
+        if source in source_events:
+            source_events[source].append(event)
+    for detection in detection_index.values():
+        if detection.get("rule_id") != "DET-002":
+            continue
+        refs = detection.get("event_ids")
+        if (not isinstance(refs, list) or len(refs) != 1
+                or not isinstance(refs[0], str)):
+            raise ValueError("invalid DET-002 Event reference")
+        referenced_event = event_index.get(refs[0])
+        if referenced_event is None:
+            raise ValueError("DET-002 references a missing Event")
+        source = referenced_event.get("source_type")
+        if source not in source_detections:
+            raise ValueError("DET-002 references an unsupported source")
+        source_detections[source].append(detection)
+    all_matches = correlate_det002(
+        source_events["nginx"], source_events["suricata"],
+        source_detections["nginx"], source_detections["suricata"],
+        window_seconds=criteria["window_seconds"],
+    )
+    if dict(candidate) not in all_matches:
+        raise ValueError("HTTP candidate is ambiguous or stale in supplied evidence")
+
     ordered = sorted(selected_events, key=lambda event: (_timestamp(event), event["event_id"]))
     incident_event_ids = [item["event_id"] for item in ordered]
     incident_detection_ids = sorted(detection_ids)
