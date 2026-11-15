@@ -14,7 +14,7 @@
 | Reason Provenance Record | 기존 Backend Reason과 구조적 Evidence 메타데이터를 오프라인 객체로 결합·검증 | Phase 5/7 프로토타입, 합성 22건 통과·DB 영속화 미구현 |
 | HTTP-only Incident Candidate | Nginx·Suricata의 동일 요청 복수 관측 2 Event를 Incident v0.1.0 `candidate`로 구성 | PR #33 초기 구현, WEB-001 정제 입력 후보 1건 실행 보고, DB 미검증 |
 | Incident Path Integration (Preview) | 단일 Verified Run에서 Recon→Web 및 선택적 동일 HTTP 요청 Reason을 한 후보로 결합 | 신규 코드 작성, 부분 체크아웃 합성 84건 OK(1 Skip), GitHub 정확한 Checkout 전체 회귀·실측 미검증 |
-| Run Evidence Scope Preflight | 외부 검토 Manifest의 Event/Detection 로드 완전성 및 Run 경계 검사, 기존 Recon→Web 게이트 재실행 | 합성 테스트 단계, 실측 인증 기능 아님 |
+| Run Evidence Scope Preflight | 외부 검토 Manifest의 Event/Detection 로드 완전성 및 Run 경계 검사, 기존 Recon→Web 게이트 재실행 | 합성 테스트 17건·전체 Detection CI 통과, 실제 Lab 인증 기능 아님 |
 | Full Scenario B Incident Reconstruction | Recon → Web → Host → Outbound 전 단계의 근거 기반 Incident | 미구현 |
 | Detection 평가 | Ground Truth 기반 TP/FP/TN/FN, Precision/Recall/F1 | 진행 필요 |
 
