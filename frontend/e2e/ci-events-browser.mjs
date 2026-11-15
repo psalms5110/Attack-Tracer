@@ -26,7 +26,7 @@ async function run() {
     await page.getByRole('heading', { name: 'Dashboard' }).waitFor();
     const recent = page.getByRole('heading', { name: 'Recent Events' }).locator('..');
     const form = page.getByRole('heading', { name: 'Event Filter' })
-      .locator('..').locator('form');
+      .locator('..').locator('..').locator('form');
 
     // The original mock UI must not make DB/API requests automatically.
     await recent.getByText('Sample Events').waitFor();
