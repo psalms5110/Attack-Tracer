@@ -71,3 +71,40 @@ Detection 역할 가이드의 Phase 5 산출물(Condition Matrix, Reason, Confid
 - [Incident Model v0.1.0](../../specs/incident-model.md)
 - [API Contract v0.1.0](../../specs/api-contract.md)
 - [Recon-Web Reason Handoff](../../correlation/recon-web-handoff.md)
+
+---
+
+## 9. Reason Provenance 구조·무결성 테스트 (2026-11-16 보강)
+
+### 저장 가능한 Reason과 아직 저장하지 않는 증거
+
+기존 Incident Reason의 저장 가능 구조는 `reason_id`·`description`·`event_ids`이며, 이 프로토타입이 생성한 `reason_version`·`relation_type`·`evidence_kind`·`detection_ids`·`matching_criteria`·`limitations`는 별도의 **비영속화 보조 기록**에 담긴다. `build_reason_provenance_record()`는 `backend_reason_sha256`과 `record_sha256`을 계산하고, `verify_reason_provenance_record()`는 외부에서 제공된 Backend Reason과 연결 정보가 변조됐는지 다시 비교한다.
+
+```text
+Incident ID + Handoff
+    ├─ backend_reason (현재 Backend 계약 대상)
+    └─ unpersisted_provenance (현행 DB에는 저장하지 않음)
+          ↓
+build_reason_provenance_record()
+          ↓
+reason_id · incident_id · evidence_kind · matching_criteria
+          + backend_reason_sha256 · record_sha256
+          ↓
+verify_reason_provenance_record(record, backend_reason, incident_id=...)
+```
+
+### 직접 재현할 합성 검증
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+PYTHONPATH=backend:detection-correlation python3 -m unittest discover \
+  -s detection-correlation/tests -p 'test_reason_provenance.py' -v
+PYTHONPATH=backend:detection-correlation python3 -m unittest discover \
+  -s detection-correlation/tests -v
+```
+
+첫 명령은 Record의 필드 허용 목록·ID 정합성·해시 일관성 등을 검사하고, 두 번째는 의존하는 Correlation/Incident 회귀까지 포함한다. 당시 22건, 통합 66건(1 Skip) 출력은 **과거 격리 환경 결과**다. 현재 main에서의 실제 수는 신규 테스트 병합 여부에 따라 달라질 수 있다.
+
+### 신뢰 한계
+
+SHA-256은 기록 본문이 일치하는지 확인하는 체크섬일 뿐, 공격자가 원본과 해시를 모두 바꿀 수 있다면 진위를 인증하지 않는다. 원본 로그 해시·Lab Run 검토·사용자 권한 관리·PostgreSQL 쓰기/읽기는 구현된 것으로 주장하지 않는다. 제안된 Provenance 테이블을 실제 DB에 추가할 경우 마이그레이션과 API/접근 제어를 새 PR에서 협의해야 한다.
