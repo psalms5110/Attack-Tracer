@@ -3,12 +3,14 @@ import EntityLabel from './EntityLabel';
 import Timestamp from './Timestamp';
 import EmptyState from './EmptyState';
 import { formatLabel } from '../utils/formatLabel';
+import { maskSensitive } from '../utils/maskSensitive';
 
 const NA = <span className="text-slate-600">—</span>;
 
 function HttpCell({ http }) {
   if (!http) return NA;
   const { method, url_path: path, status_code: status } = http;
+  const safePath = maskSensitive(path);
   return (
     <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
       {method && (
@@ -16,8 +18,8 @@ function HttpCell({ http }) {
           {method}
         </span>
       )}
-      <span className="max-w-[220px] truncate text-slate-300" title={path ?? ''}>
-        {path ?? '—'}
+      <span className="max-w-[220px] truncate text-slate-300" title={safePath ?? ''}>
+        {safePath ?? '—'}
       </span>
       {status !== null && status !== undefined && <span className="text-slate-500">{status}</span>}
     </div>

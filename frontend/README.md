@@ -68,7 +68,8 @@ frontend/
 - **시간은 UTC로 통일**합니다. (`YYYY-MM-DD HH:mm UTC`)
 - **공격 성공을 단정하지 않습니다.** 탐지 결과는 Attempt(시도)로 표현하고, HTTP Status Code에는 색을 입히지 않습니다.
 - **Observed / Inferred를 구분**합니다. 색, 글자, 선 모양(실선 / 점선)을 함께 사용합니다.
-- Raw 값의 Password / Token / Cookie 등은 `[REDACTED]`로 마스킹해서 표시합니다.
+- Evidence 표시에서 Raw Object뿐 아니라 직렬화 JSON 문자열·Header·URL Query·Source/Detection 상세 필드의 알려진 민감 키를 `[REDACTED]`로 마스킹합니다. 이 동작은 화면 보조 방어이며 **Backend 정제·권한 통제·접근 감사의 대체가 아닙니다**. 모든 비밀값을 식별하는 완전한 마스킹은 보장하지 않습니다.
+- `src/utils/maskSensitive.test.js`의 Node 단위 테스트가 JSON 문자열, 중첩 객체, URL, Header 예시의 회귀를 확인합니다.
 - 화면 고정 문구는 영어, 서버가 보낸 값은 그대로 표시합니다.
 
 자세한 규칙은 [`docs/frontend/ui-naming.md`](../docs/frontend/ui-naming.md)를 참고하세요.
