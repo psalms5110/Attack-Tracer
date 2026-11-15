@@ -58,7 +58,11 @@ Vite 개발 서버는 같은 개발 머신의 `127.0.0.1:8000`으로 `/api` 경�
 
 클릭 후 Local API 성공 시 Event 목록만 바뀌고, Event가 0건이면 그대로 빈 목록을 보여준다. API 연결 오류·응답 계약 위반 시 오류 화면을 표시하고 Mock 자료로 몰래 대체하지 않는다. `Use sample`로 기존 화면에 돌아갈 수 있다. 다른 Mock 영역의 요약 값과 API Event 건수는 섞지 않는다.
 
-현재 Event Filter는 여전히 **요청 문자열 예시만 표시**한다. API Preview의 필터·페이지네이션, 사용자 인증, 브라우저 E2E, 실제 PostgreSQL 통합은 후속 단계다. 프런트엔드 데이터 수신 계약은 `src/utils/eventsApi.js`와 `eventsApi.test.js`의 단위 테스트로 검증한다.
+기존 EventFilter의 **Apply/Reset**은 `source_type`, `from`, `to`, `src_ip`를 사용하는 `GET /api/v1/events` 조회 조건을 갱신하며, 새 조건 적용 시 첫 페이지(`offset=0`)로 돌아간다. **Local API Events** 모드에서만 실제 조회를 수행한다. Sample 모드에서는 기존 예제 화면을 건드리지 않고 생성된 요청을 미리보기로만 표시한다.
+
+Local API 응답이 성공하면 **Previous/Next** 버튼이 `offset`을 페이지 크기(`limit=20`)만큼 이동시키며 적용한 필터를 그대로 유지한다. 필터·페이지를 빠르게 전환하면 이전 요청을 취소하고, 이전 조회 결과를 새 조건의 결과처럼 표시하지 않는다. 0건 결과, 마지막 페이지, 조회 오류에서는 다음 페이지로 넘어가지 않는다. API 오류 시 Mock 데이터로 자동 대체하지 않는다.
+
+이 기능은 `src/utils/eventsPagination.js` 및 `eventsPagination.test.js`의 합성 단위 테스트와 기존 `eventsApi.test.js`로 검증한다. 실제 브라우저 상호작용·격리된 PostgreSQL·인증·E2E 통합 검증은 아직 수행하지 않았다.
 
 ## 폴더 구조
 
@@ -120,4 +124,4 @@ frontend/
 
 - 기본 Dashboard는 Mock Data로 동작합니다. Recent Events만 사용자 선택 시 로컬 API Preview로 전환할 수 있으며, 실제 데이터베이스/전체 서비스 연결 검증은 아직 수행하지 않았습니다.
 - Sidebar 메뉴 전환(라우팅)은 아직 구현하지 않았습니다.
-- `EventFilter`는 조회 요청 쿼리만 만들며, 실제 필터링은 API 연동 후 동작합니다.
+- `EventFilter`의 Apply/Reset은 Local API Events 모드에서만 실제 요청을 보내며, Sample 모드에서는 여전히 쿼리 미리보기만 갱신합니다. 인증 및 브라우저 E2E는 미검증입니다.
