@@ -155,6 +155,7 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### Next / In Progress
 
+- [ ] 팀장 지원 / Frontend: Evidence 화면에서 JSON 문자열·HTTP URL·Matched Fields의 민감값 마스킹 검증 및 회귀 테스트 진행 중 (Backend 원본 정제의 대체 기능 아님)
 - [ ] 팀 통합: Frontend Mock→FastAPI 실제 데이터 연결 및 API 결측·오류·권한 처리를 포함한 E2E 회귀 검증 (현재 Mock UI 유지, 기존 팀원 브랜치 보존)
 - [ ] Detection / Lab: 실제로 검토된 단일 연속 Run의 비공개 Event·Detection·Manifest 인계 후 Preflight 재생 및 Ground Truth·Host/Outbound 연계 검증 (기존 별개 실험 결합 금지)
 - [ ] Schema/API 계약 v0.1 팀 리뷰 및 확정
