@@ -23,7 +23,7 @@ test('serialized JSON evidence masks nested sensitive properties', () => {
 test('plain log strings and URL query pairs mask keyed values', () => {
   assert.equal(maskSensitive('token=private-token'), 'token=[REDACTED]');
   assert.equal(maskSensitive('/?token=private-url&id=1'), '/?token=[REDACTED]&id=1');
-  assert.equal(maskSensitive('Authorization: Bearer private'), 'Authorization: [REDACTED] Bearer private');
+  assert.equal(maskSensitive('Authorization: Bearer private'), 'Authorization: [REDACTED]');
 });
 
 test('arrays, objects and source fields are redacted recursively without mutation', () => {
