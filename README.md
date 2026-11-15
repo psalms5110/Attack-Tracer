@@ -159,6 +159,7 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### Next / In Progress
 
+- [ ] 팀 통합 / Frontend·Backend: GitHub Actions의 일회용 PostgreSQL·실제 FastAPI·Vite·Chromium 브라우저에서 Sample→Local API, EventFilter, Previous/Next, 빈 결과·오류를 E2E 검증 중 (기존 컴포넌트/DB 모델·Lab 미변경)
 - [ ] 팀 통합 / Frontend·Backend: 격리된 테스트 환경에서 실제 FastAPI·임시 PostgreSQL·브라우저를 연결해 Sample→Local API, 필터 Apply/Reset, Previous/Next, 빈 결과 및 오류 처리 E2E 검증
 - [ ] 팀 통합 / Frontend·Backend: 실제 Evidence API 응답의 `redacted_raw_event`와 UI 표시 계약 연결·검증 (현재 Mock 사용, 서버측 정제·권한 통제 우선)
 - [ ] 팀 통합: Frontend Mock→FastAPI 실제 데이터 연결 및 API 결측·오류·권한 처리를 포함한 E2E 회귀 검증 (현재 Mock UI 유지, 기존 팀원 브랜치 보존)
