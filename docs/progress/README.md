@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-15 | Frontend / Team QA | Evidence 민감값 표시 마스킹 보완 및 합성 테스트 5개 (PR #48) | L_kkkxn (팀장 지원) | Completed (CI only) | [View log](2026-11-15/team-frontend-evidence-masking.md) |
 | 2026-11-15 | Team Integration / Frontend / Backend | 심각도 5단계 수정 및 Frontend·Backend API 자동 CI 검증 (PR #47) | L_kkkxn (팀장 지원) | Completed (CI only) | [View log](2026-11-15/team-frontend-backend-qa.md) |
 | 2026-11-15 | Detection / Correlation | 단일 Run 증거 범위 사전검사 CLI·합성 테스트 및 Lab 인계 계약 (PR #46) | L_kkkxn | Completed (synthetic) | [View log](2026-11-15/detection-run-evidence-preflight.md) |
 | 2026-11-14 | Detection / Correlation | PR 자동 회귀 및 Incident 계약 CI 구성 | L_kkkxn | Completed | [View log](2026-11-14/detection-correlation-ci-contract-validation.md) |
