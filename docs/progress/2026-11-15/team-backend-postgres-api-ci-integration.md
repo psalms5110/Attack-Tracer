@@ -6,7 +6,7 @@
 | --- | --- |
 | 날짜 | 2026-11-15 (KST) |
 | 영역 | Team Integration / Backend API / Frontend Contract |
-| 작업자 | L_kkkxn (팀장 지원); Backend·Frontend 담당자의 기존 코드 유지 |
+| 작업자 | L_kkkxn |
 | PR | [#52](https://github.com/psalms5110/2026-fall-semester-capstone/pull/52) |
 | 결과 | Completed — CI 임시 PostgreSQL→Repository→FastAPI 계약 검증 / 실제 Lab·브라우저 E2E 미검증 |
 | 관련 CI | [PostgreSQL Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/43718156075), [Frontend/Backend Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/43718156047) |

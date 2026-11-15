@@ -6,7 +6,7 @@
 | --- | --- |
 | 날짜 | 2026-11-15 (KST 기준 착수) |
 | 작업 영역 | Team Integration / Frontend · Backend |
-| 작업자 | L_kkkxn (팀장 지원), 기존 팀원 구현 보존 |
+| 작업자 | L_kkkxn |
 | 상태 | Completed — 합성 데이터 기반 브라우저 E2E 자동 검증 |
 | PR | [#53](https://github.com/psalms5110/2026-fall-semester-capstone/pull/53) |
 | 브라우저 CI | [GitHub Actions #43727817180](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/43727817180) |

@@ -6,7 +6,8 @@
 | --- | --- |
 | Date | 2026-11-15 (KST) |
 | Work Area | Team Integration / Frontend QA / Backend API regression |
-| Responsible / Support | L_kkkxn (팀장 지원), Frontend: nagyeong-lee, Backend: somm3122 |
+| Author | L_kkkxn |
+| 영역 담당 | Frontend: nagyeong-lee, Backend: somm3122 |
 | Status | Completed — PR CI 통과 / E2E 미검증 |
 | Related PR | [#47](https://github.com/psalms5110/2026-fall-semester-capstone/pull/47) |
 | CI | [GitHub Actions run #43711898300](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/43711898300) |

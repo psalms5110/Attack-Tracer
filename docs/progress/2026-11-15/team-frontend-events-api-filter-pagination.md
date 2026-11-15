@@ -7,7 +7,8 @@
 | 날짜 | 2026-11-15 (KST) |
 | 영역 | Team Integration / Frontend / Backend API Contract |
 | 작업 | 기존 EventFilter와 Read-only Events API Preview의 연결 및 페이지네이션 |
-| 작업자 | L_kkkxn (팀장 지원), Frontend 기존 구현 담당: nagyeong-lee |
+| 작업자 | L_kkkxn |
+| Frontend 담당 | nagyeong-lee |
 | 상태 | Completed (unit/contract CI), 실제 DB 및 브라우저 E2E 미검증 |
 | PR | [#50](https://github.com/psalms5110/2026-fall-semester-capstone/pull/50) |
 | 자동 검사 | [GitHub Actions #43716482773](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/43716482773) |

@@ -5,8 +5,9 @@
 | Field | Value |
 | --- | --- |
 | Date | 2026-11-15 (KST) |
-| Work Area | Frontend / Visualization, Team-lead QA support |
-| Contributor | L_kkkxn (팀장 지원), 기존 Frontend 담당: nagyeong-lee |
+| Work Area | Frontend / Visualization |
+| Author | L_kkkxn |
+| Frontend 담당 | nagyeong-lee |
 | Status | Completed — CI verified; end-to-end and complete security review pending |
 | PR | [#48](https://github.com/psalms5110/2026-fall-semester-capstone/pull/48) |
 | CI | [GitHub Actions #43712529648](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/43712529648) |
