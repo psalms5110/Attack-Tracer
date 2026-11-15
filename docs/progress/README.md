@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-15 | Detection / Correlation | 단일 Run 증거 범위 사전검사 CLI·합성 테스트 및 Lab 인계 계약 (PR #46) | L_kkkxn | Completed (synthetic) | [View log](2026-11-15/detection-run-evidence-preflight.md) |
 | 2026-11-14 | Detection / Correlation | PR 자동 회귀 및 Incident 계약 CI 구성 | L_kkkxn | Completed | [View log](2026-11-14/detection-correlation-ci-contract-validation.md) |
 | 2026-11-14 | Detection / Correlation | Phase 7 — HTTP 관측·Recon-Web Incident 후보 통합 Preview | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-incident-path-integration.md) |
 | 2026-11-14 | Detection / Correlation | Phase 5/7 — Correlation Model 및 Reason Provenance 보존 프로토타입 | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-reason-provenance-prototype.md) |
