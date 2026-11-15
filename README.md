@@ -157,6 +157,7 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### Next / In Progress
 
+- [ ] 팀 통합 / Frontend: 기존 EventFilter의 Apply/Reset을 선택적 로컬 Events API Preview 요청에 연결하고 Previous/Next 페이지 이동·빈 목록·오류/경쟁 요청 회귀 검증 진행 중 (Mock Dashboard 및 Backend 코드 보존)
 - [ ] 팀 통합 / Frontend: 로컬 Event API Preview에서 EventFilter·Pagination을 실제 API 요청에 연결하고, Mock/실데이터 분리 상태로 격리 DB·브라우저 E2E 검증 (현행 필터는 Query 예시만 표시)
 - [ ] 팀 통합 / Frontend·Backend: 실제 Evidence API 응답의 `redacted_raw_event`와 UI 표시 계약 연결·검증 (현재 Mock 사용, 서버측 정제·권한 통제 우선)
 - [ ] 팀 통합: Frontend Mock→FastAPI 실제 데이터 연결 및 API 결측·오류·권한 처리를 포함한 E2E 회귀 검증 (현재 Mock UI 유지, 기존 팀원 브랜치 보존)
