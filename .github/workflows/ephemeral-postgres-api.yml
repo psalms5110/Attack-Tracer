@@ -1,0 +1,61 @@
+name: Ephemeral PostgreSQL to FastAPI Integration
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/ephemeral-postgres-api.yml"
+      - "backend/**"
+      - "frontend/src/**"
+      - "docs/specs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ephemeral-pg-api-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  isolated-db-api:
+    name: Disposable PostgreSQL, Repository and FastAPI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: capstone_ci_ephemeral
+          POSTGRES_USER: capstone_ci
+          # This is a per-run disposable credential, NOT an application secret.
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U capstone_ci -d capstone_ci_ephemeral"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      RUN_EPHEMERAL_PG_API_TESTS: "1"
+      DB_USER: capstone_ci
+      DB_PASSWORD: ${{ github.run_id }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_NAME: capstone_ci_ephemeral
+      PYTHONPATH: ${{ github.workspace }}/backend
+    steps:
+      - name: Check out proposed code without persistent credentials
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install API and integration test dependencies
+        run: python -m pip install -r backend/requirements.txt pytest
+      - name: Test disposable DB round trip through FastAPI
+        run: python -m pytest -q backend/tests/test_ci_postgres_api_integration.py
