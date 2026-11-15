@@ -51,3 +51,58 @@ GitHub Actions의 최초 기능 Commit 검사는 성공했다. 문서 변경을 
 ## 다음 작업
 
 사전에 승인한 격리된 PostgreSQL 테스트 DB에서 최소 Event Dataset을 제공한 후, 실제 FastAPI를 시작하고 브라우저에서 Sample→Local API 전환, Apply/Reset, 다음/이전 페이지, 빈 결과와 오류를 확인한다. 이어서 Detection/Incident 조회 경로를 실데이터 기반으로 통합하되 기존 Mock과 명확히 구분한다.
+
+---
+
+## 필터 상태·페이지 이동 재현 및 경계 검증 (2026-11-16 보강)
+
+### 기존 UI를 유지한 연결 구조
+
+`DashboardContent.jsx`는 기존 `EventFilter`의 Apply/Reset으로 생성한 Query 문자열을 `EventsApiPreview`의 `query` Prop으로 전달한다. `EventsApiPreview`는 사용자가 `Load local API`를 선택한 뒤에만 요청을 실행한다. Previous/Next는 `eventsPagination.js`의 `withEventsOffset(query, offset)`를 호출해 기존 `source_type`·`from`·`to`·`src_ip`·`limit`을 그대로 보존하며 `offset`만 변경한다.
+
+```text
+EventFilter Apply / Reset
+     ↓ buildEventsQuery(filters)
+     ↓ source_type, from, to, src_ip, limit=20, offset=0
+DashboardContent.query
+     ↓ (API 모드일 때만)
+EventsApiPreview.fetchEventsPage(query)
+     ↓ PostgreSQL에 기록된 Event 목록
+Next / Previous → withEventsOffset(기존 query, 다음 offset)
+```
+
+### 함수 사용 예시와 예상 Query
+
+```javascript
+import { buildEventsQuery } from './src/utils/buildEventsQuery.js';
+import { withEventsOffset } from './src/utils/eventsPagination.js';
+
+const first = buildEventsQuery({ source_type: 'nginx' });
+const second = withEventsOffset(first, 20);
+// first:  source_type=nginx&limit=20&offset=0
+// second: source_type=nginx&limit=20&offset=20
+```
+
+이 예시는 현재 함수들의 반환 규칙을 설명하는 **정적 예시**이며 당시 E2E 실행 출력으로 기록한 것이 아니다.
+
+### 재현 명령 및 검증 기준
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone/frontend
+npm ci
+node --test src/utils/eventsPagination.test.js
+node --test src/utils/eventsApi.test.js
+npm run lint
+npm run build
+```
+
+| 상황 | 기대 동작 |
+| --- | --- |
+| Apply 새로운 필터 | 기존 페이지 번호가 아니라 `offset=0`에서 시작 |
+| Reset | 기존 필터 제거 + 첫 페이지 |
+| 첫 페이지 | Previous 비활성화 |
+| 마지막 페이지 / 0건 | Next 비활성화 |
+| 필터 변경 중 이전 API 응답 도착 | `AbortController` 및 Query별 상태로 이전 결과의 오표시 차단 |
+| API 오류 | Error 표시 후 Retry, Mock 데이터로 묵시적 대체 금지 |
+
+실제 브라우저에서 이 동작을 검증한 것은 [후속 PR #53](team-browser-e2e-postgres-api.md)이며, 이 작업 당시 PR #50의 Unit/Contract 검사와 구분한다. 사용자 로컬 타임존의 `datetime-local` 입력에 대한 해석 정책과 실제 인증/인가 검증은 별도 범위다.

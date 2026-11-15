@@ -48,3 +48,51 @@
 ## 5. 다음 단계
 
 Event Filter 실제 요청 적용과 Pagination 계약을 작은 작업 단위로 검증한다. 그 뒤 Detection·Incident 데이터를 목록/상세에 연결하되 기존 Mock과 실데이터를 섞지 않고, 별도의 테스트 DB 및 브라우저 E2E 검증을 진행한다. 시스템 전체 진행률은 코드 존재만으로 높이지 않는다.
+
+---
+
+## 6. Optional Local API Preview 실행과 응답 계약 (2026-11-16 보강)
+
+### 6.1 Preview가 필요한 이유와 데이터 흐름
+
+기존 Dashboard의 통계·Incident·Detection은 Mock 자료이며, `Recent Events`의 **사용자 선택된 한 표만** `GET /api/v1/events`로 전환한다. React 전체를 자동 Live로 전환하면 사용자에게 서로 다른 기준의 데이터를 한 화면의 동일 Incident처럼 오해시킬 수 있어 선택적 Preview로 경계를 분리했다.
+
+```text
+Default: React Dashboard → Sample Events → 기존 EventTable
+사용자가 Load local API 클릭
+    → EventsApiPreview
+    → eventsApi.js (GET /api/v1/events?limit=20&offset=0)
+    → Vite /api 개발 프록시
+    → 127.0.0.1:8000 FastAPI (별도 DB 설정 필요)
+    → 계약 검증 → EventTable
+실패: 오류 상태·Retry 안내, Sample 데이터로 자동 전환하지 않음
+```
+
+### 6.2 계약 검증에서 제외할 원본 필드
+
+`eventsApi.js`는 EventView에서 지원하는 `event_id`, `timestamp`, `source_type`, `event_category`, `event_action`, Host/Network 요약, HTTP Method·URL·Status만 허용 목록으로 전달한다. API 응답에 예상치 못하게 `raw_event`, `raw_ref`, `source_fields`가 들어오더라도 EventTable에는 복사하지 않는다. 빈 `items: []`는 빈 Event 결과이며 Mock으로 대체할 이유가 아니다.
+
+### 6.3 로컬 재현: Mock부터 확인
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone/frontend
+npm ci
+node --test src/utils/eventsApi.test.js
+npm run lint
+npm run build
+npm run dev
+```
+
+기본 브라우저 주소는 `http://localhost:5173/`이다. **프론트엔드만 실행하면 Mock 화면을 볼 수 있고, Local API는 정상 조회되지 않을 수 있다.** 실제 Preview는 격리된 PostgreSQL 환경과 FastAPI를 별도로 시작한 뒤 사용자가 `Load local API`를 선택할 때만 동작한다. DB 연결 없이 Preview 버튼으로 실데이터가 나온다고 주장하지 않는다.
+
+### 6.4 장애 분석 순서
+
+| 현상 | 먼저 확인할 부분 | 금지할 추정 |
+| --- | --- | --- |
+| 기본 Sample 표시 | 정상 초기 상태 | API 연결 성공으로 간주하지 않음 |
+| Local API 요청 실패 | 127.0.0.1:8000 서비스, Vite 프록시, API HTTP Status | Backend 테이블을 임의 삭제/재생성하지 않음 |
+| HTML 또는 잘못된 JSON | API 대신 Vite Fallback 반환 여부 | 잘못된 응답을 Event로 표시하지 않음 |
+| 응답 0건 | 조회 조건·DB에 실제 저장된 Event | 빈 목록을 Mock으로 보완하지 않음 |
+| Response에 Raw 필드 | EventView Whitelist | 원본 Evidence를 Event 목록에 표시하지 않음 |
+
+실제 DB→FastAPI→Chromium 연결은 이 작업 당시 **미검증**이며, 후속 [브라우저 E2E PR #53](team-browser-e2e-postgres-api.md)에서 합성 데이터로 별도 확인한 결과와 구분한다.

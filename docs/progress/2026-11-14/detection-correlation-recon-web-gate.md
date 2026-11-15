@@ -66,3 +66,35 @@ DET-001 Network Recon과 DET-002 Web Attack Attempt Detection을 단순한 동�
 - [Recon DET-001](../../detection/recon-det001.md)
 - [Correlation MVP — WEB-001](../../detection/correlation-mvp.md)
 - [기존 분리 실험 관측 기록](../../../lab/scenarios/kali-validation-2026-10-25/README.md)
+
+---
+
+## 9. Verified-Run 게이트 설계·거부 반례 (2026-11-16 보강)
+
+### 실제 함수의 호출 조건
+
+`correlate_recon_web(events, detections, verified_run=...)`는 **외부 검토자가 승인했다고 주장하는 하나의 Manifest**를 받아, DET-001 다중 TCP 포트 관측 뒤 DET-002 Web 징후가 왔다는 `inferred` 관계 *후보*를 판단한다. `run_id`가 비어 있거나 승인 Event 목록이 없으면 일반적인 같은 IP·시간 조건만으로 연결하지 않는다. DET-001 및 DET-002의 실제 규칙 판정을 재실행해 변조된 Detection을 재사용하지 못하게 한다.
+
+### 재현 가능한 합성 단위 검사
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+PYTHONPATH=backend:detection-correlation python3 -m unittest discover \
+  -s detection-correlation/tests -p 'test_recon_web.py' -v
+```
+
+이 모듈에는 별도 CLI가 없으므로 `python3 -m detection_engine.recon_web`를 실행 명령이라고 기록하지 않는다. 실제 Runner의 입력 준비 과정은 [Recon-Web 게이트 기술 문서](../../correlation/recon-web-evidence-gate.md)에 따른다.
+
+### 잘못된 연관을 막기 위한 확인 항목
+
+| 조건 | 거부해야 할 사례 |
+| --- | --- |
+| 단일 Run 검토 | RECON-001과 WEB-001 별도 실험을 같은 Run으로 가정 |
+| Event/Detection 참조 | Run Event 목록에서 누락되거나 중복된 ID |
+| 원본 추적 | `raw_ref`의 Source ID·Record Locator 누락 |
+| 출발지/목적지 | 같은 목적지가 아니거나 익명화 매핑 불명 |
+| 시간 순서 | Web Event가 Recon 이전이거나 허용 시간창 외부 |
+| 유일 관계 | Recon 1건에 Web 후보가 여러 건인 1:N |
+| 탐지 판정 | 원본 입력에 없는 DET-001/DET-002 결과를 주입 |
+
+시각 근접과 네트워크 식별자 일치는 인과관계 증명이 아니다. 당시 26건 OK는 합성 조건 검사이며 실제 Lab Run을 인증한 결과가 아니다. 원래 작성된 분리 실험의 동일 IP·주소 치환 정보를 통합 Evidence로 사용하지 않는다.

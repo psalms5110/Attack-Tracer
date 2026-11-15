@@ -135,3 +135,34 @@ lab/samples/auditd/
 - [ ] 작업일지와 Progress Index 링크 정상, 수치·날짜·상태 표현 일치.
 
 참고: [오늘 작업일지](telemetry-lab-kali-scenario-execution.md) / [Kali 시나리오 기록](../../../lab/scenarios/kali-validation-2026-10-25/README.md) / [BASE-001](../../../lab/scenarios/baseline/README.md)
+
+---
+
+## 8. 인계 파일 검사 및 재현 가능한 체크리스트 (2026-11-16 보강)
+
+### 공유 전 안전한 점검 명령
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+git status --short
+git ls-files lab/scenarios/kali-validation-2026-10-25/
+git ls-files lab/samples/
+```
+
+공유 가능한 정제 자료가 Git의 추적 대상인지 확인한다. 원본 로그·실제 Session·네트워크 인증정보를 보호하려면 비공개 폴더에 대해 `git add .`를 사용하지 않는다. 이 명령들은 **읽기 전용 확인**이며 Lab 원본 파일을 백업하거나 검증했다는 뜻이 아니다.
+
+### 인계 메타데이터가 갖춰야 할 내용
+
+| 항목 | 기록 방식 | 검증 담당 |
+| --- | --- | --- |
+| Experiment/Run ID | NOISE-001 등 분리된 실행의 고유 ID | 실험 수행자 |
+| UTC 실행 및 로그 시간 | 행동 시작·끝, 센서별 Record 시간 | Lab/Telemetry |
+| 원본 출처 | 원본 파일·Raw Locator의 비공개 식별자 | 원본에 접근 가능한 담당자 |
+| 익명화 정책 | IP·Cookie·Token·Header 치환/삭제 내용 | Lab 및 Reviewer |
+| Event 대응 | Method/URI/Status/Flow 및 모호한 1:N 관계 | Lab→Backend |
+| Ground Truth | 정상·시험 입력·관측 결과 분리 | 실험 수행자 |
+| 누락/보류 | POST Body, Host Audit, 실제 동일 Run 여부 | 수신 팀과 공동 |
+
+`Verification` 항목에 실제 접근해 확인한 증거가 없다면 '완료'로 체크하지 않는다. 최근 [Run Preflight](../../correlation/run-evidence-preflight.md)는 제공된 Manifest의 **구조**만 검사하며 원본의 진위·익명화 매핑의 정확성을 자동 인증하지 않는다.
+
+후속 개발에 제공할 수 있는 결과는 각각 '관측된 HTTP/Flow'와 '미확인 Host/Outbound 연결'로 명확히 분리하고, 기존 RECON-001과 WEB-001을 하나의 실행으로 주장하지 않는다.

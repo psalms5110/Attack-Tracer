@@ -135,3 +135,33 @@ wc -l "$WEB001_OUT"/*.jsonl
 - [WEB-001 기존 Kali 실행 기록](../../../lab/scenarios/kali-validation-2026-10-25/README.md)
 - [Correlation MVP 설계](../../detection/correlation-mvp.md)
 - [PR #23](https://github.com/psalms5110/2026-fall-semester-capstone/pull/23)
+
+---
+
+## 9. DET-002 결과물 별도 점검 (2026-11-16 보강)
+
+### 3.3절 처리 명령 실행 후, 결과 검증
+
+다음은 이미 보유한 비공개 정제 WEB-001 자료를 처리한 뒤의 결과 파일을 **읽기만** 한다. `WEB001_OUT`은 원래 3.3절에서 만든 임시 출력 경로이며 새 셸에서는 재설정이 필요하다.
+
+```bash
+wc -l "$WEB001_OUT"/events-*.jsonl
+wc -l "$WEB001_OUT"/detections-*.jsonl
+wc -l "$WEB001_OUT"/correlation-candidates.jsonl
+jq -e . "$WEB001_OUT"/correlation-candidates.jsonl >/dev/null
+```
+
+기록상 기대값은 Event Nginx 3 / Suricata 3, Detection 각 1건, 상관 후보 1건이다. 입력과 출력을 단순 합산해 HTTP 요청 9건이라고 해석하지 않는다. 탐지 2건은 같은 의심 요청을 서로 다른 센서가 관측한 결과일 수 있다.
+
+### 별도의 공개 회귀 검증
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+PYTHONPATH=backend:detection-correlation python3 -m unittest \
+  discover -s detection-correlation/tests \
+  -p 'test_raw_log_to_incident.py' -v
+```
+
+이 테스트는 **익명화 BASE-001 정상 실측 + 합성 SQLi 요청**에 대한 후속 회귀다. 정상 로그만 사용하면 DET-002와 HTTP Incident 후보가 0건이고, 양 소스에 가상 요청 1건씩 추가하면 정규화→탐지→교차 관측 후보→Incident 계약을 검사한다. 중복 레코드로 1:1 조건이 무너지면 후보를 거부해야 한다. 위 실행 예시는 원래 2026-11-04 WEB-001의 Raw Locator 진위나 최종 Ground Truth를 확인해 주지 않는다.
+
+DET-002의 `severity=low`, `confidence=null`과 `evidence_kind=inferred`를 유지하며 작은따옴표 입력의 검출을 '침해 성공'으로 승격하지 않는다. 재검증 시 Event ID·UTC·URI 정규화·IP 치환 일관성과 3초 시간창을 함께 비교한다.

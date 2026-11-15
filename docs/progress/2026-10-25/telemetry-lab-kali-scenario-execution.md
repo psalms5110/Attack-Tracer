@@ -139,3 +139,33 @@
 - [BASE-001 Progress](../2026-10-14/telemetry-lab-baseline.md)
 - [BASE-001 Sample](../../../lab/scenarios/baseline/README.md)
 - [Common Event Schema v0.1 review draft](../../specs/common-event-schema.md)
+
+---
+
+## 9. 실험 재검토 절차와 입력·증거 구분 (2026-11-16 보강)
+
+### 공유본에 대한 읽기 전용 점검
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+git ls-files lab/scenarios/kali-validation-2026-10-25/
+wc -l lab/scenarios/kali-validation-2026-10-25/observation-summary.csv
+```
+
+위 명령은 공개 가능한 파일의 목록·행 수를 확인할 뿐 **실험을 재실행하지 않으며**, 원본 로그나 Ground Truth의 완전성을 증명하지 않는다. 비공개 Kali 기록과 AWS 원본은 승인된 담당자만 별도 검토한다.
+
+### 시나리오별 관측의 해석 경계
+
+| 단계 | 원래 시험 내용 | 당시 확인한 값 | 아직 확보되지 않은 검증 |
+| --- | --- | --- | --- |
+| NOISE-001 | GET 5+3+2건 | Nginx 10 / EVE HTTP 10·Alert 10 | SID 2221036 원인 및 정상 특수문자·404·로그인 실패 |
+| RECON-001 | `nmap -sT -Pn -n -p 22,80,443,8000 --max-rate 10 --reason` | Flow 4, 지정 필터의 Alert 0 | Flow 기록 시각과 스캔 실제 시작 시각 분리 |
+| WEB-001 | 정상 `id=1`과 시험 `id=1%27` | 요청 3쌍, SQL 구문 오류 화면 | 데이터 탈취나 침해 성공 |
+| WEB-002 | 정상 입력과 `127.0.0.1; id` | HTTP 3쌍 및 `uid=33(www-data)` | POST Body·컨테이너 내부 auditd 대응 |
+| OUTBOUND-001 | 앱→Kali의 통제된 포트 8765 HTTP | EVE HTTP 1/Flow 1 및 수신 기록 | 실세계 외부 유출 판단은 범위 밖 |
+
+### 실패 이력과 신뢰성
+
+최초 NOISE 생성의 Zsh 변수 `path` 할당 실패와 `request_path`로 재시도한 결과를 분리한다. Suricata `flow_id`는 TCP 연결 식별에 가까워 하나의 Flow에 복수 HTTP가 있을 수 있다. `flow`의 `timestamp`는 네트워크 행위 시작·종료 시각과 다를 수 있으니 `flow.start`/`flow.end`를 별도로 확인한다.
+
+향후 재현·인계시 최소한 실행 UTC, 대상 범위, 센서별 건수, 원본 위치(비공개), 익명화 정책, 실패·결측 내역, 요청별 Ground Truth를 한 묶음으로 남긴다. 다섯 개별 실험을 사후 동일 Run으로 결합하는 것은 금지한다.

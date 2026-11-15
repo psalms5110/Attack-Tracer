@@ -67,3 +67,41 @@ Detection Phase 6에서 생성한 Recon→Web `inferred` 후보를 기존 Incide
 - [API Contract v0.1.0](../../specs/api-contract.md)
 - [Recon-Web Correlation Gate](../../correlation/recon-web-evidence-gate.md)
 - [PR #30 — 동일 HTTP 요청 Reason Handoff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/30)
+
+---
+
+## 9. Backend Reason 인계 데이터 계약과 테스트 (2026-11-16 보강)
+
+### 왜 두 개의 구조로 나누는가
+
+`prepare_recon_web_handoff()`는 입력 Correlation을 기존 `correlate_recon_web()`로 **재생성해 동일성을 비교**한다. 성공한 경우에도 Backend Incident v0.1.0의 Reason 필드 3개 이외의 상세 증거를 저장 가능한 값이라고 속이지 않는다.
+
+```text
+prepare_recon_web_handoff()
+  ├─ backend_reason
+  │   ├─ reason_id
+  │   ├─ description ("[inferred] " 접두어)
+  │   └─ event_ids
+  └─ unpersisted_provenance
+      ├─ reason_id / reason_version
+      ├─ relation_type / evidence_kind
+      ├─ detection_ids
+      ├─ matching_criteria
+      └─ limitations
+```
+
+두 번째 구조는 **메모리에서 반환되는 보조 정보**로, Backend 테이블에 실제로 저장되지 않는다. Reason ID의 일치만으로 저장 완료를 인정해서는 안 된다.
+
+### 검사 명령과 필수 반례
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+PYTHONPATH=backend:detection-correlation python3 -m unittest discover \
+  -s detection-correlation/tests -p 'test_recon_web_handoff.py' -v
+```
+
+테스트에는 후보의 Event/Detection 멤버가 Incident 멤버 집합 안에 있는지, 임의 수정된 매칭 기준이 거부되는지, 검증되지 않은 Run이 실제 관계로 승격되지 않는지를 포함한다. 일부 과거 부분 체크아웃에서는 공통 Schema 부재로 Skip됐으므로, 그 기록의 '17 통과+1 Skip'을 전체 저장소 계약 통과와 혼동하지 않는다.
+
+### Backend 변경을 요청하기 전 확인
+
+현재 `backend/app/repositories/result_repository.py`의 Correlation Reason 저장 계약은 ID/설명/Event 연결을 중심으로 한다. 구조적 `evidence_kind`/`matching_criteria`의 영속화는 별도 Schema·마이그레이션·API 정책 승인 대상이다. 이 문서의 예시 코드를 이유로 담당자의 DB 구조를 임의 변경하지 않는다.
