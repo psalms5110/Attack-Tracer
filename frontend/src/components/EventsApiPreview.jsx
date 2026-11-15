@@ -10,34 +10,36 @@ import { fetchEventsPage } from '../utils/eventsApi';
 export default function EventsApiPreview({ sample, query, onPageChange }) {
   const [source, setSource] = useState('sample');
   const [retry, setRetry] = useState(0);
-  const [status, setStatus] = useState('idle');
-  const [livePage, setLivePage] = useState(null);
+  // Couple every result to the exact request query: changing filters/pages
+  // cannot display an older page while the next request is still loading.
+  const [request, setRequest] = useState({ query: null, status: 'idle', page: null });
 
   useEffect(() => {
     if (source !== 'api') return undefined;
     const controller = new AbortController();
-    setStatus('loading');
-    setLivePage(null);
+    setRequest({ query, status: 'loading', page: null });
 
     fetchEventsPage({
       query,
       signal: controller.signal,
     }).then((page) => {
       if (controller.signal.aborted) return;
-      setLivePage(page);
-      setStatus('success');
+      setRequest({ query, status: 'success', page });
     }).catch(() => {
       if (controller.signal.aborted) return;
       // Do not echo API exception details (which may include private paths).
-      setStatus('error');
+      setRequest({ query, status: 'error', page: null });
     });
     return () => controller.abort();
   }, [source, query, retry]);
 
   const showingSample = source === 'sample';
-  const currentPage = showingSample ? sample : livePage;
-  const navigation = !showingSample && status === 'success' && livePage
-    ? eventsPageNavigation(livePage)
+  const active = request.query === query
+    ? request
+    : { query, status: 'loading', page: null };
+  const currentPage = showingSample ? sample : active.page;
+  const navigation = !showingSample && active.status === 'success' && active.page
+    ? eventsPageNavigation(active.page)
     : null;
 
   return (
@@ -50,7 +52,10 @@ export default function EventsApiPreview({ sample, query, onPageChange }) {
           type="button"
           className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200 hover:bg-white/10"
           disabled={!showingSample}
-          onClick={() => setSource('api')}
+          onClick={() => {
+            setRequest({ query, status: 'loading', page: null });
+            setSource('api');
+          }}
         >
           Load local API
         </button>
@@ -63,9 +68,9 @@ export default function EventsApiPreview({ sample, query, onPageChange }) {
           Use sample
         </button>
       </div>
-      {!showingSample && status === 'loading' ? (
+      {!showingSample && active.status === 'loading' ? (
         <LoadingState message="Loading local API events..." />
-      ) : !showingSample && status === 'error' ? (
+      ) : !showingSample && active.status === 'error' ? (
         <ErrorState
           message="Local Events API is unavailable or returned an invalid response. No sample data substituted."
           onRetry={() => setRetry((value) => value + 1)}
@@ -79,7 +84,7 @@ export default function EventsApiPreview({ sample, query, onPageChange }) {
       ) : null}
       {navigation && (
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-          <span>Page {navigation.page} · {livePage.total} matching Events</span>
+          <span>Page {navigation.page} · {active.page.total} matching Events</span>
           <div className="flex gap-2">
             <button
               type="button"
