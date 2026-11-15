@@ -86,3 +86,34 @@ Nginx와 Suricata의 기록 시간은 일부 약 1초 차이가 있었다. 기�
 - [AWS Lab Server Validation](../../infrastructure/aws-lab-server-validation.md)
 - [BASE-001 Scenario Documentation](../../../lab/scenarios/baseline/README.md)
 - [Development Progress Index](../README.md)
+
+---
+
+## 9. 공개 데이터 기준 재현·검증 노트 (2026-11-16 보강)
+
+### 샘플 점검 명령과 기대 결과
+
+아래는 AWS 원본 서버가 아니라 이미 익명화된 저장소 데이터를 읽는 명령이다. 저장소 루트에서 실행하며 서비스 설정이나 DB를 변경하지 않는다.
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+wc -l lab/samples/nginx/baseline-001.log
+wc -l lab/samples/suricata/baseline-001.jsonl
+wc -l lab/scenarios/baseline/ground-truth.csv
+jq -e . lab/samples/suricata/baseline-001.jsonl >/dev/null
+```
+
+기존 실험의 기대 행 수는 Nginx 9건, Suricata JSONL 9건, Ground Truth 10줄(헤더 1+행동 9)이다. 개수가 다르면 데이터 파일 변경·인코딩·누락을 먼저 확인한다. `jq -e .` 성공은 JSON 구문 유효성만 뜻하며 동일 요청 9건의 대응 관계까지 인증하지 않는다.
+
+### 교차 소스 비교의 실제 조건
+
+| Nginx | Suricata | 판단 기준 |
+| --- | --- | --- |
+| HTTP Method 및 URI | `http.http_method`·`http.url` | HTTP 동작 특성이 같고 Query 차이가 설명 가능한가 |
+| 응답 Status | `http.status` | 응답 수치 비교, 공격 성립 판단과 분리 |
+| Access Log 시각 | EVE `timestamp` | UTC 환산 후 오차를 기록하고 절대 동일값 요구하지 않음 |
+| 익명화 Client IP | 익명화 `src_ip` | 같은 비공개 치환 정책에 근거하는지 검토 |
+
+공개 주소 `192.0.2.10`/`192.0.2.20`은 문서용이며 실습 IP가 아니다. Nginx의 POST Body 결측과 마스킹된 Session 값은 원래부터 없던 근거처럼 취급한다. 이번 기록으로 확인된 것은 통제된 정상 요청의 대응 관측까지다. Detection·Incident·Host Trace의 검증은 포함하지 않았다.
+
+후속 [원본→Incident 합성 회귀](../../../detection-correlation/tests/test_raw_log_to_incident.py)는 BASE-001에 **추가한 가짜 SQLi 기록**을 사용하는 별도 검증이므로 이 날짜의 정상 실험 성과로 소급하지 않는다.
