@@ -122,7 +122,7 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 | Frontend / Visualization | `nagyeong-lee` | **40%** | React/Vite 기반 공통 UI·Mock 데이터 컴포넌트; [Frontend Module](frontend/README.md) | 실제 API 연동, Event/Incident 상세, Timeline·Attack Path 시각화 검증 |
 | **공통 통합 / End-to-End** | **팀 전체 (별도 항목)** | **20%** | 개별 모듈·계약 및 일부 검증 경로 확보 | 실제 로그→DB→Detection→Incident→API→화면의 연속 재현 및 평가 |
 
-담당 표기는 [Development Progress](docs/progress/README.md)의 대표 작업 기록을 기준으로 하며, 담당자 외 인원이 실험·리뷰·문서를 지원한 기여를 배제하지 않는다. 퍼센트를 올릴 때는 새 코드/테스트/실측 증거와 관련 PR 또는 개발 기록을 함께 남기며, 단순 커밋 수나 코드 줄 수로 올리지 않는다.
+담당 표기는 [Development Progress](docs/progress/README.md)의 대표 작업 기록을 기준으로 하며, 담당자 외 인원이 실험·리뷰·문서를 지원한 기여를 배제하지 않는다. 퍼센트를 올릴 때는 새 코드/테스트/실측 증거와 관련 PR 또는 개발 기록을 함께 남기며, 단순 커밋 수나 코드 줄 수로 올리지 않는다. 2026-11-15의 [단일 Run 사전 검사 구현](docs/correlation/run-evidence-preflight.md)은 합성 테스트 단계이므로 실제 통합 진척 증거가 될 때까지 전체 55%·Detection 70% 추정치를 유지한다.
 
 #### README 갱신 규칙 (의미 있는 작업 단위마다)
 
@@ -150,10 +150,11 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 - [x] WEB-001 비공개 정제본 6개 Event → Detection 2건 → `inferred` Correlation 후보 1건 검증 (정식 Ground Truth는 미확정)
 - [x] auditd 최소 감사 규칙 적용 및 호스트 명령 실행 이벤트 관측 (2026-11-02 Lab 기록 범위)
 - [x] Detection: 실제 정제 BASE-001 정상 로그 + 합성 HTTP 요청 기반 Parser→Detection→Correlation→Incident 후보 오프라인 회귀 테스트 및 PR CI 통과 ([PR #44](https://github.com/psalms5110/2026-fall-semester-capstone/pull/44))
+- [x] Detection: 단일 Run Manifest의 Event 누락·Raw Ref·시간·탐지의 Run 경계를 검사하는 오프라인 Preflight 기능 및 합성 테스트 17건 통과 ([PR #46](https://github.com/psalms5110/2026-fall-semester-capstone/pull/46), [개발 기록](docs/progress/2026-11-15/detection-run-evidence-preflight.md); 실제 Run 인증은 별도)
 
 ### Next / In Progress
 
-- [ ] Detection: 단일 Run Manifest와 정규화 Event/Detection의 참조 완전성·Run 경계 검사를 위한 오프라인 Preflight 도구 및 회귀 테스트 작성 중 (검증 전, 실제 Run 인증 기능 아님)
+- [ ] Detection / Lab: 실제로 검토된 단일 연속 Run의 비공개 Event·Detection·Manifest 인계 후 Preflight 재생 및 Ground Truth·Host/Outbound 연계 검증 (기존 별개 실험 결합 금지)
 - [ ] Schema/API 계약 v0.1 팀 리뷰 및 확정
 - [ ] 개별 실험의 원본 보존, 익명화 샘플과 요청별 Ground Truth 보강
 - [ ] Dockerized DVWA 공격 행위와 호스트 auditd 이벤트의 실제 연결 근거 검증
