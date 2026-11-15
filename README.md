@@ -146,7 +146,7 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 - [x] Backend: PostgreSQL Event, Detection, Incident, Attack Path Repository 구현 (담당 영역 통합 테스트 결과는 개발 기록 참조)
 - [x] Backend: FastAPI Read-only 조회 API Router 구현 (전체 화면과의 실제 연동 검증은 별도)
 - [x] Detection: DET-001 Suricata TCP Recon 후보 및 HTTP-only/Recon-Web Incident 후보 재구성 코드 구현 (합성 회귀 기반, 실제 단일 Run 미검증)
-- [x] Detection:(DVWA SQLi GET `id` 인용부호) 및 Nginx·Suricata Correlation 후보 기능 구현 (PR #23)
+- [x] Detection: DET-002(DVWA SQLi GET `id` 인용부호) 및 Nginx·Suricata Correlation 후보 기능 구현 (PR #23)
 - [x] WEB-001 비공개 정제본 6개 Event → Detection 2건 → `inferred` Correlation 후보 1건 검증 (정식 Ground Truth는 미확정)
 - [x] auditd 최소 감사 규칙 적용 및 호스트 명령 실행 이벤트 관측 (2026-11-02 Lab 기록 범위)
 - [x] Detection: 실제 정제 BASE-001 정상 로그 + 합성 HTTP 요청 기반 Parser→Detection→Correlation→Incident 후보 오프라인 회귀 테스트 및 PR CI 통과 ([PR #44](https://github.com/psalms5110/2026-fall-semester-capstone/pull/44))
