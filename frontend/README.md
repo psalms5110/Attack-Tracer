@@ -25,11 +25,16 @@ npm run dev
 
 터미널에 표시되는 주소(보통 `http://localhost:5173`)를 브라우저로 엽니다.
 
-배포용 빌드 확인:
+개발 중 검증:
 
 ```bash
+npm ci
+npm test
+npm run lint
 npm run build
 ```
+
+`npm test`는 Node의 내장 테스트 도구를 사용하여 심각도 표시 계약을 검증한다. GitHub PR에서는 [Frontend/Backend Quality Checks](../.github/workflows/team-quality-tests.yml)가 위 테스트·린트·빌드를 자동 실행한다. 이는 UI의 실제 API 연결이나 사용자 브라우저 통합 테스트를 대신하지 않는다.
 
 ## 폴더 구조
 
@@ -59,6 +64,7 @@ frontend/
 ## 화면 표시 원칙
 
 - **없는 값을 만들지 않습니다.** `null`은 `Not scored` / `Unknown` / `Unknown time`으로 표시합니다.
+- **심각도 전체 계약 지원**: `informational`, `low`, `medium`, `high`, `critical`을 서로 구분한다. 그 외 잘못된 값 또는 `null`은 중립 스타일을 사용하고 Critical로 추정하지 않는다.
 - **시간은 UTC로 통일**합니다. (`YYYY-MM-DD HH:mm UTC`)
 - **공격 성공을 단정하지 않습니다.** 탐지 결과는 Attempt(시도)로 표현하고, HTTP Status Code에는 색을 입히지 않습니다.
 - **Observed / Inferred를 구분**합니다. 색, 글자, 선 모양(실선 / 점선)을 함께 사용합니다.
