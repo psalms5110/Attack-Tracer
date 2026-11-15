@@ -2,12 +2,12 @@ import React, { useEffect, useState } from 'react';
 import EventTable from './EventTable';
 import LoadingState from './LoadingState';
 import ErrorState from './ErrorState';
-import { buildEventsQuery } from '../utils/buildEventsQuery';
+import { eventsPageNavigation } from '../utils/eventsPagination';
 import { fetchEventsPage } from '../utils/eventsApi';
 
 // Defaults to the existing mock response. A network call happens only after
 // the user explicitly selects the local API; no sample/real records are mixed.
-export default function EventsApiPreview({ sample }) {
+export default function EventsApiPreview({ sample, query, onPageChange }) {
   const [source, setSource] = useState('sample');
   const [retry, setRetry] = useState(0);
   const [status, setStatus] = useState('idle');
@@ -20,7 +20,7 @@ export default function EventsApiPreview({ sample }) {
     setLivePage(null);
 
     fetchEventsPage({
-      query: buildEventsQuery({}),
+      query,
       signal: controller.signal,
     }).then((page) => {
       if (controller.signal.aborted) return;
@@ -32,10 +32,13 @@ export default function EventsApiPreview({ sample }) {
       setStatus('error');
     });
     return () => controller.abort();
-  }, [source, retry]);
+  }, [source, query, retry]);
 
   const showingSample = source === 'sample';
   const currentPage = showingSample ? sample : livePage;
+  const navigation = !showingSample && status === 'success' && livePage
+    ? eventsPageNavigation(livePage)
+    : null;
 
   return (
     <div className="space-y-3">
@@ -74,10 +77,33 @@ export default function EventsApiPreview({ sample }) {
           offset={currentPage.offset}
         />
       ) : null}
+      {navigation && (
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+          <span>Page {navigation.page} · {livePage.total} matching Events</span>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={!navigation.hasPrevious}
+              onClick={() => onPageChange?.(navigation.previousOffset)}
+              className="rounded-md border border-white/15 px-3 py-1.5 text-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              disabled={!navigation.hasNext}
+              onClick={() => onPageChange?.(navigation.nextOffset)}
+              className="rounded-md border border-white/15 px-3 py-1.5 text-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
       {!showingSample && (
         <p className="text-[11px] text-slate-500">
-          Only this Event table uses the local API. Summary, Detections, Incidents and Evidence
-          are still samples. No live database access is attempted unless selected.
+          Only this Event table uses the local API; Apply/Reset filters and page navigation trigger
+          read-only requests in API mode. Other Dashboard panels remain samples.
         </p>
       )}
     </div>
