@@ -63,3 +63,33 @@ Phase 5~6 다단계 Correlation 확장에 필요한 독립 Network Recon Detecti
 - [Common Event v0.1.0](../../specs/common-event-schema.md)
 - [Detection Result v0.1.0](../../specs/detection-result-schema.md)
 - [Kali 2026-10-25 RECON/WEB 분리 실험](../../../lab/scenarios/kali-validation-2026-10-25/README.md)
+
+---
+
+## 9. DET-001 입력·출력 및 테스트 재현 (2026-11-16 보강)
+
+### 입력 Event 전제
+
+`detection_engine/recon.py`는 Backend Common Event v0.1.0으로 정규화된 Suricata `network/flow`를 대상으로 한다. 동일 `raw_ref.source_id`, 출발지·목적지, TCP 목적지 포트, 중복되지 않은 Flow를 검사해 기본 **60초 내 서로 다른 목적지 포트 4개 이상**일 때 후보를 만든다. 포트만 4개로 보이더라도 같은 Flow이거나 수집 구획이 다르면 집계 대상이 달라진다.
+
+### 저장소에서 독립적으로 실행할 명령
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+PYTHONPATH=detection-correlation python3 -m unittest discover \
+  -s detection-correlation/tests -p 'test_recon.py' -v
+```
+
+승인된 별도 정제 Flow JSONL이 있을 때만 다음 CLI를 실행할 수 있다. 경로는 **예시**이므로 실제 자료가 없으면 명령이 실패한다.
+
+```bash
+PYTHONPATH=detection-correlation python3 -m detection_engine.recon \
+  --input /PRIVATE/PATH/normalized-suricata-flows.jsonl \
+  --min-ports 4 --window-seconds 60
+```
+
+표준 출력은 Detection Result JSONL이다. 후보가 0건이어도 '실행 실패'가 아니라 입력이 임계값을 충족하지 않은 결과일 수 있다. 생성된 `matched_fields`에는 실제 IP·포트 목록을 복사하지 않고 고유 포트 수·시간창을 기록한다.
+
+### 회귀·실측의 차이
+
+테스트에서는 중복 포트/Flow, 서로 다른 목적지·출발지, 시간창 초과, 자료 누락을 반례로 검사해야 한다. 2026-11-12의 60건 회귀 통과는 당시 콘솔 기록이며, 이 부록 추가 자체가 새로운 실험은 아니다. 실제 RECON-001 Flow 관측 시각과 스캔 시각의 차이, Ground Truth, 최적 임계값은 원본 검토 후에야 확정한다.
