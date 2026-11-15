@@ -2,6 +2,7 @@ const MASK = '[REDACTED]';
 const SENSITIVE_KEY = /pass(word)?|pwd|token|secret|cookie|authorization|session|api[_-]?key/i;
 const SENSITIVE_PAIR =
   /(pass(?:word)?|pwd|token|secret|cookie|authorization|session(?:id)?|api[_-]?key)(\s*[=:]\s*)([^\s&;,"']+)/gi;
+const SENSITIVE_HEADER = /^(\s*(?:authorization|cookie|set-cookie)\s*:\s*)[^\r\n]+/gim;
 
 // Presentation-only defense in depth. Backend must sanitize before returning
 // any evidence to the browser; this helper is not a substitute for access
@@ -34,7 +35,7 @@ export function maskSensitive(value) {
         // Incomplete/non-JSON log text uses the conservative pair masker below.
       }
     }
-    return value.replace(SENSITIVE_PAIR, `$1$2${MASK}`);
+    return value.replace(SENSITIVE_HEADER, `$1${MASK}`).replace(SENSITIVE_PAIR, `$1$2${MASK}`);
   }
 
   return value;
