@@ -61,7 +61,7 @@ wc -l "$OUT_DIR"/*.jsonl
 
 ```bash
 cd /path/to/2026-fall-semester-capstone
-python3 -m pip install -r backend/requirements.txt pytest
+python3 -m pip install -r backend/requirements.txt pytest jsonschema
 PYTHONPATH=backend python3 -m pytest -q backend/tests/test_api.py backend/tests/test_parsers.py backend/tests/test_normalizers.py backend/tests/test_ingestion_pipeline.py
 ```
 
