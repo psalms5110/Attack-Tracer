@@ -122,7 +122,7 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 | Frontend / Visualization | `nagyeong-lee` | **40%** | React/Vite 기반 공통 UI·Mock 데이터 컴포넌트; [Frontend Module](frontend/README.md) | 실제 API 연동, Event/Incident 상세, Timeline·Attack Path 시각화 검증 |
 | **공통 통합 / End-to-End** | **팀 전체 (별도 항목)** | **20%** | 개별 모듈·계약 및 일부 검증 경로 확보 | 실제 로그→DB→Detection→Incident→API→화면의 연속 재현 및 평가 |
 
-담당 표기는 [Development Progress](docs/progress/README.md)의 대표 작업 기록을 기준으로 하며, 담당자 외 인원이 실험·리뷰·문서를 지원한 기여를 배제하지 않는다. 퍼센트를 올릴 때는 새 코드/테스트/실측 증거와 관련 PR 또는 개발 기록을 함께 남기며, 단순 커밋 수나 코드 줄 수로 올리지 않는다. 팀장 지원으로 [Frontend/Backend CI](.github/workflows/team-quality-tests.yml)를 보강했지만 실제 통합 완료가 아니므로 진행률은 현재 잠정치를 유지한다. 2026-11-15의 [단일 Run 사전 검사 구현](docs/correlation/run-evidence-preflight.md)은 합성 테스트 단계이므로 실제 통합 진척 증거가 될 때까지 전체 55%·Detection 70% 추정치를 유지한다.
+담당 표기는 [Development Progress](docs/progress/README.md)의 대표 작업 기록을 기준으로 하며, 담당자 외 인원이 실험·리뷰·문서를 지원한 기여를 배제하지 않는다. 퍼센트를 올릴 때는 새 코드/테스트/실측 증거와 관련 PR 또는 개발 기록을 함께 남기며, 단순 커밋 수나 코드 줄 수로 올리지 않는다. [임시 PostgreSQL→FastAPI 통합 테스트](docs/progress/2026-11-15/team-backend-postgres-api-ci-integration.md)는 검증됐지만, 실제 서비스 전체 End-to-End가 완료된 것은 아니므로 잠정 수치는 유지한다. 팀장 지원으로 [Frontend/Backend CI](.github/workflows/team-quality-tests.yml)를 보강했지만 실제 통합 완료가 아니므로 진행률은 현재 잠정치를 유지한다. 2026-11-15의 [단일 Run 사전 검사 구현](docs/correlation/run-evidence-preflight.md)은 합성 테스트 단계이므로 실제 통합 진척 증거가 될 때까지 전체 55%·Detection 70% 추정치를 유지한다.
 
 #### README 갱신 규칙 (의미 있는 작업 단위마다)
 
@@ -155,11 +155,11 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 - [x] 팀장 지원 / Frontend: 직렬화 JSON Raw Evidence·HTTP URL·Detection/Source 상세값의 표시 마스킹 보강, 신규 Unit 5건 포함 Frontend 9건·Backend API 33건 CI 통과 ([PR #48](https://github.com/psalms5110/2026-fall-semester-capstone/pull/48), [기록](docs/progress/2026-11-15/team-frontend-evidence-masking.md); 서버 측 민감정보 정제 필수)
 - [x] 팀 통합 지원 / Frontend: 기존 Mock 대시보드를 보존한 채 Recent Events 표만 선택적으로 로컬 FastAPI에 연결하는 Preview, 필드 제한/오류/빈목록 검사 구현; Frontend 18건·Backend API 33건 CI 통과 ([PR #49](https://github.com/psalms5110/2026-fall-semester-capstone/pull/49), [기록](docs/progress/2026-11-15/team-frontend-events-api-preview.md); 실제 DB·브라우저 E2E 미검증)
 - [x] 팀 통합 지원 / Frontend: 기존 EventFilter의 Apply/Reset과 Previous/Next 페이지 탐색을 선택적 Local Events API Preview에 연결, 필터·offset 보존 및 이전 응답 오표시 방지; Frontend 단위 24건·Backend 관련 33건 CI 통과 ([PR #50](https://github.com/psalms5110/2026-fall-semester-capstone/pull/50), [기록](docs/progress/2026-11-15/team-frontend-events-api-filter-pagination.md); 실제 DB/브라우저 E2E 미검증)
+- [x] 팀 통합 지원 / Backend·Frontend: GitHub Actions 임시 PostgreSQL에서 합성 Event 5건을 기존 Repository로 저장하고 FastAPI 조회·필터·페이지·Evidence 마스킹 경로를 6건 통합 테스트로 검증 ([PR #52](https://github.com/psalms5110/2026-fall-semester-capstone/pull/52), [개발 기록](docs/progress/2026-11-15/team-backend-postgres-api-ci-integration.md); 실제 React 브라우저/운영 DB/Scenario B는 미검증)
 
 ### Next / In Progress
 
-- [ ] 팀 통합 / Backend·Frontend: GitHub Actions의 일회용 PostgreSQL에 합성 Event를 저장해 실제 Repository→FastAPI 필터·페이지·증거 비노출·오류 응답 검증 중 (운영 DB·Lab·기존 팀원 코드 수정 없음)
-- [ ] 팀 통합 / Frontend: 실제 격리 PostgreSQL·FastAPI·브라우저에서 Sample→Local API 전환, EventFilter Apply/Reset, Previous/Next·빈 결과·오류 재현 검증 (현재 자동 단위/계약 테스트만 완료)
+- [ ] 팀 통합 / Frontend·Backend: 격리된 테스트 환경에서 실제 FastAPI·임시 PostgreSQL·브라우저를 연결해 Sample→Local API, 필터 Apply/Reset, Previous/Next, 빈 결과 및 오류 처리 E2E 검증
 - [ ] 팀 통합 / Frontend·Backend: 실제 Evidence API 응답의 `redacted_raw_event`와 UI 표시 계약 연결·검증 (현재 Mock 사용, 서버측 정제·권한 통제 우선)
 - [ ] 팀 통합: Frontend Mock→FastAPI 실제 데이터 연결 및 API 결측·오류·권한 처리를 포함한 E2E 회귀 검증 (현재 Mock UI 유지, 기존 팀원 브랜치 보존)
 - [ ] Detection / Lab: 실제로 검토된 단일 연속 Run의 비공개 Event·Detection·Manifest 인계 후 Preflight 재생 및 Ground Truth·Host/Outbound 연계 검증 (기존 별개 실험 결합 금지)
