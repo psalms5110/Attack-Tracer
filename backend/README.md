@@ -2,7 +2,7 @@
 
 본 디렉터리는 `Nginx Access Log`와 `Suricata EVE JSON`을 정규화하고, Common Event와 이후 분석 결과를 PostgreSQL에 저장·조회하는 구현 영역이다.
 
-> 확인 기준: 2026-11-04 `main`. 이 문서는 **구현된 코드와 후속 구현 목표를 구별**한다. 실제 서비스에 연결된 FastAPI 서버가 완성됐다는 의미는 아니다.
+> 확인 기준: 2026-11-15 `main`. 이 문서는 구현된 코드와 실제 배포·통합 검증을 구별한다. Read-only FastAPI Router는 구현됐으나 실제 PostgreSQL→API→React 서비스 전체 연동은 별도 검증 대상이다.
 
 ## 1. 현재 구현 범위
 
@@ -15,7 +15,7 @@
 | Event Repository | `app/repositories/in_memory.py`, `postgres.py` | 메모리·PostgreSQL 구현 |
 | Detection/Incident Repository | `app/repositories/result_repository.py` | 저장·조회 및 참조 검증 구현 |
 | Attack Path Repository | `app/repositories/attack_path_repository.py` | 저장·조회 구현 |
-| FastAPI 조회 Router | — | 아직 구현 확인되지 않음 |
+| FastAPI 조회 Router | `app/api/routes.py`, `app/api/schemas.py`, `app/main.py` | Read-only API 구현·Mock Repository 기반 계약 테스트 존재, 실제 운영 DB 연계 미검증 |
 | Detection / Correlation 실행 | `../detection-correlation/` | 독립 모듈; DB/API 자동 연동은 별도 작업 |
 
 PostgreSQL 통합 테스트 수행에 대한 팀원 기록은 [2026-11-04 Backend 개발 로그](../docs/progress/2026-11-04/backend-data-phase6-postgres-repository.md)에 있다. 이 README를 작성하면서 운영 DB나 팀원 개발 환경의 테스트를 다시 실행한 것은 아니다.
@@ -61,8 +61,11 @@ wc -l "$OUT_DIR"/*.jsonl
 
 ```bash
 cd /path/to/2026-fall-semester-capstone
-PYTHONPATH=backend python3 -m unittest discover -s backend/tests -v
+python3 -m pip install -r backend/requirements.txt pytest
+PYTHONPATH=backend python3 -m pytest -q backend/tests/test_api.py backend/tests/test_parsers.py backend/tests/test_normalizers.py backend/tests/test_ingestion_pipeline.py
 ```
+
+위 명령은 실제 PostgreSQL 서버에 연결하지 않는 API/Parser/Normalizer/Ingestion 회귀 테스트다. GitHub PR의 [Frontend/Backend Quality Checks](../.github/workflows/team-quality-tests.yml)가 이 테스트를 자동 실행한다. DB 통합 테스트는 별도 준비된 격리 테스트 DB에서만 실행해야 한다.
 
 테스트 구현은 `backend/tests/`에 있다. PostgreSQL에 실제 접속하는 일부 통합 테스트는 기본적으로 건너뛰도록 구성되어 있다. 해당 테스트 실행에는 별도 준비된 **격리 테스트 데이터베이스**, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `RUN_POSTGRES_TESTS=1` 등이 필요하다. 임의로 운영 DB에 연결하거나 실제 데이터를 삭제하는 방식으로 확인하지 않는다.
 
@@ -74,7 +77,7 @@ PYTHONPATH=backend python3 -m unittest discover -s backend/tests -v
 - [Normalization Mapping](../docs/data/normalization.md): 소스별 필드 변환 기준
 - [Database Schema](../docs/data/database-schema.md): 테이블·제약·연결 관계
 - [Detection Result](../docs/specs/detection-result-schema.md) / [Incident Model](../docs/specs/incident-model.md): 결과 저장 계약
-- [API Contract](../docs/specs/api-contract.md): 구현 예정 읽기 전용 API의 설계 초안
+- [API Contract](../docs/specs/api-contract.md): 구현된 읽기 전용 API의 검토 중 계약 초안
 - [Detection Module](../detection-correlation/README.md): 탐지 및 초기 관계 후보 생성
 
 ### 인계 시 확인할 사항
