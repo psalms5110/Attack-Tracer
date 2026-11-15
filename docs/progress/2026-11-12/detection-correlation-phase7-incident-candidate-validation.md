@@ -70,3 +70,41 @@
 - [Incident Model v0.1.0](../../specs/incident-model.md)
 - [Correlation MVP 범위](../../detection/correlation-mvp.md)
 - [WEB-001 이전 검증 기록](../2026-11-04/detection-correlation-det002-web001-validation.md)
+
+---
+
+## 9. HTTP Incident 후보 재현·검증 절차 (2026-11-16 보강)
+
+### Source Event부터 Incident까지
+
+(1) Nginx·Suricata의 정규화 Event를 입력하고, (2) 각 Event를 참조하는 DET-002 Detection을 확보하고, (3) 두 소스의 동일 HTTP 요청 Correlation 후보를 만든 뒤, (4) `reconstruct_http_candidate()`가 **같은 조건을 다시 검증**하도록 한다. 참조가 누락됐거나 매칭이 모호해지면 후보를 저장하지 않는다.
+
+### 테스트 및 CLI (실제 파일이 준비된 환경만)
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+PYTHONPATH=backend:detection-correlation python3 -m unittest discover \
+  -s detection-correlation/tests -p 'test_incident.py' -v
+
+PYTHONPATH=detection-correlation python3 -m detection_engine.incident \
+  --events-nginx /PRIVATE/PATH/events-nginx.jsonl \
+  --events-suricata /PRIVATE/PATH/events-suricata.jsonl \
+  --detections-nginx /PRIVATE/PATH/detections-nginx.jsonl \
+  --detections-suricata /PRIVATE/PATH/detections-suricata.jsonl \
+  --candidates /PRIVATE/PATH/correlation-candidates.jsonl
+```
+
+두 번째 명령의 경로는 **대체해야 하는 설명용 경로**다. Python CLI가 Incident v0.1.0 JSONL을 stdout에 출력하더라도 실제 DB에 저장하는 것은 아니다.
+
+### 핵심 검증 표
+
+| 검사 | 기대 동작 |
+| --- | --- |
+| Nginx + Suricata Event 각 1건, 각 DET-002 하나 | 참조와 HTTP 관측 특징 재검사 |
+| 후보 작성 후 새 중복 HTTP 관측 추가 | 1:1 모호성 발견 시 거부 |
+| 존재하지 않는 Event/Detection ID | Reason 멤버 불일치로 거부 |
+| 후보의 값 조작·재생 시점 변경 | 재생성된 상관 후보와 다르면 거부 |
+| 출력 Incident | `status=candidate`, `severity=null`, `confidence=null` |
+| 표준 Incident 계약 | `correlation_reasons`는 Reason ID·설명·Event ID를 보존 |
+
+이 시점의 WEB-001 후보는 *동일 HTTP 요청의 복수 센서 관측*일 뿐이다. 원본 회전 파일의 Locator 불일치 문제, 지속성 저장 정책, 다단계 Scenario B는 이 단계에서 해결됐다고 볼 수 없다. 후속 [오프라인 원본→후보 회귀](../../../detection-correlation/tests/test_raw_log_to_incident.py)는 합성 레코드를 사용한다.
