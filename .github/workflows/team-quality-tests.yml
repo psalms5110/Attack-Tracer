@@ -60,9 +60,9 @@ jobs:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: backend/requirements.txt
-      - name: Install backend dependencies and pytest
+      - name: Install backend and test-only dependencies
         run: |
-          python -m pip install -r backend/requirements.txt pytest
+          python -m pip install -r backend/requirements.txt pytest jsonschema
       - name: Test API and file-ingestion contracts (no live database)
         env:
           PYTHONPATH: ${{ github.workspace }}/backend
