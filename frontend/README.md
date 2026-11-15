@@ -2,7 +2,7 @@
 
 침해사고 로그 분석 결과(Event, Detection, Incident, Evidence, Attack Path)를 분석가가 읽기 쉽게 보여주는 웹 화면입니다.
 
-> 현재는 Backend API 연동 전이며, 모든 화면은 **Mock Data(Sample)** 로 동작합니다.
+> 기본 화면은 기존 **Mock Data(Sample)** 를 유지한다. 단, Recent Events 표에서 **Load local API**를 직접 선택하면 로컬 FastAPI `GET /api/v1/events`를 조회하는 검증용 Preview가 동작한다. Incidents/Detections/요약 카드/Relationship/Evidence는 여전히 Mock이다.
 > Mock은 `docs/specs/examples`의 API Contract v0.1 예제 구조를 따르며, 실제 수집·탐지 결과가 아닙니다.
 
 ## 기술 스택
@@ -35,6 +35,30 @@ npm run build
 ```
 
 `npm test`는 Node의 내장 테스트 도구를 사용하여 심각도 표시 계약을 검증한다. GitHub PR에서는 [Frontend/Backend Quality Checks](../.github/workflows/team-quality-tests.yml)가 위 테스트·린트·빌드를 자동 실행한다. 이는 UI의 실제 API 연결이나 사용자 브라우저 통합 테스트를 대신하지 않는다.
+
+## 선택적 로컬 Events API Preview (팀 통합 첫 단계)
+
+기존 UI를 유지하기 위해 자동 API 요청이나 전체 데이터 소스 전환은 하지 않는다. API 연결은 Dashboard의 Recent Events에서 `Load local API`를 클릭할 때만 발생한다.
+
+실습용 승인된 PostgreSQL 또는 격리된 테스트 DB가 준비된 경우에만 Backend를 시작한다. 실제 데이터베이스를 임의로 초기화하거나 `create_all()`을 마이그레이션으로 사용하지 않는다.
+
+```bash
+# 별도 터미널에서, 저장소 루트 기준
+# DB_USER, DB_PASSWORD, DB_HOST, DB_PORT, DB_NAME은 승인된
+# 개인 환경 설정을 통해 주입하고 README/터미널 공유 기록에 출력하지 않는다.
+PYTHONPATH=backend python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# 다른 터미널
+cd frontend
+npm ci
+npm run dev
+```
+
+Vite 개발 서버는 같은 개발 머신의 `127.0.0.1:8000`으로 `/api` 경로만 프록시한다. Backend CORS/DB Schema/API를 수정하지 않는다. 운영 환경에서는 별도의 HTTPS 및 Same-origin reverse proxy와 접근 통제가 필요하며 현재 미구현이다.
+
+클릭 후 Local API 성공 시 Event 목록만 바뀌고, Event가 0건이면 그대로 빈 목록을 보여준다. API 연결 오류·응답 계약 위반 시 오류 화면을 표시하고 Mock 자료로 몰래 대체하지 않는다. `Use sample`로 기존 화면에 돌아갈 수 있다. 다른 Mock 영역의 요약 값과 API Event 건수는 섞지 않는다.
+
+현재 Event Filter는 여전히 **요청 문자열 예시만 표시**한다. API Preview의 필터·페이지네이션, 사용자 인증, 브라우저 E2E, 실제 PostgreSQL 통합은 후속 단계다. 프런트엔드 데이터 수신 계약은 `src/utils/eventsApi.js`와 `eventsApi.test.js`의 단위 테스트로 검증한다.
 
 ## 폴더 구조
 
@@ -94,6 +118,6 @@ frontend/
 
 ## 알려진 제한
 
-- Backend API와 연결되어 있지 않습니다. (Mock Data 사용)
+- 기본 Dashboard는 Mock Data로 동작합니다. Recent Events만 사용자 선택 시 로컬 API Preview로 전환할 수 있으며, 실제 데이터베이스/전체 서비스 연결 검증은 아직 수행하지 않았습니다.
 - Sidebar 메뉴 전환(라우팅)은 아직 구현하지 않았습니다.
 - `EventFilter`는 조회 요청 쿼리만 만들며, 실제 필터링은 API 연동 후 동작합니다.
