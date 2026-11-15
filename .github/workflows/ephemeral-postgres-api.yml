@@ -59,3 +59,80 @@ jobs:
         run: python -m pip install -r backend/requirements.txt pytest
       - name: Test disposable DB round trip through FastAPI
         run: python -m pytest -q backend/tests/test_ci_postgres_api_integration.py
+
+  browser-e2e:
+    name: Chromium browser + Vite + FastAPI + disposable PostgreSQL
+    needs: isolated-db-api
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: capstone_ci_ephemeral
+          POSTGRES_USER: capstone_ci
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U capstone_ci -d capstone_ci_ephemeral"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      RUN_EPHEMERAL_PG_API_TESTS: "1"
+      DB_USER: capstone_ci
+      DB_PASSWORD: ${{ github.run_id }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_NAME: capstone_ci_ephemeral
+      PYTHONPATH: ${{ github.workspace }}/backend
+    steps:
+      - name: Check out code without persistent credentials
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install Backend runtime dependencies
+        run: python -m pip install -r backend/requirements.txt
+      - name: Seed an empty and temporary PostgreSQL service
+        run: python backend/tests/seed_ci_browser_events.py
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install Frontend and CI-only browser driver
+        working-directory: frontend
+        run: |
+          npm ci
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Launch loopback FastAPI and Vite development servers
+        run: |
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/ci-api.log" 2>&1 &
+          (cd frontend && npm run dev -- --host 127.0.0.1 --port 5173 --strictPort) > "$RUNNER_TEMP/ci-vite.log" 2>&1 &
+          for i in $(seq 1 45); do
+            if curl -fsS --max-time 2 http://127.0.0.1:8000/openapi.json >/dev/null 2>&1 \
+               && curl -fsS --max-time 2 http://127.0.0.1:5173/ >/dev/null 2>&1; then
+              echo "FastAPI and Vite started on loopback"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Local CI servers did not become ready" >&2
+          exit 1
+      - name: Verify Mock to live API filters, paging and errors in Chromium
+        working-directory: frontend
+        run: node e2e/ci-events-browser.mjs
+      - name: Print bounded local service logs on failure
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/ci-api.log" ]; then tail -n 35 "$RUNNER_TEMP/ci-api.log"; fi
+          if [ -f "$RUNNER_TEMP/ci-vite.log" ]; then tail -n 35 "$RUNNER_TEMP/ci-vite.log"; fi
