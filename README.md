@@ -152,10 +152,11 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 - [x] Detection: 실제 정제 BASE-001 정상 로그 + 합성 HTTP 요청 기반 Parser→Detection→Correlation→Incident 후보 오프라인 회귀 테스트 및 PR CI 통과 ([PR #44](https://github.com/psalms5110/2026-fall-semester-capstone/pull/44))
 - [x] Detection: 단일 Run Manifest의 Event 누락·Raw Ref·시간·탐지의 Run 경계를 검사하는 오프라인 Preflight 기능 및 합성 테스트 17건 통과 ([PR #46](https://github.com/psalms5110/2026-fall-semester-capstone/pull/46), [개발 기록](docs/progress/2026-11-15/detection-run-evidence-preflight.md); 실제 Run 인증은 별도)
 - [x] 팀장 지원 / Frontend·Backend: Severity 5단계(critical·informational 포함) 표시 수정, Frontend unit 4건·빌드·린트 및 Backend API·Ingestion 33건 자동 테스트 통과 ([PR #47](https://github.com/psalms5110/2026-fall-semester-capstone/pull/47), [검증 기록](docs/progress/2026-11-15/team-frontend-backend-qa.md); DB/React 실제 통합 미검증)
+- [x] 팀장 지원 / Frontend: 직렬화 JSON Raw Evidence·HTTP URL·Detection/Source 상세값의 표시 마스킹 보강, 신규 Unit 5건 포함 Frontend 9건·Backend API 33건 CI 통과 ([PR #48](https://github.com/psalms5110/2026-fall-semester-capstone/pull/48), [기록](docs/progress/2026-11-15/team-frontend-evidence-masking.md); 서버 측 민감정보 정제 필수)
 
 ### Next / In Progress
 
-- [ ] 팀장 지원 / Frontend: Evidence 화면에서 JSON 문자열·HTTP URL·Matched Fields의 민감값 마스킹 검증 및 회귀 테스트 진행 중 (Backend 원본 정제의 대체 기능 아님)
+- [ ] 팀 통합 / Frontend·Backend: 실제 Evidence API 응답의 `redacted_raw_event`와 UI 표시 계약 연결·검증 (현재 Mock 사용, 서버측 정제·권한 통제 우선)
 - [ ] 팀 통합: Frontend Mock→FastAPI 실제 데이터 연결 및 API 결측·오류·권한 처리를 포함한 E2E 회귀 검증 (현재 Mock UI 유지, 기존 팀원 브랜치 보존)
 - [ ] Detection / Lab: 실제로 검토된 단일 연속 Run의 비공개 Event·Detection·Manifest 인계 후 Preflight 재생 및 Ground Truth·Host/Outbound 연계 검증 (기존 별개 실험 결합 금지)
 - [ ] Schema/API 계약 v0.1 팀 리뷰 및 확정
