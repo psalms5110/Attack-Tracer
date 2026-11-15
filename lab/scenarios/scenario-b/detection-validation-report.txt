@@ -1,0 +1,21 @@
+=== Advanced Scenario B Detection Validation Report ===
+Run ID: SCENARIO-B-ADVANCED-VAL-002
+--------------------------------------------------
+[Dataset Overview]
+- Total Evaluated Requests : 50
+
+[Advanced Confusion Matrix Metrics]
+- True Positives (TP)      : 19
+- False Positives (FP)     : 3 (오탐 건수 - 정상 입력 오인)
+- False Negatives (FN)     : 1 (미탐 건수 - 우회 페이로드 회피)
+- True Negatives (TN)      : 27
+
+[Advanced Performance Metrics]
+- Detection Precision      : 0.8636
+- Detection Recall         : 0.9500
+- False Positive Rate (FPR): 0.1000
+- False Negative Rate (FNR): 0.0500
+
+[Advanced Conclusion & Tuning Recommendation]
+Real-world simulation applied. Observed minor False Positives due to parameter overlap and False Negatives due to evasion techniques. Rule weight adjustment and Context-aware parsing required for Phase 10 optimization.
+==================================================

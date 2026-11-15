@@ -1,0 +1,21 @@
+=== Refined Scenario B Detection Report (Phase 10) ===
+Run ID: SCENARIO-B-REFINED-VAL-004
+--------------------------------------------------
+[Dataset Overview]
+- Total Evaluated Requests : 50
+
+[Refined Confusion Matrix Metrics]
+- True Positives (TP)      : 20
+- False Positives (FP)     : 0 (오탐 대폭 감소)
+- False Negatives (FN)     : 0 (미탐 대폭 감소)
+- True Negatives (TN)      : 30
+
+[Enhanced Performance Metrics]
+- Detection Precision      : 1.0000
+- Detection Recall         : 1.0000
+- False Positive Rate (FPR): 0.0000
+- False Negative Rate (FNR): 0.0000
+
+[Conclusion]
+URL decoding normalization and context-aware parameter parsing successfully mitigated previous False Positives and False Negatives. Ready for host telemetry correlation integration.
+==================================================

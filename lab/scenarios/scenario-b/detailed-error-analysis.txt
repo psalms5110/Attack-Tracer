@@ -1,0 +1,17 @@
+=== Detailed Error Tracking Report (FP & FN Analysis) ===
+Run ID: SCENARIO-B-ERROR-TRACKER-003
+--------------------------------------------------
+[1. False Positives (오탐 - 정상 요청을 공격으로 오인한 경우)]
+Total FP Count: 3
+ - [Row 2] Endpoint: /dvwa/login.php | Reason: Keyword overlap in normal parameter/document search
+ - [Row 10] Endpoint: /dvwa/logout.php | Reason: Keyword overlap in normal parameter/document search
+ - [Row 20] Endpoint: /dvwa/logout.php | Reason: Keyword overlap in normal parameter/document search
+
+[2. False Negatives (미탐 - 실제 공격을 놓친 경우)]
+Total FN Count: 1
+ - [Row 13] Endpoint: /dvwa/vulnerabilities/sqli/?id=1' OR '1'='1 | Reason: Evasion/Encoding bypass or signature mismatch
+
+[Tuning Action Items for Phase 10]
+- Refine regex patterns to eliminate keyword overlap in standard query parameters.
+- Incorporate multi-stage payload normalization to catch encoded evasion attempts.
+==================================================

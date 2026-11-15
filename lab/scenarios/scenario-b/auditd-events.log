@@ -1,0 +1,4 @@
+timestamp,syscall,uid,comm,args
+2026-10-15 12:00:01,execve,33,sh,cat /etc/passwd
+2026-10-15 12:00:05,execve,33,sh,id
+2026-10-15 12:00:10,execve,33,python3,noise.py

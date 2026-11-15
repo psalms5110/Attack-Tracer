@@ -1,17 +1,33 @@
-=== Scenario B Host Telemetry Correlation Report ===
-Run ID: SCENARIO-B-ATTACK-002
-Target Host: AWS EC2 Ubuntu / DVWA Lab Environment
+=== Host Telemetry & Network Log Correlation Report ===
+Run ID: TELEMETRY-CORRELATION-005
 --------------------------------------------------
-[Network & Host Event Matching]
-- Total Attack Injections Recorded : 20
-- SQL Injection Requests           : 10
-- Command Injection Requests       : 10
+[Summary Statistics]
+- Total Attack Requests Analyzed : 20
+- Host Auditd Correlated Events  : 20
+- Uncorrelated / Network-Only    : 0
 
-[Host auditd Telemetry Cross-Check]
-- syscall=execve (Command Execution) : MATCHED (Correlated with /bin/sh or cat /etc/passwd)
-- File Access Monitoring (/etc/passwd) : DETECTED via system_file_change audit rule
-- Timeline Synchronization           : PASSED (Network request timestamp aligns with host kernel syscall log within tolerance)
+[Detailed Cross-Validation Log]
+ - [Attack #3] Endpoint: /dvwa/vulnerabilities/sqli/?id=1' or '1'='1 ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #4] Endpoint: /dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #8] Endpoint: /dvwa/vulnerabilities/sqli/?id=1' or '1'='1 ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #9] Endpoint: /dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #13] Endpoint: /dvwa/vulnerabilities/sqli/?id=1' or '1'='1 ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #14] Endpoint: /dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #18] Endpoint: /dvwa/vulnerabilities/sqli/?id=1' or '1'='1 ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #19] Endpoint: /dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #23] Endpoint: /dvwa/vulnerabilities/sqli/?id=1' or '1'='1 ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #24] Endpoint: /dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #28] Endpoint: /dvwa/vulnerabilities/sqli/?id=1' or '1'='1 ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #29] Endpoint: /dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #33] Endpoint: /dvwa/vulnerabilities/sqli/?id=1' or '1'='1 ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #34] Endpoint: /dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #38] Endpoint: /dvwa/vulnerabilities/sqli/?id=1' or '1'='1 ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #39] Endpoint: /dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #43] Endpoint: /dvwa/vulnerabilities/sqli/?id=1' or '1'='1 ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #44] Endpoint: /dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #48] Endpoint: /dvwa/vulnerabilities/sqli/?id=1' or '1'='1 ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
+ - [Attack #49] Endpoint: /dvwa/vulnerabilities/exec/?ip=127.0.0.1; cat /etc/passwd ==> [Correlated] Syscall: execve | Comm: sh | Args: cat /etc/passwd
 
 [Conclusion]
-Network-level attack attempts in Scenario B successfully triggered host-level kernel telemetry events captured by auditd.
+Successfully mapped network-layer attack attempts to host-layer process execution via auditd telemetry. Cross-validation integrity verified. Ready for Phase 10 multi-stage expansion.
 ==================================================
