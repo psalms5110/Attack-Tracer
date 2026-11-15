@@ -3,8 +3,8 @@
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
-> 현재 단계: 공용 Lab 및 개별 실험·정규화·PostgreSQL Repository·DET-002/초기 Correlation 구현 / 통합 API·Incident 재구성은 미완료  
-> README 기준일: 2026-11-04 (KST)
+> 현재 단계: 공용 Lab·개별 실험, Nginx/Suricata 정규화, PostgreSQL Repository 및 FastAPI 조회 API, DET-001/002·초기 Correlation·Incident 후보 구현 / React API 연동 및 Scenario B 전체 End-to-End 검증 미완료  
+> README 진행도 기준일: 2026-11-15 (KST)
 
 ## Overview
 
@@ -110,6 +110,26 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ## Current Progress
 
+### 팀별 진행률 스냅샷 (2026-11-15, KST)
+
+> **전체 프로젝트: 약 55% (잠정 추정)**. 아래 퍼센트는 GitHub `main`의 코드·개발 기록·테스트 근거를 살펴 5% 단위로 추정한 **각 작업 영역의 MVP 완성도**이며, 개인의 기여도·성과 평가나 테스트 통과율이 아니다. 팀 전체의 공식 합의·실환경 End-to-End 검증이 끝난 값도 아니다. 4개 담당 영역의 단순 평균은 60%이며, 전체 약 55% 평가는 모듈 간 연결·실측 검증 미완료 상태를 별도로 고려한 값이다. 공통 통합 항목은 4인 개인 담당률에 합산하지 않는다.
+
+| 담당 영역 | 대표 담당 (개발 기록 기준) | 진행률 (추정) | 구현·검증 근거 | 핵심 미완료 항목 |
+| --- | --- | ---: | --- | --- |
+| Telemetry / Lab | `kimmi` | **65%** | AWS 격리 Lab, Nginx·Suricata·auditd 기반 수집 및 BASE-001·개별 실험 기록; [Lab Guide](lab/README.md) | 단일 연속 Run의 Recon→Web→Host→Outbound Evidence 및 요청별 Ground Truth 확정 |
+| Backend / Data | `somm3122` | **65%** | Parser/Normalizer, PostgreSQL Repository, FastAPI 조회 Router 구현; [Backend Module](backend/README.md) | Detection 결과의 실제 DB 저장→조회→API 통합 검증, Provenance 영속화 정책 |
+| Detection / Correlation | `L_kkkxn` | **70%** | DET-001/DET-002, HTTP·Recon-Web 후보, Incident 후보, 합성/정제 Baseline 회귀 및 CI; [Detection Module](detection-correlation/README.md), [PR #44](https://github.com/psalms5110/2026-fall-semester-capstone/pull/44) | 실제 단일 Run 검증, Host/Outbound 규칙·연관 분석, 실측 정량 평가 |
+| Frontend / Visualization | `nagyeong-lee` | **40%** | React/Vite 기반 공통 UI·Mock 데이터 컴포넌트; [Frontend Module](frontend/README.md) | 실제 API 연동, Event/Incident 상세, Timeline·Attack Path 시각화 검증 |
+| **공통 통합 / End-to-End** | **팀 전체 (별도 항목)** | **20%** | 개별 모듈·계약 및 일부 검증 경로 확보 | 실제 로그→DB→Detection→Incident→API→화면의 연속 재현 및 평가 |
+
+담당 표기는 [Development Progress](docs/progress/README.md)의 대표 작업 기록을 기준으로 하며, 담당자 외 인원이 실험·리뷰·문서를 지원한 기여를 배제하지 않는다. 퍼센트를 올릴 때는 새 코드/테스트/실측 증거와 관련 PR 또는 개발 기록을 함께 남기며, 단순 커밋 수나 코드 줄 수로 올리지 않는다.
+
+#### README 갱신 규칙 (의미 있는 작업 단위마다)
+
+1. **작업 시작:** 먼저 최신 `main`, 작업 영역, 선행 PR/이슈와 검증 상태를 확인한다. README의 '진행 중/다음 작업'에 해당 작업의 목표·담당 영역·완료 조건을 반영한다. 아직 수행하지 않은 기능은 완료로 표기하지 않는다.
+2. **작업 완료:** 코드·문서·테스트 결과와 PR/개발 기록을 확인해 '완료/진행 중' 상태, 영역별 잠정 퍼센트 및 README 기준일을 갱신한다. 결과가 통과하지 않았거나 실측 근거가 없으면 퍼센트를 억지로 높이지 않는다.
+3. **병합·협업:** README 변경도 가능한 한 해당 기능 PR에 포함하고, `main`에 병합된 결과를 기준으로 수치를 갱신한다. 다른 담당 영역의 수치는 관련 담당자의 기록과 리뷰를 확인한 후 수정한다. **계획·구현·합성 테스트·실측 검증·완전 통합을 분리**해 기재한다.
+
 ### Verified / Completed
 
 - [x] 프로젝트 목표, MVP 범위 및 4개 역할 영역 정리
@@ -124,9 +144,12 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 - [x] 실습 결과 및 후속 작업 인계를 위한 Development Log 정리
 - [x] Backend: Nginx·Suricata Parser / Common Event v0.1.0 정규화·파일 Ingestion CLI 구현
 - [x] Backend: PostgreSQL Event, Detection, Incident, Attack Path Repository 구현 (담당 영역 통합 테스트 결과는 개발 기록 참조)
+- [x] Backend: FastAPI Read-only 조회 API Router 구현 (전체 화면과의 실제 연동 검증은 별도)
+- [x] Detection: DET-001 Suricata TCP Recon 후보 및 HTTP-only/Recon-Web Incident 후보 재구성 코드 구현 (합성 회귀 기반, 실제 단일 Run 미검증)
 - [x] Detection: DET-002(DVWA SQLi GET `id` 인용부호) 및 Nginx·Suricata Correlation 후보 기능 구현 (PR #23)
 - [x] WEB-001 비공개 정제본 6개 Event → Detection 2건 → `inferred` Correlation 후보 1건 검증 (정식 Ground Truth는 미확정)
 - [x] auditd 최소 감사 규칙 적용 및 호스트 명령 실행 이벤트 관측 (2026-11-02 Lab 기록 범위)
+- [x] Detection: 실제 정제 BASE-001 정상 로그 + 합성 HTTP 요청 기반 Parser→Detection→Correlation→Incident 후보 오프라인 회귀 테스트 및 PR CI 통과 ([PR #44](https://github.com/psalms5110/2026-fall-semester-capstone/pull/44))
 
 ### Next / In Progress
 
@@ -170,20 +193,20 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 | Language | Python, JavaScript |
 | Lab / Infrastructure | AWS EC2, Ubuntu, Docker, Docker Compose, Tailscale |
 | Web / Network Telemetry | Nginx, Suricata, Linux auditd |
-| Backend / Data | Python Parser·Normalizer·Ingestion CLI, SQLAlchemy Core Repository 구현 / FastAPI 조회 API는 예정 |
+| Backend / Data | Python Parser·Normalizer·Ingestion CLI, SQLAlchemy Core Repository 및 FastAPI Read-only API 구현 / 실제 통합 연동은 미완료 |
 | Database | PostgreSQL, JSONB 기반 Repository 구현 (실제 전체 서비스 연동은 미완료) |
 | Frontend | React + Vite (초기 구성 완료) |
 | Visualization *(예정)* | Chart.js, Cytoscape.js 등 후보 검토 |
 | Collaboration | Git, GitHub, Branch / Pull Request |
 
-사용 기술과 도입 예정 기술은 구분한다. Parser·Repository·초기 탐지/상관분석 코드는 구현됐지만, FastAPI 조회 라우터·다단계 Incident Engine·전체 화면 연동의 완료를 뜻하지 않는다.
+사용 기술과 도입 예정 기술은 구분한다. Parser·Repository·FastAPI 조회 Router·초기 탐지/상관분석 및 Incident 후보 코드는 구현됐지만, 실제 단일 Run의 Scenario B 전체 Incident 재구성이나 PostgreSQL 저장→API→React 화면의 End-to-End 완료를 뜻하지 않는다.
 
 ## Repository Structure
 
 ```text
 .
-├── backend/                    # Nginx·Suricata Parser/Normalizer, Ingestion CLI, DB Repository; API는 후속
-├── detection-correlation/      # DET-002·초기 Correlation 구현; Incident는 후속
+├── backend/                    # Nginx·Suricata Parser/Normalizer, Ingestion CLI, DB Repository, FastAPI 조회 API
+├── detection-correlation/      # DET-001/002·Correlation·Incident 후보 구현; 전체 시나리오는 후속
 ├── frontend/                   # React + Vite 기반 Frontend
 ├── lab/
 │   ├── scenarios/              # Baseline, Noise, Kali 시나리오 및 실험 기록
