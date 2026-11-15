@@ -2,7 +2,7 @@
 
 이 디렉터리는 Backend가 생성한 **Common Event v0.1.0**을 해석하여 Detection Result를 생성하고, 서로 다른 로그 소스의 관측 관계를 설명 가능한 후보로 연결하는 구현을 관리한다.
 
-## 현재 구현 (2026-11-14)
+## 현재 구현 (2026-11-15)
 
 | 구성 | 구현 범위 | 상태 |
 | --- | --- | --- |
@@ -14,6 +14,7 @@
 | Reason Provenance Record | 기존 Backend Reason과 구조적 Evidence 메타데이터를 오프라인 객체로 결합·검증 | Phase 5/7 프로토타입, 합성 22건 통과·DB 영속화 미구현 |
 | HTTP-only Incident Candidate | Nginx·Suricata의 동일 요청 복수 관측 2 Event를 Incident v0.1.0 `candidate`로 구성 | PR #33 초기 구현, WEB-001 정제 입력 후보 1건 실행 보고, DB 미검증 |
 | Incident Path Integration (Preview) | 단일 Verified Run에서 Recon→Web 및 선택적 동일 HTTP 요청 Reason을 한 후보로 결합 | 신규 코드 작성, 부분 체크아웃 합성 84건 OK(1 Skip), GitHub 정확한 Checkout 전체 회귀·실측 미검증 |
+| Run Evidence Scope Preflight | 외부 검토 Manifest의 Event/Detection 로드 완전성 및 Run 경계 검사, 기존 Recon→Web 게이트 재실행 | 합성 테스트 17건·전체 Detection CI 통과, 실제 Lab 인증 기능 아님 |
 | Full Scenario B Incident Reconstruction | Recon → Web → Host → Outbound 전 단계의 근거 기반 Incident | 미구현 |
 | Detection 평가 | Ground Truth 기반 TP/FP/TN/FN, Precision/Recall/F1 | 진행 필요 |
 
@@ -24,6 +25,7 @@
 - [Correlation 구현·CLI](detection_engine/correlation.py)
 - [DET-001 Network Recon 규칙](detection_engine/recon.py) / [규칙 설명](../docs/detection/recon-det001.md)
 - [Recon → Web 증거 검증 게이트](detection_engine/recon_web.py) / [검증 전제와 사용법](../docs/correlation/recon-web-evidence-gate.md)
+- [Run 입력 사전 검사](detection_engine/run_preflight.py) / [Lab 인계·사용법](../docs/correlation/run-evidence-preflight.md)
 - [Recon → Web Reason 인계 어댑터](detection_engine/recon_web_handoff.py) / [Phase 7 인계 계약·저장 제약](../docs/correlation/recon-web-handoff.md)
 - [Reason Provenance Record 프로토타입](detection_engine/reason_provenance.py) / [Phase 5 Correlation Model·저장 제안](../docs/correlation/correlation-model.md)
 - [기존 HTTP Incident 후보](detection_engine/incident.py) / [Reason Handoff](detection_engine/handoff.py) / [설계](../docs/correlation/incident-reconstruction.md)
@@ -49,8 +51,8 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.cli \
 
 ## 주의사항
 
-- 통합 Preview는 Lab 외부 검증이 완료된 단일 Run이 없으면 실제 사건 연결 근거가 될 수 없다. 기존 별개 RECON-001과 WEB-001은 결합하지 않는다.
-- Incident 저장·업데이트·중복 제거와 상세 Reason DB 영속화는 미구현이다. `main`에는 아직 병합하지 않았다.
+- 통합 Preview는 Lab 외부 검증이 완료된 단일 Run이 없으면 실제 사건 연결 근거가 될 수 없다. 기존 별개 RECON-001과 WEB-001은 결합하지 않는다. Preflight는 주장된 입력의 구조를 점검할 뿐 Lab 원본이나 Manifest의 진위를 인증하지 않는다.
+- Incident 저장·업데이트와 상세 Reason DB 영속화는 미구현이다. HTTP 후보 중복 선택 및 Reason 구조 검증 코드는 `main`에 병합되었으나, 실제 DB 저장·재조회 및 전체 Incident 중복 정책은 미검증이다.
 - Reason Provenance Record의 SHA-256은 내용의 우발적 변형 감지용이다. 원본 증거 인증·서명·DB 저장·API 조회 기능으로 간주하지 않는다.
 - Recon→Web Reason Handoff는 `backend_reason` 외 상세 Provenance를 반환하지만 현재 Backend DB/API에 영속화하지 않는다. 보존 계약 합의 전에는 Evidence 상세 조회 완료로 표시하지 않는다.
 - Recon→Web 연동은 실제 검증된 단일 Run Manifest가 없으면 `[]`를 반환한다. 별도 실험인 RECON-001과 WEB-001은 연결하지 않는다.
