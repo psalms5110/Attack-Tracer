@@ -68,3 +68,38 @@ Kali 및 AWS Lab에 접속할 수 없을 때도 Detection/Correlation 변경을 
 - [Incident v0.1.0](../../specs/incident-model.md)
 - [Shared JSON Schema Check](../../specs/scripts/validate_contracts.py)
 - [Phase 7 Incident 통합 설계](../../correlation/incident-integration.md)
+
+---
+
+## 9. CI 워크플로 재현·실패 진단 (2026-11-16 보강)
+
+### 현재 main의 자동 검사 구성
+
+`.github/workflows/detection-correlation-tests.yml`은 PR에서 Detection 코드·Backend Result Repository·공유 계약 등이 변경될 때 실행되는 워크플로다. 최소 권한 `contents: read`, Ubuntu 24.04, Python 3.11을 사용한다. PR 화면의 Checks가 성공인지 확인하지 않고 워크플로 파일이 존재한다는 이유만으로 CI가 통과했다고 주장하지 않는다.
+
+### 개발 환경에서 동일한 단위·계약 확인
+
+아래 명령은 프로젝트용 Python 가상환경에서 저장소 루트 기준으로 실행한다. 새 환경에 패키지를 설치하기 전 영향 범위와 버전을 확인한다.
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+python3 -m pip install -r backend/requirements.txt \
+  -r detection-correlation/requirements-dev.txt
+python3 -m compileall -q detection-correlation/detection_engine \
+  detection-correlation/tests
+PYTHONPATH=backend:detection-correlation python3 -m unittest discover \
+  -s detection-correlation/tests -v
+PYTHONPATH=backend python3 -m unittest discover \
+  -s backend/tests -p test_incident_repository.py -v
+PYTHONPATH=backend python3 -m unittest discover \
+  -s backend/tests -p test_result_repository.py -v
+python3 docs/specs/scripts/validate_contracts.py
+```
+
+`compileall`은 Python 문법을 확인하지만 함수의 동작은 검증하지 않는다. Backend Repository의 위 테스트는 인메모리 Validator/계약 확인이며 실제 PostgreSQL 서비스 통합 결과와 구별한다.
+
+### 과거 오류와 실행 조건
+
+초기 CI에서는 GitHub Actions Checkout/Python Action 런타임 관련 경고를 확인했고, 워크플로 Action 버전을 조정한 뒤 재실행했다. 문서의 과거 169 Detection + 16 Backend 테스트는 **당시 PR HEAD**에서 확인한 수이며 현재 main의 통과 건수는 달라질 수 있다.
+
+실패 시에는 (1) 환경 설치 실패, (2) Python 컴파일, (3) unittest 실패, (4) JSON Schema 계약 실패를 나눠 확인한다. 비밀 Lab 로그와 자격증명을 CI에 주입하지 않는다. [현재 Getting Started](../../../detection-correlation/GETTING_STARTED.md)의 테스트 절차와 함께 관리한다.
