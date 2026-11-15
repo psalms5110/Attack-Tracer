@@ -73,3 +73,43 @@ Detection 역할 가이드 Phase 7의 Incident Reconstruction을 위해, 기존 
 - [HTTP 후보 생성 설계](../../correlation/incident-reconstruction.md)
 - [Correlation Model](../../correlation/correlation-model.md)
 - [Backend DB Schema](../../data/database-schema.md)
+
+---
+
+## 9. 통합 후보 재구성: 호출 순서·검증 기준 (2026-11-16 보강)
+
+### 두 종류의 관계를 합치는 이유
+
+`candidate_same_http_request`는 Nginx/Suricata가 **같은 HTTP 요청을 관측했을 가능성**이고, `candidate_recon_precedes_web`는 단일 Run의 Recon 징후 뒤에 Web 징후가 관측된 **순서 기반 추론**이다. 둘은 서로 다른 Reason이다. `reconstruct_recon_web_incident()`는 동일 Suricata Web Event·DET-002를 요구하고, 현재 Run의 전체 HTTP 관측에서 1:1 매칭을 재검사한 후 하나의 Incident 후보에 Reason을 연결한다.
+
+```text
+DET-001 / DET-002 + Common Events
+      │
+      ├── correlate_recon_web(verified_run=...)
+      │          └─ inferred Recon→Web 후보
+      └── 검증된 HTTP 1:1 후보 (선택)
+                       ↓
+             reconstruct_recon_web_incident()
+                       ├─ incident (status=candidate)
+                       └─ unpersisted_provenance_record
+```
+
+### 합성 테스트 명령
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+PYTHONPATH=backend:detection-correlation python3 -m unittest discover \
+  -s detection-correlation/tests -p 'test_incident_integration.py' -v
+python3 docs/specs/scripts/validate_contracts.py
+```
+
+첫 검사는 허가되지 않은 Run, 누락된 참조, HTTP 중복·모호성, Detection 재생성 불일치, 입력 순서가 달라졌을 때 출력 결정성 등을 대상으로 한다. 두 번째는 공유 Contract의 파일/예시 일관성 검사다. 어느 것도 AWS 원본을 인증하거나 DB에 Incident를 저장하지 않는다.
+
+### 주요 출력 필드 해석
+
+- `incident.event_ids`: 동일 Suricata Event가 두 Reason에서 참조되어도 Incident 멤버로는 1회만 포함.
+- `incident.detection_ids`: 명시된 Detection 멤버, 임의 만들어낸 탐지가 아님.
+- `incident.correlation_reasons`: 검증된 연결 후보의 설명·참조를 담음; 실제 공격 성공을 뜻하지 않음.
+- `unpersisted_provenance_record`: 메모리에서 검증한 상세 근거이며 현재 DB/API에서는 재조회할 수 없음.
+
+과거 PR #38의 부분 체크아웃 결과와 이후 main의 통합 코드는 같은 실행 시점의 테스트가 아니다. 실제 단일 Run의 Ground Truth 확보, Backend 영속화 정책, Host/Outbound 증거가 갖춰지기 전에는 Attack Path 전체 검증으로 표시하지 않는다.
