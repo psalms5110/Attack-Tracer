@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-16 | Shared — Detection / Correlation · Backend Evidence | WEB-001 원본 참조 불일치 원인 분석·복구 및 Archive→Common Event→PostgreSQL→FastAPI 검증 경로 문서화 | L_kkkxn | Completed (문제 분석·실측 참조 검증; 전체 Scenario B 미완료) | [View log](2026-11-16/shared-web001-evidence-provenance-recovery.md) |
 | 2026-11-16 | Detection / Correlation · Evidence | WEB-001 원본 Archive·정제 Event·임시 PostgreSQL·FastAPI Evidence 참조 6/6 통합 검증 | L_kkkxn | Completed (실측 Event 참조 검증 범위; 전체 Scenario B 미완료) | [View log](2026-11-16/web001-raw-origin-audit.md) |
 | 2026-11-15 | Team Integration / Frontend·Backend | Chromium·Vite·FastAPI·일회용 PostgreSQL 브라우저 E2E 검증 (PR #53) | L_kkkxn | Completed (CI browser E2E) | [View log](2026-11-15/team-browser-e2e-postgres-api.md) |
 | 2026-11-15 | Team Integration / Backend API | 임시 PostgreSQL→Repository→FastAPI 실제 쿼리 통합 테스트 6건·CI 추가 (PR #52) | L_kkkxn | Completed (ephemeral CI) | [View log](2026-11-15/team-backend-postgres-api-ci-integration.md) |
@@ -37,6 +38,8 @@
 | 2026-10-14 | Telemetry / Lab | BASE-001 — Normal Traffic Baseline | L_kkkxn | Completed | [View log](2026-10-14/telemetry-lab-baseline.md) |
 
 > 2026-10-25 기록의 `Completed`는 **문서 작성과 Kali 개별 실험·확인된 로그 관측 범위**에만 적용한다. 익명화 샘플, 요청별 Ground Truth, auditd 검증, Scenario B 연속 재현 및 통합 검증은 별도 후속 작업이다.
+
+2026-11-16의 [원본 감사 기록](2026-11-16/web001-raw-origin-audit.md)은 Archive 식별·검증 도구 개발과 당시 검증 상태를 순차적으로 남긴 이력이다. 같은 날의 [문제 원인 분석·복구 기록](2026-11-16/shared-web001-evidence-provenance-recovery.md)은 원본 파일명 불일치와 레거시 Locator 검증 오류의 진단, 복구 과정의 실제 코드·명령, 격리 PostgreSQL 및 Evidence API 6/6 실측 결과를 한 문서에서 재구성한다. 두 기록의 `Completed`는 해당 WEB-001 Event 참조 검증 범위에 한정된다.
 
 새 기록을 작성한 사람은 이 표에도 한 행을 추가한다. 날짜가 같아도 서로 다른 작업이라면 각각 별도의 행을 사용한다. 가장 최근 작업이 위에 오도록 정렬한다.
 
