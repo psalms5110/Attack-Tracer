@@ -11,12 +11,18 @@ SENSITIVE_KEYS = {
     "token",
     "access_token",
     "refresh_token",
+    "id_token",
     "api_key",
+    "x_api_key",
+    "x_auth_token",
+    "x_access_token",
+    "client_secret",
     "secret",
     "session",
     "sessionid",
     "session_id",
     "authorization",
+    "proxy_authorization",
     "cookie",
     "set-cookie",
 }
@@ -29,25 +35,16 @@ def _is_sensitive_key(key: str) -> bool:
     return normalized in SENSITIVE_KEYS
 
 
-
-
 def sanitize_url(value: str) -> str:
     """URL의 민감한 쿼리 파라미터 값만 정제한다."""
     try:
         parts = urlsplit(value)
+        query_items = parse_qsl(parts.query, keep_blank_values=True)
 
-        query_items = parse_qsl(
-            parts.query,
-            keep_blank_values=True,
-        )
-
-        sanitized_items = []
-
-        for key, item_value in query_items:
-            if _is_sensitive_key(key):
-                item_value = REDACTED
-
-            sanitized_items.append((key, item_value))
+        sanitized_items = [
+            (key, REDACTED if _is_sensitive_key(key) else item_value)
+            for key, item_value in query_items
+        ]
 
         return urlunsplit((
             parts.scheme,
@@ -56,32 +53,35 @@ def sanitize_url(value: str) -> str:
             urlencode(sanitized_items),
             parts.fragment,
         ))
-
     except (ValueError, TypeError):
         return value
 
 
-
-
 def sanitize_text(value: str) -> str:
-    """로그 문자열 안의 URL 쿼리와 인증 관련 헤더 값을 정제한다."""
+    """로그 문자열 안의 URL, 인증 헤더, Bearer 토큰을 정제한다."""
 
-    # 절대 URL과 상대경로 URL 모두 정제
     url_pattern = re.compile(
-    r'(?<![A-Za-z0-9])(?:https?://[^\s"<>]+|/[^\s"<>]*)'
+        r'(?<![A-Za-z0-9])(?:https?://[^\s"<>]+|/[^\s"<>]*)'
+    )
+    value = url_pattern.sub(
+        lambda match: sanitize_url(match.group(0)),
+        value,
     )
 
-    def replace_url(match: re.Match) -> str:
-        return sanitize_url(match.group(0))
-
-    value = url_pattern.sub(replace_url, value)
-
-
-    # Authorization, Cookie, Set-Cookie 헤더 값 정제
     header_pattern = re.compile(
-        r'(?im)^(\s*(?:authorization|cookie|set-cookie)\s*:\s*).+$'
+        r'(?im)^(\s*(?:authorization|proxy-authorization|'
+        r'cookie|set-cookie|x-api-key|x-auth-token|'
+        r'x-access-token)\s*:\s*).+$'
     )
     value = header_pattern.sub(
+        lambda match: match.group(1) + REDACTED,
+        value,
+    )
+
+    bearer_pattern = re.compile(
+        r'(?i)(\bBearer\s+)[A-Za-z0-9._~+/-]+=*'
+    )
+    value = bearer_pattern.sub(
         lambda match: match.group(1) + REDACTED,
         value,
     )
@@ -93,11 +93,13 @@ def sanitize_data(value: Any) -> Any:
     """중첩된 JSON 객체와 배열을 재귀적으로 정제한다."""
     if isinstance(value, dict):
         sanitized = {}
+
         for key, item in value.items():
             if isinstance(key, str) and _is_sensitive_key(key):
                 sanitized[key] = REDACTED
             else:
                 sanitized[key] = sanitize_data(item)
+
         return sanitized
 
     if isinstance(value, list):
@@ -110,9 +112,8 @@ def sanitize_data(value: Any) -> Any:
 
 
 def sanitize_raw_event(value: Any) -> Any:
-    """Common Event에 저장할 원본 복사본을 정제한다."""
+    """원본 로그 복사본을 정제한다."""
     if isinstance(value, str):
-        # Suricata JSON 원본 문자열인 경우 JSON 구조를 유지하며 정제
         try:
             parsed = json.loads(value)
         except (json.JSONDecodeError, TypeError):

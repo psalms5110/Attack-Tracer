@@ -133,3 +133,63 @@ Incident, Detection, Event, Attack Path 간 참조 관계를 확인하고, Event
 **Phase 9 Status: In Progress**
 
 원본 로그 위치 추적과 API 기반 Evidence 참조 검증을 보강했으며, PostgreSQL 통합 검증 및 외부 로그의 원본 보존 검토는 후속 작업으로 남아 있다.
+
+## Follow-up Verification — 2026-11-16
+
+**Author:** somm3122
+**Work Area:** Backend / Data
+**Status:** In Progress
+
+### 1. Work Performed
+
+- Extended API response schemas with explicit 404 and 422 error response definitions.
+- Added UTC timestamp format validation to API response models.
+- Added HTTP summary validation, including the requirement that `http_request` events contain an HTTP object.
+- Added duplicate identifier validation for Detection and Incident relationships.
+- Extended sensitive-data sanitization to cover additional authentication headers, API key aliases, Bearer tokens, and nested structured data.
+- Added Incident time-range validation tests for invalid and equal start/end timestamps.
+
+### 2. Specification Consistency Review
+
+- Compared EventView validation rules with `docs/specs/schemas/event-view.schema.json`.
+- Confirmed timestamp format and HTTP summary constraints are aligned with the EventView schema.
+- Confirmed duplicate identifier validation matches `uniqueItems: true` in:
+  - `docs/specs/schemas/detection-result.schema.json`
+  - `docs/specs/schemas/incident.schema.json`
+- Confirmed API error response body follows the `ErrorResponse` structure defined in `docs/specs/api-contract.md`.
+- No API contract or schema field definitions were changed during this verification.
+
+### 3. Verification Results
+
+| Verification | Result |
+|---|---|
+| Sanitization tests | 12 passed |
+| Incident repository validation tests | 10 passed |
+| Result repository integration tests | 4 passed |
+| API tests | 7 passed |
+| PostgreSQL repository tests | 14 passed |
+| Full backend test suite | 121 passed |
+| Skipped CI-only PostgreSQL API tests | 6 skipped |
+| Subtests | 28 passed |
+| `git diff --check` | Passed |
+
+Full backend test command:
+
+`python -m pytest tests/ -q -rs`
+
+Result: **121 passed, 6 skipped, 1 warning, 28 subtests passed.**
+
+The six skipped tests require the isolated PostgreSQL service provided by GitHub Actions. They were not executed locally. One Starlette deprecation warning concerning the use of `httpx` with `starlette.testclient` remains.
+
+### 4. Remaining Issues
+
+- GitHub Actions ephemeral PostgreSQL API integration workflow execution result has not yet been confirmed.
+- WEB-001 original log and manifest traceability remain under external verification. The Suricata source date and manifest date discrepancy is unresolved.
+- Evidence access control, authentication, and authorization policy require a separate security review. The current API does not implement authentication middleware.
+- External raw evidence preservation and reproducibility require further review.
+
+### 5. Current Assessment
+
+Backend API schema validation, evidence sanitization, repository validation, and the full local backend test suite have passed.
+
+Phase 9 remains **In Progress**. Completion requires confirmation of the PostgreSQL CI workflow, WEB-001 evidence traceability, and Evidence access policy review.

@@ -1,3 +1,4 @@
+
 """Read-only v1 API routes."""
 import ipaddress
 from datetime import datetime, timezone
@@ -8,8 +9,14 @@ from sqlalchemy import asc, desc, func, select
 
 from app.api.dependencies import ApiRepositories, get_repositories
 from app.api.schemas import (
-    AttackPathView, DetectionView, EventView, EvidenceView, IncidentView,
-    Page, TimelineView,
+    AttackPathView,
+    DetectionView,
+    ErrorResponse,
+    EventView,
+    EvidenceView,
+    IncidentView,
+    Page,
+    TimelineView,
 )
 from app.repositories.event_repository import EventFilters
 from app.repositories.postgres import detections_table, incidents_table
@@ -18,13 +25,33 @@ from app.repositories.postgres import detections_table, incidents_table
 router = APIRouter(prefix="/api/v1")
 
 
+# ---------------------------------------------------------------------
+# Common Error Responses
+# ---------------------------------------------------------------------
+
+ERROR_404_RESPONSE = {
+    "model": ErrorResponse,
+    "description": "Resource not found",
+}
+
+ERROR_422_RESPONSE = {
+    "model": ErrorResponse,
+    "description": "Request validation or parameter validation failed",
+}
+
+
 def _not_found() -> HTTPException:
     return HTTPException(status_code=404, detail="Resource not found")
 
 
+# ---------------------------------------------------------------------
+# Event Helpers
+# ---------------------------------------------------------------------
+
 def _event_view(record: dict) -> dict:
     raw_http = record.get("http")
     http = None
+
     if raw_http is not None:
         # EventView permits only the three fields declared by its JSON Schema.
         http = {
@@ -32,6 +59,7 @@ def _event_view(record: dict) -> dict:
             "url_path": raw_http.get("url_path"),
             "status_code": raw_http.get("status_code"),
         }
+
     return {
         "schema_version": record["schema_version"],
         "event_id": record["event_id"],
@@ -53,16 +81,29 @@ def _event_view(record: dict) -> dict:
 def _parse_time(value: str | None, field: str) -> datetime | None:
     if value is None:
         return None
+
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError as exc:
         raise HTTPException(422, f"Invalid {field} timestamp") from exc
+
     if parsed.tzinfo is None:
         raise HTTPException(422, f"{field} must include a timezone")
+
     return parsed.astimezone(timezone.utc)
 
 
-@router.get("/events", response_model=Page[EventView])
+# ---------------------------------------------------------------------
+# Event APIs
+# ---------------------------------------------------------------------
+
+@router.get(
+    "/events",
+    response_model=Page[EventView],
+    responses={
+        422: ERROR_422_RESPONSE,
+    },
+)
 def list_events(
     source_type: Literal["nginx", "suricata", "auditd"] | None = None,
     from_: str | None = Query(default=None, alias="from"),
@@ -74,13 +115,17 @@ def list_events(
 ):
     timestamp_from = _parse_time(from_, "from")
     timestamp_to = _parse_time(to, "to")
+
     if timestamp_from and timestamp_to and timestamp_from > timestamp_to:
         raise HTTPException(422, "from must not be later than to")
+
     if src_ip is not None:
         try:
             ipaddress.ip_address(src_ip)
         except ValueError as exc:
-            raise HTTPException(422, "src_ip must be a valid IP address") from exc
+            raise HTTPException(
+                422, "src_ip must be a valid IP address"
+            ) from exc
 
     records, total = repos.events.list_events(
         filters=EventFilters(
@@ -92,6 +137,7 @@ def list_events(
         limit=limit,
         offset=offset,
     )
+
     return {
         "items": [_event_view(item) for item in records],
         "total": total,
@@ -100,15 +146,37 @@ def list_events(
     }
 
 
-@router.get("/events/{event_id}", response_model=EventView)
-def get_event(event_id: str, repos: ApiRepositories = Depends(get_repositories)):
+@router.get(
+    "/events/{event_id}",
+    response_model=EventView,
+    responses={
+        404: ERROR_404_RESPONSE,
+        422: ERROR_422_RESPONSE,
+    },
+)
+def get_event(
+    event_id: str,
+    repos: ApiRepositories = Depends(get_repositories),
+):
     record = repos.events.get_by_id(event_id)
+
     if record is None:
         raise _not_found()
+
     return _event_view(record)
 
 
-@router.get("/detections", response_model=Page[DetectionView])
+# ---------------------------------------------------------------------
+# Detection APIs
+# ---------------------------------------------------------------------
+
+@router.get(
+    "/detections",
+    response_model=Page[DetectionView],
+    responses={
+        422: ERROR_422_RESPONSE,
+    },
+)
 def list_detections(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
@@ -118,6 +186,7 @@ def list_detections(
         total = connection.execute(
             select(func.count()).select_from(detections_table)
         ).scalar_one()
+
         ids = connection.execute(
             select(detections_table.c.detection_id)
             .order_by(
@@ -126,21 +195,51 @@ def list_detections(
             )
             .limit(limit).offset(offset)
         ).scalars().all()
-    items = [repos.detections.get_by_id(item_id) for item_id in ids]
-    return {"items": items, "total": total, "limit": limit, "offset": offset}
+
+    items = [
+        repos.detections.get_by_id(item_id)
+        for item_id in ids
+    ]
+
+    return {
+        "items": items,
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+    }
 
 
-@router.get("/detections/{detection_id}", response_model=DetectionView)
+@router.get(
+    "/detections/{detection_id}",
+    response_model=DetectionView,
+    responses={
+        404: ERROR_404_RESPONSE,
+        422: ERROR_422_RESPONSE,
+    },
+)
 def get_detection(
-    detection_id: str, repos: ApiRepositories = Depends(get_repositories)
+    detection_id: str,
+    repos: ApiRepositories = Depends(get_repositories),
 ):
     record = repos.detections.get_by_id(detection_id)
+
     if record is None:
         raise _not_found()
+
     return record
 
 
-@router.get("/incidents", response_model=Page[IncidentView])
+# ---------------------------------------------------------------------
+# Incident APIs
+# ---------------------------------------------------------------------
+
+@router.get(
+    "/incidents",
+    response_model=Page[IncidentView],
+    responses={
+        422: ERROR_422_RESPONSE,
+    },
+)
 def list_incidents(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
@@ -150,6 +249,7 @@ def list_incidents(
         total = connection.execute(
             select(func.count()).select_from(incidents_table)
         ).scalar_one()
+
         ids = connection.execute(
             select(incidents_table.c.incident_id)
             .order_by(
@@ -158,34 +258,73 @@ def list_incidents(
             )
             .limit(limit).offset(offset)
         ).scalars().all()
-    items = [repos.incidents.get_by_id(item_id) for item_id in ids]
-    return {"items": items, "total": total, "limit": limit, "offset": offset}
+
+    items = [
+        repos.incidents.get_by_id(item_id)
+        for item_id in ids
+    ]
+
+    return {
+        "items": items,
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+    }
 
 
-@router.get("/incidents/{incident_id}", response_model=IncidentView)
+@router.get(
+    "/incidents/{incident_id}",
+    response_model=IncidentView,
+    responses={
+        404: ERROR_404_RESPONSE,
+        422: ERROR_422_RESPONSE,
+    },
+)
 def get_incident(
-    incident_id: str, repos: ApiRepositories = Depends(get_repositories)
+    incident_id: str,
+    repos: ApiRepositories = Depends(get_repositories),
 ):
     record = repos.incidents.get_by_id(incident_id)
+
     if record is None:
         raise _not_found()
+
     return record
 
 
-@router.get("/incidents/{incident_id}/timeline", response_model=TimelineView)
+# ---------------------------------------------------------------------
+# Incident Timeline API
+# ---------------------------------------------------------------------
+
+@router.get(
+    "/incidents/{incident_id}/timeline",
+    response_model=TimelineView,
+    responses={
+        404: ERROR_404_RESPONSE,
+        422: ERROR_422_RESPONSE,
+    },
+)
 def get_timeline(
-    incident_id: str, repos: ApiRepositories = Depends(get_repositories)
+    incident_id: str,
+    repos: ApiRepositories = Depends(get_repositories),
 ):
     incident = repos.incidents.get_by_id(incident_id)
+
     if incident is None:
         raise _not_found()
 
     items = []
+
     for event_id in incident["event_ids"]:
         event = repos.events.get_by_id(event_id)
+
         if event is None:
             # A broken stored reference is an integrity error, not an empty timeline.
-            raise HTTPException(500, "Incident references a missing Event")
+            raise HTTPException(
+                500,
+                "Incident references a missing Event",
+            )
+
         items.append({
             "event_id": event_id,
             "observed_at": event["timestamp"],
@@ -194,28 +333,68 @@ def get_timeline(
             "label": event["event_action"],
             "event_category": event["event_category"],
         })
-    items.sort(key=lambda item: (item["observed_at"], item["event_id"]))
-    return {"incident_id": incident_id, "items": items}
+
+    items.sort(
+        key=lambda item: (
+            item["observed_at"],
+            item["event_id"],
+        )
+    )
+
+    return {
+        "incident_id": incident_id,
+        "items": items,
+    }
 
 
-@router.get("/incidents/{incident_id}/attack-path", response_model=AttackPathView)
+# ---------------------------------------------------------------------
+# Incident Attack Path API
+# ---------------------------------------------------------------------
+
+@router.get(
+    "/incidents/{incident_id}/attack-path",
+    response_model=AttackPathView,
+    responses={
+        404: ERROR_404_RESPONSE,
+        422: ERROR_422_RESPONSE,
+    },
+)
 def get_attack_path(
-    incident_id: str, repos: ApiRepositories = Depends(get_repositories)
+    incident_id: str,
+    repos: ApiRepositories = Depends(get_repositories),
 ):
     incident = repos.incidents.get_by_id(incident_id)
+
     if incident is None:
         raise _not_found()
+
     path = repos.attack_paths.get_by_incident_id(incident_id)
+
     if path is None:
         raise _not_found()
+
     return path
 
 
-@router.get("/events/{event_id}/evidence", response_model=EvidenceView)
+# ---------------------------------------------------------------------
+# Event Evidence API
+# ---------------------------------------------------------------------
+
+@router.get(
+    "/events/{event_id}/evidence",
+    response_model=EvidenceView,
+    responses={
+        404: ERROR_404_RESPONSE,
+        422: ERROR_422_RESPONSE,
+    },
+)
 def get_evidence(
-    event_id: str, repos: ApiRepositories = Depends(get_repositories)
+    event_id: str,
+    repos: ApiRepositories = Depends(get_repositories),
 ):
     evidence = repos.events.get_evidence_by_event_id(event_id)
+
     if evidence is None:
         raise _not_found()
+
     return evidence

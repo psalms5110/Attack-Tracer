@@ -4,7 +4,6 @@
 import os
 import unittest
 
-from numpy import info
 from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
 

@@ -5,7 +5,6 @@ import os
 import unittest
 
 from sqlalchemy import delete
-
 from app.database import create_database_engine
 from app.repositories.postgres import (
     events_table,
@@ -161,14 +160,18 @@ class TestResultRepositoryIntegration(unittest.TestCase):
             "assessment": "suspicious_activity",
         })
 
-    def create_incident(self):
+    def create_incident(
+        self,
+        start_time="2026-10-14T12:48:02Z",
+        end_time="2026-10-14T12:50:00Z",
+    ):
         self.incident_repository.save({
             "schema_version": "0.1.0",
             "incident_id": self.INCIDENT_ID,
             "title": "Integration test incident",
             "status": "candidate",
-            "start_time": "2026-10-14T12:48:02Z",
-            "end_time": "2026-10-14T12:50:00Z",
+            "start_time": start_time,
+            "end_time": end_time,
             "severity": "medium",
             "confidence": 0.8,
             "event_ids": [self.EVENT_ID],
@@ -216,6 +219,25 @@ class TestResultRepositoryIntegration(unittest.TestCase):
             stored["correlation_reasons"][0]["event_ids"],
             [self.EVENT_ID],
         )
+
+    def test_incident_accepts_equal_start_and_end_time(self):
+        self.create_event()
+        self.create_detection()
+
+        same_time = "2026-10-14T12:50:00Z"
+
+        self.create_incident(
+            start_time=same_time,
+            end_time=same_time,
+        )
+
+        stored = self.incident_repository.get_by_id(
+            self.INCIDENT_ID
+        )
+
+        self.assertIsNotNone(stored)
+        self.assertEqual(stored["start_time"], same_time)
+        self.assertEqual(stored["end_time"], same_time)
 
     def test_attack_path_save_and_get(self):
         self.create_event()
