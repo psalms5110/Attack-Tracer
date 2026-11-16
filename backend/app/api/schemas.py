@@ -1,6 +1,17 @@
+
 """Pydantic response models matching docs/specs v0.1.0."""
+
 from typing import Any, Generic, Literal, TypeVar
-from pydantic import BaseModel, ConfigDict, Field, confloat, constr
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    confloat,
+    constr,
+    field_validator,
+    model_validator,
+)
 
 
 class StrictModel(BaseModel):
@@ -10,17 +21,58 @@ class StrictModel(BaseModel):
 NonEmpty = constr(min_length=1)
 Confidence = confloat(ge=0, le=1)
 
+UTC_TIMESTAMP_PATTERN = (
+    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$"
+)
+UtcTimestamp = constr(pattern=UTC_TIMESTAMP_PATTERN)
+
+
+def reject_duplicate_ids(value: list[str], field_name: str) -> list[str]:
+    if len(value) != len(set(value)):
+        raise ValueError(f"{field_name} contains duplicates")
+    return value
+
+
+class ErrorDetail(StrictModel):
+    code: NonEmpty
+    message: NonEmpty
+
+
+class ErrorResponse(StrictModel):
+    error: ErrorDetail
+
 
 class HttpSummary(StrictModel):
-    method: str | None
-    url_path: str | None
-    status_code: int | None = Field(default=None, ge=100, le=599)
+    method: NonEmpty | None
+    url_path: NonEmpty | None
+    status_code: int | None = Field(ge=100, le=599)
 
 
 class EventView(StrictModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "event_action": {"const": "http_request"}
+                        },
+                        "required": ["event_action"],
+                    },
+                    "then": {
+                        "properties": {
+                            "http": {"type": "object"}
+                        }
+                    },
+                }
+            ]
+        },
+    )
+
     schema_version: Literal["0.1.0"]
     event_id: NonEmpty
-    timestamp: str
+    timestamp: UtcTimestamp
     source_type: Literal["nginx", "suricata", "auditd"]
     event_category: Literal["web", "network", "host", "authentication"]
     event_action: NonEmpty
@@ -33,28 +85,52 @@ class EventView(StrictModel):
     dst_port: int | None = Field(ge=0, le=65535)
     http: HttpSummary | None
 
+    @model_validator(mode="after")
+    def require_http_for_http_request(self):
+        if self.event_action == "http_request" and self.http is None:
+            raise ValueError(
+                "http must be provided when event_action is http_request"
+            )
+        return self
+
 
 class DetectionView(StrictModel):
     schema_version: Literal["0.1.0"]
     detection_id: NonEmpty
     rule_id: NonEmpty
     rule_version: NonEmpty
-    detected_at: str
+    detected_at: UtcTimestamp
     detection_type: NonEmpty
     severity: Literal["informational", "low", "medium", "high", "critical"]
     confidence: Confidence | None
     reason: NonEmpty
-    event_ids: list[NonEmpty] = Field(min_length=1)
+    event_ids: list[NonEmpty] = Field(
+        min_length=1,
+        json_schema_extra={"uniqueItems": True},
+    )
     matched_fields: dict[str, Any]
     assessment: Literal[
         "suspicious_activity", "attack_attempt", "confirmed_activity"
     ]
 
+    @field_validator("event_ids")
+    @classmethod
+    def validate_event_ids(cls, value):
+        return reject_duplicate_ids(value, "event_ids")
+
 
 class CorrelationReason(StrictModel):
     reason_id: NonEmpty
     description: NonEmpty
-    event_ids: list[NonEmpty] = Field(min_length=1)
+    event_ids: list[NonEmpty] = Field(
+        min_length=1,
+        json_schema_extra={"uniqueItems": True},
+    )
+
+    @field_validator("event_ids")
+    @classmethod
+    def validate_event_ids(cls, value):
+        return reject_duplicate_ids(value, "event_ids")
 
 
 class IncidentView(StrictModel):
@@ -62,18 +138,33 @@ class IncidentView(StrictModel):
     incident_id: NonEmpty
     title: NonEmpty
     status: Literal["candidate", "under_review", "closed"]
-    start_time: str
-    end_time: str
+    start_time: UtcTimestamp
+    end_time: UtcTimestamp
     severity: Literal[
         "informational", "low", "medium", "high", "critical"
     ] | None
     confidence: Confidence | None
-    event_ids: list[NonEmpty] = Field(min_length=1)
-    detection_ids: list[NonEmpty]
+    event_ids: list[NonEmpty] = Field(
+        min_length=1,
+        json_schema_extra={"uniqueItems": True},
+    )
+    detection_ids: list[NonEmpty] = Field(
+        json_schema_extra={"uniqueItems": True}
+    )
     correlation_reasons: list[CorrelationReason]
 
+    @field_validator("event_ids")
+    @classmethod
+    def validate_event_ids(cls, value):
+        return reject_duplicate_ids(value, "event_ids")
 
-T = TypeVar('T')
+    @field_validator("detection_ids")
+    @classmethod
+    def validate_detection_ids(cls, value):
+        return reject_duplicate_ids(value, "detection_ids")
+
+
+T = TypeVar("T")
 
 
 class Page(BaseModel, Generic[T]):
@@ -85,7 +176,7 @@ class Page(BaseModel, Generic[T]):
 
 class TimelineItem(StrictModel):
     event_id: NonEmpty
-    observed_at: str
+    observed_at: UtcTimestamp
     label: NonEmpty
     event_category: Literal["web", "network", "host", "authentication"]
 
@@ -109,7 +200,6 @@ class AttackPathEdge(StrictModel):
     evidence_kind: Literal["observed", "inferred"]
     event_ids: list[NonEmpty] = Field(min_length=1)
     reason_id: NonEmpty | None
-
 
 class AttackPathView(StrictModel):
     incident_id: NonEmpty

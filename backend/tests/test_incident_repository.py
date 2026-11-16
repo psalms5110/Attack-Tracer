@@ -115,6 +115,19 @@ class TestIncidentValidation(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "reason_ids"):
             PostgresIncidentRepository._validate_incident(incident)
 
+    def test_rejects_start_time_after_end_time(self):
+        incident = make_incident()
+        incident["start_time"] = "2026-10-14T12:10:00Z"
+        incident["end_time"] = "2026-10-14T12:00:00Z"
+
+        repository = PostgresIncidentRepository(engine=None)
+
+        with self.assertRaisesRegex(
+            ValueError,
+            "start_time must not be later than end_time",
+        ):
+            repository.save(incident)
+
 
 if __name__ == "__main__":
     unittest.main()
