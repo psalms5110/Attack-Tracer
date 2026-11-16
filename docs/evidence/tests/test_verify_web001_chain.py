@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import gzip
+import hashlib
 import io
 import json
 import stat
@@ -50,6 +51,10 @@ def suricata_record(i: int, *, uri: str | None = None) -> bytes:
         "src_ip": "192.0.2.10",
     }
     return (json.dumps(obj) + "\n").encode()
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 class ChainTests(unittest.TestCase):
@@ -189,6 +194,8 @@ class ChainTests(unittest.TestCase):
             "--base-dir", str(self.base),
             "--nginx-archive", str(self.archives["nginx"]),
             "--suricata-archive", str(self.archives["suricata"]),
+            "--expected-nginx-sha256", _sha(self.archives["nginx"]),
+            "--expected-suricata-sha256", _sha(self.archives["suricata"]),
             "--output", str(target),
         ]
         with redirect_stdout(io.StringIO()):
@@ -199,6 +206,17 @@ class ChainTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(main(cmd), 2)
         self.assertEqual(len(json.loads(target.read_text())["links"]), 6)
+
+    def test_tampered_archive_is_rejected_against_pinned_hash(self):
+        pins = {source: _sha(path) for source, path in self.archives.items()}
+        self.make_archive("suricata", changed="/vulnerabilities/sqli/?id=9")
+        with self.assertRaisesRegex(AuditFailure, "ARCHIVE_SHA256_MISMATCH"):
+            verify(self.base, self.archives, None, pins)
+
+    def test_verified_archive_hash_pin_passes(self):
+        pins = {source: _sha(path) for source, path in self.archives.items()}
+        report = verify(self.base, self.archives, None, pins)
+        self.assertTrue(report["archive_hash_pin_verified"])
 
     def test_unexpected_original_line_or_time_fails(self):
         p = self.base / "web001-manifest.csv"
