@@ -160,6 +160,7 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### Next / In Progress
 
+- [ ] WEB-001 원본 추적성: 10월 24일 Suricata 원본·기존 Manifest의 가변 압축 파일명/레코드 참조를 실제 보존본에 대조할 읽기 전용 SHA-256 감사 도구·합성 회귀 및 비공개 인계 절차 검증 중 (실제 원본 미확인, Backend API·DB 수정 없음)
 - [ ] 팀 통합 / Frontend·Backend: 브라우저에서 실제 API 기반 Incident·Detection·Evidence 상세 연결과 Error/권한 처리 검증 (Event 목록 경로는 합성 CI 통과)
 - [ ] 팀 통합 / Frontend·Backend: 실제 Evidence API 응답의 `redacted_raw_event`와 UI 표시 계약 연결·검증 (현재 Mock 사용, 서버측 정제·권한 통제 우선)
 - [ ] 팀 통합: Frontend Mock→FastAPI 실제 데이터 연결 및 API 결측·오류·권한 처리를 포함한 E2E 회귀 검증 (현재 Mock UI 유지, 기존 팀원 브랜치 보존)
