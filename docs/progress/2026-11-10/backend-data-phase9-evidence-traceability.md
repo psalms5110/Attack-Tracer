@@ -10,7 +10,7 @@
 | Task | Phase 9 — Evidence Traceability 개선 및 검증 |
 | Status | In Progress |
 | Related Issue | N/A |
-| Related PR / Commit | N/A |
+| Related PR / Commit | PR #58 / `5deeb62` (merged; main HEAD: `9ee7ba9`) |
 
 ## 2. Objective
 
@@ -193,3 +193,70 @@ The six skipped tests require the isolated PostgreSQL service provided by GitHub
 Backend API schema validation, evidence sanitization, repository validation, and the full local backend test suite have passed.
 
 Phase 9 remains **In Progress**. Completion requires confirmation of the PostgreSQL CI workflow, WEB-001 evidence traceability, and Evidence access policy review.
+
+## Follow-up Verification ? 2026-11-16 (PR #58)
+
+**Author:** somm3122
+**Work Area:** Backend / Data
+**Status:** In Progress
+
+### 1. Work Performed
+
+- Extended the ephemeral PostgreSQL to FastAPI integration test fixture.
+- Added synthetic Detection, Incident, and Attack Path records to the isolated PostgreSQL test database.
+- Added real PostgreSQL API integration tests for:
+  - Detection list and detail endpoints.
+  - Incident list and detail endpoints.
+  - Incident Timeline event relationships and chronological ordering.
+  - Attack Path nodes, observed/inferred edges, event references, and correlation reason references.
+  - 404 responses for missing Detection and Incident resources.
+- Kept the test database safety guard:
+  - Requires the designated GitHub Actions environment variables.
+  - Refuses to run when the PostgreSQL database is not empty.
+  - Uses synthetic test data only.
+  - Does not drop tables or delete data during teardown.
+
+### 2. Verification Results
+
+| Verification | Result |
+|---|---|
+| Python syntax compilation | Passed |
+| `git diff --check` | Passed |
+| Local full backend test suite | 121 passed |
+| Locally skipped CI-only PostgreSQL API tests | 11 skipped |
+| Subtests | 28 passed |
+| Starlette TestClient deprecation warning | 1 warning |
+| GitHub Actions Workflow Run #12 | Completed successfully |
+| Ephemeral PostgreSQL to FastAPI integration workflow | Passed |
+| Pull Request #58 | Merged |
+
+Local test command:
+
+`python -m pytest tests/ -q -rs`
+
+Result: **121 passed, 11 skipped, 1 warning, 28 subtests passed.**
+
+The 11 CI-only PostgreSQL API tests were intentionally skipped in the local environment. The GitHub Actions workflow subsequently completed successfully using its isolated PostgreSQL service.
+
+### 3. Pull Request and Commit
+
+- PR: [#58 ? test(backend): expand PostgreSQL API integration coverage](https://github.com/psalms5110/2026-fall-semester-capstone/pull/58)
+- Test commit: `5deeb62`
+- Merged main HEAD: `9ee7ba9`
+- Workflow Run: [Ephemeral PostgreSQL to FastAPI Integration #12](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/43812271792)
+- Local branch synchronized with `origin/main`.
+- Working tree clean after merge.
+
+### 4. Updated Assessment
+
+The PostgreSQL-to-FastAPI integration verification is now complete for the covered Detection, Incident, Timeline, and Attack Path API paths.
+
+The previous PostgreSQL integration verification gap has been addressed by the successful isolated GitHub Actions workflow.
+
+The following Phase 9 items remain unresolved:
+
+- WEB-001 original log and manifest traceability. The Suricata source date and manifest date discrepancy still requires confirmation.
+- Long-term preservation and reproducibility of external raw evidence.
+- Evidence authentication, authorization, and access-control policy review. The current API does not implement authentication middleware.
+
+Phase 9 therefore remains **In Progress**. The successful PR #58 integration workflow does not by itself establish completion of the remaining evidence traceability and access-policy work.
