@@ -1,0 +1,28 @@
+name: WEB-001 Immutable Source Audit (Synthetic)
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/web001-source-audit.yml"
+      - "docs/evidence/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  immutable-source-audit:
+    name: Read-only WEB-001 archive audit tests (synthetic only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Compile and run synthetic archive/manifest tests
+        run: |
+          python -m compileall -q docs/evidence/tools docs/evidence/tests
+          python -m unittest discover -s docs/evidence/tests -p 'test_*.py' -v
