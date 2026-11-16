@@ -243,7 +243,12 @@ def inspect_evidence_api(
     return hits
 
 
-def verify(base: Path, archives: dict[str, Path], api_base_url: str | None) -> dict:
+def verify(
+    base: Path,
+    archives: dict[str, Path],
+    api_base_url: str | None,
+    expected_hashes: dict[str, str] | None = None,
+) -> dict:
     manifest = load_manifest(base / "web001-manifest.csv")
     mapping = []
     for source in ("nginx", "suricata"):
@@ -253,6 +258,11 @@ def verify(base: Path, archives: dict[str, Path], api_base_url: str | None) -> d
         events = load_events(base / "detection-results" / f"events-{source}.jsonl")
         archive = archives[source]
         archive_hash = sha256(archive)
+        if expected_hashes is not None:
+            ensure(
+                archive_hash == expected_hashes.get(source, "").lower(),
+                "ARCHIVE_SHA256_MISMATCH",
+            )
         origin_lines = [
             locator_line(row[f"{source}_original_locator"], source)
             for row in manifest
@@ -326,6 +336,7 @@ def verify(base: Path, archives: dict[str, Path], api_base_url: str | None) -> d
         "sanitized_record_checks": 6,
         "event_identity_checks": 6,
         "api_evidence_reference_checks": api_count,
+        "archive_hash_pin_verified": expected_hashes is not None,
         "archive_original_2026_11_04_identity_proven": False,
         "api_resolves_archived_file": False,
         "limitations": (
@@ -366,16 +377,27 @@ def main(argv: list[str] | None = None) -> int:
                         help="Private WEB-001 folder on Kali")
     parser.add_argument("--nginx-archive", type=Path, required=True)
     parser.add_argument("--suricata-archive", type=Path, required=True)
+    parser.add_argument("--expected-nginx-sha256", required=True)
+    parser.add_argument("--expected-suricata-sha256", required=True)
     parser.add_argument("--output", type=Path, required=True,
                         help="New private JSON; existing files will not be overwritten")
     parser.add_argument("--api-base-url", default=None,
                         help="Optional local read-only API, e.g. http://127.0.0.1:8000")
     args = parser.parse_args(argv)
     try:
+        pins = {
+            "nginx": args.expected_nginx_sha256,
+            "suricata": args.expected_suricata_sha256,
+        }
+        ensure(
+            all(re.fullmatch(r"[0-9a-fA-F]{64}", value) for value in pins.values()),
+            "EXPECTED_SHA256_INVALID",
+        )
         report = verify(
             args.base_dir,
             {"nginx": args.nginx_archive, "suricata": args.suricata_archive},
             args.api_base_url,
+            pins,
         )
         private_write(args.output, report)
     except (AuditFailure, OSError, UnicodeError, ValueError, EOFError,
