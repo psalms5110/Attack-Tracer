@@ -8,7 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-16 | Detection / Correlation · Evidence | WEB-001 회전 로그의 원본 식별·무결성 검사 및 합성 회귀 검증 | L_kkkxn | In Progress (synthetic audit verified; original pending) | [View log](2026-11-16/web001-raw-origin-audit.md) |
+| 2026-11-16 | Detection / Correlation · Evidence | WEB-001 원본 Archive 6건 복구·검증 및 원본–Event 추적성 검사 확장 | L_kkkxn | In Progress (synthetic audit verified; original pending) | [View log](2026-11-16/web001-raw-origin-audit.md) |
 | 2026-11-15 | Team Integration / Frontend·Backend | Chromium·Vite·FastAPI·일회용 PostgreSQL 브라우저 E2E 검증 (PR #53) | L_kkkxn | Completed (CI browser E2E) | [View log](2026-11-15/team-browser-e2e-postgres-api.md) |
 | 2026-11-15 | Team Integration / Backend API | 임시 PostgreSQL→Repository→FastAPI 실제 쿼리 통합 테스트 6건·CI 추가 (PR #52) | L_kkkxn | Completed (ephemeral CI) | [View log](2026-11-15/team-backend-postgres-api-ci-integration.md) |
 | 2026-11-15 | Team Integration / Frontend | 기존 EventFilter의 Local API 적용·Previous/Next 페이지 및 Query 경합 보호 (PR #50) | L_kkkxn | Completed (unit/contract CI) | [View log](2026-11-15/team-frontend-events-api-filter-pagination.md) |
