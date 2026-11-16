@@ -148,7 +148,59 @@ python3 docs/evidence/tools/verify_web001_source.py \
 
 현재는 위 조건을 충족할 비공개 원본 및 최초 Manifest의 전체 내용이 제공되지 않아 최종 검증을 완료하지 못했다. 원본을 찾지 못한 경우에는 복구 성공을 주장하지 않고 `UNVERIFIED` 상태로 기록한다.
 
-## 6. 재발 방지를 위한 증거 보존 기준
+## 6. 실측 복구 결과와 Event 추적성 재검증 (2026-11-16)
+
+실습 환경에서 별도로 보존한 Nginx·Suricata Archive를 읽기 전용으로 비교한 결과, 기존 Manifest의 원본 행 위치 및 HTTP 요청 특징이 모두 일치했다. 아래 표는 실습 터미널에서 수행한 검사 결과이며, 저장소 자동 CI에서 실측 Archive를 직접 검사한 결과는 아니다.
+
+| 구분 | 보존 파일의 SHA-256 | 검증한 원본 행 번호 | 검사 결과 |
+| --- | --- | --- | --- |
+| Nginx | `fbe5bc8e22cecf22474177403a3c17c8a6937b73bd141b801c1efba9dcb3aa62` | 23, 24, 25 | UTC·Method·URI·Status 3/3 일치 |
+| Suricata | `856f28a9004aa1c34dafc134a42e45a8e5223771211a56822fb3f7d931175c60` | 72911, 72914, 72917 | UTC·Method·URI·Status 3/3 일치 |
+
+로테이션 경로의 원본과 별도 보존 파일은 `cmp`로 바이트 일치가 확인됐다. 11월 4일 정제 로그도 Manifest의 세 요청과 소스별 3/3 일치했다. 생성된 Common Event 6건은 Timestamp·Source ID와 고유 Event ID를 충족했으며, `raw_ref.record_locator`는 당시 Backend 버전의 `line:1`·`line:2`·`line:3` 형식으로 확인됐다.
+
+이 검증은 과거 Manifest에 기록된 원본 파일명 `eve.json.2.gz`가 현재 조회 시점에는 다른 Archive를 가리키는 문제를 발견·해소하는 데 필요한 레코드 증거를 제공한다. 로테이션과 파일명 변경이 가장 일관된 설명이지만, 11월 4일 당시 Archive 해시는 없어 두 시점 파일 전체의 동일성까지 소급 검증할 수는 없다.
+
+### 6.1 원본과 Event ID 연결을 자동 검사하는 CLI
+
+별도 보존한 Archive가 실제로 같은 파일인지 SHA-256으로 확인한 다음, 원본·Manifest·정제 로그·Common Event를 한 번에 검사한다.
+
+실행 위치는 Kali의 프로젝트 저장소이며, 실측 Archive 두 개는 접근이 제한된 개인 경로에 존재해야 한다. AWS에서 복사해야 하는 경우 승인된 SSH 연결로 전송하고, 복사 후 해시를 다시 확인한다. 출력은 개인 디렉터리에만 생성하며 기존 파일은 덮어쓰지 않는다.
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+install -d -m 700 "$HOME/capstone-private/web001/originals"
+install -d -m 700 "$HOME/capstone-private/web001/verified"
+umask 077
+
+# AWS에 보존한 압축 파일 두 개를 먼저 안전하게 복사한 후 실행
+python3 docs/evidence/tools/verify_web001_chain.py \
+  --base-dir "$HOME/capstone-private/web001" \
+  --nginx-archive "$HOME/capstone-private/web001/originals/web001-nginx-20261024.gz" \
+  --suricata-archive "$HOME/capstone-private/web001/originals/web001-suricata-20261024.gz" \
+  --expected-nginx-sha256 fbe5bc8e22cecf22474177403a3c17c8a6937b73bd141b801c1efba9dcb3aa62 \
+  --expected-suricata-sha256 856f28a9004aa1c34dafc134a42e45a8e5223771211a56822fb3f7d931175c60 \
+  --output "$HOME/capstone-private/web001/verified/web001-evidence-bridge-v1.json"
+```
+
+검사가 통과하면 개인 JSON에 두 Archive의 Hash와 원본 행 번호·레코드 Hash, 정제본 Locator, 기존 `raw_ref`, 실제 Event ID를 연결한 여섯 개의 매핑이 기록된다. IP·Cookie·원본 HTTP URL 전체는 출력하지 않는다. 단, 식별자와 해시를 포함한 매핑 JSON은 공개 저장소에 커밋하지 않는다.
+
+검사 실패 시 어떤 단계에서 일치하지 않는지 오류 코드만 출력하며 매핑 파일을 작성하지 않는다. 이미 존재하는 결과 파일도 덮어쓰지 않는다.
+
+### 6.2 실제 Evidence API의 참조 일치 검사
+
+실제 데이터가 로컬 PostgreSQL에 저장돼 있고 FastAPI가 동작하는 환경에서만 아래 옵션을 추가할 수 있다.
+
+```bash
+# 위 명령의 끝에 아래 옵션을 추가하며, --output은 새 파일명을 사용
+--api-base-url http://127.0.0.1:8000
+```
+
+검사 도구는 로컬 API에 GET 요청만 수행한다. 여섯 Event의 `event_id`, `source_type`, `raw_ref`가 앞서 검증한 값과 같은지 확인한다. 실제 데이터가 DB에 없으면 `API_EVENT_NOT_STORED`로 실패하며, 이는 기존 API 구현 결함을 곧바로 의미하지 않는다.
+
+현재 Evidence API는 DB에 저장된 `raw_event`를 안전하게 정제해 반환하며, 파일 보관소의 원본 Archive를 조회하는 인터페이스는 아니다. 그러므로 **API 참조가 일치해도 물리적 Archive를 조회하는 기능까지 검증한 것은 아니다.** 실제 DB에 실측 Event를 저장하거나 별도의 File Resolver를 구현하는 것은 독립적인 후속 통합 검증 범위다.
+
+## 7. 재발 방지를 위한 증거 보존 기준
 
 향후 실험에서는 원본 수집 시점에 변경 불가능한 보존본과 Archive Hash를 확보하고, 추출 시 원본 Record Hash·행 번호·UTC와 정제본 Locator를 같은 작업 기록에서 연결해야 한다. 수집 시각, 추출 시각, 분석 시각은 분리하여 기록한다.
 
@@ -156,7 +208,7 @@ python3 docs/evidence/tools/verify_web001_source.py \
 
 기존 `raw_ref` v0.1.0 계약과 Backend API/DB 스키마는 이번 작업에서 변경하지 않았다. 원본 식별자를 API 저장 계약에 확장하는 문제는 현재 데이터 복구와 별개의 설계 과제다.
 
-## 7. 합성 회귀 검증
+## 8. 합성 회귀 검증
 
 ```bash
 python3 -m unittest discover \
@@ -168,6 +220,8 @@ python3 -m unittest discover \
 ## 관련 구현 및 기록
 
 - [원본 감사 도구](tools/verify_web001_source.py)
+- [원본–정제본–Common Event 연계 검증 도구](tools/verify_web001_chain.py)
+- [연계 검증 합성 테스트](tests/test_verify_web001_chain.py)
 - [합성 검증 테스트](tests/test_verify_web001_source.py)
 - [원본 추적 문제에 대한 기존 Incident 검증 기록](../progress/2026-11-12/detection-correlation-phase7-incident-candidate-validation.md)
 - [DET-002와 WEB-001 정제 데이터 검증 기록](../progress/2026-11-04/detection-correlation-det002-web001-validation.md)

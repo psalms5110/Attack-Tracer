@@ -90,3 +90,28 @@ GitHub Actions의 [WEB-001 감사 CI](https://github.com/psalms5110/2026-fall-se
 후속 검증은 보존된 Archive의 식별, 원본 HTTP 세 건의 행·UTC·해시 대조, 기존 Manifest와 정제본의 관계 확인, 실제 Evidence API 참조의 일관성 평가 순서로 진행된다. 자료가 소실되었거나 연결을 입증할 수 없는 경우에는 해당 실험의 원본 추적성을 미검증으로 유지한다.
 
 검사 로직의 성공을 원본 진위 또는 전체 Scenario B의 Incident 재구성 성공으로 확대 해석하지 않는다.
+
+
+---
+
+## 6. 실측 Archive 복구 및 Common Event 대응 검증 (2026-11-16 추가 기록)
+
+기존 기록의 ‘원본 미확인’ 상태는 최초 도구 구현 시점의 상태다. 이후 승인된 AWS 실습 서버에서 Nginx·Suricata 원본 Archive를 찾고 별도 보존한 다음, 두 보존 파일을 원본과 `cmp`로 비교했다.
+
+| 소스 | Archive SHA-256 | 원본 행 | 원본 요청 검증 | 정제본 검증 |
+| --- | --- | --- | --- | --- |
+| Nginx | `fbe5bc8e22cecf22474177403a3c17c8a6937b73bd141b801c1efba9dcb3aa62` | 23, 24, 25 | 3/3 PASS | 3/3 PASS |
+| Suricata | `856f28a9004aa1c34dafc134a42e45a8e5223771211a56822fb3f7d931175c60` | 72911, 72914, 72917 | 3/3 PASS | 3/3 PASS |
+
+Manifest의 원본 Timestamp 및 HTTP GET/URI/Status와 일치하는 레코드 총 6건을 확인했고, 개인 영역의 `web001-nginx.log`·`web001-suricata.jsonl`도 Manifest의 세 요청에 각각 대응했다.
+
+11월 4일 당시 생성한 Common Event 6건은 `raw_ref.source_id`, Timestamp, Event ID 존재 및 소스 내 중복 검사가 통과했다. `raw_ref.record_locator`는 당시 Backend 구현의 `line:1`·`line:2`·`line:3` 형식이었다. 현재 Backend의 `basename#L행` 형식을 과거 Event에 직접 적용한 최초 점검은 6건 모두 불일치했으나, 과거 Backend 커밋과 대조해 검증 코드의 버전 가정 오류임을 확인했다. Event 또는 원본 로그가 손상됐다는 증거는 없다.
+
+### 불변 바이트 식별과 검증 자동화
+
+원본 Archive 2건의 SHA-256과 원본 레코드 6건의 개별 SHA-256은 실습 환경에서 확인했다. 새 `docs/evidence/tools/verify_web001_chain.py`는 기존 Manifest를 그대로 유지한 채, 실제 Archive Hash 지정값과 원본 행/레코드, 정제 파일, Event의 ID/Locator를 연결하는 비공개 JSON을 생성한다. 합성 테스트는 `docs/evidence/tests/test_verify_web001_chain.py`에 별도로 작성했다.
+
+실제 아카이브와 정제본의 CLI 재실행 및 로컬 Evidence API 검증은 구분한다. 현재 API는 PostgreSQL에 저장된 `raw_ref`와 정제된 `raw_event`를 반환하는 구조이며, 보존 Archive를 직접 읽는 기능은 아니다.
+
+**완료 범위:** 실측 원본 보존·요청 대조 확인, 원본/정제본과 과거 Event의 Timestamp/ID/Locator 형식 분석.  
+**미완료 범위:** 새 Bridge CLI를 통한 개인 환경의 전체 재검증, 실제 WEB-001의 PostgreSQL 적재 및 Evidence API 조회 일치 확인, 원본 Archive 직접 조회 기능.
