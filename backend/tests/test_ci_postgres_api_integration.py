@@ -16,6 +16,13 @@ from sqlalchemy import inspect
 from app.database import create_database_engine
 from app.main import create_app
 from app.repositories.postgres import PostgresEventRepository, metadata
+from app.repositories.result_repository import (
+    PostgresDetectionRepository,
+    PostgresIncidentRepository,
+)
+from app.repositories.attack_path_repository import (
+    PostgresAttackPathRepository,
+)
 
 # The test value is fabricated at runtime; never store credential-like fixture
 # strings in Git history, even when there is no real secret behind them.
@@ -80,7 +87,11 @@ def api():
         if inspect(engine).get_table_names(schema="public"):
             raise RuntimeError("CI PostgreSQL database must start empty")
         metadata.create_all(engine)
-        repository = PostgresEventRepository(engine)
+        event_repository = PostgresEventRepository(engine)
+        detection_repository = PostgresDetectionRepository(engine)
+        incident_repository = PostgresIncidentRepository(engine)
+        attack_path_repository = PostgresAttackPathRepository(engine)
+
         for event in [
             _event(1, timestamp="2026-10-14T12:48:00Z",
                    source="nginx", ip="192.0.2.10"),
@@ -93,12 +104,94 @@ def api():
             _event(5, timestamp="2026-10-14T12:51:00Z",
                    source="nginx", ip="192.0.2.10"),
         ]:
-            repository.save(event)
+            event_repository.save(event)
+
+        detection_repository.save({
+            "schema_version": "0.1.0",
+            "detection_id": "ci_pg_api_detection_01",
+            "rule_id": "ci_test_rule",
+            "rule_version": "1.0.0",
+            "detected_at": "2026-10-14T12:49:30Z",
+            "detection_type": "test_detection",
+            "severity": "medium",
+            "confidence": 0.85,
+            "reason": "Synthetic integration test detection",
+            "event_ids": [
+                "ci_pg_api_event_01",
+                "ci_pg_api_event_03",
+            ],
+            "matched_fields": {"src_ip": "192.0.2.10"},
+            "assessment": "suspicious_activity",
+        })
+
+        incident_repository.save({
+            "schema_version": "0.1.0",
+            "incident_id": "ci_pg_api_incident_01",
+            "title": "Synthetic integration test incident",
+            "status": "candidate",
+            "start_time": "2026-10-14T12:48:00Z",
+            "end_time": "2026-10-14T12:49:00Z",
+            "severity": "medium",
+            "confidence": 0.85,
+            "event_ids": [
+                "ci_pg_api_event_01",
+                "ci_pg_api_event_02",
+                "ci_pg_api_event_03",
+            ],
+            "detection_ids": ["ci_pg_api_detection_01"],
+            "correlation_reasons": [
+                {
+                    "reason_id": "ci_pg_api_reason_01",
+                    "description": "Synthetic shared source IP correlation",
+                    "event_ids": [
+                        "ci_pg_api_event_01",
+                        "ci_pg_api_event_03",
+                    ],
+                }
+            ],
+        })
+
+        attack_path_repository.save(
+            "ci_pg_api_incident_01",
+            nodes=[
+                {
+                    "node_id": "ci_node_01",
+                    "entity_type": "ip",
+                    "label": "192.0.2.10",
+                },
+                {
+                    "node_id": "ci_node_02",
+                    "entity_type": "host",
+                    "label": "synthetic-web-server",
+                },
+            ],
+            edges=[
+                {
+                    "edge_id": "ci_edge_01",
+                    "from_node": "ci_node_01",
+                    "to_node": "ci_node_02",
+                    "relation": "connected_to",
+                    "evidence_kind": "observed",
+                    "event_ids": ["ci_pg_api_event_01"],
+                    "reason_id": None,
+                },
+                {
+                    "edge_id": "ci_edge_02",
+                    "from_node": "ci_node_01",
+                    "to_node": "ci_node_02",
+                    "relation": "correlated_with",
+                    "evidence_kind": "inferred",
+                    "event_ids": ["ci_pg_api_event_03"],
+                    "reason_id": "ci_pg_api_reason_01",
+                },
+            ],
+        )
+
         repositories = SimpleNamespace(
-            events=repository,
-            detections=None,
-            incidents=None,
-            attack_paths=None,
+            events=event_repository,
+            detections=detection_repository,
+            incidents=incident_repository,
+            attack_paths=attack_path_repository,
             engine=engine,
         )
         with TestClient(create_app(repositories=repositories)) as client:
@@ -182,6 +275,7 @@ def test_real_pg_api_event_view_does_not_expose_stored_evidence(api):
     assert "fabricated:5" not in listing.text
 
 
+
 def test_real_pg_evidence_endpoint_redacts_password(api):
     response = api.get("/api/v1/events/ci_pg_api_event_05/evidence")
     assert response.status_code == 200
@@ -189,3 +283,107 @@ def test_real_pg_evidence_endpoint_redacts_password(api):
     assert body["redacted"] is True
     assert body["redacted_raw_event"][SENSITIVE_FIELD] == "[REDACTED]"
     assert "fixture-value-5" not in response.text
+
+
+def test_real_pg_detection_list_and_detail(api):
+    listing = api.get("/api/v1/detections?limit=20&offset=0")
+    assert listing.status_code == 200
+    body = listing.json()
+
+    assert body["total"] == 1
+    assert len(body["items"]) == 1
+    assert body["items"][0]["detection_id"] == "ci_pg_api_detection_01"
+    assert body["items"][0]["event_ids"] == [
+        "ci_pg_api_event_01",
+        "ci_pg_api_event_03",
+    ]
+
+    detail = api.get("/api/v1/detections/ci_pg_api_detection_01")
+    assert detail.status_code == 200
+    assert detail.json()["assessment"] == "suspicious_activity"
+    assert detail.json()["confidence"] == 0.85
+
+
+def test_real_pg_incident_list_and_detail(api):
+    listing = api.get("/api/v1/incidents?limit=20&offset=0")
+    assert listing.status_code == 200
+    body = listing.json()
+
+    assert body["total"] == 1
+    assert len(body["items"]) == 1
+    assert body["items"][0]["incident_id"] == "ci_pg_api_incident_01"
+
+    detail = api.get("/api/v1/incidents/ci_pg_api_incident_01")
+    assert detail.status_code == 200
+    incident = detail.json()
+
+    assert incident["event_ids"] == [
+        "ci_pg_api_event_01",
+        "ci_pg_api_event_02",
+        "ci_pg_api_event_03",
+    ]
+    assert incident["detection_ids"] == ["ci_pg_api_detection_01"]
+    assert incident["correlation_reasons"][0]["reason_id"] == (
+        "ci_pg_api_reason_01"
+    )
+
+
+def test_real_pg_incident_timeline_uses_stored_event_relationships(api):
+    response = api.get(
+        "/api/v1/incidents/ci_pg_api_incident_01/timeline"
+    )
+    assert response.status_code == 200
+    body = response.json()
+
+    assert body["incident_id"] == "ci_pg_api_incident_01"
+    assert [item["event_id"] for item in body["items"]] == [
+        "ci_pg_api_event_01",
+        "ci_pg_api_event_02",
+        "ci_pg_api_event_03",
+    ]
+    assert [item["observed_at"] for item in body["items"]] == [
+        "2026-10-14T12:48:00Z",
+        "2026-10-14T12:48:00Z",
+        "2026-10-14T12:49:00Z",
+    ]
+    assert [item["label"] for item in body["items"]] == [
+        "http_request",
+        "http_request",
+        "flow",
+    ]
+
+
+def test_real_pg_incident_attack_path_returns_stored_nodes_and_edges(api):
+    response = api.get(
+        "/api/v1/incidents/ci_pg_api_incident_01/attack-path"
+    )
+    assert response.status_code == 200
+    body = response.json()
+
+    assert body["incident_id"] == "ci_pg_api_incident_01"
+    assert [node["node_id"] for node in body["nodes"]] == [
+        "ci_node_01",
+        "ci_node_02",
+    ]
+    assert [edge["evidence_kind"] for edge in body["edges"]] == [
+        "observed",
+        "inferred",
+    ]
+    assert body["edges"][0]["event_ids"] == ["ci_pg_api_event_01"]
+    assert body["edges"][0]["reason_id"] is None
+    assert body["edges"][1]["event_ids"] == ["ci_pg_api_event_03"]
+    assert body["edges"][1]["reason_id"] == "ci_pg_api_reason_01"
+
+
+def test_real_pg_result_api_missing_resources_return_404(api):
+    paths = [
+        "/api/v1/detections/nonexistent-ci-detection",
+        "/api/v1/incidents/nonexistent-ci-incident",
+        "/api/v1/incidents/nonexistent-ci-incident/timeline",
+        "/api/v1/incidents/nonexistent-ci-incident/attack-path",
+    ]
+
+    for path in paths:
+        response = api.get(path)
+        assert response.status_code == 404, path
+        assert response.json()["error"]["code"] == "NOT_FOUND"
