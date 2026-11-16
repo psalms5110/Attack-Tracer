@@ -6,7 +6,7 @@
 | Author | L_kkkxn |
 | 분석 대상 | WEB-001의 Suricata HTTP 원본 3건, 정제 Event 및 Manifest 참조 |
 | 구현 상태 | 원본 식별·바이트 무결성 검사 도구 및 합성 회귀 테스트 완료 |
-| 실측 검증 상태 | 2026-10-24 원본 Archive와 정제 Event의 최종 대응 관계 미확인 |
+| 실측 검증 상태 | 2026-11-16 원본 Archive 6건·정제 Event 6건·로컬 PostgreSQL·Evidence API 참조 일치 확인 (보존 이력 전체 및 Archive 직접 조회 제외) |
 
 ## 1. 분석 배경과 문제 정의
 
@@ -146,7 +146,7 @@ python3 docs/evidence/tools/verify_web001_source.py \
 3. 정제 대응: 원본 레코드와 `web001-suricata.jsonl`의 세 Event를 Method·URI·Status 및 비공개 익명화 매핑에 따라 확인한다.
 4. 애플리케이션 참조: 정제 파일 `raw_ref`, Event ID 및 Evidence API 조회 결과가 검증된 원본 대응 관계를 유지하는지 확인한다.
 
-현재는 위 조건을 충족할 비공개 원본 및 최초 Manifest의 전체 내용이 제공되지 않아 최종 검증을 완료하지 못했다. 원본을 찾지 못한 경우에는 복구 성공을 주장하지 않고 `UNVERIFIED` 상태로 기록한다.
+위 절은 원본 Archive 미확보 단계의 검사 기준이다. 이후 2026-11-16에 비공개 원본·Manifest를 확인하고 6절의 실측 검증을 수행했다. Archive의 2026-11-04 당시 전체 해시가 없어 소급적 보관 연속성까지 확정하지는 않았다.
 
 ## 6. 실측 복구 결과와 Event 추적성 재검증 (2026-11-16)
 
@@ -198,7 +198,27 @@ python3 docs/evidence/tools/verify_web001_chain.py \
 
 검사 도구는 로컬 API에 GET 요청만 수행한다. 여섯 Event의 `event_id`, `source_type`, `raw_ref`가 앞서 검증한 값과 같은지 확인한다. 실제 데이터가 DB에 없으면 `API_EVENT_NOT_STORED`로 실패하며, 이는 기존 API 구현 결함을 곧바로 의미하지 않는다.
 
-현재 Evidence API는 DB에 저장된 `raw_event`를 안전하게 정제해 반환하며, 파일 보관소의 원본 Archive를 조회하는 인터페이스는 아니다. 그러므로 **API 참조가 일치해도 물리적 Archive를 조회하는 기능까지 검증한 것은 아니다.** 실제 DB에 실측 Event를 저장하거나 별도의 File Resolver를 구현하는 것은 독립적인 후속 통합 검증 범위다.
+현재 Evidence API는 DB에 저장된 `raw_event`를 안전하게 정제해 반환하며, 파일 보관소의 원본 Archive를 조회하는 인터페이스는 아니다. 그러므로 **API 참조가 일치해도 물리적 Archive를 조회하는 기능까지 검증한 것은 아니다.** 실제 DB에 실측 Event를 저장하고 Evidence API 참조를 대조하는 단계는 6.3절에서 실측 검증했다. 다만 별도의 File Resolver 구현과 물리 Archive 직접 조회는 아직 후속 범위다.
+
+### 6.3 실측 PostgreSQL–FastAPI Evidence API 검증 결과
+
+2026-11-16 Kali 실습 환경에서 보존 Archive 두 개를 AWS로부터 안전하게 복사하고, 고정 SHA-256과 일치함을 확인했다. `verify_web001_chain.py` 실행 결과는 다음과 같았다.
+
+```text
+PASS: OFFLINE_CHAIN_VERIFIED_API_NOT_TESTED; original=6 sanitized=6 events=6 api=0
+```
+
+전용 PostgreSQL 16 컨테이너(`capstone-web001-pg-test`, `127.0.0.1:55433`, 휘발성 `tmpfs` 데이터 영역)에 검증된 Common Event 여섯 건을 저장했으며, `PostgresEventRepository` 재조회까지 6/6 통과했다. 타 프로젝트인 CyberTrend의 PostgreSQL 컨테이너는 별도의 포트와 저장소를 유지했다.
+
+로컬 Uvicorn에서 제공하는 Evidence API에 `--api-base-url http://127.0.0.1:8000` 옵션으로 다시 검증한 결과, 사용자가 다음 성공 출력을 확인했다.
+
+```text
+PASS: LOCAL_API_REFERENCES_MATCH; original=6 sanitized=6 events=6 api=6
+```
+
+이는 보존 Archive의 검증된 레코드, 정제 입력, 2026-11-04 Common Event의 고유 ID, 임시 PostgreSQL에 저장된 Evidence 응답의 `raw_ref`가 일치한다는 관측 결과다. GitHub CI에서 실제 비공개 자료를 실행한 결과가 아니라 현장 실습 결과를 반영한 기록이다.
+
+보존 Archive에서 원본 레코드를 조회해 API로 직접 제공하는 기능을 구현하거나 검증한 것은 아니다. 마스킹·인증·권한 통제·Incident 및 Detection/Correlation DB 적재·Frontend E2E 검증은 이 범위에 포함되지 않는다. 최초 2026-11-04 시점 Archive 전체의 SHA-256이 남아 있지 않아 당시 보관본 전체의 소급적 동일성도 미확정이다. 비공개 매핑 및 로그 파일은 Git에 올리지 않는다.
 
 ## 7. 재발 방지를 위한 증거 보존 기준
 

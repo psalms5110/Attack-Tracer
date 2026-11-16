@@ -162,7 +162,7 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### Next / In Progress
 
-- [ ] WEB-001 Evidence API 실측 검증: 보존 Archive 2개와 기존 Manifest·정제본·Common Event 6건을 SHA-256 고정값으로 재대조한 비공개 Bridge를 생성한 뒤, 실제 PostgreSQL 저장본의 Evidence API `event_id`·`raw_ref` 연결을 확인 (API는 보관 Archive의 물리적 조회 기능을 제공하지 않음)
+- [x] WEB-001 실측 Evidence 참조 통합 검증: 보존 Archive 2개·Manifest·정제본·Common Event 6건의 SHA-256 고정값 기반 비공개 Bridge `OFFLINE_CHAIN_VERIFIED_API_NOT_TESTED` 통과, 격리된 PostgreSQL 16에 Event 6건 저장·Repository 재조회 6/6 통과, 로컬 FastAPI `GET /events/{event_id}/evidence` 참조 검증 `LOCAL_API_REFERENCES_MATCH` 6/6 통과 (2026-11-16 실습 터미널 결과; [기술 보고서](docs/evidence/WEB-001-source-recovery.md), [개발 기록](docs/progress/2026-11-16/web001-raw-origin-audit.md); Archive 직접 조회·Detection/Correlation DB 연동·UI E2E는 별도)
 - [ ] 팀 통합 / Frontend·Backend: 브라우저에서 실제 API 기반 Incident·Detection·Evidence 상세 연결과 Error/권한 처리 검증 (Event 목록 경로는 합성 CI 통과)
 - [ ] 팀 통합 / Frontend·Backend: 실제 Evidence API 응답의 `redacted_raw_event`와 UI 표시 계약 연결·검증 (현재 Mock 사용, 서버측 정제·권한 통제 우선)
 - [ ] 팀 통합: Frontend Mock→FastAPI 실제 데이터 연결 및 API 결측·오류·권한 처리를 포함한 E2E 회귀 검증 (현재 Mock UI 유지, 기존 팀원 브랜치 보존)

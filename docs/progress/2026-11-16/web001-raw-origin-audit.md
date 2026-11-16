@@ -5,8 +5,8 @@
 | Date | 2026-11-16 (KST) |
 | Author | L_kkkxn |
 | Work Area | Detection / Correlation · Evidence Provenance |
-| Status | In Progress (실측 원본 검증 미완료; 감사 도구 및 합성 테스트 검증 완료) |
-| Related PR | [#59 — WEB-001 Source Audit](https://github.com/psalms5110/2026-fall-semester-capstone/pull/59) |
+| Status | Completed (실측 원본–Common Event–PostgreSQL–Evidence API 참조 일치 검증; 원본 Archive 직접 조회·전체 Incident 통합 제외) |
+| Related PR | [#59 — Source Audit](https://github.com/psalms5110/2026-fall-semester-capstone/pull/59), [#61 — Evidence Chain](https://github.com/psalms5110/2026-fall-semester-capstone/pull/61) |
 | Technical Report | [WEB-001 원본 로그 추적성 분석 및 검증 절차](../../evidence/WEB-001-source-recovery.md) |
 
 ## 1. 문제 정의
@@ -115,3 +115,27 @@ Manifest의 원본 Timestamp 및 HTTP GET/URI/Status와 일치하는 레코드 �
 
 **완료 범위:** 실측 원본 보존·요청 대조 확인, 원본/정제본과 과거 Event의 Timestamp/ID/Locator 형식 분석.  
 **미완료 범위:** 새 Bridge CLI를 통한 개인 환경의 전체 재검증, 실제 WEB-001의 PostgreSQL 적재 및 Evidence API 조회 일치 확인, 원본 Archive 직접 조회 기능.
+
+
+## 7. 실측 PostgreSQL–FastAPI Evidence API 참조 검증 (2026-11-16)
+
+6절의 원본 대응 확인 후, 별도 실습 환경인 Kali에서 실제 WEB-001 정제 Event 여섯 건을 대상으로 다음 단계를 수행했다. 아래 PASS 표기는 사용자가 제공한 현장 터미널 출력에 근거한다. GitHub CI의 합성 회귀 테스트나 운영 배포 성공을 뜻하지 않는다.
+
+| 단계 | 환경 및 방법 | 관측 결과 |
+| --- | --- | --- |
+| 보존 Archive 전송 및 무결성 | AWS 보존 압축 파일을 Kali의 비공개 경로로 전송 후 이미 기록한 SHA-256 고정값과 비교 | Nginx·Suricata 두 파일 모두 OK |
+| 원본→정제→Event Bridge | `verify_web001_chain.py`로 실제 Archive·Manifest·정제 파일·기존 Common Event 6건 검증 | `OFFLINE_CHAIN_VERIFIED_API_NOT_TESTED` / original=6, sanitized=6, events=6, api=0 |
+| 격리 PostgreSQL 구성 | 캡스톤 전용 `capstone-web001-pg-test`, PostgreSQL 16, 로컬 포트 `127.0.0.1:55433`, 임시 `tmpfs` 저장소 | `running \| healthy` |
+| 기존 프로젝트 격리 | CyberTrend 컨테이너와 별도 포트·데이터 영역 사용 | CyberTrend 컨테이너도 `running \| healthy` |
+| 실측 Event 저장/재조회 | 비공개 Bridge와 Event 6건을 대조한 후 캡스톤 전용 빈 DB에 저장, `PostgresEventRepository.get_by_id` 재조회 | Bridge PASS, DB 대상 PASS, Insert 6/6, Readback 6/6 |
+| 실제 HTTP Evidence API | 로컬 Uvicorn·전용 PostgreSQL 접속으로 `GET /api/v1/events/{event_id}/evidence` 조회 후 `event_id`, `source_type`, `raw_ref` 대조 | `LOCAL_API_REFERENCES_MATCH` / original=6, sanitized=6, events=6, api=6 |
+
+비공개 Bridge 파일 `web001-evidence-bridge-v1.json`과 API 검증 결과 `web001-evidence-api-verified-v1.json`은 개인 보안 디렉터리에 생성했고, 원본·개인 식별 정보·비공개 JSON은 Git에 추가하지 않았다. 테스트 DB는 전용 컨테이너의 임시 메모리 볼륨을 이용한다. 기존 AWS 실습 서버·CyberTrend 데이터베이스·운영 환경의 스키마나 데이터를 변경하지 않았다.
+
+### 판정 범위와 한계
+
+`LOCAL_API_REFERENCES_MATCH`는 DB에 보관된 Evidence 응답의 `event_id`, `source_type`, `raw_ref`가 검증된 Event와 일치한다는 뜻이다. API 응답의 `redacted_raw_event` 및 `redacted` 필드 존재는 확인하지만, 실제 민감정보 마스킹의 완전성·권한 제어·외부 노출 안전성을 별도로 검증한 것은 아니다.
+
+보존 Archive의 SHA-256과 여섯 레코드의 대응은 확인됐으나, 2026-11-04 당시 Archive 전체의 해시가 없어 소급적 보관 연속성은 확정하지 못한다. 현재 Evidence API는 PostgreSQL의 정제된 Raw Evidence를 반환하며, 물리 Archive에서 원본 바이트를 직접 복원하는 기능은 제공하지 않는다.
+
+이번 검증은 WEB-001 Event 단위 증거 참조 추적성에 한정된다. 실제 Detection/Correlation 결과의 DB 적재·Incident 생성·Attack Timeline/Path·React 화면 연동 및 전체 Scenario B 재현은 별도 후속 범위다. 이전 5·6절의 미검증 표기는 해당 절 작성 당시 상태를 나타내며, 본 절이 이후 수행된 검증을 추가 기록한다.
