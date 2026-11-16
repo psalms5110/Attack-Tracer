@@ -158,11 +158,11 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 - [x] 팀 통합 / Backend·Frontend: GitHub Actions 임시 PostgreSQL에서 합성 Event 5건을 기존 Repository로 저장하고 FastAPI 조회·필터·페이지·Evidence 마스킹 경로를 6건 통합 테스트로 검증 ([PR #52](https://github.com/psalms5110/2026-fall-semester-capstone/pull/52), [개발 기록](docs/progress/2026-11-15/team-backend-postgres-api-ci-integration.md); 실제 React 브라우저/운영 DB/Scenario B는 별도)
 - [x] 팀 통합 / Frontend·Backend: 일회용 PostgreSQL의 합성 Event 25건을 실제 Uvicorn→Vite→Chromium에서 조회, 기존 필터 Apply/Reset·Previous/Next·0건·503/Retry·Mock/API 분리를 E2E 검증 ([PR #53](https://github.com/psalms5110/2026-fall-semester-capstone/pull/53), [개발 기록](docs/progress/2026-11-15/team-browser-e2e-postgres-api.md); 프로덕션/Scenario B·인증은 미검증)
 
-- [x] WEB-001 원본 추적성 재발 방지: 외부 로그의 가변 `basename#L번호`만으로 원본을 영구 식별할 수 없는 구조적 한계 확인, 읽기 전용 Archive/Record SHA-256 감사 도구 및 합성 7건 CI·검토 절차 마련 ([PR #59](https://github.com/psalms5110/2026-fall-semester-capstone/pull/59), [개발 기록](docs/progress/2026-11-16/web001-raw-origin-audit.md), [사용 절차](docs/evidence/WEB-001-source-recovery.md); 실제 WEB-001 원본 검증은 미완료)
+- [x] WEB-001 원본 증거 확인: AWS에서 보존한 Nginx/Suricata Archive 각 1개에 대해 `cmp`/SHA-256을 확보하고, Manifest의 원본 레코드 6건 및 Kali 정제본 6건의 UTC·HTTP 요청 일치를 실측 확인. 11월 4일 Event의 기존 `line:N` 형식도 확인 ([개발 기록](docs/progress/2026-11-16/web001-raw-origin-audit.md), [검증 절차](docs/evidence/WEB-001-source-recovery.md); 실제 API 연결과 보존 이력의 완전성은 별도 검증)
 
 ### Next / In Progress
 
-- [ ] WEB-001 실측 원본 추적성: 승인된 AWS 보존 Archive와 11월 4일 최초 Manifest·Kali 정제본의 해시/행/UTC/참조를 실제로 대조해 10월 31일 로테이션 파일 불일치 원인을 확정 (원본·Manifest 비공개, 담당자 검토 필요)
+- [ ] WEB-001 Evidence API 실측 검증: 보존 Archive 2개와 기존 Manifest·정제본·Common Event 6건을 SHA-256 고정값으로 재대조한 비공개 Bridge를 생성한 뒤, 실제 PostgreSQL 저장본의 Evidence API `event_id`·`raw_ref` 연결을 확인 (API는 보관 Archive의 물리적 조회 기능을 제공하지 않음)
 - [ ] 팀 통합 / Frontend·Backend: 브라우저에서 실제 API 기반 Incident·Detection·Evidence 상세 연결과 Error/권한 처리 검증 (Event 목록 경로는 합성 CI 통과)
 - [ ] 팀 통합 / Frontend·Backend: 실제 Evidence API 응답의 `redacted_raw_event`와 UI 표시 계약 연결·검증 (현재 Mock 사용, 서버측 정제·권한 통제 우선)
 - [ ] 팀 통합: Frontend Mock→FastAPI 실제 데이터 연결 및 API 결측·오류·권한 처리를 포함한 E2E 회귀 검증 (현재 Mock UI 유지, 기존 팀원 브랜치 보존)
