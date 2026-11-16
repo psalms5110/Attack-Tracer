@@ -8,7 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-16 | Detection / Correlation · Evidence | WEB-001 원본·Manifest 불일치 감사 도구와 불변 Archive 바인딩 절차 (실제 원본 확인 대기) | L_kkkxn | In Progress (synthetic audit verified; original pending) | [View log](2026-11-16/web001-raw-origin-audit.md) |
+| 2026-11-16 | Detection / Correlation · Evidence | WEB-001 회전 로그의 원본 식별·무결성 검사 및 합성 회귀 검증 | L_kkkxn | In Progress (synthetic audit verified; original pending) | [View log](2026-11-16/web001-raw-origin-audit.md) |
 | 2026-11-15 | Team Integration / Frontend·Backend | Chromium·Vite·FastAPI·일회용 PostgreSQL 브라우저 E2E 검증 (PR #53) | L_kkkxn | Completed (CI browser E2E) | [View log](2026-11-15/team-browser-e2e-postgres-api.md) |
 | 2026-11-15 | Team Integration / Backend API | 임시 PostgreSQL→Repository→FastAPI 실제 쿼리 통합 테스트 6건·CI 추가 (PR #52) | L_kkkxn | Completed (ephemeral CI) | [View log](2026-11-15/team-backend-postgres-api-ci-integration.md) |
 | 2026-11-15 | Team Integration / Frontend | 기존 EventFilter의 Local API 적용·Previous/Next 페이지 및 Query 경합 보호 (PR #50) | L_kkkxn | Completed (unit/contract CI) | [View log](2026-11-15/team-frontend-events-api-filter-pagination.md) |
@@ -91,10 +91,12 @@ docs/progress/YYYY-MM-DD/<work-area>-<task>.md
 4. `Status`는 `Completed`, `In Progress`, `Blocked` 중 하나를 사용한다. 계획 단계의 작업은 실제 작업 기록으로 등록하지 않는다.
 5. 수행 내용과 검증 결과를 구별한다. 실제로 확인하지 않은 성공·탐지·공격 성립 여부를 완료했다고 기재하지 않는다.
 6. 작업 결과물의 저장소 상대 경로 및 관련 Issue / Commit / PR 링크를 가능한 범위에서 연결한다. 링크가 아직 없다면 `N/A`로 표시한다.
-7. 오류, 해결 내용, 미해결 한계, 다음 작업을 기록한다. 별다른 문제가 없었다면 `특이사항 없음`이라고 기입한다.
-8. 의미 있는 작업 단위로 기록한다. 매일 반드시 하나씩 만들 필요는 없다.
-9. 작업에 대응하는 코드·데이터·기술 문서가 있으면 가능한 한 동일한 PR에 개발 기록과 Index 변경을 포함한다. 이미 병합된 작업은 기록만 별도 PR로 추가할 수 있다.
-10. 비밀번호, 개인키, 토큰, 실제 세션 ID, 비익명화된 민감 로그를 개발 기록에 포함하거나 커밋하지 않는다.
+7. 오류, 해결 내용, 미해결 한계와 후속 검증 조건을 기록한다. 별다른 문제가 없었다면 `특이사항 없음`이라고 기입한다.
+8. 문서는 외부 기술 검토자도 독립적으로 이해할 수 있도록 문제 정의, 기술적 판단, 실제 변경 사항, 재현 명령, 검증 결과와 한계를 중심으로 구성한다. 특정 인원에게 전달하거나 작업을 요청하는 내부 인계·지시 문구보다 검증 가능한 기술적 사실과 기준을 서술한다.
+9. 명령어·코드·예상 결과는 현재 저장소에 존재하는 실제 경로와 계약을 기준으로 작성하고, 과거 실행 결과·합성 데이터·실측 검증·아직 수행하지 않은 절차를 명확히 구분한다.
+10. 의미 있는 작업 단위로 기록한다. 매일 반드시 하나씩 만들 필요는 없다.
+11. 작업에 대응하는 코드·데이터·기술 문서가 있으면 가능한 한 동일한 PR에 개발 기록과 Index 변경을 포함한다. 이미 병합된 작업은 기록만 별도 PR로 추가할 수 있다.
+12. 비밀번호, 개인키, 토큰, 실제 세션 ID, 비익명화된 민감 로그를 개발 기록에 포함하거나 커밋하지 않는다.
 
 ## Documentation Responsibilities
 
