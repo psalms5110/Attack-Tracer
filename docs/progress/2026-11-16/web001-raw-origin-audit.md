@@ -5,7 +5,7 @@
 | Date | 2026-11-16 (KST) |
 | Author | L_kkkxn |
 | Work Area | Detection / Correlation · Evidence Provenance |
-| Status | Completed (감사 도구·합성 테스트), In Progress (실측 원본 추적성) |
+| Status | In Progress (실측 원본 검증 미완료; 감사 도구 및 합성 테스트 검증 완료) |
 | Related PR | [#59 — WEB-001 Source Audit](https://github.com/psalms5110/2026-fall-semester-capstone/pull/59) |
 | Technical Report | [WEB-001 원본 로그 추적성 분석 및 검증 절차](../../evidence/WEB-001-source-recovery.md) |
 
