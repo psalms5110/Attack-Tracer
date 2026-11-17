@@ -4,6 +4,7 @@ import Confidence from './Confidence';
 import Timestamp from './Timestamp';
 import EmptyState from './EmptyState';
 import EventsApiPreview from './EventsApiPreview';
+import LocalResultsApiPreview from './LocalResultsApiPreview';
 import EventFilter from './EventFilter';
 import EvidencePanel from './EvidencePanel';
 import RelationshipList from './RelationshipList';
@@ -152,6 +153,9 @@ export default function DashboardContent() {
           )}
         </div>
       </div>
+
+      {/* Explicit, isolated live Detection / Incident / Timeline preview */}
+      <LocalResultsApiPreview />
 
       {/* Recent Events */}
       <div className="glass-card p-6">
