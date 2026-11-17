@@ -8,7 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-17 | Shared — Frontend · Backend Integration | Local Detection·Incident·Timeline 선택적 API Preview 구현 및 합성 브라우저 통합 검증 | L_kkkxn | In Progress (실측 WEB-001 화면 검증 별도; 합성 Chromium CI 확인 중) | [View log](2026-11-17/team-frontend-local-results-api-preview.md) |
+| 2026-11-17 | Shared — Frontend · Backend Integration | Local Detection·Incident·Timeline 선택적 API Preview 구현 및 합성 브라우저 통합 검증 | L_kkkxn | In Progress (합성 Chromium E2E 통과; 실측 WEB-001 Kali 브라우저 확인 대기) | [View log](2026-11-17/team-frontend-local-results-api-preview.md) |
 | 2026-11-17 | Detection / Correlation · Shared Backend Integration | WEB-001 Detection 2건·Incident 후보 1건의 PostgreSQL 저장/조회 및 FastAPI Detection·Incident·Timeline 실측 검증 | L_kkkxn | Completed (실측 HTTP 단일 요청 후보 통합; 전체 Scenario B 미완료) | [View log](2026-11-17/detection-correlation-web001-result-api-integration.md) |
 | 2026-11-16 | Shared — Detection / Correlation · Backend Evidence | WEB-001 원본 참조 불일치 원인 분석·복구 및 Archive→Common Event→PostgreSQL→FastAPI 검증 경로 문서화 | L_kkkxn | Completed (문제 분석·실측 참조 검증; 전체 Scenario B 미완료) | [View log](2026-11-16/shared-web001-evidence-provenance-recovery.md) |
 | 2026-11-16 | Detection / Correlation · Evidence | WEB-001 원본 Archive·정제 Event·임시 PostgreSQL·FastAPI Evidence 참조 6/6 통합 검증 | L_kkkxn | Completed (실측 Event 참조 검증 범위; 전체 Scenario B 미완료) | [View log](2026-11-16/web001-raw-origin-audit.md) |
