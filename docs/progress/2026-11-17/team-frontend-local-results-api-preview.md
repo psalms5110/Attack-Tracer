@@ -122,7 +122,7 @@ CI의 가공 Event는 실제 WEB-001의 실측 증거가 아니다. Backend 실�
 
 1. PR #65의 통합은 완료했으며, 실제 WEB-001 Incident/Timeline UI에 대한 수동 캡처 검증도 확인했다. 동일 화면의 Detection 전체 목록이나 민감정보 비노출 정책의 완전성은 별도 검증 범위다.
 2. Frontend 담당자와 정식 Incident/Detection 화면의 라우팅·상세·권한·페이징·Evidence Drill-down 범위를 협의한다. 이번 읽기 전용 Preview를 정식 구현 완료로 간주하지 않는다.
-3. Detection / Correlation 담당자는 새로운 **실측 단일 Run**에서 DET-001 Recon Flow와 DET-002 Web 요청의 소속·식별자·시간 관계를 검증해야 한다. 기존 서로 다른 RECON-001/WEB-001을 합쳐서 검증된 공격 경로로 해석하지 않는다.
+3. Detection / Correlation 담당자는 새로운 **실측 단일 Run**에서 DET-001 Recon Flow와 DET-002 Web 요청의 소속·식별자·시간 관계를 검증해야 한다. 상세 인계 조건은 [단일 Run 검증 준비](../../correlation/run-evidence-preflight.md)를 따른다. 기존 서로 다른 RECON-001/WEB-001을 합쳐서 검증된 공격 경로로 해석하지 않는다.
 4. 실측 자료·Cookie·원본 로그·비공개 Bridge·IP·URI는 GitHub에 올리지 않고 개인 격리 공간에서만 보관한다.
 
 ## 8. References
