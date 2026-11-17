@@ -11,6 +11,10 @@ from sqlalchemy import inspect
 
 from app.database import create_database_engine
 from app.repositories.postgres import PostgresEventRepository, metadata
+from app.repositories.result_repository import (
+    PostgresDetectionRepository,
+    PostgresIncidentRepository,
+)
 
 
 def seed() -> None:
@@ -60,7 +64,44 @@ def seed() -> None:
                 "raw_ref": {"source_id": "isolated-ci", "record_locator": f"fabricated:{n}"},
                 "raw_event": {"fixture": "browser-ci"},
             })
-        print("Prepared 25 fabricated browser events in disposable CI PostgreSQL")
+        # Synthetic results only; no Lab/WEB-001 data in CI.
+        detection_repository = PostgresDetectionRepository(engine)
+        for n in (21, 25):
+            detection_repository.save({
+                "schema_version": "0.1.0",
+                "detection_id": f"ci_browser_detection_{n}",
+                "rule_id": "CI-SYNTHETIC",
+                "rule_version": "0.1.0",
+                "detected_at": f"2026-10-14T12:{n:02d}:02Z",
+                "detection_type": "synthetic_observation",
+                "severity": "low",
+                "confidence": None,
+                "reason": "Fabricated browser fixture, not an attack",
+                "event_ids": [f"ci_browser_event_{n}"],
+                "matched_fields": {},
+                "assessment": "suspicious_activity",
+            })
+
+        incident_repository = PostgresIncidentRepository(engine)
+        incident_repository.save({
+            "schema_version": "0.1.0",
+            "incident_id": "ci_browser_incident_01",
+            "title": "Synthetic browser E2E candidate, not a real incident",
+            "status": "candidate",
+            "start_time": "2026-10-14T12:21:00Z",
+            "end_time": "2026-10-14T12:25:00Z",
+            "severity": None,
+            "confidence": None,
+            "event_ids": ["ci_browser_event_21", "ci_browser_event_25"],
+            "detection_ids": ["ci_browser_detection_21", "ci_browser_detection_25"],
+            "correlation_reasons": [{
+                "reason_id": "ci_browser_reason_01",
+                "description": "[inferred] Fabricated same-request relationship",
+                "event_ids": ["ci_browser_event_21", "ci_browser_event_25"],
+            }],
+        })
+
+        print("Prepared 25 fabricated browser events + 2 detections + 1 candidate incident in disposable CI PostgreSQL")
     finally:
         engine.dispose()
 
