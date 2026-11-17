@@ -2,7 +2,7 @@
 
 침해사고 로그 분석 결과(Event, Detection, Incident, Evidence, Attack Path)를 분석가가 읽기 쉽게 보여주는 웹 화면입니다.
 
-> 기본 화면은 기존 **Mock Data(Sample)** 를 유지한다. 단, Recent Events 표에서 **Load local API**를 직접 선택하면 로컬 FastAPI `GET /api/v1/events`를 조회하는 검증용 Preview가 동작한다. Incidents/Detections/요약 카드/Relationship/Evidence는 여전히 Mock이다.
+> 기본 Dashboard의 요약 카드·Recent Incidents/Detections·Relationship/Evidence는 기존 **Mock Data(Sample)** 로 유지한다. Recent Events의 **Load local API**는 실제 Event만 조회한다. 별도 **Local Detection / Incident API Preview**에서 **Load local results**를 직접 선택하면 로컬 FastAPI의 Detection·Incident 목록과 선택한 Incident의 Timeline을 조회한다. 두 Preview는 기본적으로 비활성화되며 Mock과 실제 데이터가 섞이지 않는다.
 > Mock은 `docs/specs/examples`의 API Contract v0.1 예제 구조를 따르며, 실제 수집·탐지 결과가 아닙니다.
 
 ## 기술 스택
@@ -64,6 +64,36 @@ Local API 응답이 성공하면 **Previous/Next** 버튼이 `offset`을 페이�
 
 이 기능은 `src/utils/eventsPagination.js` 및 `eventsPagination.test.js`의 합성 단위 테스트와 기존 `eventsApi.test.js`로 검증한다. 실제 브라우저 상호작용·격리된 PostgreSQL·인증·E2E 통합 검증은 아직 수행하지 않았다.
 
+## 선택적 로컬 Detection / Incident / Timeline API Preview (2026-11-17)
+
+WEB-001 실측 Event 6건과 Detection 2건, Incident 후보 1건이 격리된 PostgreSQL에 저장되고 FastAPI에서 조회되는 것을 확인한 이후, 기존 Dashboard를 변경하지 않고 독립된 읽기 전용 검증 패널을 추가했다.
+
+- 기본 화면에서는 API 요청을 자동 실행하지 않는다. 기존 Recent Incidents/Detections와 요약 카드는 계속 Mock이다.
+- Dashboard 아래 **Local Detection / Incident API Preview**에서 `Load local results`를 누르면 같은 출처의 `GET /api/v1/detections?limit=20&offset=0` 및 `GET /api/v1/incidents?limit=20&offset=0`을 요청한다.
+- 결과 목록에서 `View timeline`을 누르면 해당 Incident의 `GET /api/v1/incidents/{incident_id}/timeline`을 조회한다. Timeline의 Event ID 집합과 선택된 Incident의 Event 참조가 다르면 화면에서 오류를 표시한다.
+- 조회가 실패하거나 응답 계약이 맞지 않으면 Mock 결과를 대신 보여주지 않는다. `Try again`으로 재조회하고 `Hide local results`로 패널을 비활성화한다.
+- 브라우저로 넘기는 값은 검증한 표시 필드의 허용 목록으로 제한한다. Detection `reason`·`matched_fields`, Incident 자유 입력 제목·Reason 설명, Timeline 자유 입력 `label`, 모든 원본 Evidence·`raw_ref`는 패널에 전달하지 않는다.
+- 이 패널은 각 목록 최대 첫 20건만 보여주는 검증 Preview다. 전체 목록 페이지 전환, 권한 제어, 상세 Evidence/Attack Path UI, 실제 운영 환경은 이번 범위에 포함되지 않는다.
+
+### 실제 WEB-001 로컬 확인 절차
+
+실측 데이터는 Git에 넣지 않는다. 2026-11-17에 검증한 개인 Kali 환경의 **캡스톤 전용** PostgreSQL(`127.0.0.1:55433`, `web001_test`)에 Event·Detection·Incident 데이터가 그대로 남아 있고, Uvicorn이 해당 DB를 대상으로 `127.0.0.1:8000`에서 실행되는지 확인한다. 타 프로젝트 CyberTrend의 `55432` 포트·볼륨은 건드리지 않는다.
+
+```bash
+# Kali: 사용자 개인 DB가 정상 준비된 경우에만, 별도 터미널
+cd ~/Projects/2026-fall-semester-capstone/frontend
+npm ci
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+브라우저 `http://127.0.0.1:5173`에서 Dashboard의 `Local Detection / Incident API Preview`를 찾고 `Load local results`를 누른다. 정상적인 WEB-001 데이터만 들어 있는 전용 DB라면 Detection 2건과 Incident 후보 1건이 표시되어야 한다. 해당 Incident의 `View timeline`을 누르면 연결된 Event 2건이 시간순으로 표시되어야 한다.
+
+이는 **예상 동작**이며, 2026-11-17 시점에는 실제 Kali 브라우저에서 WEB-001 데이터를 조회한 화면 검증 결과를 아직 확보하지 않았다. 해당 수동 검증 후 실제 출력/화면과 테스트 범위를 Progress에 별도 기록한다.
+
+### 자동 검증
+
+`src/utils/resultsApi.test.js`는 수동 데이터 유출을 피하기 위한 Projection, API 응답 계약·참조 검사, 0건/실패 처리 단위 테스트를 수행한다. 별도 `e2e/ci-results-browser.mjs`는 GitHub Actions 일회용 PostgreSQL에 생성한 **합성 Event 25건 / Detection 2건 / Incident 후보 1건**으로 Chromium→Vite→FastAPI→PostgreSQL 연결, Opt-in·Timeline·503 오류 및 재시도·0건·Mock 비혼합을 검증한다. 이 합성 CI는 실제 WEB-001 실습 기록의 검증을 대신하지 않는다.
+
 ## 폴더 구조
 
 ```text
@@ -118,10 +148,10 @@ frontend/
 
 | 1 ~ 3 | 화면 흐름, 정보 구조, Wireframe / Mock Data | 완료 |
 | 4 | 공통 UI 구조 (Layout, 공통 Component, UI Naming) | 완료 |
-| 5 이후 | Event / Detection 목록·상세, 라우팅, Incident 화면 | 예정 |
+| 5 이후 | Event 선택적 API 조회, Detection/Incident/Timeline 선택적 읽기 전용 Preview; 정식 페이지 라우팅·상세·Attack Path는 예정 | 부분 구현 |
 
 ## 알려진 제한
 
-- 기본 Dashboard는 Mock Data로 동작합니다. Recent Events만 사용자 선택 시 로컬 API Preview로 전환할 수 있으며, 실제 데이터베이스/전체 서비스 연결 검증은 아직 수행하지 않았습니다.
+- 기본 Dashboard의 요약/Recent Incidents/Detections/Relationship/Evidence는 Mock이며, Event 표와 별도 Detection·Incident·Timeline Preview만 사용자 선택 시 로컬 API 데이터를 보여준다. 전체 서비스/실제 React 브라우저 WEB-001 통합은 아직 미검증이다.
 - Sidebar 메뉴 전환(라우팅)은 아직 구현하지 않았습니다.
 - `EventFilter`의 Apply/Reset은 Local API Events 모드에서만 실제 요청을 보내며, Sample 모드에서는 여전히 쿼리 미리보기만 갱신합니다. 인증 및 브라우저 E2E는 미검증입니다.
