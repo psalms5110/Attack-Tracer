@@ -131,6 +131,9 @@ jobs:
       - name: Verify Mock to live API filters, paging and errors in Chromium
         working-directory: frontend
         run: node e2e/ci-events-browser.mjs
+      - name: Verify opt-in Detection Incident and Timeline panels in Chromium
+        working-directory: frontend
+        run: node e2e/ci-results-browser.mjs
       - name: Print bounded local service logs on failure
         if: failure()
         run: |
