@@ -8,7 +8,7 @@
 | Author | L_kkkxn |
 | Work Area | Shared — Frontend / Visualization · Backend API Integration |
 | Task | WEB-001 검증 결과의 프론트엔드 연계를 위한 선택적 Detection·Incident·Timeline API Preview 및 합성 브라우저 E2E |
-| Status | In Progress (기능 구현 및 프론트엔드 단위·빌드 CI 통과, 브라우저 E2E/실측 WEB-001 화면 확인 분리) |
+| Status | In Progress (합성 Chromium E2E 성공; 실측 WEB-001 Kali 브라우저 화면 검증 대기) |
 | Related Issue | N/A |
 | Related PR / Commit | 본 작업 PR에서 기록 |
 | Prerequisite | [2026-11-17 WEB-001 Detection–Incident PostgreSQL/API 실측 검증](detection-correlation-web001-result-api-integration.md) |
@@ -75,9 +75,11 @@ API 응답에서는 Detection ID·Rule ID·판정·심각도·Event ID 목록, I
 | Frontend Lint / Build | GitHub Actions Frontend tests, lint and build | Passed |
 | Backend API 회귀 | GitHub Actions Backend API and ingestion regression tests | Passed |
 | PostgreSQL↔FastAPI 일회용 CI | GitHub Actions Disposable PostgreSQL, Repository and FastAPI | Passed |
-| 신규 Chromium Detection·Incident·Timeline E2E | 기존 Browser E2E의 별도 자동 테스트 | Pending — PR CI 완료 결과 확인 필요 |
+| 신규 Chromium Detection·Incident·Timeline E2E | [GitHub Actions Chromium CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/44061952210/job/133966105539) | Passed — 가공 Detection 2건·Incident 후보 1건·Timeline 2개 Event, 503/재시도·0건·Mock 비혼합 확인 |
 | 실제 WEB-001 React 브라우저 화면 | Kali `127.0.0.1:5173`에서 로컬 실측 데이터 조회 | Not Tested — 사용자 환경에서 별도 확인 필요 |
 | Browser 인증/접근 통제, 전체 Scenario B/Attack Path | 본 기능 범위 외 | Not Tested |
+
+GitHub Actions Chromium 실행 로그에서 `RESULTS BROWSER E2E PASSED: synthetic PostgreSQL + FastAPI + Vite + Chromium`을 확인했다. 기존 Event 브라우저 E2E도 동일 실행에서 성공했다. 프론트엔드 단위·린트·빌드, 백엔드 회귀, 격리 PostgreSQL API 및 GitGuardian 검사도 성공했다.
 
 CI의 가공 Event는 실제 WEB-001의 실측 증거가 아니다. Backend 실측 API 참조 검증과 합성 브라우저 E2E를 하나의 실제 E2E 성공으로 합산하지 않는다.
 
