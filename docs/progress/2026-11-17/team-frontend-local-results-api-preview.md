@@ -8,9 +8,9 @@
 | Author | L_kkkxn |
 | Work Area | Shared — Frontend / Visualization · Backend API Integration |
 | Task | WEB-001 검증 결과의 프론트엔드 연계를 위한 선택적 Detection·Incident·Timeline API Preview 및 합성 브라우저 E2E |
-| Status | In Progress (합성 Chromium E2E 성공; 실측 WEB-001 Kali 브라우저 화면 검증 대기) |
+| Status | Completed (WEB-001 실측 Incident 후보·Timeline UI 참조 확인; 전체 Scenario B/Attack Path 제외) |
 | Related Issue | N/A |
-| Related PR / Commit | 본 작업 PR에서 기록 |
+| Related PR / Commit | [PR #65](https://github.com/psalms5110/2026-fall-semester-capstone/pull/65) · `main` merge `b950973` |
 | Prerequisite | [2026-11-17 WEB-001 Detection–Incident PostgreSQL/API 실측 검증](detection-correlation-web001-result-api-integration.md) |
 
 ## 2. Objective & Background
@@ -76,12 +76,28 @@ API 응답에서는 Detection ID·Rule ID·판정·심각도·Event ID 목록, I
 | Backend API 회귀 | GitHub Actions Backend API and ingestion regression tests | Passed |
 | PostgreSQL↔FastAPI 일회용 CI | GitHub Actions Disposable PostgreSQL, Repository and FastAPI | Passed |
 | 신규 Chromium Detection·Incident·Timeline E2E | [GitHub Actions Chromium CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/44061952210/job/133966105539) | Passed — 가공 Detection 2건·Incident 후보 1건·Timeline 2개 Event, 503/재시도·0건·Mock 비혼합 확인 |
-| 실제 WEB-001 React 브라우저 화면 | Kali `127.0.0.1:5173`에서 로컬 실측 데이터 조회 | Not Tested — 사용자 환경에서 별도 확인 필요 |
+| 실제 WEB-001 React 브라우저 화면 | Kali `127.0.0.1:5173` Local Preview 캡처 및 이전 API 참조 확인 | Passed (확인 범위: `status=candidate`, 연관 Event 2건·Detection 2건·Reason 1건, Timeline Event 2건) |
+| WEB-001 전체 Detection 목록 2건에 대한 별도 화면 캡처 | 앞선 FastAPI 2/2 확인은 존재하나 제공된 이미지에서 목록 전체는 보이지 않음 | Not Independently Verified in Screenshot |
 | Browser 인증/접근 통제, 전체 Scenario B/Attack Path | 본 기능 범위 외 | Not Tested |
 
 GitHub Actions Chromium 실행 로그에서 `RESULTS BROWSER E2E PASSED: synthetic PostgreSQL + FastAPI + Vite + Chromium`을 확인했다. 기존 Event 브라우저 E2E도 동일 실행에서 성공했다. 프론트엔드 단위·린트·빌드, 백엔드 회귀, 격리 PostgreSQL API 및 GitGuardian 검사도 성공했다.
 
 CI의 가공 Event는 실제 WEB-001의 실측 증거가 아니다. Backend 실측 API 참조 검증과 합성 브라우저 E2E를 하나의 실제 E2E 성공으로 합산하지 않는다.
+
+### 4.1 실제 WEB-001 Kali React 화면 확인 — 2026-11-17
+
+사용자가 PR #65가 병합된 `main`을 Kali에 `git pull --ff-only`로 반영하고, 로컬 FastAPI에 연결된 Vite 대시보드에서 `Local Detection / Incident API Preview`를 실행한 뒤 `View timeline` 화면을 캡처해 공유했다. 확인한 화면은 합성 CI Fixture가 아닌 전일에 검증된 WEB-001 로컬 PostgreSQL·FastAPI 연결을 사용한 수동 검증 보고에 해당한다.
+
+화면에서 직접 관찰한 내용:
+
+- `Local Incidents`: Incident 1건의 `status=candidate`, 연결 Event 2건, Detection 2건, Correlation Reason 1건, `Confidence: Not scored`, `severity=Unknown`.
+- `Local Incident Timeline`: 동일한 Incident ID의 Event 두 건이 각기 `2026-10-24 17:47 UTC`, 카테고리 `web`으로 표시됨.
+- Incident ID 및 Event ID는 앞선 사용자의 API 검증에서 생성·저장한 참조 유형과 일치하는 형식이다. 본 보고서에는 실제 식별자 문자열·IP·URI·민감 정보·스크린샷 원본을 게시하지 않는다.
+- 화면의 `Unknown` 및 `Not scored`는 `severity=null`, `confidence=null`인 Incident Candidate의 기대 표시다.
+
+이번 화면 확인은 WEB-001의 **선택된 Incident 후보 및 Timeline 참조가 React까지 전달됨**을 뒷받침한다. 화면 위쪽의 Detection 카드 전체 목록은 캡처에 포함되지 않았으므로, 해당 목록 2건의 시각적 완전성은 독립 확인 대상으로 남긴다. 단, Detection 2건의 API 조회 자체는 앞선 `WEB001_API_INTEGRATION_VERIFIED` 검증에서 2/2 통과했다.
+
+이 검증은 인증 없는 로컬 개발 서버와 보존된 개인 테스트 DB를 이용했고, 공개 배포·장애 복구·서버 권한 관리·Attack Path는 검증하지 않았다.
 
 ## 5. Deliverables
 
@@ -104,10 +120,10 @@ CI의 가공 Event는 실제 WEB-001의 실측 증거가 아니다. Backend 실�
 
 ## 7. Next Steps & Dependencies
 
-1. PR의 기존/신규 CI 통과 및 머지 상태를 확인한다.
-2. 사용자가 Kali 저장소에서 소스 동기화 후 FastAPI·Vite를 루프백으로 구동한다. Dashboard의 `Load local results`로 실제 WEB-001 Detection 2건과 Incident 후보 1건을 확인하고 `View timeline`에서 두 Event 참조를 확인한다.
-3. 수동 검증 출력·화면 상태를 남길 때 원본 로그·Cookie·인증 정보·비공개 Bridge·실제 IP 등 민감 데이터는 공개 저장소에 첨부하지 않는다.
-4. Frontend 담당자의 정식 Incident/Detection 화면 구현과 별개로 Preview 결과를 인계한다. 정식 라우팅, 상세·권한·페이징·Evidence Drill-down은 담당 영역 계획과 합의하여 후속 구현한다.
+1. PR #65의 통합은 완료했으며, 실제 WEB-001 Incident/Timeline UI에 대한 수동 캡처 검증도 확인했다. 동일 화면의 Detection 전체 목록이나 민감정보 비노출 정책의 완전성은 별도 검증 범위다.
+2. Frontend 담당자와 정식 Incident/Detection 화면의 라우팅·상세·권한·페이징·Evidence Drill-down 범위를 협의한다. 이번 읽기 전용 Preview를 정식 구현 완료로 간주하지 않는다.
+3. Detection / Correlation 담당자는 새로운 **실측 단일 Run**에서 DET-001 Recon Flow와 DET-002 Web 요청의 소속·식별자·시간 관계를 검증해야 한다. 기존 서로 다른 RECON-001/WEB-001을 합쳐서 검증된 공격 경로로 해석하지 않는다.
+4. 실측 자료·Cookie·원본 로그·비공개 Bridge·IP·URI는 GitHub에 올리지 않고 개인 격리 공간에서만 보관한다.
 
 ## 8. References
 
