@@ -62,3 +62,62 @@ PYTHONPATH=detection-correlation python3 -m unittest discover \
 ## 다음 연계 작업
 
 Lab 담당자가 실제 단일 Run의 Event·Detection·Raw Ref·Ground Truth를 검증하고 비공개 인계하면, 이 Preflight와 기존 `reconstruct_recon_web_incident()`를 연속 실행해 해당 Run의 Incident 후보를 재생할 수 있다. Host·Outbound Evidence 및 최종 Attack Path 연결은 여전히 미구현·미검증 상태다.
+
+## 2026-11-17 — 다음 실측 Recon → Web Run 인계 준비
+
+### 현재 상태와 재실험이 필요한 이유
+
+- 2026-11-17 WEB-001은 Event 6건 → DET-002 Detection 2건 → HTTP 동일 요청 Incident Candidate 1건의 PostgreSQL·FastAPI·React Timeline 경로가 검증되었다. 이는 *웹 요청의 복수 소스 관측* 검증이지 Recon → Web 단계 연결은 아니다.
+- 보유한 RECON-001과 WEB-001은 실험 목적·원본 수집 범위가 다른 별개 Run이다. 두 기록의 시각이 가깝다는 이유로 동일 공격 실행으로 취급하거나, 이들을 합쳐 `verified_run` JSON을 만들어서는 안 된다.
+- 현재 Git 저장소에는 실측 단일 Run의 외부 검토가 끝난 Manifest 및 해당 Run의 정규화 Event/Detection 전체가 공유되어 있지 않다. 개인 Kali/AWS 비공개 저장소의 보유 여부·내용은 Git 문서만으로 확인할 수 없다.
+- `lab/scenarios/scenario-b/`의 정적 CSV/시뮬레이션 리포트만으로 Suricata 원본 Flow와 HTTP 요청이 동일 공격 시도에서 나왔다는 사실을 확정할 수 없다.
+
+### Lab 측 요청할 단일 Run 최소 인계 항목
+
+| 책임 영역 | 필수 항목 | 확인 기준 |
+| --- | --- | --- |
+| Lab / Telemetry | 새 단일 통제 실습 Run ID와 시작·종료 시각 및 단계별 수행 기록 | 하나의 일관된 실행 경계; RECON-001·WEB-001 혼합 금지 |
+| Lab / Telemetry | 같은 Run에서 보존한 Suricata TCP Flow 최소 4건과 Suricata HTTP 의심 요청 1건 | 수집 파일/원본 레코드 위치·보존본 및 해시·센서 인터페이스 식별 |
+| Lab / Telemetry | 출발지·목적지·익명화 전후 매핑의 의미와 센서 시간 동기화 검토 | Nginx에서 누락된 목적지 IP를 추측해서 채우지 않음 |
+| Backend / Data | 공통 Event v0.1.0 정규화 JSONL과 `raw_ref.source_id`·`raw_ref.record_locator` | 각 Flow/HTTP Event가 실제 원본 레코드에 역추적 가능 |
+| Detection / Correlation | 동일 Run의 DET-001·DET-002 Detection Result JSONL | 재실행한 규칙 결과의 ID·`matched_fields`·참조 Event 일치 |
+| 검토 담당자 | `reviewed-run.json` 및 비공개 검토 원본 (`verification_ref`) | Event ID 목록이 실제 확인된 범위만 가리킴; Run·식별자·시계 검토 완료 시에만 승인 |
+
+DET-001은 동일 소스 구획·출발지/목적지의 TCP Flow에서 서로 다른 목적지 포트 및 `flow_id` 4개 이상을 요구한다(기본 60초). DET-002는 Suricata HTTP Event를 대상으로 검증한다. Recon 종료 Flow의 관측 시각부터 Web Event까지 기본 1,800초 이내이며, 이는 규칙상의 임시 시간창이다. 순서·주소·시간창 조건을 만족해도 출력은 `candidate_recon_precedes_web`, `evidence_kind=inferred` 후보다.
+
+### 안전한 처리 순서
+
+1. 기존 WEB-001을 재사용해 단계를 인위적으로 결합하지 않고, Lab에서 승인된 격리 환경에서 새 단일 재현 실행을 구성한다. 실습 원본·Cookie·접속정보·진짜 IP/URI 등은 공개 저장소 밖에서만 보관한다.
+2. 해당 Run의 실제 원본 보존·정제·시간/식별자 검토가 완료된 뒤에만 Manifest를 작성한다. `identity_mapping_checked`와 `clock_alignment_checked`는 실제 외부 점검을 수행했을 때만 `true`로 둔다.
+3. Backend의 정규화 결과와 Detection의 DET-001/DET-002 결과를 같은 Run의 Event ID로 인계한다. 필요하면 외부 Run의 Event를 함께 보관해도 되지만, Manifest에는 검토된 Event ID만 포함한다.
+4. 별도 Kali 비공개 폴더에 세 입력 파일을 보관하고 아래의 기존 읽기 전용 Preflight를 실행한다.
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+umask 077
+
+# 아래 변수는 Lab 외부 검토가 완료된 실제 개인 파일 경로로 설정한다.
+# 검토된 단일 Run이 없으면 이 단계는 실행하지 않는다.
+PYTHONPATH=detection-correlation python3 -m detection_engine.run_preflight \
+  --events "$EVENTS_JSONL" \
+  --detections "$DETECTIONS_JSONL" \
+  --verified-run "$REVIEWED_RUN_JSON"
+```
+
+`EVENTS_JSONL`, `DETECTIONS_JSONL`, `REVIEWED_RUN_JSON`은 검토 후 사용자가 로컬 환경에서 설정할 경로 변수로서 예시 값이나 현재 파일 존재를 의미하지 않는다. 명령은 원본과 DB를 수정하지 않는다.
+
+5. `status=structural_preflight_only` 및 `manifest_event_count`, `supported_in_scope_detection_count`, `recon_web_candidate_count`를 확인한다. 0건이라면 실패로 단정하지 않고 후보가 없는 근거(시계, IP 매핑, Rule 출력, 다중 대응)를 검토한다. 값이 1 이상이어도 `external_run_review_verified_by_code=false`이므로 원본 검토 완료의 증거가 되지는 않는다.
+6. 검토된 동일 Run에서만 `reconstruct_recon_web_incident()`로 후보 객체를 생성하고, Backend로 전달하기 전 Event/Detection/Reason 참조·후방 호환성을 점검한다. 저장·조회·React 연동은 별도 검증으로 관리한다.
+
+### 실측 입력이 아직 없는 상태에서 가능한 테스트
+
+```bash
+cd ~/Projects/2026-fall-semester-capstone
+PYTHONPATH=backend:detection-correlation python3 -m unittest discover \
+  -s detection-correlation/tests -p 'test_recon_web.py' -v
+
+PYTHONPATH=backend:detection-correlation python3 -m unittest discover \
+  -s detection-correlation/tests -p 'test_run_preflight.py' -v
+```
+
+위 명령은 합성 단위 테스트다. 통과해도 실제 Lab Run의 증거가 확보되었다는 뜻이 아니다. 실측 Run의 검토·인계 전까지 프로젝트 상태는 **실측 Recon → Web 검증 대기**로 유지한다.
