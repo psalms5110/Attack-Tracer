@@ -31,7 +31,7 @@ Recon Detection과 Web Detection을 단순히 같은 IP 또는 비슷한 시각�
 4. 서로 무관한 정상·잡음 요청과 중복된 관측을 제외하는 조건
 5. `evidence_kind=inferred` 유지, Event ID·Detection ID·Reason 설명 및 한계 연결
 
-현재 코드는 위 다단계 연결을 실행하지 않는다. 네트워크·웹·호스트·아웃바운드 각 단계의 실제 Event/Detection과 수집 범위 검증이 선행되어야 한다.
+DET-001 단독 탐지 함수는 다단계 연결을 수행하지 않는다. 별도의 Recon → Web 연관분석 구현이 있더라도 실제 동일 Run의 증거 검토 없이는 이 RECON-001 결과를 WEB-001과 연결할 수 없다. 네트워크·웹·호스트·아웃바운드 각 단계의 실제 Event/Detection과 수집 범위 검증이 선행되어야 한다.
 
 ## 4. 실행 및 테스트
 
@@ -41,20 +41,21 @@ Recon Detection과 Web Detection을 단순히 같은 IP 또는 비슷한 시각�
 python3 -m unittest discover -s detection-correlation/tests -p 'test_recon.py' -v
 ```
 
-정규화된 Suricata `flow` Event 파일을 별도로 보유한 경우에만:
+실측 RECON-001 정규화 결과를 Kali 비공개 디렉터리에 보유한 경우, DET-001 후보를 읽기 전용으로 재실행할 수 있다.
 
 ```bash
 umask 077
 PYTHONPATH=detection-correlation python3 -m detection_engine.recon \
-  --input "$HOME/capstone-private/recon-001/events-suricata.jsonl" \
-  > "$HOME/capstone-private/recon-001/detections-recon.jsonl"
+  --input "$HOME/capstone-private/recon-001/results/recon-001-common-events.jsonl" \
+  --min-ports 4 --window-seconds 60
 ```
 
-위 RECON-001 파일 경로는 **준비 이후 사용할 예시**이며 현재 파일 존재나 실제 데이터 테스트 성공을 주장하지 않는다. 민감 Raw Log와 IP·인증정보는 Git에 업로드하지 않는다.
+이 명령은 Detection JSON을 표준 출력에 표시할 뿐 기존 보존 파일을 덮어쓰지 않는다. 실제 실험 데이터와 원본 Archive·Source Binding은 GitHub에 게시하지 않는다. 출력은 개인 환경에서만 확인한다.
 
-## 5. 현재 검증 상태
+## 5. 현재 검증 상태 (2026-11-18)
 
-- 합성 입력으로 최소 포트 수, 시간창 경계, 흐름 중복, 출발지/목적지/수집 구획 혼합 방지, 정상 HTTP 입력 미탐지, ID 결정성을 검사하는 테스트 코드를 작성했다.
-- 실제 RECON-001 원본 또는 정제 Suricata Flow를 대상으로 한 재현 테스트는 **미수행**.
-- WEB-001이 다른 시각에 실시된 별도 실험이라는 사실만으로 RECON-001과 연결하지 않는다.
-- Phase 4의 정량적인 Precision/Recall/F1 계산 및 Phase 8~9의 통합 평가 미수행.
+- 합성 입력으로 최소 포트 수, 시간창 경계, Flow 중복, 출발지/목적지/수집 구획 혼합 방지, 정상 HTTP 입력 미탐지, ID 결정성을 검사하는 테스트 코드를 작성했다.
+- **실측 RECON-001 단독 검증 완료:** 원본 Archive·Source Binding 6건 대조, Backend Common Event 6건(정규화 오류 0), DET-001 후보 1건(근거 Event 4건, 고유 포트 4개, 관측 간격 5.007054초), 비공개 결과 SHA-256·Event ID·참조 관계 및 DET-001 재실행 검증 PASS. 상세 검증 방법과 제한은 [2026-11-18 개발 기록](../progress/2026-11-18/detection-correlation-recon001-real-evidence-validation.md)에 기술했다.
+- 이 결과는 실제 포트 Fan-out **관측에 대한 후보 탐지**이며 공격 성공이나 탐지의 일반화된 정확도를 입증하지 않는다. 원본 Archive의 특정 행 추적에는 정제 Event의 `raw_ref` 외에 별도 비공개 Source Binding이 필요하다.
+- RECON-001과 WEB-001은 서로 다른 Run으로 유지하며 임의로 연관분석하지 않는다. RECON-001 PostgreSQL/FastAPI/React 조회, 새로운 동일 Run Recon → Web 증거 검증, Host/Outbound 인과관계는 미검증이다.
+- 정상·잡음 Flow 대비 Precision/Recall/F1 및 탐지 임계값 최적화는 수행하지 않았다.

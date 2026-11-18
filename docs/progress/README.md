@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-18 | Detection / Correlation | RECON-001 원본 증거 6/6·Common Event 6건·DET-001 실측 후보 1건 보존 및 재현 검증 | L_kkkxn | Completed (RECON-001 단독; DB/API 및 Recon→Web 미검증) | [View log](2026-11-18/detection-correlation-recon001-real-evidence-validation.md) |
 | 2026-11-17 | Shared — Frontend · Backend Integration | Local Detection·Incident·Timeline 선택적 API Preview 구현 및 합성 브라우저 통합 검증 | L_kkkxn | Completed (WEB-001 Incident·Timeline 실측 UI 확인; 전체 Scenario B 미완료) | [View log](2026-11-17/team-frontend-local-results-api-preview.md) |
 | 2026-11-17 | Detection / Correlation · Shared Backend Integration | WEB-001 Detection 2건·Incident 후보 1건의 PostgreSQL 저장/조회 및 FastAPI Detection·Incident·Timeline 실측 검증 | L_kkkxn | Completed (실측 HTTP 단일 요청 후보 통합; 전체 Scenario B 미완료) | [View log](2026-11-17/detection-correlation-web001-result-api-integration.md) |
 | 2026-11-16 | Shared — Detection / Correlation · Backend Evidence | WEB-001 원본 참조 불일치 원인 분석·복구 및 Archive→Common Event→PostgreSQL→FastAPI 검증 경로 문서화 | L_kkkxn | Completed (문제 분석·실측 참조 검증; 전체 Scenario B 미완료) | [View log](2026-11-16/shared-web001-evidence-provenance-recovery.md) |
