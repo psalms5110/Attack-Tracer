@@ -93,3 +93,11 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.recon \
 ### 회귀·실측의 차이
 
 테스트에서는 중복 포트/Flow, 서로 다른 목적지·출발지, 시간창 초과, 자료 누락을 반례로 검사해야 한다. 2026-11-12의 60건 회귀 통과는 당시 콘솔 기록이며, 이 부록 추가 자체가 새로운 실험은 아니다. 실제 RECON-001 Flow 관측 시각과 스캔 시각의 차이, Ground Truth, 최적 임계값은 원본 검토 후에야 확정한다.
+
+---
+
+## 10. 후속 실측 검증 — 2026-11-18
+
+위 2026-11-12 최초 구현 및 2026-11-16 보강 시점의 **Not Tested / In Progress** 표기는 당시 사실을 기록한 것이다. 이후 별도 [RECON-001 원본 증거·DET-001 실측 검증 기록](../2026-11-18/detection-correlation-recon001-real-evidence-validation.md)에서 원본 Archive·Source Binding 6건, Common Event 정규화 6건, DET-001 탐지 후보 1건(근거 Event 4건, 5.007054초), 비공개 결과 SHA-256 및 재탐지 일치 검증이 확인되었다.
+
+이번 후속 검증의 `Completed`는 **RECON-001 단독 증거 추적·탐지 결과 보존/재현 범위**에 한정한다. 실제 RECON-001 PostgreSQL/API/React 연동, 정상/잡음 기반 정량 평가, 별개의 WEB-001과의 동일 Run 상관분석, Host/Outbound Attack Path는 여전히 미검증이다. 원래 개발 당시의 결과를 소급해서 수정하거나 당시 미실행 항목을 실행했다고 간주하지 않는다.
