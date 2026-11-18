@@ -10,7 +10,7 @@
 | Task | RECON-001 원본 증거 연결, Common Event 정규화 및 DET-001 실측 탐지 결과 보존·재현 검증 |
 | Status | Completed (RECON-001 단독 검증 범위; Recon → Web 통합 미완료) |
 | Related Issue | N/A |
-| Related PR / Commit | 본 문서 변경 PR (병합 전) |
+| Related PR / Commit | [PR #67](https://github.com/psalms5110/2026-fall-semester-capstone/pull/67) |
 
 ## 2. Objective
 
