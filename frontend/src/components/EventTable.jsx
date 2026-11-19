@@ -1,9 +1,11 @@
 import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import EntityLabel from './EntityLabel';
 import Timestamp from './Timestamp';
 import EmptyState from './EmptyState';
 import { formatLabel } from '../utils/formatLabel';
 import { maskSensitive } from '../utils/maskSensitive';
+import { eventPath } from '../utils/routes';
 
 const NA = <span className="text-slate-600">—</span>;
 
@@ -27,6 +29,8 @@ function HttpCell({ http }) {
 }
 
 export default function EventTable({ items = [], total = 0, offset = 0 }) {
+  const navigate = useNavigate();
+
   if (items.length === 0) {
     return <EmptyState message="No events found." />;
   }
@@ -51,38 +55,52 @@ export default function EventTable({ items = [], total = 0, offset = 0 }) {
             </tr>
           </thead>
           <tbody>
-            {items.map((e) => (
-              <tr key={e.event_id} className="border-b border-white/5 transition hover:bg-white/[0.04]">
-                <td className="px-3 py-3 align-top">
-                  <div className="whitespace-nowrap text-xs text-slate-200">
-                    <Timestamp value={e.timestamp} />
-                  </div>
-                  <div className="mt-1 font-mono text-[10px] text-slate-500">{e.event_id}</div>
-                </td>
-                <td className="px-3 py-3 align-top text-xs text-slate-300">
-                  {formatLabel(e.source_type) ?? <span className="italic text-slate-500">Unknown</span>}
-                </td>
-                <td className="px-3 py-3 align-top text-xs">
-                  <div className="text-slate-300">{formatLabel(e.event_category) ?? '—'}</div>
-                  <div className="text-slate-500">{formatLabel(e.event_action) ?? '—'}</div>
-                </td>
-                <td className="px-3 py-3 align-top">
-                  <EntityLabel type="ip" value={e.src_ip} port={e.src_port} />
-                </td>
-                <td className="px-3 py-3 align-top">
-                  <EntityLabel type="ip" value={e.dst_ip} port={e.dst_port} />
-                </td>
-                <td className="px-3 py-3 align-top">
-                  <EntityLabel type="host" value={e.host} />
-                </td>
-                <td className="px-3 py-3 align-top">
-                  <EntityLabel type="user" value={e.user} />
-                </td>
-                <td className="px-3 py-3 align-top">
-                  <HttpCell http={e.http} />
-                </td>
-              </tr>
-            ))}
+            {items.map((e) => {
+              const path = eventPath(e.event_id);
+              return (
+                <tr
+                  key={e.event_id}
+                  onClick={() => path && navigate(path)}
+                  className={`border-b border-white/5 transition hover:bg-white/[0.04] ${path ? 'cursor-pointer' : ''}`}
+                >
+                  <td className="px-3 py-3 align-top">
+                    <div className="whitespace-nowrap text-xs text-slate-200">
+                      <Timestamp value={e.timestamp} />
+                    </div>
+                    {/* The ID link keeps rows reachable by keyboard */}
+                    {path ? (
+                      <Link to={path} className="mt-1 block font-mono text-[10px] text-slate-500 hover:text-white">
+                        {e.event_id}
+                      </Link>
+                    ) : (
+                      <div className="mt-1 font-mono text-[10px] text-slate-500">Unknown</div>
+                    )}
+                  </td>
+                  <td className="px-3 py-3 align-top text-xs text-slate-300">
+                    {formatLabel(e.source_type) ?? <span className="italic text-slate-500">Unknown</span>}
+                  </td>
+                  <td className="px-3 py-3 align-top text-xs">
+                    <div className="text-slate-300">{formatLabel(e.event_category) ?? '—'}</div>
+                    <div className="text-slate-500">{formatLabel(e.event_action) ?? '—'}</div>
+                  </td>
+                  <td className="px-3 py-3 align-top">
+                    <EntityLabel type="ip" value={e.src_ip} port={e.src_port} />
+                  </td>
+                  <td className="px-3 py-3 align-top">
+                    <EntityLabel type="ip" value={e.dst_ip} port={e.dst_port} />
+                  </td>
+                  <td className="px-3 py-3 align-top">
+                    <EntityLabel type="host" value={e.host} />
+                  </td>
+                  <td className="px-3 py-3 align-top">
+                    <EntityLabel type="user" value={e.user} />
+                  </td>
+                  <td className="px-3 py-3 align-top">
+                    <HttpCell http={e.http} />
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

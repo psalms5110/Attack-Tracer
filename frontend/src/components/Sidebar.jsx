@@ -1,15 +1,19 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { NavLink } from 'react-router-dom';
 
 const menus = [
-  { id: 'dashboard', label: 'Dashboard', desc: 'Summary overview' },
-  { id: 'incidents', label: 'Incidents', desc: 'Reconstructed incidents' },
-  { id: 'detections', label: 'Detections', desc: 'Rule-based findings' },
-  { id: 'events', label: 'Events', desc: 'Normalized events' },
+  { to: '/', label: 'Dashboard', desc: 'Summary overview', end: true },
+  { to: '/incidents', label: 'Incidents', desc: 'Reconstructed incidents' },
+  { to: '/detections', label: 'Detections', desc: 'Rule-based findings' },
+  { to: '/events', label: 'Events', desc: 'Normalized events' },
 ];
 
-export default function Sidebar() {
-  const [active, setActive] = useState('dashboard');
+const activeClass =
+  'block rounded-xl border border-blue-400/40 bg-gradient-to-r from-blue-500/30 to-blue-500/5 px-4 py-2.5 text-white shadow-[0_0_20px_rgba(59,130,246,0.35)]';
+const idleClass =
+  'block rounded-xl px-4 py-2.5 text-slate-400 transition hover:bg-white/5 hover:text-white';
 
+export default function Sidebar() {
   return (
     <aside className="glass-card flex w-64 flex-col text-slate-300">
       {/* Logo */}
@@ -17,22 +21,18 @@ export default function Sidebar() {
         Attack Trace Platform
       </div>
 
-      {/* Menu */}
+      {/* Menu: active state follows the URL, so detail pages keep their menu highlighted */}
       <nav className="flex-1 space-y-2 px-4 py-6 text-sm">
         {menus.map((m) => (
-          <a
-            key={m.id}
-            href={`#${m.id}`}
-            onClick={() => setActive(m.id)}
-            className={
-              active === m.id
-                ? 'block rounded-xl border border-blue-400/40 bg-gradient-to-r from-blue-500/30 to-blue-500/5 px-4 py-2.5 text-white shadow-[0_0_20px_rgba(59,130,246,0.35)]'
-                : 'block rounded-xl px-4 py-2.5 text-slate-400 transition hover:bg-white/5 hover:text-white'
-            }
+          <NavLink
+            key={m.to}
+            to={m.to}
+            end={m.end}
+            className={({ isActive }) => (isActive ? activeClass : idleClass)}
           >
             <div className="font-medium">{m.label}</div>
             <div className="text-xs text-slate-400">{m.desc}</div>
-          </a>
+          </NavLink>
         ))}
       </nav>
 
