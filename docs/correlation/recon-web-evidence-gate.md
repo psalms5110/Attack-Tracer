@@ -4,7 +4,7 @@
 
 `detection_engine/recon_web.py`는 DET-001(Network Recon)과 DET-002(Web 의심 요청) 결과를 **연관 후보**로 연결하기 위한 최소 조건을 검사한다. 기존 `correlate_det002()`의 Nginx↔Suricata 동일 요청 대응과는 별도 단계이다.
 
-- 상태: **초기 구현 / 합성 테스트만 완료**. 실제 RECON-001·WEB-001 연결은 검증되지 않았다.
+- 상태 (2026-11-19 갱신): **초기 구현 및 합성 테스트 완료; 새로운 단일 RECON-WEB Lab Run에 대한 실측 연관 후보 1건 검증 완료**. 과거의 별개 RECON-001·WEB-001을 결합한 것은 아니며, Incident/DB/API/UI 통합과 전체 Scenario B는 미검증이다.
 - 출력: `relation_type=candidate_recon_precedes_web`, `evidence_kind=inferred`, 참조한 Event/Detection ID, 설명 가능한 매칭 기준 및 한계.
 - 미구현: Incident 생성·업데이트, Backend 저장/조회, Attack Path, Host/Outbound 연결, 사용자 접근 제어, 파일 기반 실행 CLI.
 - 기본 연결 시간창: 이전 Recon의 마지막 **Flow 관측 timestamp**부터 Web HTTP 관측 timestamp까지 1,800초(30분). 이것은 임시 검토 기준일 뿐 공격 인과관계나 실제 포트 스캔 종료 시각을 증명하지 않는다.
@@ -84,3 +84,25 @@ candidates = correlate_recon_web(
 - Detection: 검증된 Manifest를 사용해 실제 DET-001/DET-002 결과로 후보를 재생하고, 정상·잡음·동시 사용자·중복 HTTP에 대한 오탐을 평가
 - Backend: 후보 원본의 `evidence_kind`, `matching_criteria`, `limitations`을 어떻게 구조적으로 보존할지 검토. Incident `correlation_reasons` v0.1.0에는 현재 세 필드만 허용됨
 - 이후 Phase 7: 검증된 단일 Run에서만 Incident 재구성을 확대. 합성 테스트 통과를 Scenario B 성공으로 간주하지 않음
+
+
+## 7. 2026-11-19 — 실제 단일 RECON-WEB Run 검증 갱신
+
+2026-11-18 UTC에 팀이 통제하는 AWS DVWA와 Kali에서 새로운 `RECON-WEB-20261118T092900Z` 단일 Run을 수행한 뒤, 2026-11-19 KST에 검토 결과를 문서화했다. 별개 `RECON-001`과 `WEB-001`의 관측 기록은 재사용하거나 혼합하지 않았다.
+
+| 검증 입력 및 결과 | 실측 관측 |
+| --- | --- |
+| AWS Nginx·Suricata 원본 스냅샷 | 두 소스 해시 및 파일 기준점 이후 원본 보존 검증 |
+| Suricata Recon TCP Flow | Run의 클라이언트·서버 및 스캔 시각에 부합하는 5건; DET-001 근거 4개 고유 목적지 포트 |
+| Web HTTP | 동일 Run 마커의 Nginx 1건 + Suricata HTTP 1건 |
+| Source Binding | 원본 위치·Record SHA-256·정제 행 연결 7/7 PASS |
+| Common Event / Detection | Event 7/7 재생성, DET-001 1건·DET-002 2건, Detection 3/3 재생성 |
+| 시간 검토 | Web 양 센서 관측 시각 0.859초 차이; 마지막 DET-001 근거 Flow → Suricata Web HTTP 53.999초 |
+| Run 범위 검토 | 실험 담당자 `APPROVE`, `lab_operator_review`; 제3자 감사 아님 |
+| Preflight | `structural_preflight_only` PASS |
+| `correlate_recon_web()` | `relation_type=candidate_recon_precedes_web`, `evidence_kind=inferred` 후보 **1건** |
+| Incident 생성 및 Backend 저장/조회 | **이번 Run에서는 수행하지 않음** |
+
+실제 DET-002는 센서별 2건이지만 Recon-Web 연결에는 목적지 IP를 갖는 **Suricata Web Detection 1건만 사용**한다. 이 관계 후보는 단일 Run 내 연속 관측의 증거이지, SQLi 성공·인과관계·침해사고 확정이 아니다.
+
+상세 절차·데이터 보존 경로의 비공개 범위·실행 중 장애와 한계·최종 터미널 출력은 [2026-11-19 실측 개발 기록](../progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md)에 정리했다. 기존 `verified_run` 플래그는 외부 신뢰 입력이라는 설계 원칙을 그대로 유지한다.

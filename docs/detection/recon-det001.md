@@ -59,3 +59,16 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.recon \
 - 이 결과는 실제 포트 Fan-out **관측에 대한 후보 탐지**이며 공격 성공이나 탐지의 일반화된 정확도를 입증하지 않는다. 원본 Archive의 특정 행 추적에는 정제 Event의 `raw_ref` 외에 별도 비공개 Source Binding이 필요하다.
 - RECON-001과 WEB-001은 서로 다른 Run으로 유지하며 임의로 연관분석하지 않는다. RECON-001 PostgreSQL/FastAPI/React 조회, 새로운 동일 Run Recon → Web 증거 검증, Host/Outbound 인과관계는 미검증이다.
 - 정상·잡음 Flow 대비 Precision/Recall/F1 및 탐지 임계값 최적화는 수행하지 않았다.
+
+
+## 6. 단일 Run Recon → Web 실측 입력 검증 (2026-11-19 갱신)
+
+`2026-11-18`까지의 위 `RECON-001` 단독 검증 상태와 별개로, 팀이 통제하는 Kali/AWS/DVWA 실습 환경에서 **새로운 하나의** `RECON-WEB-20261118T092900Z` Run을 수행했다. 이 Run은 Nmap TCP 포트 4개 조사 직후 인증된 DVWA의 SQLi 실습 GET을 전송한 연속 시험이다.
+
+- Suricata 원본 기준점 이후 Flow 중 실제 출발지·목적지 및 검사 시각과 부합한 TCP Flow 5건 확보. 이 중 서로 다른 TCP 목적지 포트·Flow ID 4건이 DET-001 기본 60초 조건을 만족했다.
+- Nginx Web 1건, Suricata HTTP 1건을 같은 Run 마커와 UTC로 대조; 두 센서 관측 차이 0.859초.
+- 원본 ↔ 정제본 Source Binding 7/7, 정규화 Common Event 7건, DET-001 1건·DET-002 2건 재생성; Event 7/7 및 Detection 3/3 일치.
+- 실제 DET-001 지원 Flow 종료 관측 시각 → Suricata Web HTTP 관측 시각 53.999초. Operator 승인 Manifest와 `structural_preflight_only`를 거친 `correlate_recon_web()` 실행 결과 `candidate_recon_precedes_web` / `inferred` 후보 1건.
+- 해당 후보는 정상 관리 점검에 대한 오탐률이나 공격 인과관계·SQLi 성공·침해 확정·Incident 생성·Host/Outbound 연결을 입증하지 않는다. 검토는 Lab 담당자 승인이지 제3자 감사가 아니다.
+
+이전 `RECON-001` / `WEB-001` 독립 실험은 이 Run에 병합하지 않았다. 이번 결과의 원본 보존 방식, Source Binding·시각 검토, 실제 CLI 출력 및 남은 미검증 범위는 [2026-11-19 단일 Run 개발 기록](../progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md)을 참조한다.

@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-19 | Detection / Correlation · Telemetry / Lab | 단일 RECON-WEB 실측 Run: 원본/Binding 7건·Event 7건·DET-001 1건·DET-002 2건·`inferred` Correlation 후보 1건 검증 | L_kkkxn | Completed (Recon→Web 후보; Incident/DB/API/UI 및 Scenario B 미검증) | [View log](2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md) |
 | 2026-11-18 | Detection / Correlation | RECON-001 원본 증거 6/6·Common Event 6건·DET-001 실측 후보 1건 보존 및 재현 검증 | L_kkkxn | Completed (RECON-001 단독; DB/API 및 Recon→Web 미검증) | [View log](2026-11-18/detection-correlation-recon001-real-evidence-validation.md) |
 | 2026-11-17 | Shared — Frontend · Backend Integration | Local Detection·Incident·Timeline 선택적 API Preview 구현 및 합성 브라우저 통합 검증 | L_kkkxn | Completed (WEB-001 Incident·Timeline 실측 UI 확인; 전체 Scenario B 미완료) | [View log](2026-11-17/team-frontend-local-results-api-preview.md) |
 | 2026-11-17 | Detection / Correlation · Shared Backend Integration | WEB-001 Detection 2건·Incident 후보 1건의 PostgreSQL 저장/조회 및 FastAPI Detection·Incident·Timeline 실측 검증 | L_kkkxn | Completed (실측 HTTP 단일 요청 후보 통합; 전체 Scenario B 미완료) | [View log](2026-11-17/detection-correlation-web001-result-api-integration.md) |
@@ -43,6 +44,8 @@
 > 2026-10-25 기록의 `Completed`는 **문서 작성과 Kali 개별 실험·확인된 로그 관측 범위**에만 적용한다. 익명화 샘플, 요청별 Ground Truth, auditd 검증, Scenario B 연속 재현 및 통합 검증은 별도 후속 작업이다.
 
 2026-11-16의 [원본 감사 기록](2026-11-16/web001-raw-origin-audit.md)은 Archive 식별·검증 도구 개발과 당시 검증 상태를 순차적으로 남긴 이력이다. 같은 날의 [문제 원인 분석·복구 기록](2026-11-16/shared-web001-evidence-provenance-recovery.md)은 원본 파일명 불일치와 레거시 Locator 검증 오류의 진단, 복구 과정의 실제 코드·명령, 격리 PostgreSQL 및 Evidence API 6/6 실측 결과를 한 문서에서 재구성한다. 두 기록의 `Completed`는 해당 WEB-001 Event 참조 검증 범위에 한정된다.
+
+2026-11-19의 [단일 RECON-WEB 실측 검증 기록](2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md)은 기존 RECON-001/WEB-001과 별도로 새 Run을 실행한 후 Nginx·Suricata 원본 증거·익명화 Source Binding·실제 탐지 재생성 및 `inferred` 상관분석 후보 1건을 검증한 이력이다. 검토·승인은 Lab 담당자의 원본 대조에 근거하며, Incident 생성·DB/API/UI와 전체 Scenario B 검증까지 완료했다는 뜻은 아니다.
 
 새 기록을 작성한 사람은 이 표에도 한 행을 추가한다. 날짜가 같아도 서로 다른 작업이라면 각각 별도의 행을 사용한다. 가장 최근 작업이 위에 오도록 정렬한다.
 

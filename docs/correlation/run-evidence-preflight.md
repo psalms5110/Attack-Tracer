@@ -121,3 +121,32 @@ PYTHONPATH=backend:detection-correlation python3 -m unittest discover \
 ```
 
 위 명령은 합성 단위 테스트다. 통과해도 실제 Lab Run의 증거가 확보되었다는 뜻이 아니다. 실측 Run의 검토·인계 전까지 프로젝트 상태는 **실측 Recon → Web 검증 대기**로 유지한다.
+
+
+## 2026-11-19 — 실제 단일 Run의 구조 검증 결과 (상태 갱신)
+
+위 `2026-11-17` 절은 당시에 실제 연속 Run이 **아직 준비되지 않았던 상태와 인계 계획**을 기록한 이력이다. 이후 별도 `RECON-WEB-20261118T092900Z` 실험으로 해당 선행 조건 일부가 충족되었다.
+
+실습 담당자가 Kali에서 실제 Run을 생성하고 AWS의 Nginx·Suricata 원본 스냅샷을 보존했다. 실제 Kali/AWS 주소와 문서용 `192.0.2.10` / `192.0.2.20`의 대응, 원본 레코드·정제 레코드 SHA-256 연결 7/7, 두 센서 HTTP 관측 차이 0.859초 및 Recon→Web 관측 간격 53.999초를 검토했다. 이 검토는 **Lab Operator 실행·승인**에 기반하며, 독립적인 제3자 감사가 아니다.
+
+- 정규화 Common Event 7건: Suricata 6건, Nginx 1건; 정규화 오류 0건
+- DET-001 1건(지원 TCP Flow 4건) 및 DET-002 2건(동일 Web 요청의 센서별 결과)
+- Event 7/7 및 Detection 3/3 재생성·저장 파일 SHA-256 검사 PASS
+- `verification/verified-run.json`: 승인된 동일 Run의 Event 7건과 `source-review.json`의 SHA-256 참조를 포함하며 비공개 저장
+- `preflight_run_evidence()`: `structural_preflight_only` PASS, `recon_web_candidate_count=1`
+- `correlate_recon_web()`: `candidate_recon_precedes_web` / `inferred` 후보 1건
+- 해당 실측 Run의 Incident 생성, PostgreSQL·FastAPI·React 저장/조회, Host/Outbound 관계는 **아직 수행·검증하지 않음**
+
+재현용 개인 파일 경로가 유효한 Kali 환경에서는 다음 구조적 검사를 다시 실행할 수 있다.
+
+```bash
+RUN_DIR="$HOME/capstone-private/recon-web/RECON-WEB-20261118T092900Z"
+PYTHONPATH=detection-correlation python3 -m detection_engine.run_preflight \
+  --events "$RUN_DIR/results/recon-web-events.jsonl" \
+  --detections "$RUN_DIR/results/recon-web-detections.jsonl" \
+  --verified-run "$RUN_DIR/verification/verified-run.json"
+```
+
+이 명령은 Manifest의 원본 보존 이력을 인증하지 않는다. `external_run_review_verified_by_code=false`가 의미하듯 외부 검토는 별개로 유지되어야 한다. 원본 경로·이벤트 원문·실제 IP/세션 정보는 Git에 포함하지 않았다.
+
+실제 Lab 절차, 검증 결과표, 당시 오류 및 제한 사항은 [2026-11-19 개발 기록](../progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md)에 기술했다.
