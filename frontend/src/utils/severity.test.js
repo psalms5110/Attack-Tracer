@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getSeverityBar, getSeverityRow, getSeverityStyle } from './severity.js';
+import {
+  SEVERITY_LEVELS,
+  getSeverityBar,
+  getSeverityLabel,
+  getSeverityRow,
+  getSeverityStyle,
+} from './severity.js';
 
 const expected = {
   critical: ['rose-', 'rose-', 'rose-'],
@@ -39,5 +45,25 @@ test('unrecognized and missing values use neutral fallback', () => {
     assert.equal(getSeverityStyle(value), getSeverityStyle(null));
     assert.equal(getSeverityBar(value), getSeverityBar(null));
     assert.equal(getSeverityRow(value), getSeverityRow(null));
+  }
+});
+
+test('labels follow the same allowlist as styles', () => {
+  assert.equal(getSeverityLabel('critical'), 'Critical');
+  assert.equal(getSeverityLabel('informational'), 'Informational');
+  assert.equal(getSeverityLabel(' HIGH '), 'High');
+  for (const value of [null, undefined, '', 'severe', 'constructor', '__proto__', 42]) {
+    assert.equal(getSeverityLabel(value), 'Unknown', String(value));
+  }
+});
+
+test('informational is visually distinct from unknown', () => {
+  assert.notEqual(getSeverityStyle('informational'), getSeverityStyle(null));
+});
+
+test('level list matches the styled contract values', () => {
+  assert.deepEqual([...SEVERITY_LEVELS].sort(), Object.keys(expected).sort());
+  for (const level of SEVERITY_LEVELS) {
+    assert.notEqual(getSeverityLabel(level), 'Unknown', level);
   }
 });

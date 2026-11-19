@@ -44,3 +44,22 @@ export const getSeverityBar = (level) =>
   pick(severityBar, level, unknownBar);
 export const getSeverityRow = (level) =>
   pick(severityRow, level, unknownRow);
+
+// Ordered from most to least severe. Single source for filters and legends
+// so screens never keep their own copy of the level list.
+export const SEVERITY_LEVELS = Object.freeze([
+  'critical',
+  'high',
+  'medium',
+  'low',
+  'informational',
+]);
+
+// Label follows the same allowlist as the styles, so an unknown value
+// never shows a made-up level name on a neutral badge.
+export const getSeverityLabel = (level) => {
+  const key = normalize(level);
+  return key !== null && Object.hasOwn(severityStyle, key)
+    ? key.charAt(0).toUpperCase() + key.slice(1)
+    : 'Unknown';
+};

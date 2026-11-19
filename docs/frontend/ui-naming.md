@@ -48,15 +48,22 @@
 
 ### 4.3 Severity
 
+공통 계약의 5단계를 모두 표시한다. 높은 순서대로:
+
 | 서버 값 | 화면 표기 | 비고 |
 |---|---|---|
+| `critical` | Critical | 장미색(rose) + 가장 강한 글로우, 행 배경 강조 |
 | `high` | High | 빨강 + 글로우 |
-| `medium` | Medium | 노랑 |
+| `medium` | Medium | 노랑(amber) |
 | `low` | Low | 하늘색 |
+| `informational` | Informational | 청회색(slate). Unknown과 다른 스타일 유지 |
 | `null` / 그 외 | Unknown | 회색 |
 
-- 서버 값은 **소문자**로 오며, 화면에서 첫 글자를 대문자로 바꿔 표시한다. (대소문자 구분 없이 처리)
-- Severity는 사건·탐지의 **심각도**이고, Confidence는 분석 관계의 **신뢰 수준**이다. 한 줄에 같이 나올 때는 라벨(`Confidence`)을 붙여 구분한다.
+- 단계 목록과 스타일은 `utils/severity.js` **한 곳에서만** 정의한다. (`SEVERITY_LEVELS`, `getSeverityStyle/Bar/Row`) 화면 컴포넌트에 단계 목록을 따로 적지 않는다.
+- 배지 글자는 `getSeverityLabel()`로 만든다. 목록에 있는 값만 첫 글자를 대문자로 바꿔 표시하고, 목록에 없는 값은 원래 글자가 아니라 `Unknown`으로 표시한다. (색과 글자가 같은 기준을 따름)
+- 서버 값은 대소문자·앞뒤 공백과 관계없이 처리한다. (`" HIGH "` → High)
+- 값이 없거나 알 수 없을 때 `critical`처럼 보이면 안 된다. (fallback은 항상 중립 회색)
+- Severity는 사건·탐지의 **심각도**이고, Confidence는 분석 관계의 **신뢰 수준**이다. 한 줄에 같이 나올 때는 라벨(`Confidence`)을 붙여 구분한다. Severity 배지에는 `Severity: <값>` 툴팁을 단다.
 - Confidence는 **공격 성공 확률처럼 보이게 표현하지 않는다.**
 
 ### 4.4 라벨 변환 (snake_case → 화면 표기)
@@ -178,3 +185,4 @@ Mock 데이터는 화면 동작 검증용이며, 실제 수집·탐지·침해 �
 | 날짜 | 변경 | 작성 |
 |---|---|---|
 | 2026-11-01 | 초안 작성 (Phase 4 공통 UI 기준) | Frontend |
+| 2026-11-20 | 4.3 Severity를 계약 5단계(`critical`, `informational` 추가)로 갱신, 단계 목록·라벨 단일 출처(`utils/severity.js`) 규칙 추가 | Frontend |
