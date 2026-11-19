@@ -67,7 +67,7 @@
 - 문서: `docs/frontend/screen-flow.md`, `docs/frontend/wireframes.md`, `docs/frontend/ui-naming.md`(4.3 갱신)
 - 코드: `frontend/src/pages/*`, `frontend/src/components/{PageHeader,StatusBadge,Sidebar,EventTable,EvidencePanel,SeverityBadge,DashboardContent}.jsx`, `frontend/src/utils/{routes,lookup,evidenceView,severity}.js`, `frontend/src/mocks/sampleData.js`, `frontend/src/App.jsx`
 - 테스트: `frontend/src/utils/{routes,evidenceView,severity}.test.js`
-- PR: #69, #70, #71, Phase 5 PR, Phase 6 PR
+- PR: #69, #70, #71,#72,#73
 
 ## 6. Issues & Limitations
 
