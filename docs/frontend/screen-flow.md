@@ -32,7 +32,7 @@ Detection Detail ──→ Event Detail ──→ Evidence Panel
 
 | 화면 | 경로 | 목적 | 사용하는 API | Phase |
 |---|---|---|---|---|
-| Dashboard | `/` | 요약 지표 (목록 `total` 수준) | 각 목록 API의 `total` | 4 |
+| Dashboard | `/` | 요약 지표, 각 목록으로 이동 | 각 목록 API의 `total` | 4~6 |
 | Event List | `/events` | 정규화된 Event 조회·필터 | `GET /api/v1/events` | 5 |
 | Event Detail | `/events/:eventId` | 단일 Event 관측 정보 + Evidence | `GET /events/{id}`, `GET /events/{id}/evidence` | 5, 9 |
 | Detection List | `/detections` | Rule 기반 탐지 결과 조회 | `GET /api/v1/detections` | 5 |
@@ -43,8 +43,10 @@ Detection Detail ──→ Event Detail ──→ Evidence Panel
 | └ Attack Path 탭 | `/incidents/:incidentId?tab=path` | Entity 관계 그래프 (Observed / Inferred) | `GET /incidents/{id}/attack-path` | 8 |
 | Evidence Panel | Event Detail 내부 패널 | 정제된 원본 근거 확인 | `GET /events/{id}/evidence` | 9 |
 
-> **현재 구현 상태 (2026-11-20):** `App.jsx`는 `Layout` + `DashboardContent` 단일 화면이며 라우팅이 없다.
-> 위 경로는 Phase 5에서 `react-router-dom`을 도입할 때 사용할 **계획 경로**다. 도입 후 실제 경로와 다르면 이 표를 수정한다.
+> **현재 구현 상태 (2026-11-20):** `react-router-dom`으로 위 경로가 구현되어 있다. (Phase 5~6)
+> - 상세 화면은 API 연동(Phase 10) 전까지 **샘플 데이터에서만** ID를 찾는다. 없으면 `Resource not found`.
+> - Incident 상세 탭은 `?tab=timeline`, `?tab=path`로 URL에 유지된다. Timeline / Attack Path 탭 내용은 Phase 7·8에서 구현한다.
+> - Evidence Panel은 Event 상세와 Detection 상세(첫 번째 관련 Event 기준)에 바로 표시된다.
 
 ## 4. 화면별 데이터 요구사항
 
@@ -102,12 +104,13 @@ Detection Detail ──→ Event Detail ──→ Evidence Panel
 | 출발 | 클릭 대상 | 도착 |
 |---|---|---|
 | Incident List | 행 | Incident Detail |
+| Dashboard | 요약 카드 / Recent 항목 | 각 목록 / 상세 |
 | Incident Detail | Detection 항목 | Detection Detail |
 | Incident Detail | Event 항목 / Correlation Reason의 Event | Event Detail |
 | Timeline | 항목 | Event Detail |
 | Attack Path | Edge | Edge 상세(Reason, `event_ids`) → Event Detail |
 | Detection Detail | Related Event | Event Detail |
-| Event Detail | `View Evidence` | Evidence Panel |
+| Event Detail | (상세에 바로 표시) | Evidence Panel |
 
 - 링크 대상 ID가 응답에 없으면 링크를 만들지 않는다. 근거가 있는 것처럼 보이게 하지 않는다.
 - 대상이 `404`면 Error State(`Resource not found`)를 보여준다.
@@ -133,3 +136,4 @@ Detection Detail ──→ Event Detail ──→ Evidence Panel
 | 날짜 | 변경 | 작성 |
 |---|---|---|
 | 2026-11-20 | 초안 작성 (Phase 1 산출물) | Frontend |
+| 2026-11-20 | Phase 5~6 구현 반영 (라우팅 구현, 샘플 기반 상세, 탭 URL, Evidence 표시 위치) | Frontend |

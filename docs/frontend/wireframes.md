@@ -60,7 +60,7 @@ Showing 1–20 of 1                                   [< Prev] [Next >]
 └──────────────────────────────────┘ └────────────────────────────────────┘
 ```
 
-- Evidence는 버튼을 눌렀을 때 조회한다. 조회 전에는 `Evidence not loaded`
+- 현재 구현은 Evidence를 상세에 바로 표시한다. Evidence API 연동(Phase 9~10) 시 버튼 조회 방식(`Evidence not loaded`)을 다시 검토한다
 - 구조화 View와 Raw View를 분리한다
 - 화면에 출력하는 Raw 값은 모두 `maskSensitive()`를 거친다
 
@@ -146,43 +146,41 @@ Incidents  [Sample Data]
 
 ## 8. Component 구조
 
-### 8.1 현재 구현 (Phase 4 완료 시점)
+### 8.1 현재 구현 (Phase 6 완료 시점)
 
 ```text
 src/
-├─ App.jsx                 Layout + DashboardContent (단일 화면, 라우팅 없음)
+├─ App.jsx                 BrowserRouter + Layout + Routes (screen-flow.md 3장 경로)
+├─ pages/
+│  ├─ EventListPage, EventDetailPage
+│  ├─ DetectionListPage, DetectionDetailPage
+│  └─ IncidentListPage, IncidentDetailPage (Overview / Timeline / Attack Path 탭)
 ├─ components/
-│  ├─ Layout, Header, Sidebar                      공통 Layout
-│  ├─ DashboardContent                             현재 메인 화면
-│  ├─ SeverityBadge, Confidence, EvidenceKindBadge  배지·라벨
-│  ├─ Timestamp, EntityLabel                       공통 값 표시
-│  ├─ LoadingState, ErrorState, EmptyState         상태 화면
-│  ├─ EventFilter, EventTable                      Event 목록
-│  ├─ EvidencePanel                                Evidence 표시
-│  ├─ RelationshipList                             관계(Edge) 목록
-│  └─ EventsApiPreview, LocalResultsApiPreview     API 연동 미리보기
-├─ mocks/                  9장 참고
+│  ├─ Layout, Header, Sidebar(NavLink)               공통 Layout
+│  ├─ PageHeader                                     제목 + Sample Data 배지 + 뒤로가기
+│  ├─ DashboardContent                               요약 지표 + Recent 목록
+│  ├─ SeverityBadge, StatusBadge, Confidence,
+│  │  EvidenceKindBadge                              배지·라벨
+│  ├─ Timestamp, EntityLabel                         공통 값 표시
+│  ├─ LoadingState, ErrorState, EmptyState           상태 화면
+│  ├─ EventFilter, EventTable, EventsApiPreview      Event 목록
+│  ├─ EvidencePanel                                  Evidence 표시 (evidenceView로 일괄 마스킹)
+│  ├─ RelationshipList                               관계(Edge) 목록
+│  └─ LocalResultsApiPreview                         API 연동 미리보기
+├─ mocks/                  9장 참고 (sampleData.js: 상세 화면 조회용 묶음)
 └─ utils/
-   ├─ formatLabel, formatTime                      표시 변환
-   ├─ severity                                     Severity 매핑
-   ├─ maskSensitive                                민감정보 마스킹
-   ├─ buildEventsQuery, eventsPagination           필터·페이지 쿼리
-   └─ eventsApi, resultsApi                        API Client
+   ├─ routes, lookup                                 상세 경로·ID 참조 조회
+   ├─ evidenceView, maskSensitive                    Evidence 표시 데이터·마스킹
+   ├─ severity, formatLabel, formatTime              표시 변환
+   ├─ buildEventsQuery, eventsPagination             필터·페이지 쿼리
+   └─ eventsApi, resultsApi                          API Client
    (*.test.js: 각 util 단위 테스트)
 ```
 
-### 8.2 Phase 5~6에서 추가할 것
+### 8.2 Phase 7~8에서 추가할 것
 
-```text
-src/
-├─ App.jsx           react-router-dom Routes (screen-flow.md 3장 경로)
-├─ pages/            EventList, EventDetail, DetectionList, DetectionDetail,
-│                    IncidentList, IncidentDetail  (Dashboard는 DashboardContent 재사용)
-└─ components/       DetectionTable, MatchedFields,
-                     IncidentTable, CorrelationReasons, IncidentTabs, StatusBadge
-```
-
-- Phase 7~8에서 `AttackTimeline`, `AttackPathGraph`, `EdgeDetail` 추가 예정
+- `AttackTimeline` (Incident 상세 Timeline 탭)
+- `AttackPathGraph`, `EdgeDetail` (Incident 상세 Attack Path 탭)
 - 새 파일이 생기면 이 장을 갱신한다
 
 ## 9. Mock Data
@@ -223,3 +221,4 @@ Mock은 화면 검증용 가상 데이터이며 실제 탐지나 침해 성공�
 | 날짜 | 변경 | 작성 |
 |---|---|---|
 | 2026-11-20 | 초안 작성 (Phase 3 산출물) | Frontend |
+| 2026-11-20 | 8장 Phase 6 기준 구조로 갱신, 4장 Evidence 표시 방식 반영 | Frontend |
