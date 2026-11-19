@@ -4,12 +4,11 @@
 const encodeId = (id) =>
   typeof id === 'string' && id.trim() !== '' ? encodeURIComponent(id) : null;
 
-export const eventPath = (eventId) => {
-  const id = encodeId(eventId);
-  return id ? `/events/${id}` : null;
+const pathFor = (base) => (rawId) => {
+  const id = encodeId(rawId);
+  return id ? `${base}/${id}` : null;
 };
 
-export const detectionPath = (detectionId) => {
-  const id = encodeId(detectionId);
-  return id ? `/detections/${id}` : null;
-};
+export const eventPath = pathFor('/events');
+export const detectionPath = pathFor('/detections');
+export const incidentPath = pathFor('/incidents');

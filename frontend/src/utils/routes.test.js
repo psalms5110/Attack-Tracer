@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { detectionPath, eventPath } from './routes.js';
-import { detectionsForEvent, findById } from './lookup.js';
+import { detectionPath, eventPath, incidentPath } from './routes.js';
+import { detectionsForEvent, findById, resolveRefs } from './lookup.js';
 
 test('detail paths encode opaque IDs without interpreting them', () => {
   assert.equal(eventPath('evt_base001_nginx_001'), '/events/evt_base001_nginx_001');
@@ -38,4 +38,20 @@ test('detectionsForEvent follows event_ids references only', () => {
   );
   assert.deepEqual(detectionsForEvent(detections, 'evt_none'), []);
   assert.deepEqual(detectionsForEvent(null, 'evt_1'), []);
+});
+
+test('incident paths follow the same encoding rule', () => {
+  assert.equal(incidentPath('inc_synthetic_001'), '/incidents/inc_synthetic_001');
+  assert.equal(incidentPath(''), null);
+  assert.equal(incidentPath(null), null);
+});
+
+test('resolveRefs keeps order, drops invalid IDs, and marks missing targets', () => {
+  const items = [{ event_id: 'evt_1' }, { event_id: 'evt_2' }];
+  const refs = resolveRefs(items, 'event_id', ['evt_2', 'evt_missing', 'evt_2', '', null, 'evt_1']);
+  assert.deepEqual(
+    refs.map((r) => [r.id, r.item?.event_id ?? null]),
+    [['evt_2', 'evt_2'], ['evt_missing', null], ['evt_1', 'evt_1']],
+  );
+  assert.deepEqual(resolveRefs(items, 'event_id', null), []);
 });

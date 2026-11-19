@@ -12,3 +12,13 @@ export const detectionsForEvent = (detections, eventId) => {
     (d) => d && Array.isArray(d.event_ids) && d.event_ids.includes(eventId),
   );
 };
+
+// Resolve a list of referenced IDs, keeping order and keeping IDs whose target
+// is not available (item: null) so the page can say so instead of hiding them.
+export const resolveRefs = (items, key, ids) => {
+  if (!Array.isArray(ids)) return [];
+  const seen = new Set();
+  return ids
+    .filter((id) => typeof id === 'string' && id !== '' && !seen.has(id) && seen.add(id))
+    .map((id) => ({ id, item: findById(items, key, id) }));
+};

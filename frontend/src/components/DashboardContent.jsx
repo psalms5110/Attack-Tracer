@@ -8,7 +8,7 @@ import LocalResultsApiPreview from './LocalResultsApiPreview';
 import RelationshipList from './RelationshipList';
 import { getSeverityBar, getSeverityRow } from '../utils/severity';
 import { formatLabel } from '../utils/formatLabel';
-import { detectionPath } from '../utils/routes';
+import { detectionPath, incidentPath } from '../utils/routes';
 import { incidents } from '../mocks/incidents';
 import { detections } from '../mocks/detections';
 import { eventsResponse } from '../mocks/events';
@@ -53,18 +53,24 @@ export default function DashboardContent() {
 
       {/* Recent lists */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Recent Incidents (detail pages arrive in Phase 6) */}
+        {/* Recent Incidents */}
         <div className="glass-card p-6">
-          <h3 className="mb-3 text-base font-semibold text-white">Recent Incidents</h3>
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-base font-semibold text-white">Recent Incidents</h3>
+            <Link to="/incidents" className="text-xs text-slate-400 hover:text-white">
+              View all →
+            </Link>
+          </div>
           {incidents.length === 0 ? (
             <EmptyState message="No incidents found." />
           ) : (
             <ul className="space-y-2.5 text-sm">
               {incidents.map((i) => (
-                <li
-                  key={i.incident_id}
-                  className={`relative flex items-center justify-between gap-4 overflow-hidden rounded-lg border p-3 pl-5 transition hover:bg-white/[0.06] ${getSeverityRow(i.severity)}`}
-                >
+                <li key={i.incident_id}>
+                  <Link
+                    to={incidentPath(i.incident_id) ?? '/incidents'}
+                    className={`relative flex items-center justify-between gap-4 overflow-hidden rounded-lg border p-3 pl-5 transition hover:bg-white/[0.06] ${getSeverityRow(i.severity)}`}
+                  >
                   <span className={`absolute inset-y-0 left-0 w-1 ${getSeverityBar(i.severity)}`} />
 
                   <div className="min-w-0">
@@ -89,6 +95,7 @@ export default function DashboardContent() {
                     </div>
                     <SeverityBadge level={i.severity} />
                   </div>
+                  </Link>
                 </li>
               ))}
             </ul>
