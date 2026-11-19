@@ -1,0 +1,135 @@
+# Frontend Screen Flow / Screen Map
+
+## 1. 목적
+
+사용자가 분석 결과를 어떤 순서로 확인하는지(User Flow)와, MVP에서 만드는 화면의 목록·목적·필요 데이터를 정리한다.
+지침서 Phase 1(사용자 흐름과 화면 범위 정의)의 산출물이며, 표시 규칙은 [ui-naming.md](ui-naming.md), 레이아웃은 [wireframes.md](wireframes.md)를 따른다.
+
+## 2. 기본 사용자 흐름
+
+```text
+Dashboard
+    │
+    ▼
+Incident List ──────────────┐
+    │                       │
+    ▼                       │
+Incident Detail             │
+    │                       │
+    ├─ Overview (Summary · Correlation Reasons · Related Detections/Events)
+    ├─ Timeline             │
+    ├─ Attack Path          │
+    │                       │
+    ▼                       ▼
+Detection Detail ──→ Event Detail ──→ Evidence Panel
+```
+
+- 분석의 중심은 **Incident**다. 사용자는 Incident에서 출발해 Timeline / Attack Path / Detection을 거쳐 최종적으로 **Evidence**까지 내려간다.
+- Event / Detection 목록은 Incident로 묶이기 전의 원본 분석 단위를 따로 확인하기 위한 보조 진입점이다.
+- 모든 이동은 **ID 링크**로 한다. (`event_id`, `detection_id`, `incident_id`) 화면이 ID 문자열을 파싱해 의미를 추측하지 않는다.
+
+## 3. MVP 화면 목록
+
+| 화면 | 경로 | 목적 | 사용하는 API | Phase |
+|---|---|---|---|---|
+| Dashboard | `/` | 요약 지표 (목록 `total` 수준) | 각 목록 API의 `total` | 4 |
+| Event List | `/events` | 정규화된 Event 조회·필터 | `GET /api/v1/events` | 5 |
+| Event Detail | `/events/:eventId` | 단일 Event 관측 정보 + Evidence | `GET /events/{id}`, `GET /events/{id}/evidence` | 5, 9 |
+| Detection List | `/detections` | Rule 기반 탐지 결과 조회 | `GET /api/v1/detections` | 5 |
+| Detection Detail | `/detections/:detectionId` | 탐지 근거(Rule, Reason, Matched Fields) + 관련 Event | `GET /detections/{id}` | 5 |
+| Incident List | `/incidents` | Incident 후보 목록 | `GET /api/v1/incidents` | 6 |
+| Incident Detail | `/incidents/:incidentId` | Summary, Correlation Reasons, 관련 Detection/Event | `GET /incidents/{id}` | 6 |
+| ├ Timeline 탭 | `/incidents/:incidentId?tab=timeline` | 포함 Event의 시간순 표시 | `GET /incidents/{id}/timeline` | 7 |
+| └ Attack Path 탭 | `/incidents/:incidentId?tab=path` | Entity 관계 그래프 (Observed / Inferred) | `GET /incidents/{id}/attack-path` | 8 |
+| Evidence Panel | Event Detail 내부 패널 | 정제된 원본 근거 확인 | `GET /events/{id}/evidence` | 9 |
+
+> **현재 구현 상태 (2026-11-20):** `App.jsx`는 `Layout` + `DashboardContent` 단일 화면이며 라우팅이 없다.
+> 위 경로는 Phase 5에서 `react-router-dom`을 도입할 때 사용할 **계획 경로**다. 도입 후 실제 경로와 다르면 이 표를 수정한다.
+
+## 4. 화면별 데이터 요구사항
+
+필드 이름은 API 계약과 동일하게 쓴다. 계약에 없는 필드는 화면에서 만들지 않는다.
+
+### 4.1 Event List / Detail
+
+| 우선순위 | 필드 | 비고 |
+|---|---|---|
+| 1 | `timestamp` | UTC 표시 |
+| 1 | `source_type`, `event_category`, `event_action` | 라벨 변환 규칙 적용 |
+| 1 | `src_ip`:`src_port` → `dst_ip`:`dst_port` | Source / Destination |
+| 2 | `http.method`, `http.url_path`, `http.status_code` | `http`가 `null`이면 `—` |
+| 2 | `host`, `user`, `process` | `null`이면 `Unknown` |
+| 3 | `event_id`, `schema_version` | 상세에서만 |
+
+- 필터: `source_type`, `from`, `to`, `src_ip`, `limit`, `offset` (ui-naming.md 12장)
+- EventView에는 `raw_ref`, `raw_event`, `source_fields`가 없다. 원본 근거는 Evidence API로만 본다.
+
+### 4.2 Detection List / Detail
+
+| 우선순위 | 필드 | 비고 |
+|---|---|---|
+| 1 | `detected_at` | UTC 표시 |
+| 1 | `detection_type`, `severity` | Severity 배지 |
+| 1 | `rule_id`, `rule_version` | 어떤 Rule로 생성됐는지 반드시 표시 |
+| 1 | `reason` | 서버 문장 그대로 표시 |
+| 2 | `assessment`, `confidence` | `confidence`가 `null`이면 `Not scored` |
+| 2 | `event_ids` | Event Detail 링크 |
+| 2 | `matched_fields` | **마스킹 적용 후** 표시 |
+
+### 4.3 Incident List / Detail
+
+| 우선순위 | 필드 | 비고 |
+|---|---|---|
+| 1 | `title`, `status` | `candidate` → `Candidate` (확정 표현 금지) |
+| 1 | `start_time`, `end_time` | UTC 표시 |
+| 1 | `severity`, `confidence` | Severity와 Confidence를 라벨로 구분 |
+| 2 | `detection_ids` 개수, `event_ids` 개수 | 목록에서는 개수만 |
+| 2 | `correlation_reasons[]` | `reason_id`, `description`, `event_ids` |
+| 3 | `incident_id` | |
+
+- 지침서의 `Source Entity`, `Target Host`는 현재 Incident 계약에 없다. **계약에 추가되기 전까지 표시하지 않는다.** (화면에서 Event를 뒤져 추론하지 않음)
+
+### 4.4 Timeline / Attack Path / Evidence
+
+| 화면 | 필드 |
+|---|---|
+| Timeline | `items[]`: `event_id`, `observed_at`, `label`, `event_category` |
+| Attack Path | `nodes[]`: `node_id`, `entity_type`, `label` / `edges[]`: `edge_id`, `from_node`, `to_node`, `relation`, `evidence_kind`, `event_ids`, `reason_id` |
+| Evidence | `event_id`, `source_type`, `raw_ref`, `redacted_raw_event`, `redacted` |
+
+## 5. 화면 간 이동 규칙
+
+| 출발 | 클릭 대상 | 도착 |
+|---|---|---|
+| Incident List | 행 | Incident Detail |
+| Incident Detail | Detection 항목 | Detection Detail |
+| Incident Detail | Event 항목 / Correlation Reason의 Event | Event Detail |
+| Timeline | 항목 | Event Detail |
+| Attack Path | Edge | Edge 상세(Reason, `event_ids`) → Event Detail |
+| Detection Detail | Related Event | Event Detail |
+| Event Detail | `View Evidence` | Evidence Panel |
+
+- 링크 대상 ID가 응답에 없으면 링크를 만들지 않는다. 근거가 있는 것처럼 보이게 하지 않는다.
+- 대상이 `404`면 Error State(`Resource not found`)를 보여준다.
+
+## 6. 범위 밖 (MVP에서 만들지 않음)
+
+- 실시간 모니터링, 알림
+- 통계·차트 위주 Dashboard 확장
+- Event와 Detection을 합친 통합 목록
+- 사용자 관리·권한 화면 (인증은 별도 보안 설계에서 확정)
+
+## 7. 합의 필요 / 미확정
+
+| 항목 | 상대 | 상태 |
+|---|---|---|
+| Severity 값 목록 (`informational`, `low`, `medium`, `high`, `critical`) | Detection | 5단계로 반영 예정 |
+| Incident의 Source Entity / Target Host 필드 추가 여부 | Backend, Detection | 미정 |
+| Evidence API 접근 권한·마스킹 범위 | Backend | 미정 |
+| Timeline 동일 시각 정렬 기준 | Backend | 계약: 원본 정밀도·기록 순서 |
+
+## 8. 변경 이력
+
+| 날짜 | 변경 | 작성 |
+|---|---|---|
+| 2026-11-20 | 초안 작성 (Phase 1 산출물) | Frontend |
