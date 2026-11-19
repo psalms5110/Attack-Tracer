@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import EntityLabel from './EntityLabel';
 import Timestamp from './Timestamp';
 import { formatLabel } from '../utils/formatLabel';
-import { maskSensitive } from '../utils/maskSensitive';
+import { buildEvidenceView, toDisplayText } from '../utils/evidenceView';
 
 function Section({ title, children }) {
   return (
@@ -23,46 +23,30 @@ function Field({ label, children }) {
 }
 
 const Unknown = () => <span className="italic text-slate-500">Unknown</span>;
-const show = (v) => (v === null || v === undefined || v === '' ? <Unknown /> : v);
-const formatMasked = (value) => {
-  const masked = maskSensitive(value);
-  return masked && typeof masked === 'object' ? JSON.stringify(masked) : String(masked);
-};
+const show = (value) => toDisplayText(value) ?? <Unknown />;
 
 export default function EvidencePanel({ event, detection }) {
   const [view, setView] = useState('structured');
 
-  if (!event) return null;
+  // Mask everything once. Below this line, render only from `evidence`,
+  // never from the raw `event` / `detection` props.
+  const evidence = buildEvidenceView(event, detection);
+  if (!evidence) return null;
 
-  const { http, raw_ref: rawRef, raw_event: rawEvent, source_fields: sourceFields } = event;
-  const safeSourceFields =
-    sourceFields && typeof sourceFields === 'object' && !Array.isArray(sourceFields)
-      ? maskSensitive(sourceFields)
-      : {};
-  const hasSourceFields = Object.keys(safeSourceFields).length > 0;
-  const matched =
-    detection?.matched_fields && typeof detection.matched_fields === 'object' && !Array.isArray(detection.matched_fields)
-      ? Object.entries(maskSensitive(detection.matched_fields))
-      : [];
-
-  const rawText =
-    rawEvent === null || rawEvent === undefined
-      ? null
-      : typeof rawEvent === 'string'
-        ? maskSensitive(rawEvent)
-        : JSON.stringify(maskSensitive(rawEvent), null, 2);
+  const { event: e, http, rawRef, sourceFields, matchedFields, rawText, rawEntries } = evidence;
+  const d = evidence.detection;
 
   return (
     <div className="space-y-5 text-left">
       {/* 1. Evidence Summary */}
       <Section title="Evidence Summary">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-          <span className="font-mono text-slate-200">{event.event_id}</span>
+          <span className="font-mono text-slate-200">{show(e.event_id)}</span>
           <span className="text-slate-400">
-            <Timestamp value={event.timestamp} />
+            <Timestamp value={e.timestamp} />
           </span>
           <span className="text-slate-400">
-            {formatLabel(event.event_category) ?? 'Unknown'} / {formatLabel(event.event_action) ?? 'Unknown'}
+            {formatLabel(e.event_category) ?? 'Unknown'} / {formatLabel(e.event_action) ?? 'Unknown'}
           </span>
         </div>
       </Section>
@@ -70,14 +54,14 @@ export default function EvidencePanel({ event, detection }) {
       {/* 2. Log Source */}
       <Section title="Log Source">
         <div className="space-y-1.5">
-          <Field label="Source Type">{show(formatLabel(event.source_type))}</Field>
+          <Field label="Source Type">{show(formatLabel(e.source_type))}</Field>
           {rawRef ? (
             <>
               <Field label="Source ID">
                 <span className="font-mono">{show(rawRef.source_id)}</span>
               </Field>
               <Field label="Record Locator">
-                <span className="font-mono">{show(maskSensitive(rawRef.record_locator))}</span>
+                <span className="font-mono">{show(rawRef.record_locator)}</span>
               </Field>
             </>
           ) : (
@@ -92,19 +76,19 @@ export default function EvidencePanel({ event, detection }) {
       <Section title="Event Fields">
         <div className="space-y-1.5">
           <Field label="Source">
-            <EntityLabel type="ip" value={event.src_ip} port={event.src_port} />
+            <EntityLabel type="ip" value={e.src_ip} port={e.src_port} />
           </Field>
           <Field label="Destination">
-            <EntityLabel type="ip" value={event.dst_ip} port={event.dst_port} />
+            <EntityLabel type="ip" value={e.dst_ip} port={e.dst_port} />
           </Field>
           <Field label="Host">
-            <EntityLabel type="host" value={event.host} />
+            <EntityLabel type="host" value={e.host} />
           </Field>
           <Field label="User">
-            <EntityLabel type="user" value={event.user} />
+            <EntityLabel type="user" value={e.user} />
           </Field>
           <Field label="Process">
-            <EntityLabel type="process" value={event.process} />
+            <EntityLabel type="process" value={e.process} />
           </Field>
           {http && (
             <>
@@ -112,37 +96,36 @@ export default function EvidencePanel({ event, detection }) {
                 <span className="font-mono">{show(http.method)}</span>
               </Field>
               <Field label="URL Path">
-                <span className="font-mono">{show(maskSensitive(http.url_path))}</span>
+                <span className="font-mono">{show(http.url_path)}</span>
               </Field>
               <Field label="Status Code">
                 <span className="font-mono text-slate-400">{show(http.status_code)}</span>
               </Field>
             </>
           )}
-          {hasSourceFields &&
-            Object.entries(safeSourceFields).map(([k, v]) => (
-              <Field key={k} label={k}>
-                <span className="font-mono">{formatMasked(v)}</span>
-              </Field>
-            ))}
+          {sourceFields.map(([k, v]) => (
+            <Field key={k} label={k}>
+              <span className="font-mono">{show(v)}</span>
+            </Field>
+          ))}
         </div>
       </Section>
 
       {/* 4. Detection Basis */}
-      {detection && (
+      {d && (
         <Section title="Detection Basis">
           <div className="space-y-1.5">
             <Field label="Rule">
               <span className="font-mono">
-                {show(detection.rule_id)} {detection.rule_version && `v${detection.rule_version}`}
+                {show(d.rule_id)} {d.rule_version && `v${d.rule_version}`}
               </span>
             </Field>
-            <Field label="Reason">{show(maskSensitive(detection.reason))}</Field>
-            {matched.map(([k, v]) => (
+            <Field label="Reason">{show(d.reason)}</Field>
+            {matchedFields.map(([k, v]) => (
               <Field key={k} label="Matched Field">
                 <span className="font-mono text-slate-400">{k}</span>
                 <span className="mx-1.5 text-slate-600">=</span>
-                <span className="font-mono">{formatMasked(v)}</span>
+                <span className="font-mono">{show(v)}</span>
               </Field>
             ))}
           </div>
@@ -153,7 +136,7 @@ export default function EvidencePanel({ event, detection }) {
       <Section title="Raw Event">
         {rawText === null ? (
           <div className="rounded-lg border border-dashed border-white/15 p-4 text-xs leading-relaxed">
-            <p className="text-slate-300">Raw event is not included in this record.</p>
+            <p className="text-slate-300">Raw event is not included in this evidence record.</p>
             <p className="mt-1 text-slate-500">
               The fields above are normalized values. The API does not state why the raw event is unavailable.
             </p>
@@ -175,13 +158,11 @@ export default function EvidencePanel({ event, detection }) {
                 </button>
               ))}
             </div>
-            {view === 'structured' && typeof rawEvent === 'object' ? (
+            {view === 'structured' && rawEntries ? (
               <div className="space-y-1.5">
-                {Object.entries(maskSensitive(rawEvent)).map(([k, v]) => (
+                {rawEntries.map(([k, v]) => (
                   <Field key={k} label={k}>
-                    <span className="font-mono">
-                      {typeof v === 'object' ? JSON.stringify(v) : String(v)}
-                    </span>
+                    <span className="font-mono">{show(v)}</span>
                   </Field>
                 ))}
               </div>
