@@ -1,11 +1,13 @@
 
 """API contract tests using injected repositories (no PostgreSQL required)."""
+from copy import deepcopy
 from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 
 from app.main import create_app
 
+from app.normalizers.sanitization import REDACTED
 
 EVENT = {
     "schema_version": "0.1.0",
@@ -357,3 +359,95 @@ def test_evidence_not_found_returns_404():
             "message": "Resource not found",
         }
     }
+
+def test_detection_apis_redact_sensitive_values(monkeypatch):
+    detection = deepcopy(DETECTION)
+    detection["reason"] = "Authentication failed: password=secret123"
+    detection["matched_fields"] = {
+        "api_key": "api-secret",
+        "message": "session=abc123",
+        "username": "tester",
+    }
+    detection["assessment"] = "suspicious_activity"
+
+    monkeypatch.setattr(
+        FakeDetections,
+        "get_by_id",
+        lambda self, detection_id: (
+            detection if detection_id == "det-1" else None
+        ),
+    )
+
+    c = client()
+
+    detail = c.get("/api/v1/detections/det-1")
+    listing = c.get("/api/v1/detections")
+
+    assert detail.status_code == 200
+    assert listing.status_code == 200
+
+    for body in (
+        detail.json(),
+        listing.json()["items"][0],
+    ):
+        assert body["detection_id"] == "det-1"
+        assert body["event_ids"] == ["evt-1"]
+        assert body["reason"] == (
+            f"Authentication failed: password={REDACTED}"
+        )
+        assert body["matched_fields"]["api_key"] == REDACTED
+        assert body["matched_fields"]["message"] == (
+            f"session={REDACTED}"
+        )
+        assert body["matched_fields"]["username"] == "tester"
+        assert body["assessment"] == "suspicious_activity"
+
+
+def test_incident_apis_redact_sensitive_values(monkeypatch):
+    incident = deepcopy(INCIDENT)
+    incident["title"] = "Incident password=incident-secret"
+    incident["correlation_reasons"][0]["description"] = (
+        "Related events with cookie=session-secret"
+    )
+
+    monkeypatch.setattr(
+        FakeIncidents,
+        "get_by_id",
+        lambda self, incident_id: (
+            incident if incident_id == "inc-1" else None
+        ),
+    )
+
+    # Incident 목록 조회가 inc-1을 조회하도록 설정
+    monkeypatch.setattr(
+        FakeEngine,
+        "connect",
+        lambda self: FakeConnection(["inc-1"]),
+    )
+
+    c = client()
+
+    detail = c.get("/api/v1/incidents/inc-1")
+    listing = c.get("/api/v1/incidents")
+
+    assert detail.status_code == 200
+    assert listing.status_code == 200
+
+    for body in (
+        detail.json(),
+        listing.json()["items"][0],
+    ):
+        assert body["incident_id"] == "inc-1"
+        assert body["event_ids"] == ["evt-1"]
+        assert body["detection_ids"] == ["det-1"]
+        assert body["title"] == (
+            f"Incident password={REDACTED}"
+        )
+
+        reason = body["correlation_reasons"][0]
+
+        assert reason["reason_id"] == "reason-1"
+        assert reason["event_ids"] == ["evt-1"]
+        assert reason["description"] == (
+            f"Related events with cookie={REDACTED}"
+        )

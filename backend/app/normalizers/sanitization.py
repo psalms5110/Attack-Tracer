@@ -25,6 +25,8 @@ SENSITIVE_KEYS = {
     "proxy_authorization",
     "cookie",
     "set-cookie",
+    "pass",
+    "pwd",
 }
 
 REDACTED = "[REDACTED]"
@@ -32,7 +34,17 @@ REDACTED = "[REDACTED]"
 
 def _is_sensitive_key(key: str) -> bool:
     normalized = re.sub(r"[-\s]", "_", key.strip().lower())
-    return normalized in SENSITIVE_KEYS
+
+    if normalized in SENSITIVE_KEYS:
+        return True
+
+    sensitive_pattern = (
+        r"(?:^|_)"
+        r"(?:pass(?:word)?|passwd|pwd|token|secret|cookie|"
+        r"authorization|session(?:id)?|api_key)"
+        r"(?:_|$)"
+    )
+    return re.search(sensitive_pattern, normalized) is not None
 
 
 def sanitize_url(value: str) -> str:
@@ -58,14 +70,11 @@ def sanitize_url(value: str) -> str:
 
 
 def sanitize_text(value: str) -> str:
-    """로그 문자열 안의 URL, 인증 헤더, Bearer 토큰을 정제한다."""
-
     url_pattern = re.compile(
         r'(?<![A-Za-z0-9])(?:https?://[^\s"<>]+|/[^\s"<>]*)'
     )
     value = url_pattern.sub(
-        lambda match: sanitize_url(match.group(0)),
-        value,
+        lambda match: sanitize_url(match.group(0)), value,
     )
 
     header_pattern = re.compile(
@@ -74,15 +83,42 @@ def sanitize_text(value: str) -> str:
         r'x-access-token)\s*:\s*).+$'
     )
     value = header_pattern.sub(
-        lambda match: match.group(1) + REDACTED,
-        value,
+        lambda match: match.group(1) + REDACTED, value,
     )
 
     bearer_pattern = re.compile(
         r'(?i)(\bBearer\s+)[A-Za-z0-9._~+/-]+=*'
     )
     value = bearer_pattern.sub(
-        lambda match: match.group(1) + REDACTED,
+        lambda match: match.group(1) + REDACTED, value,
+    )
+
+    pair_pattern = re.compile(
+        r"""(?ix)
+        (?<![A-Za-z0-9_.-])
+        (?:[A-Za-z0-9]+[-_])*
+        (?:pass(?:word)?|passwd|pwd|token|secret|
+           cookie|set[-_]cookie|
+           authorization|proxy[-_]authorization|
+           session(?:id)?|
+           api[_-]?key|access_token|refresh_token|id_token|
+           client_secret|
+           x[-_]api[-_]key|
+           x[-_]auth[-_]token|
+           x[-_]access[-_]token)
+        (?:[-_][A-Za-z0-9]+)*
+        (\s*[=:]\s*)
+        (?:
+            "[^"\r\n]*"
+            | '[^'\r\n]*'
+            | [^\s&;,]+
+        )
+        """
+    )
+    value = pair_pattern.sub(
+        lambda match: match.group(0).split(
+            match.group(1), 1
+        )[0] + match.group(1) + REDACTED,
         value,
     )
 

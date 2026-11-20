@@ -168,3 +168,102 @@ def test_sanitize_text_preserves_non_sensitive_values():
 
     assert "test-client" in result
     assert "page=1" in result
+
+def test_sanitize_text_redacts_generic_sensitive_key_value_pairs():
+    raw = (
+        "password=secret "
+        "pwd=hidden "
+        "pass: confidential "
+        "session=abc123 "
+        "api_key=key-value "
+        "access_token: token-value"
+    )
+
+    result = sanitize_text(raw)
+
+    assert "secret" not in result
+    assert "hidden" not in result
+    assert "confidential" not in result
+    assert "abc123" not in result
+    assert "key-value" not in result
+    assert "token-value" not in result
+    assert result.count(REDACTED) == 6
+
+
+def test_sanitize_text_preserves_non_sensitive_key_value_pairs():
+    raw = (
+        "page=1 "
+        "User-Agent: test-client "
+        "compass=direction "
+        "status: active"
+    )
+
+    result = sanitize_text(raw)
+
+    assert result == raw
+
+
+def test_sanitize_url_redacts_pwd_and_extended_sensitive_keys():
+    url = (
+        "https://example.com/login?"
+        "pwd=secret&password_hash=hash-value&page=1"
+    )
+
+    result = sanitize_url(url)
+
+    assert "secret" not in result
+    assert "hash-value" not in result
+    assert "page=1" in result
+
+
+def test_sanitize_data_does_not_mutate_original_data():
+    original = {
+        "credentials": {
+            "password": "secret",
+        },
+        "metadata": {
+            "page": 1,
+        },
+    }
+
+    result = sanitize_data(original)
+
+    assert result["credentials"]["password"] == REDACTED
+    assert original["credentials"]["password"] == "secret"
+    assert result is not original
+
+def test_sanitize_text_redacts_hyphenated_sensitive_key_value_pairs():
+    raw = (
+        "proxy-authorization=proxy-secret "
+        "set-cookie=cookie-secret "
+        "x-api-key=api-secret "
+        "x-auth-token=auth-secret"
+    )
+
+    result = sanitize_text(raw)
+
+    assert "proxy-secret" not in result
+    assert "cookie-secret" not in result
+    assert "api-secret" not in result
+    assert "auth-secret" not in result
+    assert result.count(REDACTED) == 4
+
+def test_sanitize_text_redacts_compound_sensitive_key_value_pairs():
+    raw = (
+        "db_password=secret "
+        "user_access_token=token-value "
+        "password_hash=hash-value "
+        "page=1 "
+        "compass=direction"
+    )
+
+    result = sanitize_text(raw)
+
+    assert "secret" not in result
+    assert "token-value" not in result
+    assert "hash-value" not in result
+    assert "db_password=[REDACTED]" in result
+    assert "user_access_token=[REDACTED]" in result
+    assert "password_hash=[REDACTED]" in result
+    assert "page=1" in result
+    assert "compass=direction" in result

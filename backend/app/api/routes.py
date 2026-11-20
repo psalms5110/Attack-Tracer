@@ -4,6 +4,7 @@ import ipaddress
 from datetime import datetime, timezone
 from typing import Literal
 
+from app.normalizers.sanitization import sanitize_data
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import asc, desc, func, select
 
@@ -197,7 +198,7 @@ def list_detections(
         ).scalars().all()
 
     items = [
-        repos.detections.get_by_id(item_id)
+        sanitize_data(repos.detections.get_by_id(item_id))
         for item_id in ids
     ]
 
@@ -226,7 +227,7 @@ def get_detection(
     if record is None:
         raise _not_found()
 
-    return record
+    return sanitize_data(record)
 
 
 # ---------------------------------------------------------------------
@@ -260,7 +261,7 @@ def list_incidents(
         ).scalars().all()
 
     items = [
-        repos.incidents.get_by_id(item_id)
+        sanitize_data(repos.incidents.get_by_id(item_id))
         for item_id in ids
     ]
 
@@ -289,7 +290,7 @@ def get_incident(
     if record is None:
         raise _not_found()
 
-    return record
+    return sanitize_data(record)
 
 
 # ---------------------------------------------------------------------
