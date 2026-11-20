@@ -8,3 +8,8 @@ venv/
 
 # Environment variables
 .env
+
+# Phase 11 validation outputs
+backend/phase11-validation-output/
+# Phase 11 validation outputs
+backend/phase11-validation-output/
