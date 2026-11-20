@@ -260,3 +260,84 @@ The following Phase 9 items remain unresolved:
 - Evidence authentication, authorization, and access-control policy review. The current API does not implement authentication middleware.
 
 Phase 9 therefore remains **In Progress**. The successful PR #58 integration workflow does not by itself establish completion of the remaining evidence traceability and access-policy work.
+
+## Follow-up Verification — 2026-11-20
+
+**Author:** somm3122
+**Work Area:** Backend / Data
+**Status:** In Progress
+
+### 1. Work Performed
+
+- Added sensitive-data sanitization to Detection and Incident list/detail API responses.
+- Applied the existing `sanitize_data` utility to Detection and Incident API response paths.
+- Added API and sanitization tests covering sensitive fields and nested response data.
+- Reviewed the Evidence API response and repository implementation:
+  - `EvidenceView` exposes `event_id`, `source_type`, `raw_ref`, `redacted_raw_event`, and `redacted`.
+  - The PostgreSQL repository sanitizes `raw_event` using `sanitize_raw_event` before returning it.
+  - The Evidence endpoint currently relies on repository dependency injection and has no endpoint-level authentication or authorization check.
+- Reviewed the API contract security requirements. Authentication, user permissions, and access policy are explicitly deferred to a separate security design.
+
+### 2. Verification Results
+
+| Verification | Result |
+|---|---|
+| Detection / Incident API and sanitization tests | 26 passed |
+| Full local backend test suite | 114 passed |
+| Skipped tests | 26 skipped |
+| Subtests | 28 passed |
+| Starlette / httpx deprecation warning | 1 warning |
+| Local PostgreSQL repository and result integration tests | 15 passed |
+| PostgreSQL test database cleanup | Verified; test tables had no residual test rows |
+
+Full backend test command:
+
+`python -m pytest tests/ -q -rs`
+
+Latest result:
+
+**114 passed, 26 skipped, 1 warning, 28 subtests passed.**
+
+The 26 skipped tests comprise CI-only ephemeral PostgreSQL API tests and PostgreSQL integration tests gated by `RUN_POSTGRES_TESTS=1`. The CI-only tests are intended for the isolated GitHub Actions PostgreSQL service and were not forced to run locally.
+
+The separate local PostgreSQL integration run used the designated `capstone_test_db` database and completed with **15 passed**. The development database `capstone_db` was not used.
+
+### 3. Evidence API Security Review
+
+The Evidence API returns a sanitized representation of the original event rather than the unmodified `raw_event`.
+
+The current response includes `raw_ref` and `redacted_raw_event`. The repository applies `sanitize_raw_event` before returning the evidence.
+
+However:
+
+- No authentication middleware or user authentication dependency was found in the inspected FastAPI application.
+- The Evidence endpoint uses `Depends(get_repositories)` for repository access; this is not an authentication or authorization check.
+- No user-role or resource-level permission check is implemented in the inspected endpoint.
+- The API contract requires Evidence access to be controlled by permissions and states that authentication, authorization, logging, and retention policies must be decided separately.
+- The API must not be exposed to the public internet before the security design and access boundaries are established.
+
+This is a documented implementation gap, not a completed access-control verification. Authentication and authorization implementation must follow an agreed project security design rather than an assumed JWT/OAuth2 scheme.
+
+### 4. Remaining External Dependencies
+
+- WEB-001 original log and manifest traceability still require confirmation from the responsible source-data/server owner.
+- The Suricata source date and manifest date discrepancy remains unresolved.
+- External raw evidence preservation and reproducibility require confirmation.
+- Evidence authentication, authorization, user permissions, and access policy require a separate security design and implementation/review.
+- The deployment network boundary and any external proxy or infrastructure-level access controls have not been verified in this review.
+
+The successful GitHub Actions ephemeral PostgreSQL integration workflow from PR #58 (Workflow Run #12) remains valid and is considered completed. It is not a remaining issue.
+
+### 5. Updated Assessment
+
+The following Backend / Data work has been implemented and verified:
+
+- Detection and Incident API sensitive-data sanitization.
+- Evidence response sanitization in the PostgreSQL repository.
+- Local PostgreSQL repository/result integration tests.
+- Full local backend regression test suite.
+- PostgreSQL-to-FastAPI CI integration for the API paths covered by PR #58.
+
+Phase 9 remains **In Progress** because WEB-001 provenance and preservation checks and the Evidence access-control security design remain unresolved.
+
+The Backend / Data implementation and verification recorded here should be treated separately from external source-data ownership, deployment security, and project-wide Phase 9 completion.
