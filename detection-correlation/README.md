@@ -2,7 +2,21 @@
 
 이 디렉터리는 Backend가 생성한 **Common Event v0.1.0**을 해석하여 Detection Result를 생성하고, 서로 다른 로그 소스의 관측 관계를 설명 가능한 후보로 연결하는 구현을 관리한다.
 
-## 현재 구현 (2026-11-15)
+## 최신 검증 상태 (2026-11-25)
+
+| 범위 | 검증 | 근거 |
+| --- | --- | --- |
+| DET-001/002 및 Recon-Web | main 실측 후보 검증 (7 Event, 3 Detection, 1 Correlation, 0 Incident) | [11/19 기록](../docs/progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md) |
+| DET-003/004 | 합성 CI · Draft | [#87](https://github.com/psalms5110/2026-fall-semester-capstone/pull/87) / [#88](https://github.com/psalms5110/2026-fall-semester-capstone/pull/88) |
+| Web-Host / Host-Outbound | 검토된 연결·Snapshot·Run 경계 기반 합성 CI · Draft | [#89](https://github.com/psalms5110/2026-fall-semester-capstone/pull/89) / [#90](https://github.com/psalms5110/2026-fall-semester-capstone/pull/90) |
+| Full Scenario B / Attack Path / Storage Handoff | 합성 CI · Draft | [#91](https://github.com/psalms5110/2026-fall-semester-capstone/pull/91) / [#92](https://github.com/psalms5110/2026-fall-semester-capstone/pull/92) / [#93](https://github.com/psalms5110/2026-fall-semester-capstone/pull/93) |
+| PostgreSQL / API / UI | 합성 통합 CI · Draft | [#94](https://github.com/psalms5110/2026-fall-semester-capstone/pull/94) / [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95) |
+| RAW auditd → DET-003 | 독립 합성 CI · Draft | [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96) |
+| 정량 평가 | 평가 도구 Draft, 실제 Ground Truth 필요 | [#77](https://github.com/psalms5110/2026-fall-semester-capstone/pull/77) / [평가 계획](../docs/evaluation-and-demo-plan.md) |
+
+네 가지 Rule과 세 단계 관계의 초기 구현은 합성 검증됐다. 실제 Host/Outbound 근거, 전체 실측, 정책 승인, 통합 병합은 남아 있다. [상세 상태와 CI](../docs/project-status-2026-11-25.md). 아래 표와 주의사항은 11/15 작성 당시의 기록이며 최신 검증 결과와 구별한다.
+
+## 기존 구현 스냅샷 (2026-11-15)
 
 | 구성 | 구현 범위 | 상태 |
 | --- | --- | --- |

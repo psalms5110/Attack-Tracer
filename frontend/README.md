@@ -5,6 +5,10 @@
 > 화면은 `react-router-dom` 기반의 Dashboard / Incidents / Detections / Events 페이지로 구성된다. 목록·상세 화면과 Dashboard의 요약 카드·Recent Incidents/Detections·Relationship은 기존 **Mock Data(Sample)** 를 사용한다. Events 페이지의 **Load local API**는 실제 Event 목록만 조회한다. Dashboard 아래 별도 **Local Detection / Incident API Preview**에서 **Load local results**를 직접 선택하면 로컬 FastAPI의 Detection·Incident 목록과 선택한 Incident의 Timeline을 조회한다. 두 Preview는 기본적으로 비활성화되며 Mock과 실제 데이터가 섞이지 않는다.
 > Mock은 `docs/specs/examples`의 API Contract v0.1 예제 구조를 따르며, 실제 수집·탐지 결과가 아닙니다.
 
+## 최신 통합 검증 (2026-11-25)
+
+main의 선택적 Event/Detection/Incident/Timeline 조회와 별개로 [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95)에서 Local Incident 상세 및 Attack Path 관계 목록을 포함한 전체 합성 Scenario B 브라우저 검증이 통과했다 ([CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427638459)). 기존 Mock과 실제 데이터는 분리하며, 전체 후보는 8 Event/5 Detection/4 Reason, 9 Node/11 Edge(Observed 8 / Inferred 3)인 합성 fixture다. 그래프 캔버스나 실제 Event/Evidence drill-down은 이 PR의 구현 범위가 아니다. [#82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82) Evidence metadata/접근 보호는 별도 검토가 필요하다. 아직 main 미병합이며, 아래 설명은 기존 main 구현 기준이다. [전체 기준선](../docs/project-status-2026-11-25.md).
+
 ## 기술 스택
 
 | 구분 | 사용 |
@@ -39,7 +43,7 @@ npm run build
 
 `npm test`는 Node의 내장 테스트 도구로 심각도 표시, Evidence 마스킹, 상세 경로·ID 참조 조회, API 응답 처리·페이지 이동 계약을 검증한다. GitHub PR에서는 [Frontend/Backend Quality Checks](../.github/workflows/team-quality-tests.yml)가 위 테스트·린트·빌드를 자동 실행한다. 이는 UI의 실제 API 연결이나 사용자 브라우저 통합 테스트를 대신하지 않는다.
 
-> 2026-11-20 기준 GitHub Actions가 spending limit 문제로 실행되지 않는 상태다. 해결 전까지는 위 로컬 검증 결과를 PR에 기록한다.
+> 2026-11-20에는 spending limit으로 CI 실행이 제한됐으나 2026-11-25 확인한 #95 Quality 및 Chromium CI는 성공했다. 계정 한도·향후 실행 가능성은 별도이며 수동 재실행은 최소화한다.
 
 ## 화면 구성 / 라우팅 (Phase 5~6)
 
