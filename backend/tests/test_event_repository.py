@@ -71,6 +71,14 @@ class TestInMemoryEventRepository(unittest.TestCase):
             ["evt-b"],
         )
         self.assertEqual(second_total, 3)
+        empty_page, empty_total = self.repository.list_events(
+            filters=EventFilters(),
+            limit=2,
+            offset=10,
+        )
+
+        self.assertEqual(empty_page, [])
+        self.assertEqual(empty_total, 3)
 
     def test_filters_by_source_type_and_ip(self) -> None:
         self.repository.save(

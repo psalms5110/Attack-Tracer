@@ -179,6 +179,14 @@ class TestPostgresEventRepository(unittest.TestCase):
             filtered[0]["event_id"],
             TEST_EVENT_IDS[1],
         )
+        empty_page, empty_total = self.repository.list_events(
+            filters=EventFilters(src_ip=test_src_ip),
+            limit=2,
+            offset=10,
+        )
+
+        self.assertEqual(empty_page, [])
+        self.assertEqual(empty_total, 3)
 
 
     def test_rejects_duplicate_event_id(self) -> None:

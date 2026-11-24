@@ -451,3 +451,52 @@ def test_incident_apis_redact_sensitive_values(monkeypatch):
         assert reason["description"] == (
             f"Related events with cookie={REDACTED}"
         )
+
+
+def test_detection_and_incident_not_found():
+    c = client()
+
+    detection = c.get("/api/v1/detections/missing")
+    incident = c.get("/api/v1/incidents/missing")
+
+    assert detection.status_code == 404
+    assert incident.status_code == 404
+
+
+def test_timeline_and_attack_path_not_found_for_missing_incident():
+    c = client()
+
+    timeline = c.get("/api/v1/incidents/missing/timeline")
+    attack_path = c.get("/api/v1/incidents/missing/attack-path")
+
+    assert timeline.status_code == 404
+    assert attack_path.status_code == 404
+
+
+def test_attack_path_not_found_for_incident_without_path(monkeypatch):
+    monkeypatch.setattr(
+        FakePaths,
+        "get_by_incident_id",
+        lambda self, incident_id: None,
+    )
+
+    response = client().get(
+        "/api/v1/incidents/inc-1/attack-path"
+    )
+
+    assert response.status_code == 404
+
+
+def test_timeline_returns_integrity_error_for_missing_event(monkeypatch):
+    monkeypatch.setattr(
+        FakeEvents,
+        "get_by_id",
+        lambda self, event_id: None,
+    )
+
+    response = client().get(
+        "/api/v1/incidents/inc-1/timeline"
+    )
+
+    assert response.status_code == 500
+    assert response.json()["error"]["code"] == "HTTP_ERROR"
