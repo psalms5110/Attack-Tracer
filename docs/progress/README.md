@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | Shared Documentation | 이전 Draft 기술 문서·상세 검증 기록 통합 | Documentation update | Documentation-only; 기능 미병합 | [View log](2026-11-25/team-technical-document-reconciliation.md) · [기술 문서 색인](../technical-document-index.md) |
 | 2026-11-25 | Shared Documentation / Detection | 최신 검증 기준선, PR 통합 및 실측 평가·Demo 계획 문서화 | Documentation draft (team review pending) | Documentation merged (#97); code / real Lab pending | [View log](2026-11-25/team-documentation-release-readiness.md) |
 | 2026-11-25 | Detection / Correlation · Backend | RAW auditd Parser·Normalizer 및 DET-003 연동 | L_kkkxn | Draft CI passed (synthetic; 미병합) | [View log](2026-11-25/auditd-raw-ingestion-and-det003-verification.md) · [PR #96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96) |
 | 2026-11-25 | Shared Integration · Frontend / Detection | Full Scenario B Chromium 브라우저 검증 및 비교 오류 수정 | L_kkkxn | Draft CI passed (synthetic; 미병합) | [View log](2026-11-25/full-scenario-b-browser-verification-summary.md) · [PR #95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95) · [상세 Browser 기록](2026-11-25/scenario-b-browser-roundtrip.md) |

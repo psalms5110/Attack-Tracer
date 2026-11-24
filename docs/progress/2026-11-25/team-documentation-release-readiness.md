@@ -4,7 +4,7 @@
 | --- | --- |
 | Date | 2026-11-25 (KST) |
 | Work Area | Detection / Correlation · Shared Documentation |
-| Status | Documentation review draft; code merge/real Lab pending |
+| Status | Documentation merged (#97); feature code merge / real Lab pending |
 | Basis | main 4b2ff58, #95 6444614, #96 6a75103 |
 
 ## Objective / Work Performed
@@ -26,3 +26,7 @@ GitHub Actions 기록에서 확인했다.
 공식 진행률 및 역할 재배정은 팀 합의 대상이다. 이 문서 PR은 main 기준으로
 작성되며 Draft 구현을 포함하지 않는다. 기존 PR을 닫거나 병합하지 않았고,
 실제 Lab/DB 변경, 신규 코드 실행, 실측 평가, CI 수동 실행은 수행하지 않았다.
+
+## 후속 문서 반영 확인
+
+#97 문서만 main `8cae673`으로 병합됐다. 기존 기능 PR은 미병합 상태를 유지한다. 후속 상세 기술 문서 정비는 [통합 기록](team-technical-document-reconciliation.md) 참조.
