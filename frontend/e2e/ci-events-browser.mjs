@@ -22,17 +22,20 @@ async function run() {
       if (apiPattern.test(request.url())) apiRequests.push(request.url());
     });
 
-    await page.goto(origin, { waitUntil: 'networkidle' });
-    await page.getByRole('heading', { name: 'Dashboard' }).waitFor();
-    const recent = page.getByRole('heading', { name: 'Recent Events' }).locator('..');
-    const form = page.getByRole('heading', { name: 'Event Filter' })
-      .locator('..').locator('..').locator('form');
+    // The Event table and its filter now live at /events after routing
+    // was split out of Dashboard (b8cffca). Keep E2E selectors in sync.
+    await page.goto(`${origin}/events`, { waitUntil: 'networkidle' });
+    await page.getByRole('heading', { name: 'Events' }).waitFor();
+    const recent = page.locator('.glass-card').filter({
+      has: page.getByRole('button', { name: 'Load local API' }),
+    });
+    const form = page.locator('main form');
 
     // The original mock UI must not make DB/API requests automatically.
     await recent.getByText('Sample Events').waitFor();
     assert.equal(apiRequests.length, 0, 'Default mock mode contacted the API');
     assert.ok(await recent.locator('tbody tr').count() > 0);
-    console.log('PASS: Mock Dashboard remains the default and makes no API requests');
+    console.log('PASS: Mock Events page remains the default and makes no API requests');
 
     await recent.getByRole('button', { name: 'Load local API' }).click();
     await recent.getByText('Page 1 · 25 matching Events').waitFor();
