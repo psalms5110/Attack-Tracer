@@ -1,0 +1,114 @@
+# Project Status & Verification Baseline — 2026-11-25 (KST)
+
+> 상태 보고 및 팀 검토용. 이 문서는 2026-11-25에 확인한 `main`과
+> 별도 Draft PR의 검증 결과를 구분한다. 코드 병합, 배포 또는 신규 실험을
+> 수행한 기록이 아니다.
+
+## 1. 기준선과 현재 판단
+
+| 구분 | 기준 |
+| --- | --- |
+| main | `4b2ff58f580b67c7819ae34ad2ef406e1054fb55` (#83) |
+| Full Scenario B 통합 Draft | [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95) · `6444614f31a077df3517b180c6f01eb20555459e` |
+| RAW auditd 독립 Draft | [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96) · `6a751035ba7dbe85177645d66bfe61c79a14f85e` |
+| 기존 공식 진행률 | 2026-11-15 README 잠정 약 60%; 신규 공식 산정 아님 |
+| 개발 검토 추정 | Draft 포함 핵심 기능 약 90%, 전체 MVP 약 80–85%, 제출 준비 약 70–75% |
+
+마지막 행은 정량 측정치가 아닌 작업 범위 기반의 잠정 판단이다.
+진척률은 CI 통과율·개인 기여도·공격 성공 확률이 아니다. 담당별 공식
+수치와 팀 합의는 통합 리뷰 이후 갱신한다. 핵심 판단은 합성 데이터의
+분석→저장→조회→브라우저 연결이 검증되었으나 원본 로그 전체 처리,
+실측 증거 연결, 정책 합의 및 병합이 남아 있다는 것이다.
+
+상태 용어: **main 구현**, **Draft 구현/CI 검증**, **실측 검증**,
+**미검증/제안**은 서로 다른 상태다. 실측과 CI를 혼합하여 완료로 집계하지 않는다.
+
+## 2. 영역별 기능 및 검증
+
+| 영역 | main 및 실측 기록 | 추가 Draft 검증 | 남은 핵심 항목 |
+| --- | --- | --- | --- |
+| Telemetry / Lab | AWS 격리 환경, Nginx/Suricata, auditd 기본 수집, BASE-001 및 개별 시험, 단일 RECON-WEB 후보 검증 | RAW auditd 입력 계약 [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96) | 실제 RAW·서비스 EUID·요청/프로세스/소켓/Flow 대응, 단일 Run 전체 Ground Truth |
+| Backend / Data | Common Event, 파일 CLI, PostgreSQL Repository, 읽기 API, Event 조회·필터 E2E | Reason membership [#85](https://github.com/psalms5110/2026-fall-semester-capstone/pull/85), 전체 결과 저장/롤백·Timeline 수정 [#94](https://github.com/psalms5110/2026-fall-semester-capstone/pull/94), auditd [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96) | CLI 오케스트레이션, 통합 저장 원자성, Provenance 영속화, 접근 정책 |
+| Detection / Correlation | DET-001/002, Recon-Web 후보 및 실측 검증, 부분 Incident | DET-003/004 [#87](https://github.com/psalms5110/2026-fall-semester-capstone/pull/87) [#88](https://github.com/psalms5110/2026-fall-semester-capstone/pull/88), Web-Host/Host-Outbound [#89](https://github.com/psalms5110/2026-fall-semester-capstone/pull/89) [#90](https://github.com/psalms5110/2026-fall-semester-capstone/pull/90), 전체 후보/Path [#91](https://github.com/psalms5110/2026-fall-semester-capstone/pull/91) [#92](https://github.com/psalms5110/2026-fall-semester-capstone/pull/92), ID 인계 [#93](https://github.com/psalms5110/2026-fall-semester-capstone/pull/93) | 실제 Host/Outbound 검증, 평가, 병합 |
+| Frontend / Visualization | Mock 라우팅, 선택적 Event/Detection/Incident/Timeline API | Local 상세·Path 관계 목록, 전체 합성 브라우저 [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95), 별도 Evidence 보호 [#82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82) | Live 상세 drill-down, 보안 통합, 실제 Lab 데이터 데모 |
+| 공통 E2E | Event 및 부분 WEB-001 검증 기록 | 합성 4단계 Detection→Incident→PostgreSQL→FastAPI→Chromium | 원본부터 단일 실행 자동화, 보안·실측·릴리스 검증 |
+
+## 3. 분석 파이프라인
+
+```mermaid
+flowchart TD
+    A["Nginx / Suricata / auditd RAW"] --> B["Parser + Common Event"]
+    B --> C["DET-001 / 002 / 003 / 004"]
+    C --> D["Verified Run + reviewed relation gates"]
+    D --> E["Incident Candidate + Attack Path"]
+    E --> F["Storage handoff + scoped Reason IDs"]
+    F --> G["PostgreSQL → FastAPI → React"]
+    E -. "Canonical provenance / binding: not persisted" .-> H["Separate review records"]
+```
+
+위는 목표 흐름과 Draft 구성의 관계를 설명한다. #95는 정규화된 합성
+Event부터 실제 브라우저까지 검증했고 #96은 RAW 형식 합성 auditd 입력부터
+DET-003까지 독립 검증했다. 두 PR의 코드가 하나의 브랜치에서 RAW→UI까지
+통합 검증됐다는 의미는 아니다.
+
+| Rule | 구현 범위 | 제한 |
+| --- | --- | --- |
+| DET-001 | Suricata TCP 4개 고유 목적지 포트/60초 | 후보; 실측 RECON 및 RECON-WEB 검증 범위 |
+| DET-002 | DVWA SQLi GET id 인용부호 관측 | 일반 SQLi/POST 전체 탐지 아님 |
+| DET-003 | 검토된 비루트 서비스 EUID의 성공한 지정 셸 실행 | 정상 실행 가능, 웹 요청 인과 미확정 |
+| DET-004 | 검토된 출발/목적 IP·프로토콜·포트 Flow | 통신 성공·C2·유출 증명 아님 |
+
+Recon-Web은 검토된 동일 Run과 네트워크/시간 관계, Web-Host는 요청-프로세스
+검토, Host-Outbound는 프로세스-소켓-Flow 검토를 요구한다. 후자 두 단계의
+기본 60초 창과 유일 연결 정책은 초기 제안이다. Snapshot hash 및 Manifest는
+무결성 검사·외부 검토 주장이지 독립적 인증이 아니다. 전체 후보는 세 관계의
+Web/Host 공통 ID를 정확히 연결하고 전체 Run의 지원 Rule을 재실행한다.
+후보의 severity/confidence는 미산정이며 침해 성공으로 표현하지 않는다.
+
+## 4. 확인된 결과
+
+### 실측/팀 기록 (main)
+
+| 실험 | 결과 | 근거 및 제한 |
+| --- | --- | --- |
+| BASE-001 | 정상 HTTP 9건, Nginx 9 + Suricata 9 | 소규모 정상 표본 |
+| WEB-001 | Event 6건, Detection 2건, Incident 후보 1건의 DB/API 검증 | [11/17 기록](progress/2026-11-17/detection-correlation-web001-result-api-integration.md); 복수 관측은 별개 공격 수가 아님 |
+| RECON-001 | Event 6건, DET-001 후보 1건 | [11/18 기록](progress/2026-11-18/detection-correlation-recon001-real-evidence-validation.md) |
+| 단일 RECON-WEB | Event 7건, Detection 3건, Correlation 후보 1건, Incident 0건 | [11/19 기록](progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md); Operator 검토, Host/Outbound 제외 |
+
+팀 Backend의 [11/24 성능 기록](progress/2026-11-24/backend-data-phase12-data-quality-performance.md)은
+BASE-001 18건에서 오류·스키마 위반·ID 중복 0건, Ingestion 평균 1,248.20 events/sec,
+Ingestion→Incident 평균 1,199.30 events/sec, 순차 PostgreSQL Event 쓰기 613.97 events/sec,
+Backend 회귀 131 passed / 11 skipped를 보고한다. 각각 별도 측정 범위이며
+전체 Scenario B 실측 처리량이나 실제 운영 성능을 뜻하지 않는다.
+
+### 합성 통합 CI (Draft)
+
+| PR / 정확한 head | 실행 결과 | 범위 |
+| --- | --- | --- |
+| [#94](https://github.com/psalms5110/2026-fall-semester-capstone/pull/94) · bbf53f7 | [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45419645244), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45419645241), [PG/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45419645275) 성공 | 부분/전체 후보 공존, PK 충돌 및 롤백, 참조 검증, UTC 정렬, 조회, 중복 거부 |
+| [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95) · 6444614 | [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427638332), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427638459) 성공 | 기존 Mock/Recon-Web 회귀 및 Full Scenario B 브라우저 스텝 성공 |
+| [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96) · 6a75103 | [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427943112), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427942813), [PG/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427942524) 성공 | 독립 RAW auditd 합성 테스트 12개 포함, 기존 회귀 |
+
+#95 합성 전체 후보: Event 8건, Detection 5건(4 Rule), Reason 4건(동일 HTTP
+복수 관측 포함), Node 9개, Edge 11개(Observed 8 / Inferred 3). 부분 후보는
+Event 6 / Detection 3 / Reason 2로 보존된다. 테스트 fixture의 수치로,
+공격 횟수나 실측 통계가 아니다. UI는 관계 목록이며 그래프 캔버스가 아니다.
+
+#94 최초 실패는 소수점 UTC 문자열 정렬, #95 최초 실패는 Detection timestamp
+표현 차이에 대한 비교였다. 수정 후 각각 위 CI가 성공했다. 실패 이력을
+삭제하거나 초기 실행을 성공으로 바꾸지 않는다.
+
+## 5. 최종 인수 조건
+
+- [ ] 중복 Draft를 정리한 단일 통합 브랜치에서 모든 회귀 검증
+- [ ] auditd 실제 RAW 입력과 서비스 계정 매핑 검토, 수집 CLI 통합
+- [ ] 단일 연속 Run의 원본 보존 및 단계별 독립 Ground Truth
+- [ ] 관측/추론 구분, 누락/모호 관계의 후보 생성 거부
+- [ ] 실제 Run 결과의 DB/API/UI 조회 및 증거 역추적
+- [ ] 접근 제어, 저장 실패 복구, 원본-저장 Reason 대응 보존
+- [ ] 실제 평가 결과·한계·재현 절차·설치 안내 확인
+- [ ] 팀 리뷰, main 병합, 제출 기준 commit/tag 확정
+
+상세: [통합 및 릴리스 계획](release-readiness.md) /
+[실측 평가 및 데모 계획](evaluation-and-demo-plan.md).

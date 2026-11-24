@@ -4,6 +4,12 @@
 
 > 2026-11-04 기준. 이전 날짜에 작성한 실험 기록은 당시의 관측 상태를 보존한다. 이후 진행 상황은 [개발 기록](../docs/progress/README.md)을 참고한다.
 
+## 최신 인계 상태 (2026-11-25)
+
+- [단일 RECON-WEB 실측 기록](../docs/progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md): 동일 Run 후보 1건, Event 7 / Detection 3 / Incident 0. 전체 Host/Outbound 연결은 미검증.
+- 저장소의 `scenarios/scenario-b/auditd-events.log`는 합성 CSV이며 실제 RAW SYSCALL이 아니다. [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96)의 RAW 입력 지원은 합성 CI로만 검증되었으며 실제 서비스 EUID/host/원본 검토가 필요하다.
+- [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95)의 합성 UI 검증과 실제 Lab 관측을 구별한다. 다음 인계는 [실측 평가 및 Demo 계획](../docs/evaluation-and-demo-plan.md)의 검토 자료 및 판정 조건을 따른다. 원본 로그와 비밀값을 Git에 올리지 않는다.
+
 ## 1. 환경과 데이터 흐름
 
 ```text

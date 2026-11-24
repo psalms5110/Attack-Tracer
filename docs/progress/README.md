@@ -8,6 +8,10 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | Shared Documentation / Detection | 최신 검증 기준선, PR 통합 및 실측 평가·Demo 계획 문서화 | L_kkkxn (review) | Documentation draft; main merge / real Lab pending | [View log](2026-11-25/team-documentation-release-readiness.md) |
+| 2026-11-25 | Detection / Backend | RAW auditd execution Parser/Normalizer 및 DET-003 인계 | L_kkkxn | Draft CI passed; 실제 RAW/CLI 통합 미검증 | [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96) · [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427943112) |
+| 2026-11-25 | Shared Integration | Full Scenario B PostgreSQL/FastAPI/Chromium 및 시간 표현 수정 | L_kkkxn | Draft CI passed (synthetic); 미병합 | [#94](https://github.com/psalms5110/2026-fall-semester-capstone/pull/94) / [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95) · [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427638459) |
+| 2026-11-24 | Detection / Correlation | DET-003/004, 단계 관계 검증, 전체 후보·Path 및 저장 인계 | L_kkkxn | Draft synthetic CI; 실측 및 main 통합 미완료 | [#87](https://github.com/psalms5110/2026-fall-semester-capstone/pull/87)–[#93](https://github.com/psalms5110/2026-fall-semester-capstone/pull/93) · [Status](../project-status-2026-11-25.md) |
 | 2026-11-24 | Backend / Data | Phase 11 — 파이프라인 통합 Backend 독립 검증 및 Common Event 정규화 계약 테스트 보강 | somm3122 | In Progress (Backend 독립 검증 완료; 실제 Scenario B 원본 로그 및 Frontend 연동 미완료) | [View log](2026-11-20/backend-data-phase11-integration.md) |
 | 2026-11-24 | Backend / Data | Backend API 오류 응답 및 Event Repository 페이지네이션 경계 테스트 보강 | somm3122 | Completed | [View log](2026-11-24/backend-data-api-repository-test-hardening.md) |
 | 2026-11-24 | Backend / Data | Phase 12 데이터 품질 및 성능 검증 | somm3122 | Completed | [View log](2026-11-24/backend-data-phase12-data-quality-performance.md) |

@@ -580,3 +580,7 @@ Sample Log는 익명화하거나 실습 환경에서 생성된 데이터를 사�
 > AWS 기반 격리 Lab에서 생성한 Network / Web / Host 로그를 공통 Event로 정규화하고, 설명 가능한 Rule-based Detection과 Event Correlation을 통해 Scenario B의 여러 Evidence를 하나의 Incident로 재구성하여 Timeline과 Reconstructed Attack Path로 보여주는 시스템을 구현한다.
 
 이 범위를 먼저 완성한 뒤 Scenario A, MITRE ATT&CK, LLM, 추가 Log Source를 확장한다.
+
+## 16. MVP 완료 기준 검토 (2026-11-25)
+
+기존 Scope를 확대하지 않는다. [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95)의 합성 전체 후보·DB/API·관계 목록 표시와 [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96)의 독립 auditd 합성 검증은 개발 성과이며 전체 실측 완료가 아니다. 그래프 캔버스와 추가 분석 기능은 필수 여부를 팀이 결정하고, 실제 원본부터 검증 가능한 하나의 후보·권한·저장 정책·실측 평가를 우선한다. [최신 검증 기준선](project-status-2026-11-25.md) / [완료 조건](release-readiness.md).

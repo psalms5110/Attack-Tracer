@@ -3,8 +3,8 @@
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
-> 현재 단계: 공용 Lab·개별 실험, 정규화·PostgreSQL·FastAPI·DET-001/002·초기 Incident 후보 구현 / React Event 목록의 합성 DB 브라우저 E2E 검증 완료, Scenario B 전체 Incident·Attack Path 통합은 미완료  
-> README 진행도 기준일: 2026-11-15 (KST)
+> 현재 단계(2026-11-25 KST): main의 부분 분석·조회 및 실측 Recon-Web 후보 검증 확보. Draft #95의 합성 Full Scenario B 분석→DB→API→Chromium 및 독립 Draft #96의 RAW auditd 형식→DET-003 CI 검증 완료. 전체 실측·통합 병합은 미완료.  
+> 공식 진행률 스냅샷 기준일: 2026-11-15 (KST). 최신 검증과 별도 잠정 판단은 [Project Status](docs/project-status-2026-11-25.md) 참조.
 
 ## Overview
 
@@ -110,6 +110,17 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ## Current Progress
 
+### 최신 검증 요약 (2026-11-25, KST)
+
+| 범위 | 상태 | 근거 |
+| --- | --- | --- |
+| 단일 Recon-Web Run | 실측 후보 1건, Event 7 / Detection 3 / Incident 0 | [11/19 기록](docs/progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md) |
+| Full Scenario B 분석·저장·조회·브라우저 | 합성 CI 통과, Draft 미병합 | [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95) · [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427638459) |
+| RAW auditd → DET-003 | 합성 RAW 형식 CI 통과, 독립 Draft 미병합 | [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96) · [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427943112) |
+| 실제 전체 Scenario B, 보안·저장 정책, 최종 병합 | 미완료 | [통합 계획](docs/release-readiness.md) |
+
+Draft 성과 포함 전체 MVP 약 80–85%는 잠정 작업 범위 추정이며, 아래 과거 공식 스냅샷과 구분한다. 실제 공격 성공·정확도·개인 기여도 수치가 아니다. 두 Draft의 RAW→UI 전체 결합 검증도 남아 있다.
+
 ### 팀별 진행률 스냅샷 (2026-11-15, KST)
 
 > **전체 프로젝트: 약 60% (잠정 추정)**. 아래 퍼센트는 GitHub `main`의 코드·개발 기록·테스트 근거를 살펴 5% 단위로 추정한 **각 작업 영역의 MVP 완성도**이며, 개인의 기여도·성과 평가나 테스트 통과율이 아니다. 팀 전체의 공식 합의·실환경 End-to-End 검증이 끝난 값도 아니다. 4개 담당 영역의 단순 평균은 61.25%이며, 전체 약 60% 평가는 실제 Event 조회의 브라우저 E2E 일부 검증을 반영하되 Scenario B 전체 통합·실측 평가 미완료를 고려한 값이다. 공통 통합 항목은 4인 개인 담당률에 합산하지 않는다.
@@ -130,7 +141,9 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 2. **작업 완료:** 코드·문서·테스트 결과와 PR/개발 기록을 확인해 '완료/진행 중' 상태, 영역별 잠정 퍼센트 및 README 기준일을 갱신한다. 결과가 통과하지 않았거나 실측 근거가 없으면 퍼센트를 억지로 높이지 않는다.
 3. **병합·협업:** README 변경도 가능한 한 해당 기능 PR에 포함하고, `main`에 병합된 결과를 기준으로 수치를 갱신한다. 다른 담당 영역의 수치는 관련 담당자의 기록과 리뷰를 확인한 후 수정한다. **계획·구현·합성 테스트·실측 검증·완전 통합을 분리**해 기재한다.
 
-### Verified / Completed
+### Verified / Completed (기존 개발 기록)
+
+> 아래는 작성 당시의 검증 범위를 보존한 이력이다. 이후 검증은 위 최신 요약 및 Development Progress를 따른다.
 
 - [x] 프로젝트 목표, MVP 범위 및 4개 역할 영역 정리
 - [x] AWS EC2, Docker 기반 DVWA·MariaDB, Nginx 구성
@@ -160,7 +173,9 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 - [x] WEB-001 원본 증거 확인: AWS에서 보존한 Nginx/Suricata Archive 각 1개에 대해 `cmp`/SHA-256을 확보하고, Manifest의 원본 레코드 6건 및 Kali 정제본 6건의 UTC·HTTP 요청 일치를 실측 확인. 11월 4일 Event의 기존 `line:N` 형식도 확인 ([개발 기록](docs/progress/2026-11-16/web001-raw-origin-audit.md), [검증 절차](docs/evidence/WEB-001-source-recovery.md); 실제 API 연결과 보존 이력의 완전성은 별도 검증)
 
-### Next / In Progress
+### Next / In Progress (기존 작업 목록)
+
+> 아래 체크리스트는 기존 기록이다. 최신 후속 작업과 인수 조건은 [Integration & Release Readiness](docs/release-readiness.md), [실측 평가 및 Demo](docs/evaluation-and-demo-plan.md)를 기준으로 검토한다.
 
 - [x] WEB-001 실측 Evidence 참조 통합 검증: 보존 Archive 2개·Manifest·정제본·Common Event 6건의 SHA-256 고정값 기반 비공개 Bridge `OFFLINE_CHAIN_VERIFIED_API_NOT_TESTED` 통과, 격리된 PostgreSQL 16에 Event 6건 저장·Repository 재조회 6/6 통과, 로컬 FastAPI `GET /events/{event_id}/evidence` 참조 검증 `LOCAL_API_REFERENCES_MATCH` 6/6 통과 (2026-11-16 실습 터미널 결과; [기술 보고서](docs/evidence/WEB-001-source-recovery.md), [개발 기록](docs/progress/2026-11-16/web001-raw-origin-audit.md); Archive 직접 조회·Detection/Correlation DB 연동·UI E2E는 별도)
 - [ ] 팀 통합 / Frontend·Backend: 브라우저에서 실제 API 기반 Incident·Detection·Evidence 상세 연결과 Error/권한 처리 검증 (Event 목록 경로는 합성 CI 통과)
@@ -265,6 +280,9 @@ Task Branch → Commit → Pull Request / Review → main
 
 ## Documentation
 
+- [Project Status & Verification Baseline (2026-11-25)](docs/project-status-2026-11-25.md) — main / Draft / 실측 검증 구분, 최신 CI
+- [Integration & Release Readiness](docs/release-readiness.md) — PR 의존 관계, 통합·병합·제출 조건
+- [Evaluation & Demo Plan](docs/evaluation-and-demo-plan.md) — Ground Truth, 평가 단위, 결과 양식, 시연 계획
 - [Project Overview](docs/project-overview.md) — 프로젝트 목표, 구조, 검증 방식 및 설계 배경
 - [Project Scope](docs/project-scope.md) — MVP 범위와 제외·확장 항목
 - [Team Roles](docs/team-roles.md) — 영역별 책임과 협업 관계

@@ -2,7 +2,14 @@
 
 본 디렉터리는 `Nginx Access Log`와 `Suricata EVE JSON`을 정규화하고, Common Event와 이후 분석 결과를 PostgreSQL에 저장·조회하는 구현 영역이다.
 
-> 확인 기준: 2026-11-15 `main`. 이 문서는 구현된 코드와 실제 배포·통합 검증을 구별한다. Read-only FastAPI Router는 구현됐으나 실제 PostgreSQL→API→React 서비스 전체 연동은 별도 검증 대상이다.
+> 기존 구현표 기준: 2026-11-15. 최신 검증(2026-11-25)은 아래 별도 요약 및 [Project Status](../docs/project-status-2026-11-25.md)를 따른다. 운영 배포와 합성 CI는 별개다.
+
+## 최신 통합 검증 (2026-11-25)
+
+- main의 [Backend Phase 12 기록](../docs/progress/2026-11-24/backend-data-phase12-data-quality-performance.md): BASE-001 18건 정상 처리, 별도 성능 측정 및 회귀 결과.
+- [#94](https://github.com/psalms5110/2026-fall-semester-capstone/pull/94): 합성 전체 Incident/Attack Path 저장, 부분 사건 공존 및 rollback, UTC Timeline 정렬 검증. [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95)에서 실제 일회용 DB/API/Chromium 확인. 둘 다 Draft.
+- [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96): RAW auditd 실행 기록 Parser/Normalizer/파일 ingestion 독립 CI 통과. 기존 CLI에는 미연동, 실제 RAW 확인 필요.
+- 기존 Reason Binding/Provenance 영속화와 결합 트랜잭션은 미확정. [#82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82) Raw Evidence 보호는 별도 Draft이며 통합 승인 전 공개하지 않는다.
 
 ## 1. 현재 구현 범위
 
