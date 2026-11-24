@@ -278,6 +278,10 @@ Task Branch → Commit → Pull Request / Review → main
 
 정량 결과와 성공·실패 항목은 실제 테스트 이후 기록한다.
 
+## Technical Document Baseline (2026-11-25)
+
+기능 Draft에만 보존되었던 상세 설계·검증·평가·초기 Lab 문서를 main에서 열람할 수 있도록 통합한다. 각 원본 PR과 SHA, 검증 상태, 후속 변경을 문서 상단에 명시한다. 문서 공개와 기능 코드 병합은 서로 다른 작업이다. 새로 반영한 설계안은 [Technical Document Index](docs/technical-document-index.md)에서 확인한다. 현재 main에서 실행 가능한 명령은 모듈별 기존 실행 안내를 따르고, Draft 기능의 실행 예시는 해당 PR에서만 검토한다.
+
 ## Documentation
 
 - [Project Status & Verification Baseline (2026-11-25)](docs/project-status-2026-11-25.md) — main / Draft / 실측 검증 구분, 최신 CI
