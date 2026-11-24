@@ -233,6 +233,19 @@ class TestSuricataNormalizer(unittest.TestCase):
             "/login?token=%5BREDACTED%5D&page=1",
         )
 
+        self.assertEqual(
+            event["source_fields"]["http"]["url"],
+            "/login?token=[REDACTED]&page=1",
+        )
+        self.assertNotIn(
+            "abc123",
+            json.dumps(event["source_fields"]),
+        )
+        self.assertIn(
+            "page=1",
+            event["source_fields"]["http"]["url"],
+        )
+
     def test_normalize_flow_event(self):
         parsed = {
             "timestamp": "2026-10-14T12:48:02+0000",
@@ -256,6 +269,97 @@ class TestSuricataNormalizer(unittest.TestCase):
         self.assertEqual(event["event_category"], "network")
         self.assertEqual(event["event_action"], "flow")
         self.assertIsNone(event["http"])
+
+    def test_suricata_flow_id_is_preserved_separately_from_event_id(self):
+        flow_id = 2130549218511174
+
+        parsed = {
+            "timestamp": "2026-10-14T12:48:02Z",
+            "event_type": "http",
+            "flow_id": flow_id,
+            "http": {
+                "http_method": "GET",
+                "url": "/index.php?id=1",
+            },
+        }
+
+        event = normalize_suricata(
+            parsed,
+            event_id="http-event-001",
+            source_id="s1",
+            record_locator="line:1",
+        )
+
+        assert_common_event_valid(self, event)
+
+        self.assertEqual(event["event_id"], "http-event-001")
+        self.assertEqual(event["source_fields"]["flow_id"], flow_id)
+        self.assertNotEqual(event["event_id"], str(flow_id))
+
+    def test_suricata_http_events_can_share_flow_id(self):
+        shared_flow_id = 2130549218511174
+
+        def normalize_http(event_id, locator, url):
+            return normalize_suricata(
+                {
+                    "timestamp": "2026-10-14T12:48:02Z",
+                    "event_type": "http",
+                    "flow_id": shared_flow_id,
+                    "http": {
+                        "http_method": "GET",
+                        "url": url,
+                    },
+                },
+                event_id=event_id,
+                source_id="s1",
+                record_locator=locator,
+            )
+
+        first = normalize_http(
+            "http-event-001",
+            "line:1",
+            "/index.php?id=1",
+        )
+        second = normalize_http(
+            "http-event-002",
+            "line:2",
+            "/index.php?id=2",
+        )
+
+        assert_common_event_valid(self, first)
+        assert_common_event_valid(self, second)
+
+        self.assertNotEqual(first["event_id"], second["event_id"])
+        self.assertEqual(
+            first["source_fields"]["flow_id"],
+            second["source_fields"]["flow_id"],
+        )
+
+    def test_suricata_missing_fields_are_null(self):
+        event = normalize_suricata(
+            {
+                "timestamp": "2026-10-14T12:48:02Z",
+                "event_type": "http",
+                "http": {
+                    "http_method": "GET",
+                    "url": "/",
+                },
+            },
+            event_id="http-event-null",
+            source_id="s1",
+            record_locator="line:1",
+        )
+
+        assert_common_event_valid(self, event)
+
+        self.assertIsNone(event["host"])
+        self.assertIsNone(event["user"])
+        self.assertIsNone(event["process"])
+        self.assertIsNone(event["src_ip"])
+        self.assertIsNone(event["src_port"])
+        self.assertIsNone(event["dst_ip"])
+        self.assertIsNone(event["dst_port"])
+        self.assertIsNone(event["http"]["status_code"])
 
     def test_invalid_port_raises_error(self):
         parsed = {

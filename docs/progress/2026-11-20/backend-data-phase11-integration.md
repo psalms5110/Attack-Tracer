@@ -96,6 +96,21 @@ python -m pytest backend/tests/test_engine_postgres_integration.py -v -s
 
 ## 5. Backend 전체 테스트 검증
 
+### Common Event 정규화 계약 검증
+
+대상 테스트 파일:
+
+`backend/tests/test_normalizers.py`
+
+추가 검증 항목:
+- Suricata `flow_id`와 Ingestion에서 부여하는 `event_id`의 독립성
+- 동일한 `flow_id`를 공유하는 여러 HTTP Event의 개별 Event ID 유지
+- 관측되지 않은 필드의 `null` 처리
+- `raw_event` 및 `source_fields` 내부 민감정보 마스킹
+- URL 쿼리의 민감정보 마스킹 및 일반 파라미터 보존
+
+결과: 13개 통과
+
 실행 명령:
 
 ```powershell
@@ -104,12 +119,12 @@ python -m pytest backend/tests/ -q -rs
 
 결과:
 
-- Passed: 131
+- Passed: 134
 - Skipped: 11
 - Failed: 0
 - Warnings: 1
 - Subtests passed: 28
-- 실행 시간: 3.03초
+- 실행 시간: 3.26초
 
 Skipped 11건은 GitHub Actions 전용 임시 PostgreSQL 서비스가 필요한 테스트임.
 
@@ -166,7 +181,9 @@ BASE-001 로그의 Backend 수집·파싱·정규화, PostgreSQL Event 저장·�
 
 추가로 실제 Detection/Correlation 엔진을 통해 생성한 Event, Detection, Incident 후보를 PostgreSQL에 저장하고 재조회하는 통합 테스트를 완료함.
 
-Backend 전체 테스트 131개 통과, 11개 건너뜀, 실패 0건을 확인함.
+Backend 전체 테스트 134개 통과, 11개 건너뜀, 실패 0건을 확인함.
+
+추가로 Common Event 정규화 계약에 대한 13개 테스트를 통과하여 Suricata Event ID와 Flow ID의 구분, 복수 HTTP Event 처리, 미관측 필드 및 민감정보 정제 동작을 검증함.
 
 테스트 전용 데이터 정리 및 기존 BASE-001 Event 18건의 보존도 확인함.
 
