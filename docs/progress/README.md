@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-24 | Backend / Data | Phase 12 데이터 품질 및 성능 검증 | somm3122 | Completed | [View log](2026-11-24/backend-data-phase12-data-quality-performance.md) |
 | 2026-11-20 | Frontend / Visualization | Phase 4 리뷰 피드백 반영(screen-flow·wireframes 문서, Severity 배지 라벨·5단계 문서화, Evidence 일괄 마스킹) 및 Phase 5~6 라우팅 기반 Event·Detection·Incident 목록/상세 화면 구현 | nagyeong-lee | Completed (Mock 데이터 기준; 로컬 test·lint·build 통과; GitHub Actions spending limit으로 CI 미실행; Timeline·Attack Path·API 연동 미완료) | [View log](2026-11-20/frontend-phase4-6-review-fixes.md) |
 | 2026-11-19 | Detection / Correlation · Telemetry / Lab | 단일 RECON-WEB 실측 Run: 원본/Binding 7건·Event 7건·DET-001 1건·DET-002 2건·`inferred` Correlation 후보 1건 검증 | L_kkkxn | Completed (Recon→Web 후보; Incident/DB/API/UI 및 Scenario B 미검증) | [View log](2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md) |
 | 2026-11-18 | Detection / Correlation | RECON-001 원본 증거 6/6·Common Event 6건·DET-001 실측 후보 1건 보존 및 재현 검증 | L_kkkxn | Completed (RECON-001 단독; DB/API 및 Recon→Web 미검증) | [View log](2026-11-18/detection-correlation-recon001-real-evidence-validation.md) |

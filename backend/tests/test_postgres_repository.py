@@ -192,6 +192,16 @@ class TestPostgresEventRepository(unittest.TestCase):
         with self.assertRaises(IntegrityError):
             self.repository.save(event)
 
+        # 중복 저장 실패 후 최초 데이터가 보존되는지 확인한다.
+        stored = self.repository.get_by_id(TEST_EVENT_IDS[0])
+
+        self.assertIsNotNone(stored)
+        self.assertEqual(stored["event_id"], TEST_EVENT_IDS[0])
+        self.assertEqual(
+            stored["timestamp"],
+            "2026-10-14T12:48:02Z",
+        )
+
     def test_rejects_timestamp_without_timezone(self) -> None:
         event = make_event(
             TEST_EVENT_IDS[0],
