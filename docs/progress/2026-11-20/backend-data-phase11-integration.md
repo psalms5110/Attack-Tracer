@@ -169,11 +169,39 @@ Backend 전체 테스트에서 실패한 테스트는 없음.
 - Evidence 접근 인증 및 권한 검증은 별도 보안 과제로 남아 있음.
 - 실제 Scenario B / WEB-001 데이터와 API-to-Frontend 연동 검증 전까지 Phase 11 전체를 완료로 처리하지 않음.
 
-## 9. 검증 산출물 관리
+## 9. 검증 산출물 관리와 Scenario B 데이터 출처 및 검증 범위 확인
 
 - `backend/phase11-validation-output/`은 검증 산출물 디렉터리임.
 - 해당 디렉터리를 `.gitignore`에 추가함.
 - 생성된 JSONL 파일은 Git에 커밋하지 않음.
+
+Scenario B 관련 파일을 조사하여 데이터 출처와 실제 로그 여부를 확인함.
+
+### 9.1 정상 트래픽 데이터
+
+- `request-details.csv`는 `parse_logs.py` 실행 시 BASE-001 Nginx 샘플을 파싱하여 생성됨.
+- `noise_generator.py`는 동일한 `request-details.csv` 경로에 60건의 가상 요청 기록을 생성하도록 구현되어 있음.
+- 두 스크립트가 동일한 출력 파일을 사용하며, `noise_generator.py`에는 실제 HTTP 요청 전송 코드가 없음.
+- 따라서 현재 CSV의 생성 경로는 실행 이력 없이는 확정할 수 없으며, 60건 생성 결과를 실제 서버 관측 로그로 간주할 수 없음.
+
+### 9.2 공격 데이터
+
+- `attack_noise_generator.py`는 사전에 정의한 정상·SQL Injection·Command Injection 패턴을 이용해 50건의 요청 기록을 생성함.
+- 실제 HTTP 요청 전송이나 서버 응답 수집은 수행하지 않음.
+- `ground-truth-attack.csv`의 `malicious` 라벨은 생성된 공격 패턴에 대한 자체 분류이며, 공격 성공을 입증하는 독립적인 검증 결과가 아님.
+
+### 9.3 Host Telemetry 및 Ground Truth
+
+- `auditd-events.log`는 간이 CSV 형식으로 확인되었으며, 실제 Linux auditd 원본 로그 형식은 확인되지 않음.
+- `ground-truth.csv`와 `ground-truth-attack.csv`는 각각 자동 생성 실험 및 공격 패턴 시뮬레이션을 설명하는 정답표임.
+- 실제 공격 관측 결과와 독립적으로 대조된 Ground Truth는 확인되지 않음.
+
+### 9.4 검증 범위 및 제한사항
+
+- BASE-001은 실제 DVWA 실험에서 수집한 Nginx 및 Suricata 로그를 익명화·축약한 데이터셋으로 확인함.
+- Scenario B의 기존 자료는 BASE-001 재가공 데이터와 코드 기반 시뮬레이션 데이터가 혼재함.
+- 실제 Scenario B / WEB-001 공격 실험의 Nginx·Suricata·auditd 원본 로그는 현재 저장소에서 확인되지 않음.
+- 따라서 해당 자료는 파서·정규화·탐지 로직의 시뮬레이션 테스트에는 활용할 수 있으나, 실제 공격 탐지 성능이나 공격 성공 여부를 검증하는 근거로 사용하지 않음.
 
 ## 10. 진행 상태 및 완료 평가
 
