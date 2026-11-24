@@ -96,3 +96,20 @@ PYTHONPATH=backend python3 -m pytest -q backend/tests/test_api.py backend/tests/
 5. Evidence API를 만들 때 `raw_event`·세션·Cookie 등 비공개 정보를 직접 제공하지 않도록 설계했는가?
 
 작업 완료 기준은 코드 존재가 아니라 **테스트 방법·입력 데이터·관측 출력·미검증 영역**을 함께 기록하는 것이다. 관련 진행 기록은 [Development Progress](../docs/progress/README.md)에서 확인한다.
+
+## 추가 설계·검증 문서 (미병합 코드, 2026-11-25)
+
+| 대상 | 문서 | 검증 범위 |
+| --- | --- | --- |
+| RAW auditd | [입력·정규화 계약](../docs/data/auditd-execution-ingestion.md) | #96 독립 합성 CI; 기존 ingestion CLI에 자동 연결되지 않음 |
+| Attack Path 무결성 | [Reason–Event 참조 검증](../docs/progress/2026-11-24/attack-path-reason-event-integrity.md) | #85 같은 Incident 소속 및 Reason Event 부분집합 검사 |
+| Full Scenario B | [저장 인계](../docs/correlation/scenario-b-storage-handoff.md), [PG/API 검증](../docs/progress/2026-11-24/scenario-b-postgres-api-roundtrip.md) | #93/#94 합성 ID 충돌 방지·rollback·조회 |
+| 초기 Nginx Parser | [초기 Vertical Slice 기록](../docs/history/nginx-parser-first-vertical-slice.md) | #14의 역사적 제안, 현행 실행법 아님 |
+
+### Evidence 접근 통제 초안 — [PR #82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82)
+
+- `GET /api/v1/events/{id}/evidence/metadata`: Event ID, Source Type, 원본 참조 존재·정제 레코드 존재·마스킹 여부만 서버에서 반환한다.
+- 기존 전체 Evidence는 서버에 설정된 32자 이상의 `EVIDENCE_READ_TOKEN`을 요구하며, 미설정은 503, 미인증·불일치는 401, 성공 시 `Cache-Control: no-store`. 토큰은 문서·Git·로그·Frontend에 넣지 않는다.
+- Frontend는 metadata만 요청하도록 변경하는 제안이다. 정적 토큰은 사용자별 인증/인가, 접근 감사, HTTPS를 대신하지 않는다. 현재 main에 적용된 계약이 아니며 격리 개발 환경 외에 노출하지 않는다.
+
+[API 변경 제안](../docs/specs/api-contract.md#evidence-api-접근-경계-보강안--미병합) 및 [릴리스 계획](../docs/release-readiness.md) 참조.

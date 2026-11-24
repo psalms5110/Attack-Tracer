@@ -47,3 +47,7 @@
 실제 Ground Truth 확보 후 평가 실행. #78의 저장 검증을 후속 #86/#94와 비교하여 중복 병합을 피한다.
 
 [전체 검증 기준선](../../project-status-2026-11-25.md) · [릴리스 검토 계획](../../release-readiness.md)
+
+## 후속 보완 (2026-11-24 작업, 2026-11-25 문서 반영)
+
+#77 최신 head `e42c0d7`에는 검토된 JSON 판정표를 읽는 Offline Evaluation Report CLI가 포함된다. 대상은 DET-001, DET-002, CORR-RECON-WEB이며 평가 제외 사유와 대상별 집계를 분리한다. `dataset_kind=lab_reviewed` 자체는 원본 인증이 아니며 DET-003/004 및 전체 실측 성능 지표는 미완료다. [상세 입력 계약·CLI](../../evaluation/detection-correlation-evaluation.md). 이 실행법은 #77 코드 기준으로 main에는 아직 미병합이다.

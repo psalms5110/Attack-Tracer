@@ -74,3 +74,20 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.cli \
 - `detected_at`은 판정 생성 시각; Correlation 비교에는 원본 Event의 `timestamp`를 사용한다.
 - 비공개 Lab 원본 로그·인증정보·실험 결과 파일은 Git에 올리지 않는다.
 - 서로 다른 소스의 Detection 두 건이 실제 사용자 행위 두 번을 뜻하지는 않는다. 동일 요청 관측 관계를 별도로 추론하고 원본 Event ID를 유지한다.
+
+## 상세 설계 및 평가 문서 (Draft 코드 기준, 2026-11-25)
+
+| 모듈 / 기능 | 상세 문서 | 원본 PR |
+| --- | --- | --- |
+| DET-003 | [Host 실행 탐지](../docs/detection/host-det003.md) | [PR #87](https://github.com/psalms5110/2026-fall-semester-capstone/pull/87) |
+| DET-004 | [Outbound 탐지](../docs/detection/outbound-det004.md) | [PR #88](https://github.com/psalms5110/2026-fall-semester-capstone/pull/88) |
+| Correlation | [Web → Host](../docs/correlation/web-host-evidence-gate.md) / [Host → Outbound](../docs/correlation/host-outbound-evidence-gate.md) | [PR #89](https://github.com/psalms5110/2026-fall-semester-capstone/pull/89), [PR #90](https://github.com/psalms5110/2026-fall-semester-capstone/pull/90) |
+| Incident | [Full Scenario B 재구성](../docs/correlation/scenario-b-incident-reconstruction.md) | [PR #91](https://github.com/psalms5110/2026-fall-semester-capstone/pull/91) |
+| Attack Path | [Recon-Web Builder](../docs/correlation/attack-path-builder.md), [전체 Path 확장](../docs/correlation/scenario-b-attack-path.md) | [PR #84](https://github.com/psalms5110/2026-fall-semester-capstone/pull/84), [PR #92](https://github.com/psalms5110/2026-fall-semester-capstone/pull/92) |
+| Storage Handoff | [Incident-scoped Reason ID](../docs/correlation/scenario-b-storage-handoff.md) | [PR #93](https://github.com/psalms5110/2026-fall-semester-capstone/pull/93) |
+| Host 입력 | [auditd RAW 입력 계약](../docs/data/auditd-execution-ingestion.md) | [PR #96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96) |
+| Evaluation | [평가 단위·집계·Offline Report CLI](../docs/evaluation/detection-correlation-evaluation.md) | [PR #77](https://github.com/psalms5110/2026-fall-semester-capstone/pull/77) |
+
+평가 모듈 `evaluation.py`는 검토된 판정 기회별 TP/FP/TN/FN, Precision/Recall/F1, FPR/FNR을 계산한다. 분모 0은 미산정으로 표시한다. #77의 후속 `evaluation_report.py`는 검토자가 작성한 JSON의 평가/제외 상태를 받아 DET-001, DET-002, CORR-RECON-WEB별 결과를 분리하고 원본이나 Case ID를 출력하지 않는다. 이 CLI의 지원 대상은 현재 네 탐지 규칙 전체가 아니며 실측 정량 평가도 미수행이다. 명령과 입력 계약은 위 평가 문서의 9절에서 확인한다.
+
+모든 추가 기능은 원본 PR의 합성 검증 범위에서 읽는다. 현재 main 실행 명령과 구별하며 실제 데이터 수집·통합 실행 전에는 [실측 평가 계획](../docs/evaluation-and-demo-plan.md)을 따른다.

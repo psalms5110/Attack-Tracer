@@ -62,3 +62,11 @@ Kali (허가된 실험 실행) → Tailscale → AWS Ubuntu Lab
 - Dockerized DVWA의 Host auditd Evidence를 검증하고, 반복·무관한 요청을 포함하는 Scenario B 통합 실험 준비.
 
 Lab 담당의 기존 실험 자료·로그 정책은 변경하지 않는다. 상세 재현 절차는 각 시나리오 문서를 따른다.
+
+## 초기 Lab 도구 문서 보존 (별도 Draft)
+
+- [NOISE 생성기 안내](scenarios/noise/README.md) — [PR #13](https://github.com/psalms5110/2026-fall-semester-capstone/pull/13), 고유 Run ID 및 요청 시도와 센서 관측의 구분.
+- [BASE-001 오프라인 검증기](tools/README.md) — [PR #20](https://github.com/psalms5110/2026-fall-semester-capstone/pull/20), HTTP 관측 및 Ground Truth의 대응 검사 계획.
+- [WEB-001/002 정제 후보 Export](tools/WEB-EXPORT.md) — [PR #21](https://github.com/psalms5110/2026-fall-semester-capstone/pull/21), 비공개 원본의 보존·정제·검토 계획.
+
+위 문서는 초기 브랜치에 남아 있던 절차와 제약을 보존한 것이다. 코드를 main에 추가하거나 실험을 새로 실행한 것이 아니다. 현재 실행 경로, 옵션, 데이터 보관·Git 제외 정책을 담당자와 확인하고 기존 실측 기록을 우선한다.
