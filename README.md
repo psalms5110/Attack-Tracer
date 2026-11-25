@@ -110,6 +110,10 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ## Current Progress
 
+### 최신 검증 요약 (2026-11-26, KST)
+
+- RAW→Workflow 인수 연결: #117 head `6bce759`의 Detection 및 PG/API/Chromium CI 최종 성공. 신규 후보에서 세 원본 파일의 SHA-256, 정규화 결과 및 오류/지원 밖 기록을 비공개 prepare package로 보존하고, 별도 검토 후 재수집 결과와 정확히 일치할 때만 기존 Workflow로 전달한다. 오류 포함 자료는 분석 거부, 사전 구획된 전체 Event 집합만 지원. 신규 CI·실측·팀 승인 미완료. [개발 기록](docs/progress/2026-11-26/scenario-b-raw-workflow.md).
+
 ### 최신 검증 요약 (2026-11-25, KST)
 
 - v0.5 통합 실행 CLI: #116 head `c223e7c`의 Detection 및 PG/API/Chromium CI 최종 성공. 후속 브랜치에서 분석·재실행·진단을 단일 private JSON package로 생성하고, 기존 package 및 독립 labels를 제공하면 정량 평가까지 실행하는 도구를 추가했다. 새 파일만 원자적으로 발행하며 기존 결과 형식 및 저장 정책은 유지한다. 신규 CI·실측·팀 승인 미완료. [개발 기록 및 실행 방법](docs/progress/2026-11-25/scenario-b-workflow.md).
