@@ -77,3 +77,5 @@
 - [Scenario B Lab Handoff and Evaluation](evaluation/scenario-b-lab-handoff.md) — [PR #107](https://github.com/psalms5110/2026-fall-semester-capstone/pull/107), 실측 자료 인수 및 1.1 평가 계약.
 
 - [Lab Dataset Reuse Review](evaluation/lab-dataset-reuse-review.md) — [PR #108](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108), 기존 자료의 제한 및 검토 CSV 입력.
+
+- [Scenario B Replay Receipt](evaluation/scenario-b-replay-receipt.md) — [PR #110](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110), offline replay and private input snapshot comparison.

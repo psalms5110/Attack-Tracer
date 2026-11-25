@@ -132,3 +132,9 @@ PYTHONPATH=detection-correlation python -m detection_engine.evaluation_csv "$RUN
 ```
 
 실제 검토된 자료에만 lab_reviewed를 사용한다. 합성 연습은 synthetic. UTF-8 BOM/CRLF 및 CSV 인용 필드 지원, 입력 최대 2 MiB. evaluated 행에는 actual_positive/predicted_positive를 정확히 true 또는 false로 입력하고 ground_truth_basis 및 prediction_basis를 기재한다. excluded 행의 두 레이블은 빈 칸으로 두고 허용된 exclusion_reason을 기록한다. 모든 행의 run_id/opportunity_definition/reviewer/rule_version/policy_ref가 비어 있으면 거부한다(개별 필드가 하나라도 비면 오류). 평가 도구는 검토 내용의 진위를 인증하지 않는다. CLI는 1.1 집계 JSON만 stdout으로 출력하며 오류 시 종료코드 2, 원본 행·개인 식별자·검토 참조를 출력하지 않는다. 이전 JSON CLI는 유지된다. [Lab 자료 재사용 검토](lab-dataset-reuse-review.md).
+
+## 8. 저장된 분석 결과 재실행 검증 (Draft #110)
+
+#108 Detection 및 PostgreSQL/API/Chromium 최종 CI 성공. [PR #110](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110) (`b6a680b`, #108 기반)에 저장된 분석 결과 전체의 재실행 비교와 비공개 snapshot receipt 기능을 추가했다. 새 CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45623357370): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45623357270): in_progress. 원본 로그 진위·외부 검토 인증·실측·공용 DB 적용은 별도이며 수행하지 않았다.
+
+실측 판정표 작성 전에 보존한 Event JSONL, review.json, preview.json을 사용하여 [재실행 검증](scenario-b-replay-receipt.md)을 수행한다. 최초 receipt와 실제 입력 자료는 비공개로 보존한다. 변경된 입력을 사용한 재실행은 별도 버전으로 기록한다. receipt는 독립 Ground Truth 또는 원본 진위 검증을 대신하지 않는다.

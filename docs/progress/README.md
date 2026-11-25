@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | Detection / Correlation | 저장된 분석 결과 재실행 검증 및 snapshot receipt | L_kkkxn | #110 Draft; 신규 CI 별도 확인 | [View log](2026-11-25/scenario-b-replay-receipt.md) · [PR #110](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110) |
 | 2026-11-25 | Detection / Correlation | 검토 CSV 직접 평가 및 기존 Lab 자료 재사용 검토 | L_kkkxn | #108 Draft; 새 CI 별도 확인 | [View log](2026-11-25/reviewed-evaluation-csv.md) · [PR #108](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108) |
 | 2026-11-25 | Detection / Correlation | 평가 대상 확장 및 실측 인수 절차 | L_kkkxn | #107 Draft, 새 CI 별도 확인 | [View log](2026-11-25/scenario-b-evaluation-preparation.md) · [PR #107](https://github.com/psalms5110/2026-fall-semester-capstone/pull/107) |
 | 2026-11-25 | Shared Integration / Detection | #105 최종 CI 성공 및 단일 기능 검토 후보 통합 | L_kkkxn | #106 Draft; 새 CI 별도 확인 | [View log](2026-11-25/scenario-b-final-review.md) · [PR #106](https://github.com/psalms5110/2026-fall-semester-capstone/pull/106) |
