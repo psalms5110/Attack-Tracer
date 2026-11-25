@@ -872,3 +872,124 @@ def test_zz_full_scenario_b_partial_and_full_postgres_api_round_trip(api):
             ):
                 connection.execute(delete(table).where(column.in_(ids)))
     assert counts() == baseline
+
+def test_zzz_offline_runner_atomic_new_run_persistence(api, monkeypatch):
+    """Real PostgreSQL rollback after a late graph insert; no shared DB."""
+    from copy import deepcopy
+    from dataclasses import asdict
+    from sqlalchemy import delete, func, insert, select
+    from sqlalchemy.exc import IntegrityError
+    from detection_engine.scenario_b_runner import analyze_reviewed_run
+    from detection_engine.scenario_b_persistence import persist_new_scenario_b
+    from detection_engine.scenario_b_storage import verify_loaded_scenario_b_storage
+    from test_scenario_b import ScenarioBTests, BASE
+    from app.repositories.postgres import (
+        events_table, detections_table, detection_events_table, incidents_table,
+        incident_events_table, incident_detections_table, correlation_reasons_table,
+        correlation_reason_events_table, incident_attack_paths_table,
+    )
+
+    _assert_disposable_ci_database()
+    sample = ScenarioBTests()
+    sample.setUp()
+    review = dict(verified_run=sample.manifest, identity=asdict(sample.identity),
+                  endpoint=asdict(sample.endpoint), web_host_links=[sample.wh],
+                  host_outbound_links=[sample.ho], http_candidate=sample.http)
+    report = analyze_reviewed_run(sample.events, review, detected_at=BASE)
+    bundle = report["unpersisted_storage_handoff"]
+    incident = bundle["incident"]
+    iid = incident["incident_id"]
+    eids = [event["event_id"] for event in sample.events]
+    dids = [det["detection_id"] for det in report["detections"]]
+    rids = [reason["reason_id"] for reason in incident["correlation_reasons"]]
+    repos = api.app.state.repositories
+    tables = (events_table, detections_table, detection_events_table, incidents_table,
+              incident_events_table, incident_detections_table, correlation_reasons_table,
+              correlation_reason_events_table, incident_attack_paths_table)
+
+    def counts():
+        with repos.engine.connect() as connection:
+            return tuple(connection.execute(select(func.count()).select_from(table)).scalar_one()
+                         for table in tables)
+
+    # Never clean up a record that existed before this test.
+    with repos.engine.connect() as connection:
+        for column, ids in (
+            (events_table.c.event_id, eids), (detections_table.c.detection_id, dids),
+            (incidents_table.c.incident_id, [iid]), (correlation_reasons_table.c.reason_id, rids),
+            (incident_attack_paths_table.c.incident_id, [iid]),
+        ):
+            assert connection.execute(select(column).where(column.in_(ids))).first() is None
+    baseline = counts()
+    url = "/api/v1/incidents/" + iid
+    args = dict(events=sample.events, review=review, report=report)
+    try:
+        altered = deepcopy(report)
+        altered["unpersisted_storage_handoff"]["attack_path"]["edges"].pop()
+        with pytest.raises(ValueError, match="differs"):
+            persist_new_scenario_b(repos.engine, **dict(args, report=altered))
+        incomplete = analyze_reviewed_run(sample.events, dict(review, web_host_links=[]), detected_at=BASE)
+        with pytest.raises(ValueError, match="complete"):
+            persist_new_scenario_b(repos.engine, **dict(args, report=incomplete))
+        assert counts() == baseline
+
+        # Run the real graph insert, then force a real PostgreSQL PK conflict
+        # on the same connection. All preceding writes must disappear.
+        original = PostgresAttackPathRepository._save_on_connection
+
+        def fail_after_graph(self, connection, incident_id, nodes, edges):
+            original(self, connection, incident_id, nodes, edges)
+            connection.execute(insert(incident_attack_paths_table).values(
+                incident_id=incident_id, nodes=nodes, edges=edges))
+
+        with monkeypatch.context() as patch:
+            patch.setattr(PostgresAttackPathRepository, "_save_on_connection", fail_after_graph)
+            # Exercise the explicit override even if the caller supplied
+            # an engine configured in AUTOCOMMIT mode.
+            with pytest.raises(IntegrityError):
+                persist_new_scenario_b(repos.engine.execution_options(
+                    isolation_level="AUTOCOMMIT"), **args)
+        assert counts() == baseline
+        assert api.get(url).status_code == 404
+        assert api.get(url + "/attack-path").status_code == 404
+        assert all(repos.events.get_by_id(eid) is None for eid in eids)
+        assert all(repos.detections.get_by_id(did) is None for did in dids)
+
+        receipt = persist_new_scenario_b(repos.engine, **args)
+        assert receipt == dict(incident_id=iid, event_count=8, detection_count=5,
+                               reason_count=4, node_count=9, edge_count=11,
+                               database_written=True, provenance_persisted=False)
+        after = counts()
+        expected = (8, 5, sum(len(d["event_ids"]) for d in report["detections"]),
+                    1, 8, 5, 4, sum(len(r["event_ids"]) for r in incident["correlation_reasons"]), 1)
+        assert tuple(a-b for a, b in zip(after, baseline)) == expected
+        detail = api.get(url)
+        graph = api.get(url + "/attack-path")
+        assert detail.status_code == graph.status_code == 200
+        assert verify_loaded_scenario_b_storage(
+            detail.json(), graph.json(), bundle=bundle,
+            preview=report["canonical_preview"],
+            **sample.inputs(detections=report["detections"], http_candidate=sample.http))
+        assert api.get(url + "/timeline").status_code == 200
+        # Duplicate run is rejected without modifying previously committed data.
+        with pytest.raises(IntegrityError):
+            persist_new_scenario_b(repos.engine, **args)
+        assert counts() == after
+        assert api.get(url).json() == detail.json()
+        assert api.get(url + "/attack-path").json() == graph.json()
+    finally:
+        with repos.engine.begin() as connection:
+            for table, column, ids in (
+                (incident_attack_paths_table, incident_attack_paths_table.c.incident_id, [iid]),
+                (correlation_reason_events_table, correlation_reason_events_table.c.reason_id, rids),
+                (correlation_reasons_table, correlation_reasons_table.c.reason_id, rids),
+                (incident_detections_table, incident_detections_table.c.incident_id, [iid]),
+                (incident_events_table, incident_events_table.c.incident_id, [iid]),
+                (incidents_table, incidents_table.c.incident_id, [iid]),
+                (detection_events_table, detection_events_table.c.detection_id, dids),
+                (detections_table, detections_table.c.detection_id, dids),
+                (events_table, events_table.c.event_id, eids),
+            ):
+                connection.execute(delete(table).where(column.in_(ids)))
+    assert counts() == baseline
+

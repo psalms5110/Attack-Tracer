@@ -23,7 +23,7 @@ from sqlalchemy import (
     select,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
 
 from app.normalizers.sanitization import sanitize_raw_event
 from app.repositories.event_repository import EventFilters, EventRecord
@@ -260,6 +260,11 @@ class PostgresEventRepository:
         metadata.create_all(self.engine)
 
     def save(self, event: EventRecord) -> None:
+        """Save one Event using the existing public transaction boundary."""
+        with self.engine.begin() as connection:
+            self._save_on_connection(connection, event)
+
+    def _save_on_connection(self, connection: Connection, event: EventRecord) -> None:
         event_id = event.get("event_id")
 
         if not isinstance(event_id, str) or not event_id.strip():
@@ -299,10 +304,9 @@ class PostgresEventRepository:
             "raw_event": event["raw_event"],
         }
 
-        with self.engine.begin() as connection:
-            connection.execute(
-                insert(events_table).values(**values)
-            )
+        connection.execute(
+            insert(events_table).values(**values)
+        )
 
     def get_by_id(self, event_id: str) -> EventRecord | None:
         statement = (
