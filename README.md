@@ -112,6 +112,9 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-25, KST)
 
+- Backend Evidence: main `dfa5688`에서 전체 Evidence 임시 Bearer Gate와 metadata-only API 구현. 담당자 로컬 126 passed / 28 skipped; 해당 head의 전체 통합 CI 미확인. [개발 기록](docs/progress/2026-11-25/backend-data-evidence-access-boundary.md).
+- 최종 통합 후보: [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) (`a6c968a`). 최신 main `cc14cb1` 기준 #95/#96/#77 및 Local Event/Evidence UI, 기존 회귀 테스트를 결합했다. 기능 병합 및 전체 실측은 미완료. [통합 작업 기록](docs/progress/2026-11-25/team-scenario-b-release-candidate.md).
+
 | 범위 | 상태 | 근거 |
 | --- | --- | --- |
 | 단일 Recon-Web Run | 실측 후보 1건, Event 7 / Detection 3 / Incident 0 | [11/19 기록](docs/progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md) |

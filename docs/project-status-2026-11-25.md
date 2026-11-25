@@ -4,7 +4,15 @@
 > 별도 Draft PR의 검증 결과를 구분한다. 코드 병합, 배포 또는 신규 실험을
 > 수행한 기록이 아니다.
 
-## 1. 기준선과 현재 판단
+## 2026-11-25 후속 통합 현황
+
+초기 스냅샷(4b2ff58)은 아래 이력으로 유지한다. 최신 코드 기준선은 main `cc14cb1`이다. Backend 담당자가 `dfa5688`에서 임시 Evidence Gate 및 metadata API를 구현했고 로컬 테스트 126 passed / 28 skipped를 기록했다. main 통합 CI [CI 45516564645](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45516564645) 성공은 이전 `1dacd74` 기준이며 Evidence 변경 이후의 전체 검증 성공을 뜻하지 않는다.
+
+[PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99)의 head `a6c968a68ef0e20d8947d1fa9558fd0658157135`에는 #95/#96/#77/#75 및 #82의 Local Event UI/테스트를 결합했다. main의 Evidence 구현을 보존했고 Timeline 정렬·Evidence 테스트를 조정했다. 해당 후보는 기능 미병합 상태이며 CI와 팀 리뷰를 거쳐야 한다.
+
+[이번 개발 기록](progress/2026-11-25/team-scenario-b-release-candidate.md).
+
+## 1. 기준선과 현재 판단 (초기 스냅샷)
 
 | 구분 | 기준 |
 | --- | --- |

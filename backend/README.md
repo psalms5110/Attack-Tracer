@@ -9,7 +9,7 @@
 - main의 [Backend Phase 12 기록](../docs/progress/2026-11-24/backend-data-phase12-data-quality-performance.md): BASE-001 18건 정상 처리, 별도 성능 측정 및 회귀 결과.
 - [#94](https://github.com/psalms5110/2026-fall-semester-capstone/pull/94): 합성 전체 Incident/Attack Path 저장, 부분 사건 공존 및 rollback, UTC Timeline 정렬 검증. [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95)에서 실제 일회용 DB/API/Chromium 확인. 둘 다 Draft.
 - [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96): RAW auditd 실행 기록 Parser/Normalizer/파일 ingestion 독립 CI 통과. 기존 CLI에는 미연동, 실제 RAW 확인 필요.
-- 기존 Reason Binding/Provenance 영속화와 결합 트랜잭션은 미확정. [#82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82) Raw Evidence 보호는 별도 Draft이며 통합 승인 전 공개하지 않는다.
+- 기존 Reason Binding/Provenance 영속화와 결합 트랜잭션은 미확정. [#82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82) Raw Evidence 보호 제안과 상당 부분 일치하는 Backend 구현이 main dfa5688에 반영되었다. Local UI 통합 및 전체 CI는 별도이며 운영 공개하지 않는다.
 
 ## 1. 현재 구현 범위
 
@@ -106,10 +106,10 @@ PYTHONPATH=backend python3 -m pytest -q backend/tests/test_api.py backend/tests/
 | Full Scenario B | [저장 인계](../docs/correlation/scenario-b-storage-handoff.md), [PG/API 검증](../docs/progress/2026-11-24/scenario-b-postgres-api-roundtrip.md) | #93/#94 합성 ID 충돌 방지·rollback·조회 |
 | 초기 Nginx Parser | [초기 Vertical Slice 기록](../docs/history/nginx-parser-first-vertical-slice.md) | #14의 역사적 제안, 현행 실행법 아님 |
 
-### Evidence 접근 통제 초안 — [PR #82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82)
+### Evidence 접근 통제 — [PR #82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82)
 
 - `GET /api/v1/events/{id}/evidence/metadata`: Event ID, Source Type, 원본 참조 존재·정제 레코드 존재·마스킹 여부만 서버에서 반환한다.
 - 기존 전체 Evidence는 서버에 설정된 32자 이상의 `EVIDENCE_READ_TOKEN`을 요구하며, 미설정은 503, 미인증·불일치는 401, 성공 시 `Cache-Control: no-store`. 토큰은 문서·Git·로그·Frontend에 넣지 않는다.
-- Frontend는 metadata만 요청하도록 변경하는 제안이다. 정적 토큰은 사용자별 인증/인가, 접근 감사, HTTPS를 대신하지 않는다. 현재 main에 적용된 계약이 아니며 격리 개발 환경 외에 노출하지 않는다.
+- Backend 임시 Gate와 metadata 응답은 main dfa5688 구현 기준이다. 소민씨의 로컬 검증은 126 passed / 28 skipped이며 전체 통합 CI는 별도다. Frontend의 metadata-only 조회는 [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) 통합 검증 대상이다. 정적 토큰은 사용자별 인증/인가, 감사, HTTPS를 대신하지 않는다. 격리 개발 환경 외에 노출하지 않는다.
 
-[API 변경 제안](../docs/specs/api-contract.md#evidence-api-접근-경계-보강안--미병합) 및 [릴리스 계획](../docs/release-readiness.md) 참조.
+[Evidence API 계약](../docs/specs/api-contract.md#evidence-api-접근-경계--main-구현) 및 [릴리스 계획](../docs/release-readiness.md) 참조.

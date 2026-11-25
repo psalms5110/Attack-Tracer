@@ -1,10 +1,14 @@
 # Integration & Release Readiness — review proposal
 
 기준일: 2026-11-25 (KST). 이 문서는 팀 합의 전 병합 계획이며 실제 병합
-지시나 승인 기록이 아니다. 현재 `main`은 4b2ff58, 열린 PR 25건 모두 Draft다.
+지시나 승인 기록이 아니다. 초기 기준선은 `main` 4b2ff58 및 Draft PR 25건이었다.
 [검증 기준선](project-status-2026-11-25.md)을 먼저 확인한다.
 
-## 1. PR 의존 관계 및 중복 방지
+## 최신 통합 후보 (2026-11-25)
+
+[PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) — main cc14cb1 기반, 기존 25개 Draft의 핵심 최신 기능을 단일 검토 후보로 구성했다. #95/#96/#77/#75 및 #82의 Local Event UI와 테스트를 포함하고, main의 Backend Evidence Gate/metadata 구현을 그대로 보존한다. 기존 Draft를 일괄 병합 또는 종료하지 않는다. 새 head CI와 담당자 검토 후 중복 여부를 확정한다. 초기 Lab 도구 #13/#14/#20/#21은 제외했다. [작업 기록](progress/2026-11-25/team-scenario-b-release-candidate.md).
+
+## 1. PR 의존 관계 및 중복 방지 (초기 계획)
 
 ```text
 main
@@ -56,7 +60,7 @@ CI는 새 변경에 따른 자동 실행을 활용하며 동일 실패의 무의
 - Incident와 Attack Path 저장은 현재 별도 트랜잭션이다. 결합 저장 원자성 또는
   실패 후 복구/재시도 계약을 정의해야 한다.
 - #82는 Raw Evidence의 임시 공유 토큰 및 metadata-only 응답이다. 사용자별
-  RBAC·객체별 인가·감사·HTTPS가 아니며 #95에는 포함되지 않았다.
+  RBAC·객체별 인가·감사·HTTPS가 아니며 #95에는 포함되지 않았다. 이후 main dfa5688에서 서버 Gate와 metadata가 구현되었고 #99에서 Local UI/테스트를 결합했다.
 - #96은 RAW execution SYSCALL만 지원하며, 소켓 소유권이나 요청 인과관계,
   실제 Lab에서의 parser coverage를 보장하지 않는다.
 - 현재 관계 목록을 그래프 캔버스로 오인하지 않는다. 시각화 고도화는 MVP

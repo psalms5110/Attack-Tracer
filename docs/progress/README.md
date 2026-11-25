@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | Shared Integration / Detection | 최신 main 기반 Scenario B 통합 후보, Evidence 계약·테스트 조정 | L_kkkxn | Draft integration; CI 결과는 정확한 head 기준 별도 확인 | [View log](2026-11-25/team-scenario-b-release-candidate.md) · [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) |
 | 2026-11-25 | Backend / Data | Evidence API 임시 접근 게이트 및 메타데이터 API 구현·로컬 테스트 | somm3122 | Completed (임시 접근 경계; 운영 인증·인가 및 실제 Scenario B 미완료) | [View log](2026-11-25/backend-data-evidence-access-boundary.md) |
 | 2026-11-25 | Shared Integration · Backend / Frontend | Ephemeral PostgreSQL → FastAPI → Chromium E2E CI 재검증 (Run #54) | somm3122 | Completed (CI 통합 검증; 합성 데이터) | [View log](2026-11-25/ephemeral-postgres-api-ci-verification.md) · [Run #54](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45516564645) |
 | 2026-11-25 | Shared Documentation | 이전 Draft 기술 문서·상세 검증 기록 통합 | Documentation update | Documentation-only; 기능 미병합 | [View log](2026-11-25/team-technical-document-reconciliation.md) · [기술 문서 색인](../technical-document-index.md) |
