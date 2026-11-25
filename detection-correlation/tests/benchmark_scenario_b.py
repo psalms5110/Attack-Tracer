@@ -33,6 +33,11 @@ def dataset(size):
         raise ValueError("size outside supported synthetic range")
     sample = ScenarioBTests()
     sample.setUp()
+    # The inherited unit fixtures share a placeholder raw_ref between host
+    # and outbound observations. Give the benchmark its own distinct locator
+    # and regenerate the synthetic link fingerprint before analysis.
+    sample.f["raw_ref"] = dict(sample.f["raw_ref"], record_locator="benchmark-outbound-record")
+    sample.ho = sample.out_link(sample.h, sample.f)
     events = list(sample.events)
     if len(events) != MIN_EVENTS:
         raise ValueError("unexpected base fixture size")

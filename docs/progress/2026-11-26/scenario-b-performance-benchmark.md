@@ -19,3 +19,7 @@ Optional `--memory` adds a separate traced trial per operation/size. Increase si
 ## Validation
 
 Three test methods cover deterministic dataset and unique references, real operations/output and separate memory sample, bounds and CLI aggregate output. Existing Detection workflow adds bounded smoke and prints aggregate JSON. New CI/actual measurement pending at commit. Future work: measure baseline with larger inputs, profile high-density flows separately, then assess optimization; DB/API and RAW parsing benchmark separately with guarded fixtures. No shared DB, Lab, main merge or progress change.
+
+## Initial CI correction
+
+Initial head `3a31542f57343587cf4f98fd76a7c5b0510589f4`: [Detection CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45677021290) failed one of 505 tests (unique raw references: 11 instead of 12); [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45677021209) succeeded. The inherited host and outbound fixtures share a placeholder source ID and locator. Give the benchmark outbound event its own locator and regenerate the synthetic Host–Outbound link fingerprint. Preserve the original tests, production engine and review contract. New CI pending; no measured timing claimed.
