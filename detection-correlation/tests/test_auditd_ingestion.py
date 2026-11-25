@@ -121,5 +121,31 @@ class AuditdIngestionTests(unittest.TestCase):
             self.assertEqual(report.events, [])
             self.assertEqual(len(report.errors), 2)
 
+    def test_cli_jsonl_feeds_det003_without_inventing_fields(self):
+        import contextlib
+        import io
+        from app.ingestion.cli import main
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            source = base / "audit.log"
+            source.write_text(RAW + "\n" + RAW.replace(":42)", ":43)").replace(
+                "success=yes", "success=no") + "\n", encoding="utf-8")
+            output = base / "reports"
+            with contextlib.redirect_stdout(io.StringIO()):
+                result = main([
+                    "--nginx", str(root / "lab/samples/nginx/baseline-001.log"),
+                    "--suricata", str(root / "lab/samples/suricata/baseline-001.jsonl"),
+                    "--nginx-source-id", "test-nginx", "--suricata-source-id", "test-suricata",
+                    "--auditd", str(source), "--auditd-source-id", "test-export",
+                    "--auditd-host", "reviewed-host", "--output-dir", str(output),
+                ])
+            self.assertEqual(result, 0)
+            events = [json.loads(line) for line in (output / "events-auditd.jsonl").read_text().splitlines()]
+            self.assertEqual(len(events), 2)
+            findings = [detect_det003(event, identity=IDENTITY) for event in events]
+            self.assertEqual(findings[0]["event_ids"], [events[0]["event_id"]])
+            self.assertIsNone(findings[1])
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,6 @@
 """Explicit opt-in ingestion for immutable, single-host RAW Audit exports."""
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 from app.ingestion.event_identity import generate_event_id
 from app.ingestion.pipeline import IngestionErrorRecord, IngestionReport, _build_record_locator
@@ -7,7 +8,14 @@ from app.normalizers.auditd import normalize_auditd
 from app.normalizers.common_event import NormalizationError
 from app.parsers.auditd import AuditdParseError, parse_auditd_line
 
-def ingest_auditd_file(path: str | Path, *, source_id: str, host: str) -> IngestionReport:
+@dataclass
+class AuditdIngestionReport(IngestionReport):
+    """Count supported observations, failures and records outside the projection."""
+
+    skipped_records: int = 0
+
+
+def ingest_auditd_file(path: str | Path, *, source_id: str, host: str) -> AuditdIngestionReport:
     """Report supported execution records, fail closed on duplicates in a file.
 
     Other record types and non-exec syscalls are outside this projection.
@@ -20,6 +28,7 @@ def ingest_auditd_file(path: str | Path, *, source_id: str, host: str) -> Ingest
     log_path = Path(path)
     candidates = []
     errors = []
+    skipped_records = 0
     def error(line_number, exc):
         errors.append(IngestionErrorRecord(
             source_id=source_id, record_locator=_build_record_locator(log_path, line_number),
@@ -36,6 +45,8 @@ def ingest_auditd_file(path: str | Path, *, source_id: str, host: str) -> Ingest
                 parsed = parse_auditd_line(line)
                 if parsed is not None:
                     candidates.append((number, parsed))
+                else:
+                    skipped_records += 1
             except AuditdParseError as exc:
                 error(number, exc)
     keys = Counter((p["timestamp"], p["audit_serial"]) for _, p in candidates)
@@ -51,4 +62,4 @@ def ingest_auditd_file(path: str | Path, *, source_id: str, host: str) -> Ingest
             ))
         except (AuditdParseError, NormalizationError) as exc:
             error(number, exc)
-    return IngestionReport(events=events, errors=errors)
+    return AuditdIngestionReport(events=events, errors=errors, skipped_records=skipped_records)
