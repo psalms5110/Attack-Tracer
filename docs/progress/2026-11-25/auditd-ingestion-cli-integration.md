@@ -1,0 +1,35 @@
+# Development Log — 2026-11-25 통합 CI 확인 및 auditd 수집 CLI 연결
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-25 (KST) |
+| Work Area | Shared Integration · Backend / Detection |
+| Status | #99 CI passed / ready for review; #100 Draft / CI pending |
+| Related PR | [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) · [PR #100](https://github.com/psalms5110/2026-fall-semester-capstone/pull/100) |
+| Candidate head | `21894d6693abc193d4a5af3dd34efaf7e727d432` |
+
+## Objective
+
+통합 후보의 검증을 완료하고 팀 리뷰에 넘기며, 기존 파일 수집 CLI와 auditd RAW ingestion 사이의 연결을 보완한다.
+
+## Work Performed
+
+- #99 head a6c968a의 세 Workflow 성공, PG/API 및 Chromium의 모든 검증 단계 성공을 확인했다. main cc14cb1→bd23228 변경은 Markdown 8개뿐이다. 승인 리뷰 기록은 없으므로 기능 병합 및 기존 PR 종료 없이 Ready for review로 전환했다.
+- #100: 기존 두 입력 소스/출력 계약을 유지하면서 auditd 3옵션을 선택적으로 추가했다. 옵션 누락·빈 값·중복 Source ID를 거부한다.
+- auditd Event 및 오류 보고서를 기존 staging/no-overwrite 절차에 포함한다. 지원 범위 외 레코드 수를 별도 표시한다.
+- CLI 테스트 5개 및 JSONL→DET-003 테스트 1개 추가, 기존 CLI 회귀를 Quality workflow에 포함했다.
+
+## Verification & Results
+
+| Test | State |
+| --- | --- |
+| #99 Detection/Contract | [CI 45588490368](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490368) success |
+| #99 Frontend/Backend | [CI 45588490359](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490359) success |
+| #99 PostgreSQL/API/Chromium | [CI 45588490315](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490315) success |
+| #100 new CLI + DET-003 tests | Authored; CI not yet verified |
+
+#100은 5개 파일 변경(+173/-6)이며 #99에 대한 후속 Draft다. 실제 Lab, 공용 DB, 팀원 기능 브랜치 및 기존 기능 main은 변경하지 않았다. 문서는 별도로 main에 반영한다.
+
+## Limitations & Next Steps
+
+실제 RAW auditd export, 서비스 계정·호스트 및 연결 근거 검토, 전체 원본→UI 실행, Provenance 영속화 및 결합 트랜잭션, 평가 실측은 남아 있다. #99 팀 리뷰 및 기능 병합과 #100 CI를 확인한 뒤 통합을 이어간다. 수동 CI 실행 없음.

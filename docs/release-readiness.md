@@ -6,6 +6,9 @@
 
 ## 최신 통합 후보 (2026-11-25)
 
+[PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) `a6c968a`의 Detection ([CI 45588490368](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490368)), Quality ([CI 45588490359](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490359)), PostgreSQL/API/Chromium ([CI 45588490315](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490315)) 모두 성공. main의 후속 변경은 문서 8개뿐임을 확인했다. PR은 Ready for review로 전환했으며 팀 승인·기능 병합은 미완료다. [PR #100](https://github.com/psalms5110/2026-fall-semester-capstone/pull/100) `21894d6`에는 선택적 RAW auditd 수집 CLI 및 JSONL→DET-003 테스트를 추가했다. 신규 CI 결과 및 실제 RAW/전체 실측은 미확인이다.
+
+
 [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) — main cc14cb1 기반, 기존 25개 Draft의 핵심 최신 기능을 단일 검토 후보로 구성했다. #95/#96/#77/#75 및 #82의 Local Event UI와 테스트를 포함하고, main의 Backend Evidence Gate/metadata 구현을 그대로 보존한다. 기존 Draft를 일괄 병합 또는 종료하지 않는다. 새 head CI와 담당자 검토 후 중복 여부를 확정한다. 초기 Lab 도구 #13/#14/#20/#21은 제외했다. [작업 기록](progress/2026-11-25/team-scenario-b-release-candidate.md).
 
 ## 1. PR 의존 관계 및 중복 방지 (초기 계획)

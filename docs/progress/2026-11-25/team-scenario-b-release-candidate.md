@@ -48,3 +48,9 @@
 ## 5. Next Steps
 
 #99 정확한 head의 세 CI를 확인하고 실패 시 수정한다. 팀 리뷰 및 기능 병합 후 중복 PR을 정리한다. 실제 RAW/서비스 계정·요청/프로세스/소켓 증거를 확보하고 실측 평가를 진행한다.
+
+## 6. 후속 CI 확인 및 리뷰 전환
+
+[PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) `a6c968a`의 Detection ([CI 45588490368](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490368)), Quality ([CI 45588490359](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490359)), PostgreSQL/API/Chromium ([CI 45588490315](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490315)) 모두 성공. main의 후속 변경은 문서 8개뿐임을 확인했다. PR은 Ready for review로 전환했으며 팀 승인·기능 병합은 미완료다. [PR #100](https://github.com/psalms5110/2026-fall-semester-capstone/pull/100) `21894d6`에는 선택적 RAW auditd 수집 CLI 및 JSONL→DET-003 테스트를 추가했다. 신규 CI 결과 및 실제 RAW/전체 실측은 미확인이다.
+
+PG/API Workflow에서 두 job 모두 성공했고, 기존 Events 필터/페이지·Evidence metadata, Incident/Timeline, Recon-Web 생성/브라우저, Full Scenario B 데이터 추가/브라우저 스텝 모두 성공했다. 후속 기록: [auditd CLI 통합](auditd-ingestion-cli-integration.md).

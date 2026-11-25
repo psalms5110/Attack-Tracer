@@ -67,3 +67,15 @@ References:
 - https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/7/html/security_guide/sec-understanding_audit_log_files
 - https://github.com/torvalds/linux/blob/master/arch/x86/entry/syscalls/syscall_64.tbl
 - https://github.com/torvalds/linux/blob/master/include/uapi/asm-generic/unistd.h
+
+## 후속 CLI 연결 제안 — PR #100
+
+[PR #100](https://github.com/psalms5110/2026-fall-semester-capstone/pull/100)에서 기존 ingestion CLI에 아래 세 옵션을 함께 지정할 수 있도록 확장했다. 기존 Nginx/Suricata 필수 옵션은 그대로 유지한다. 이 코드는 아직 main에 병합되지 않았다. #99 기반 신규 CI 확인 및 팀 리뷰가 필요하다.
+
+| 옵션 | 의미 |
+| --- | --- |
+| `--auditd` | 검토된 단일 호스트의 불변 RAW 로그 파일 경로 |
+| `--auditd-source-id` | 해당 export에 고정된 고유 ID |
+| `--auditd-host` | 독립적으로 확인한 호스트 ID |
+
+세 source ID는 고유해야 한다. 출력은 기존 네 개 보고서와 `events-auditd.jsonl`, `errors-auditd.jsonl`이며, 원본 인자와 auditd 오류 원문은 제외한다. 비어 있지 않은 입력 레코드는 Event/오류/지원 범위 외로 나누어 집계한다. 지원 범위 외는 정상 판정이 아니며 record-level 오류가 있더라도 보고서 작성 자체는 성공할 수 있다. 파일 수준 실패나 기존 출력 파일 충돌 시 보고서를 덮어쓰지 않는다. 출력은 제한된 로컬 디렉터리에 저장해야 하며 Nginx/Suricata의 기존 오류 정제 정책은 변경하지 않았다. DET-003 JSONL 연결은 합성 테스트 대상이고, 전체 RAW→UI 및 실측은 별도다.

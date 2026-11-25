@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-25, KST)
 
+- 후속 통합 검증: [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) `a6c968a`의 Detection ([CI 45588490368](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490368)), Quality ([CI 45588490359](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490359)), PostgreSQL/API/Chromium ([CI 45588490315](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490315)) 모두 성공. main의 후속 변경은 문서 8개뿐임을 확인했다. PR은 Ready for review로 전환했으며 팀 승인·기능 병합은 미완료다. [PR #100](https://github.com/psalms5110/2026-fall-semester-capstone/pull/100) `21894d6`에는 선택적 RAW auditd 수집 CLI 및 JSONL→DET-003 테스트를 추가했다. 신규 CI 결과 및 실제 RAW/전체 실측은 미확인이다. [개발 기록](docs/progress/2026-11-25/auditd-ingestion-cli-integration.md).
+
 - Backend Evidence: main `dfa5688`에서 전체 Evidence 임시 Bearer Gate와 metadata-only API 구현. 담당자 로컬 126 passed / 28 skipped; 해당 head의 전체 통합 CI 미확인. [개발 기록](docs/progress/2026-11-25/backend-data-evidence-access-boundary.md).
 - 최종 통합 후보: [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) (`a6c968a`). 최신 main `cc14cb1` 기준 #95/#96/#77 및 Local Event/Evidence UI, 기존 회귀 테스트를 결합했다. 기능 병합 및 전체 실측은 미완료. [통합 작업 기록](docs/progress/2026-11-25/team-scenario-b-release-candidate.md).
 

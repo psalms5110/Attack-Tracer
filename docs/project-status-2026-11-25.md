@@ -6,6 +6,9 @@
 
 ## 2026-11-25 후속 통합 현황
 
+[PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) `a6c968a`의 Detection ([CI 45588490368](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490368)), Quality ([CI 45588490359](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490359)), PostgreSQL/API/Chromium ([CI 45588490315](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490315)) 모두 성공. main의 후속 변경은 문서 8개뿐임을 확인했다. PR은 Ready for review로 전환했으며 팀 승인·기능 병합은 미완료다. [PR #100](https://github.com/psalms5110/2026-fall-semester-capstone/pull/100) `21894d6`에는 선택적 RAW auditd 수집 CLI 및 JSONL→DET-003 테스트를 추가했다. 신규 CI 결과 및 실제 RAW/전체 실측은 미확인이다.
+
+
 초기 스냅샷(4b2ff58)은 아래 이력으로 유지한다. 최신 코드 기준선은 main `cc14cb1`이다. Backend 담당자가 `dfa5688`에서 임시 Evidence Gate 및 metadata API를 구현했고 로컬 테스트 126 passed / 28 skipped를 기록했다. main 통합 CI [CI 45516564645](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45516564645) 성공은 이전 `1dacd74` 기준이며 Evidence 변경 이후의 전체 검증 성공을 뜻하지 않는다.
 
 [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99)의 head `a6c968a68ef0e20d8947d1fa9558fd0658157135`에는 #95/#96/#77/#75 및 #82의 Local Event UI/테스트를 결합했다. main의 Evidence 구현을 보존했고 Timeline 정렬·Evidence 테스트를 조정했다. 해당 후보는 기능 미병합 상태이며 CI와 팀 리뷰를 거쳐야 한다.

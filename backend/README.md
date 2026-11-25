@@ -113,3 +113,7 @@ PYTHONPATH=backend python3 -m pytest -q backend/tests/test_api.py backend/tests/
 - Backend 임시 Gate와 metadata 응답은 main dfa5688 구현 기준이다. 소민씨의 로컬 검증은 126 passed / 28 skipped이며 전체 통합 CI는 별도다. Frontend의 metadata-only 조회는 [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) 통합 검증 대상이다. 정적 토큰은 사용자별 인증/인가, 감사, HTTPS를 대신하지 않는다. 격리 개발 환경 외에 노출하지 않는다.
 
 [Evidence API 계약](../docs/specs/api-contract.md#evidence-api-접근-경계--main-구현) 및 [릴리스 계획](../docs/release-readiness.md) 참조.
+
+## 선택적 auditd CLI 통합 (Draft #100, 2026-11-25)
+
+[PR #100](https://github.com/psalms5110/2026-fall-semester-capstone/pull/100)은 #99의 성공한 통합 head를 기준으로 기존 필수 Nginx/Suricata 옵션을 유지하면서 `--auditd`, `--auditd-source-id`, `--auditd-host` 옵션을 추가한다. 모두 함께 지정하고 세 Source ID는 서로 달라야 한다. 기존 4개 JSONL에 auditd Event 및 Error 2개를 추가한다. 입력 오류(파일 누락 등)나 기존 출력 경로 충돌 시 보고서 발행을 거부한다. 레코드 수준 오류와 지원 범위 외 기록은 별도 집계하며 정상 판정으로 간주하지 않는다. 기존 staging 및 no-overwrite 정책 유지. 실제 Lab RAW와 DB 저장·전체 Correlation 실행은 별도다. [입력 계약](../docs/data/auditd-execution-ingestion.md). 신규 CI 미확인, main 코드 미병합.
