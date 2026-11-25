@@ -23,7 +23,7 @@ from sqlalchemy import (
     select,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
 
 from app.normalizers.sanitization import sanitize_raw_event
 from app.repositories.event_repository import EventFilters, EventRecord
@@ -249,6 +249,30 @@ incident_attack_paths_table = Table(
 )
 
 
+# Incident-scoped provenance for the full Scenario B storage projection.
+# This table is private; never project the binding through existing HTTP APIs.
+scenario_b_reason_bindings_table = Table(
+    "scenario_b_reason_bindings",
+    metadata,
+    Column("incident_id", String, ForeignKey("incident_attack_paths.incident_id"), primary_key=True),
+    Column("policy", String, nullable=False),
+    Column("binding_sha256", String(64), nullable=False),
+    Column("binding", JSONB, nullable=False),
+    CheckConstraint(
+        "policy = 'scenario_b_incident_scoped_reason_v0.1.0'",
+        name="ck_scenario_b_binding_policy",
+    ),
+    CheckConstraint("binding_sha256 ~ '^[a-f0-9]{64}$'", name="ck_scenario_b_binding_digest"),
+    CheckConstraint("jsonb_typeof(binding) = 'object'", name="ck_scenario_b_binding_object"),
+    CheckConstraint(
+        "(binding->>'incident_id') IS NOT DISTINCT FROM incident_id "
+        "AND (binding->>'policy') IS NOT DISTINCT FROM policy "
+        "AND (binding->>'binding_sha256') IS NOT DISTINCT FROM binding_sha256",
+        name="ck_scenario_b_binding_identity",
+    ),
+)
+
+
 class PostgresEventRepository:
     """Store and query Common Event records in PostgreSQL."""
 
@@ -260,6 +284,16 @@ class PostgresEventRepository:
         metadata.create_all(self.engine)
 
     def save(self, event: EventRecord) -> None:
+        """Save one Event using the existing public transaction boundary."""
+        values = self._prepare_event(event)
+        with self.engine.begin() as connection:
+            connection.execute(insert(events_table).values(**values))
+
+    def _save_on_connection(self, connection: Connection, event: EventRecord) -> None:
+        connection.execute(insert(events_table).values(**self._prepare_event(event)))
+
+    @staticmethod
+    def _prepare_event(event: EventRecord) -> dict:
         event_id = event.get("event_id")
 
         if not isinstance(event_id, str) or not event_id.strip():
@@ -299,10 +333,7 @@ class PostgresEventRepository:
             "raw_event": event["raw_event"],
         }
 
-        with self.engine.begin() as connection:
-            connection.execute(
-                insert(events_table).values(**values)
-            )
+        return values
 
     def get_by_id(self, event_id: str) -> EventRecord | None:
         statement = (

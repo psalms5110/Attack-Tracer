@@ -6,6 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from app.ingestion.auditd import ingest_auditd_file
 from app.ingestion.error_report import write_error_report
 from app.ingestion.event_report import write_event_report
 from app.ingestion.pipeline import (
@@ -17,7 +18,7 @@ from app.ingestion.pipeline import (
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Ingest Nginx and Suricata logs into JSONL reports."
+        description="Ingest Nginx, Suricata and optional RAW auditd logs into JSONL reports."
     )
     parser.add_argument("--nginx", required=True, help="Path to the Nginx log")
     parser.add_argument(
@@ -35,6 +36,9 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="Stable source identifier for the Suricata input",
     )
+    parser.add_argument("--auditd", help="Path to an immutable RAW auditd export")
+    parser.add_argument("--auditd-source-id", help="Reviewed unique auditd source identifier")
+    parser.add_argument("--auditd-host", help="Reviewed auditd host identifier")
     parser.add_argument(
         "--output-dir",
         required=True,
@@ -104,7 +108,19 @@ def _publish_reports(
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    audit_options = (args.auditd, args.auditd_source_id, args.auditd_host)
+    audit_enabled = any(value is not None for value in audit_options)
+    if audit_enabled:
+        if any(value is None or not value.strip() or value != value.strip()
+               for value in audit_options):
+            parser.error("--auditd, --auditd-source-id and --auditd-host must be supplied together")
+        source_ids = (args.nginx_source_id, args.suricata_source_id, args.auditd_source_id)
+        if any(not value.strip() or value != value.strip() for value in source_ids):
+            parser.error("All source identifiers must be non-empty and trimmed")
+        if len(set(source_ids)) != 3:
+            parser.error("The three source identifiers must be distinct")
     output_dir = Path(args.output_dir)
 
     try:
@@ -132,12 +148,28 @@ def main(argv: list[str] | None = None) -> int:
             ),
         ]
 
+        audit_report = None
+        if audit_enabled:
+            audit_report = ingest_auditd_file(
+                args.auditd, source_id=args.auditd_source_id, host=args.auditd_host,
+            )
+            reports.append((
+                audit_report,
+                output_dir / "events-auditd.jsonl",
+                output_dir / "errors-auditd.jsonl",
+            ))
+
         _publish_reports(reports, output_dir)
 
         print(f"Nginx 수집 성공: {len(nginx_report.events)}")
         print(f"Nginx 수집 실패: {len(nginx_report.errors)}")
         print(f"Suricata 수집 성공: {len(suricata_report.events)}")
         print(f"Suricata 수집 실패: {len(suricata_report.errors)}")
+        if audit_report is not None:
+            print(f"auditd 수집 성공: {len(audit_report.events)}")
+            print(f"auditd 수집 실패: {len(audit_report.errors)}")
+            print(f"auditd 지원 범위 외 기록: {audit_report.skipped_records}")
+            print("auditd 미지원 기록은 정상 판정을 의미하지 않습니다.")
         print(f"출력 디렉터리: {output_dir.resolve()}")
 
         return 0

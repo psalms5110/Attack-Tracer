@@ -78,6 +78,13 @@ class TestDetectionValidation(unittest.TestCase):
                 "detected_at",
             )
 
+    def test_save_rejects_invalid_input_without_database(self):
+        repository = PostgresDetectionRepository(engine=None)
+        detection = make_detection()
+        detection["detected_at"] = "invalid"
+        with self.assertRaises(ValueError):
+            repository.save(detection)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,7 +5,7 @@ import Timestamp from './Timestamp';
 import EmptyState from './EmptyState';
 import { formatLabel } from '../utils/formatLabel';
 import { maskSensitive } from '../utils/maskSensitive';
-import { eventPath } from '../utils/routes';
+import { eventPath, localEventPath } from '../utils/routes';
 
 const NA = <span className="text-slate-600">—</span>;
 
@@ -28,7 +28,7 @@ function HttpCell({ http }) {
   );
 }
 
-export default function EventTable({ items = [], total = 0, offset = 0 }) {
+export default function EventTable({ items = [], total = 0, offset = 0, detailSource = 'sample' }) {
   const navigate = useNavigate();
 
   if (items.length === 0) {
@@ -56,7 +56,8 @@ export default function EventTable({ items = [], total = 0, offset = 0 }) {
           </thead>
           <tbody>
             {items.map((e) => {
-              const path = eventPath(e.event_id);
+              const path = detailSource === 'local'
+                ? localEventPath(e.event_id) : eventPath(e.event_id);
               return (
                 <tr
                   key={e.event_id}

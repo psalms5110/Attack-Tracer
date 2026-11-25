@@ -574,3 +574,33 @@ def test_evidence_authorization_runs_before_db_read(monkeypatch):
 
     monkeypatch.setattr(FakeEvents, "get_evidence_by_event_id", must_not_query)
     assert client().get("/api/v1/events/evt-1/evidence").status_code == 503
+
+
+def test_timeline_sorts_mixed_fractional_utc_timestamps(monkeypatch):
+    # Same instant with two supported representations must tie-break by ID.
+    stamps = {
+        "evt-z": "2026-10-14T12:48:02.200000Z",
+        "evt-b": "2026-10-14T12:48:02Z",
+        "evt-a": "2026-10-14T12:48:02.000000Z",
+        "evt-c": "2026-10-14T12:48:02.010Z",
+        "evt-next": "2026-10-14T12:48:03Z",
+    }
+    monkeypatch.setattr(FakeIncidents, "get_by_id",
+                        lambda self, iid: dict(INCIDENT, event_ids=list(stamps)))
+    monkeypatch.setattr(FakeEvents, "get_by_id",
+                        lambda self, eid: dict(EVENT, event_id=eid, timestamp=stamps[eid]))
+    response = client().get("/api/v1/incidents/inc-1/timeline")
+    assert response.status_code == 200
+    items = response.json()["items"]
+    assert [item["event_id"] for item in items] == [
+        "evt-a", "evt-b", "evt-c", "evt-z", "evt-next",
+    ]
+    assert all(item["observed_at"] == stamps[item["event_id"]] for item in items)
+
+
+def test_timeline_invalid_stored_timestamp_is_integrity_error(monkeypatch):
+    monkeypatch.setattr(FakeEvents, "get_by_id",
+                        lambda self, eid: dict(EVENT, timestamp="invalid"))
+    response = client().get("/api/v1/incidents/inc-1/timeline")
+    assert response.status_code == 500
+    assert response.json()["error"]["code"] == "HTTP_ERROR"
