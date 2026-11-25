@@ -81,3 +81,5 @@
 - [Scenario B Replay Receipt](evaluation/scenario-b-replay-receipt.md) — [PR #110](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110), offline replay and private input snapshot comparison.
 
 - [Scenario B Prediction Matching](evaluation/scenario-b-prediction-matching.md) — [PR #111](https://github.com/psalms5110/2026-fall-semester-capstone/pull/111), independent labels and exact replayed prediction matching.
+
+- [Scenario B Multi-Run Evaluation](evaluation/scenario-b-multi-run-evaluation.md) — [PR #113](https://github.com/psalms5110/2026-fall-semester-capstone/pull/113), separate replay and pooled confusion matrix.

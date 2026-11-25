@@ -144,3 +144,9 @@ PYTHONPATH=detection-correlation python -m detection_engine.evaluation_csv "$RUN
 #110 Detection 및 PostgreSQL/API/Chromium 최종 CI 성공. [PR #111](https://github.com/psalms5110/2026-fall-semester-capstone/pull/111) (`4c74f7f`, #110 기반)에 독립 레이블과 재실행 검증된 Event 기회별 예측을 정확히 대조하는 8개 대상 평가 기능을 추가했다. 미대응 출력이 있는 대상의 metrics는 보류한다. 신규 CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45624151515): queued; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45624151548): success. 실제 Ground Truth·실측·정확도는 미확보.
 
 [예측 대조 계약과 실행법](scenario-b-prediction-matching.md). 기존 수동 JSON/CSV 평가는 유지한다. 별도 독립 사례 정의, Event 참조 및 이전 receipt가 있어야 한다. 자동 대조는 원본 로그 진위·센서 누락·정답의 독립성·전체 평가 기회의 완전성을 보장하지 않는다. 미대응 예측을 숨기거나 전체 Incident 부재를 개별 관계의 음성으로 사용하지 않는다.
+
+## 10. 독립 Run 통합 평가 (Draft #113)
+
+#111 Detection 및 PostgreSQL/API/Chromium 최종 CI 성공. [PR #113](https://github.com/psalms5110/2026-fall-semester-capstone/pull/113) (`fcbc8c7`, #111 기반)에 2–100개 독립 Run의 재실행 기반 평가와 대상별 혼동행렬 합산을 추가했다. 중복 Run/Event/raw_ref 및 합성·실측 자료 혼합을 거부하고 미대응 예측이 있는 Run이 포함되면 해당 대상의 합산 metrics를 보류한다. 신규 CI: [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45628273832): success; [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45628273949): in_progress. 실제 Lab 자료·정답·실측 성능 미확보.
+
+[Multi-Run 평가 실행 및 bundle 계약](scenario-b-multi-run-evaluation.md). 각 Run은 별도 입력/검토/receipt/정답을 유지한다. 개별 실험의 Event를 연결해 새로운 Incident를 만들지 않는다. 실제 평가 전 공통 평가 단위, 정책, 실험 범위 및 독립성을 합의한다.

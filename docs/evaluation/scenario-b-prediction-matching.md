@@ -69,3 +69,7 @@ coverage가 모두 true라는 사실은 음성 기회의 완전성이나 실제 
 ## 6. 검증 상태
 
 합성 테스트에 8개 대상, 출력 미대응시 지표 보류, 독립 FP/TN 및 제외, 전체 후보 없이 개별 관계 평가, 입력/중복/범위 위반, CLI를 포함했다. [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45624151515): queued; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45624151548): success. 실제 정답, 실제 성능 수치, 공용 DB 및 Frontend 변경 없음.
+
+## 7. Multi-Run 후속 모듈 (Draft #113)
+
+[PR #113](https://github.com/psalms5110/2026-fall-semester-capstone/pull/113)에서 각 Run을 다시 평가하고 혼동행렬을 합산한다. 단일 Run의 기존 출력은 유지한다. [상세 계약](scenario-b-multi-run-evaluation.md). 서로 다른 관측 단위·정책·실험 집합을 같은 평가로 묶을 수 있는지는 외부 검토가 필요하다.

@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | Detection / Correlation | 독립 Run 재실행 및 평가 합산 | L_kkkxn | #113 Draft; 새 CI 별도 확인 | [View log](2026-11-25/scenario-b-multi-run-evaluation.md) · [PR #113](https://github.com/psalms5110/2026-fall-semester-capstone/pull/113) |
 | 2026-11-25 | Detection / Correlation | 독립 Ground Truth 및 엔진 예측의 정확한 기회별 대조 | L_kkkxn | #111 Draft; 새 CI 별도 확인 | [View log](2026-11-25/scenario-b-prediction-matching.md) · [PR #111](https://github.com/psalms5110/2026-fall-semester-capstone/pull/111) |
 | 2026-11-25 | Detection / Correlation | 저장된 분석 결과 재실행 검증 및 snapshot receipt | L_kkkxn | #110 Draft; 신규 CI 별도 확인 | [View log](2026-11-25/scenario-b-replay-receipt.md) · [PR #110](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110) |
 | 2026-11-25 | Detection / Correlation | 검토 CSV 직접 평가 및 기존 Lab 자료 재사용 검토 | L_kkkxn | #108 Draft; 새 CI 별도 확인 | [View log](2026-11-25/reviewed-evaluation-csv.md) · [PR #108](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108) |
