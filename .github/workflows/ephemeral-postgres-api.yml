@@ -6,6 +6,7 @@ on:
       - ".github/workflows/ephemeral-postgres-api.yml"
       - "backend/**"
       - "frontend/src/**"
+      - "frontend/e2e/**"
       - "docs/specs/**"
   workflow_dispatch:
 

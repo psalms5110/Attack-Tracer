@@ -44,15 +44,17 @@
 - `200` 응답은 공격 성공을 의미하지 않는다. SQL 문법 오류 화면도 침해 성공의 증거가 아니다.
 - 실제 WEB-001의 비공개 정제 로그 6건에서 소스별 DET-002 1건씩 탐지했으나, 최종 요청별 Ground Truth와 다양한 NOISE·음성 데이터가 부족하므로 Precision/Recall/F1 등 일반화된 성능 수치를 산정하지 않는다.
 
-## 후속 후보 (설계 전·미구현)
+## 후속 후보 (Draft 초기 구현 및 검토)
 
 | 후보 | 입력 | 고려할 조건 | 주의점 |
 | --- | --- | --- | --- |
-| Suspicious Host Activity | auditd | 실제 프로세스 실행과 사용자 문맥 | 컨테이너 프로세스와 웹 요청 관계 검증 필요 |
-| Outbound Network Event | Suricata flow/http | 선행 활동과 목적지·시간 관련성 | Outbound 자체를 유출로 해석 금지 |
+| DET-003 — Suspicious Host Activity | auditd | 검토된 서비스 EUID의 성공한 지정 셸 실행 | [설계](host-det003.md), #87/#96 합성 CI; 실측 미검증·미병합 |
+| DET-004 — Outbound Network Activity | Suricata flow | 검토된 센서 구획 및 정확한 내부 출발지·관심 목적지·프로토콜·포트 | [설계](outbound-det004.md), #88 합성 CI; 연결 성공·유출 증거 아님·미병합 |
 
 ### 후속 평가
 
 `docs/roles/detection-correlation-guide.md` Phase 4 기준에 따라 WEB-001 정제본의 최종
 Ground Truth를 확인하고 BASE-001, NOISE, 비공격 특수문자 입력의 TP/FP/FN/TN 및 오탐
 사례를 기록한다. 현재까지의 실측 결과는 [2026-11-04 검증 기록](../progress/2026-11-04/detection-correlation-det002-web001-validation.md)을 참고한다.
+
+DET-003과 DET-004는 현재 main의 운영 Rule 목록에 자동 추가된 것이 아니다. #89/#90의 검토 기반 연결은 [Web-Host](../correlation/web-host-evidence-gate.md), [Host-Outbound](../correlation/host-outbound-evidence-gate.md) 참조. 원본 증거와 실제 정상/Noise Ground Truth의 평가가 남아 있다.

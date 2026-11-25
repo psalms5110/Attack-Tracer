@@ -1,0 +1,70 @@
+# Host → Outbound Correlation — process/socket evidence gate v0.1.0
+
+> **문서 통합 주석 (2026-11-25 KST):** [PR #90](https://github.com/psalms5110/2026-fall-semester-capstone/pull/90)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/4950dc70e8cebb6f92a3fc280273996bd64bf7c0/docs/correlation/host-outbound-evidence-gate.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45409388957)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. 소켓과 Flow 대응의 실제 근거는 미검증이다. [최신 검증 기준선](../project-status-2026-11-25.md).
+
+
+Status: prototype and synthetic tests written; CI pending. Combined preview
+based on #89, with the exact DET-004 files from #88. No actual socket or
+process lineage collection, real Lab proof, Incident construction or DB writes.
+
+```mermaid
+flowchart TD
+    H["DET-003 · Host process execution"] --> G["Reviewed evidence gate"]
+    F["DET-004 · Outbound Flow"] --> G
+    S["Process → socket → Flow review"] --> G
+    R["Verified Run + Event snapshots"] --> G
+    G --> V{"Replay / observed order / unique Flow"}
+    V -->|Pass| C["Inferred Host → Outbound candidate"]
+    V -->|Missing or ambiguous| N["No link"]
+    V -->|Invalid| E["Reject input"]
+    C --> L["Not proof of connection success or exfiltration"]
+```
+
+## Review contract
+
+Use the existing verified_run manifest and full reviewed Event set,
+DET-003 ServiceIdentity and DET-004 ReviewedOutboundEndpoint. Supply all
+competing reviewed_links. Each contains run_id, host_event_id,
+outbound_event_id, review_ref, host_event_sha256, outbound_event_sha256,
+process_socket_mapping_checked and socket_flow_mapping_checked (true).
+Use event_fingerprint() from web_host.py for both snapshots.
+
+A private external review must verify process identity (including lifetime,
+PID reuse and namespace), socket identity/ownership or verified descendant
+lineage, observed local/remote tuple, protocol, sensor orientation, NAT
+mapping where relevant, clock alignment and actual Run membership. A UID,
+a nearby timestamp, or a matching IP alone is not enough. This function
+does not gather or independently authenticate those records. Never create
+a review merely because the desired association would make the chain complete.
+
+## Decision
+
+Replay both rules exactly using the supplied reviewed policies. Require
+unique Event and Detection references, matching snapshot hashes, and a
+one-to-one reviewed pair. Reject ambiguous reviewed links even if one is
+outside the time window. Also withhold a relation when multiple eligible
+Events in the reviewed Run represent the same source partition/Flow ID
+(including numeric-string representations), even without another Detection.
+Require strict positive observed time difference at most 60 seconds
+(configurable up to 3600; tentative policy). Flow report time may differ
+from connection start, so this is not evidence that a process opened a
+connection. Missing review or Run returns no candidates; invalid evidence
+is rejected. All checks depend on supplied inputs and their completeness.
+
+Output is candidate_host_precedes_outbound, inferred, referenced Event and
+Detection IDs, safe matching criteria and limitations. No review ref,
+fingerprint, socket or process identity, IP or raw log is copied to output.
+No generic C2/exfiltration assessment, severity escalation or Incident
+creation. Normal traffic may still satisfy the endpoint rule.
+
+## Validation and integration
+
+12 synthetic tests cover positive output, absent/invalid review, snapshot
+changes, incomplete inputs, detector replay, wrong policies, time,
+competing links, duplicate Flow observations, invalid config, determinism.
+Current branch carries #88 unchanged so the full suite exercises all four
+rules and both new gates together. #89 is a review dependency, and #88
+must not be merged twice. Existing Recon-Web integration is unchanged.
+Next: revalidate the same shared Host and Web anchors before constructing a
+full Scenario B candidate; preserve separate reasons and unpersisted
+provenance. Real auditd mapping and socket evidence remain prerequisites.

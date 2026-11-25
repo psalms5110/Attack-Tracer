@@ -206,3 +206,10 @@ Detection 및 Incident 저장 시 관련 관계 데이터도 하나의 트랜잭
 - FastAPI ↔ Frontend API Contract v0.1.0
 
 본 문서의 데이터 구조는 위 계약 문서를 기준으로 하며, 계약에 정의되지 않은 필드나 의미를 임의로 추가하지 않는다.
+## Draft #103 확장 제안 — Scenario B Reason Binding
+
+현재 9개 테이블을 유지하고 별도 `scenario_b_reason_bindings` 테이블을 추가하는 구현안이다. [스키마·마이그레이션 상세](scenario-b-provenance-persistence.md). main의 실제 스키마 및 기존 API는 변경하지 않았으며 Backend 승인 전 기존 DB에 적용하지 않는다.
+
+## Draft #105 — 기존 스키마 확장 검증
+
+#104 head 8d8fb7a의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211760), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211702), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211715) 모두 성공. [PR #105](https://github.com/psalms5110/2026-fall-semester-capstone/pull/105) (`a5e13a1`)에서 기존 9개 테이블에 seed를 저장한 뒤 실제 001 SQL migration을 적용하는 CI fixture를 추가했다. 모든 기존 행 및 9개 API 응답의 전후 동일성, 신규 제약 조건·반복 적용 거부, 기존 저장/재사용 회귀를 검사한다. Chromium은 새 DB 생성 경로 유지. 새 CI 조회: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45601722006): in_progress; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45601721796): success. 실제 팀 DB 적용 및 기능 병합은 미수행. 기존 테이블 모델을 재현하는 disposable CI이며 실제 팀 DB의 버전·권한·데이터 크기·마이그레이션 이력을 증명하지 않는다. [검증 범위](scenario-b-migration-validation.md).

@@ -241,7 +241,10 @@ def test_detection_and_incident_detail():
     assert reasons[0]["event_ids"] == ["evt-1"]
 
 
-def test_timeline_attack_path_and_evidence():
+def test_timeline_attack_path_and_evidence(monkeypatch):
+    token = "synthetic-test-token-only-" + "x" * 40
+    monkeypatch.setenv("EVIDENCE_READ_TOKEN", token)
+    headers = {"Authorization": "Bearer " + token}
     c = client()
 
     # Timeline 조회
@@ -304,7 +307,7 @@ def test_timeline_attack_path_and_evidence():
     for edge in path_body["edges"]:
         for event_id in edge["event_ids"]:
             edge_evidence = c.get(
-                f"/api/v1/events/{event_id}/evidence"
+                f"/api/v1/events/{event_id}/evidence", headers=headers
             )
 
             assert edge_evidence.status_code == 200
@@ -312,7 +315,7 @@ def test_timeline_attack_path_and_evidence():
             assert edge_evidence.json()["raw_ref"]["record_locator"]
 
     # Evidence API의 반환 데이터 및 마스킹 확인
-    evidence = c.get("/api/v1/events/evt-1/evidence")
+    evidence = c.get("/api/v1/events/evt-1/evidence", headers=headers)
     assert evidence.status_code == 200
 
     body = evidence.json()
@@ -347,9 +350,12 @@ def test_openapi_document_is_available():
     assert "/api/v1/events" in response.json()["paths"]
 
 
-def test_evidence_not_found_returns_404():
+def test_evidence_not_found_returns_404(monkeypatch):
+    token = "synthetic-test-token-only-" + "x" * 40
+    monkeypatch.setenv("EVIDENCE_READ_TOKEN", token)
     response = client().get(
-        "/api/v1/events/missing/evidence"
+        "/api/v1/events/missing/evidence",
+        headers={"Authorization": "Bearer " + token},
     )
 
     assert response.status_code == 404
@@ -451,3 +457,120 @@ def test_incident_apis_redact_sensitive_values(monkeypatch):
         assert reason["description"] == (
             f"Related events with cookie={REDACTED}"
         )
+
+
+def test_detection_and_incident_not_found():
+    c = client()
+
+    detection = c.get("/api/v1/detections/missing")
+    incident = c.get("/api/v1/incidents/missing")
+
+    assert detection.status_code == 404
+    assert incident.status_code == 404
+
+
+def test_timeline_and_attack_path_not_found_for_missing_incident():
+    c = client()
+
+    timeline = c.get("/api/v1/incidents/missing/timeline")
+    attack_path = c.get("/api/v1/incidents/missing/attack-path")
+
+    assert timeline.status_code == 404
+    assert attack_path.status_code == 404
+
+
+def test_attack_path_not_found_for_incident_without_path(monkeypatch):
+    monkeypatch.setattr(
+        FakePaths,
+        "get_by_incident_id",
+        lambda self, incident_id: None,
+    )
+
+    response = client().get(
+        "/api/v1/incidents/inc-1/attack-path"
+    )
+
+    assert response.status_code == 404
+
+
+def test_timeline_returns_integrity_error_for_missing_event(monkeypatch):
+    monkeypatch.setattr(
+        FakeEvents,
+        "get_by_id",
+        lambda self, event_id: None,
+    )
+
+    response = client().get(
+        "/api/v1/incidents/inc-1/timeline"
+    )
+
+    assert response.status_code == 500
+    assert response.json()["error"]["code"] == "HTTP_ERROR"
+
+def test_full_evidence_disabled_by_default_even_with_bearer(monkeypatch):
+    monkeypatch.delenv("EVIDENCE_READ_TOKEN", raising=False)
+    response = client().get(
+        "/api/v1/events/evt-1/evidence",
+        headers={"Authorization": "Bearer " + "x" * 40},
+    )
+    assert response.status_code == 503
+    assert response.json()["error"]["message"] == "Evidence access is disabled"
+    assert "record_locator" not in response.text
+    assert "baseline-001" not in response.text
+
+
+def test_full_evidence_rejects_unconfigured_or_invalid_token(monkeypatch):
+    monkeypatch.setenv("EVIDENCE_READ_TOKEN", "short")
+    assert client().get("/api/v1/events/evt-1/evidence").status_code == 503
+
+    secret = "ci-test-only-" + "z" * 48
+    monkeypatch.setenv("EVIDENCE_READ_TOKEN", secret)
+    for headers in ({}, {"Authorization": "Basic " + secret},
+                    {"Authorization": "Bearer " + "n" * 48}):
+        denied = client().get("/api/v1/events/evt-1/evidence", headers=headers)
+        assert denied.status_code == 401
+        assert denied.headers["www-authenticate"] == "Bearer"
+        assert secret not in denied.text
+        assert "record_locator" not in denied.text
+
+
+def test_full_evidence_configured_bearer_returns_redacted_payload(monkeypatch):
+    secret = "ci-test-only-" + "q" * 48
+    monkeypatch.setenv("EVIDENCE_READ_TOKEN", secret)
+    result = client().get(
+        "/api/v1/events/evt-1/evidence",
+        headers={"Authorization": "Bearer " + secret},
+    )
+    assert result.status_code == 200
+    assert result.headers["cache-control"] == "no-store"
+    assert result.json()["redacted_raw_event"] == {"password": "[REDACTED]"}
+    assert result.json()["raw_ref"]["source_id"] == "baseline-001-nginx"
+
+
+def test_evidence_metadata_only_exposes_bounded_fields(monkeypatch):
+    monkeypatch.delenv("EVIDENCE_READ_TOKEN", raising=False)
+    result = client().get("/api/v1/events/evt-1/evidence/metadata")
+    assert result.status_code == 200
+    assert result.headers["cache-control"] == "no-store"
+    assert result.json() == {
+        "event_id": "evt-1",
+        "source_type": "nginx",
+        "has_raw_reference": True,
+        "has_redacted_record": True,
+        "redacted": True,
+    }
+    assert "raw_ref" not in result.json()
+    assert "raw_event" not in result.text
+    assert "record_locator" not in result.text
+    assert "baseline-001" not in result.text
+    assert client().get("/api/v1/events/missing/evidence/metadata").status_code == 404
+
+
+def test_evidence_authorization_runs_before_db_read(monkeypatch):
+    monkeypatch.delenv("EVIDENCE_READ_TOKEN", raising=False)
+
+    def must_not_query(self, event_id):
+        raise AssertionError("Database queried before authorization")
+
+    monkeypatch.setattr(FakeEvents, "get_evidence_by_event_id", must_not_query)
+    assert client().get("/api/v1/events/evt-1/evidence").status_code == 503

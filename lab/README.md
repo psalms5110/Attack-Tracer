@@ -4,6 +4,12 @@
 
 > 2026-11-04 기준. 이전 날짜에 작성한 실험 기록은 당시의 관측 상태를 보존한다. 이후 진행 상황은 [개발 기록](../docs/progress/README.md)을 참고한다.
 
+## 최신 인계 상태 (2026-11-25)
+
+- [단일 RECON-WEB 실측 기록](../docs/progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md): 동일 Run 후보 1건, Event 7 / Detection 3 / Incident 0. 전체 Host/Outbound 연결은 미검증.
+- 저장소의 `scenarios/scenario-b/auditd-events.log`는 합성 CSV이며 실제 RAW SYSCALL이 아니다. [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96)의 RAW 입력 지원은 합성 CI로만 검증되었으며 실제 서비스 EUID/host/원본 검토가 필요하다.
+- [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95)의 합성 UI 검증과 실제 Lab 관측을 구별한다. 다음 인계는 [실측 평가 및 Demo 계획](../docs/evaluation-and-demo-plan.md)의 검토 자료 및 판정 조건을 따른다. 원본 로그와 비밀값을 Git에 올리지 않는다.
+
 ## 1. 환경과 데이터 흐름
 
 ```text
@@ -56,3 +62,11 @@ Kali (허가된 실험 실행) → Tailscale → AWS Ubuntu Lab
 - Dockerized DVWA의 Host auditd Evidence를 검증하고, 반복·무관한 요청을 포함하는 Scenario B 통합 실험 준비.
 
 Lab 담당의 기존 실험 자료·로그 정책은 변경하지 않는다. 상세 재현 절차는 각 시나리오 문서를 따른다.
+
+## 초기 Lab 도구 문서 보존 (별도 Draft)
+
+- [NOISE 생성기 안내](scenarios/noise/README.md) — [PR #13](https://github.com/psalms5110/2026-fall-semester-capstone/pull/13), 고유 Run ID 및 요청 시도와 센서 관측의 구분.
+- [BASE-001 오프라인 검증기](tools/README.md) — [PR #20](https://github.com/psalms5110/2026-fall-semester-capstone/pull/20), HTTP 관측 및 Ground Truth의 대응 검사 계획.
+- [WEB-001/002 정제 후보 Export](tools/WEB-EXPORT.md) — [PR #21](https://github.com/psalms5110/2026-fall-semester-capstone/pull/21), 비공개 원본의 보존·정제·검토 계획.
+
+위 문서는 초기 브랜치에 남아 있던 절차와 제약을 보존한 것이다. 코드를 main에 추가하거나 실험을 새로 실행한 것이 아니다. 현재 실행 경로, 옵션, 데이터 보관·Git 제외 정책을 담당자와 확인하고 기존 실측 기록을 우선한다.

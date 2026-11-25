@@ -22,7 +22,8 @@
 | GET | `/api/v1/incidents/{incident_id}` | Incident 상세 |
 | GET | `/api/v1/incidents/{incident_id}/timeline` | `{incident_id, items:[{event_id,observed_at,label,event_category}]}` |
 | GET | `/api/v1/incidents/{incident_id}/attack-path` | `{incident_id,nodes:[...],edges:[...]}` |
-| GET | `/api/v1/events/{event_id}/evidence` | `{event_id,source_type,raw_ref,redacted_raw_event,redacted}` |
+| GET | `/api/v1/events/{event_id}/evidence` | `{event_id,source_type,raw_ref,redacted_raw_event,redacted}` (임시 Bearer Gate) |
+| GET | `/api/v1/events/{event_id}/evidence/metadata` | `{event_id,source_type,has_raw_reference,has_redacted_record,redacted}` |
 
 ### 목록 조회 정책
 
@@ -79,3 +80,18 @@
 3. Frontend는 OpenAPI 기반 타입 생성 또는 수동 타입 정의를 선택하되, 동일한 필드와 null 정책을 따른다.
 4. MVP 통합 테스트: 샘플 Event 조회 → Detection/Event 참조 → Incident 상세 → Timeline/Path → 정제 Evidence 확인.
 5. API path/타입/의미의 호환되지 않는 변경은 버전/변경 내역/영향 모듈을 함께 갱신한다.
+
+## Evidence API 접근 경계 — main 구현
+
+[PR #82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82) (head `2b39703`, 합성 CI 성공)의 기존 계약 변경 제안을 참고한다. Backend의 임시 접근 게이트 및 metadata API는 main `dfa5688`에 반영됐다. [담당자 구현·로컬 검증 기록](../progress/2026-11-25/backend-data-evidence-access-boundary.md). Frontend Local Event 통합은 [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) 검증 대상이며 운영 인가는 미완료다.
+
+| Method | Path | 응답 |
+| --- | --- | --- |
+| GET | `/api/v1/events/{event_id}/evidence/metadata` | `{event_id,source_type,has_raw_reference,has_redacted_record,redacted}` |
+| GET | `/api/v1/events/{event_id}/evidence` | 기존 Evidence 계약; 임시 Bearer Gate 필요 |
+
+- metadata 응답에는 `raw_ref`, `redacted_raw_event`를 포함하지 않는다.
+- 원본 참조 및 정제 본문을 반환하는 기존 Evidence 경로는 승인된 폐쇄형 서버의 `EVIDENCE_READ_TOKEN`(32자 이상, 앞뒤 공백 불가)과 Authorization Bearer 일치가 필요하다. 미설정/설정 오류는 503, 누락/불일치는 401. 두 Evidence 성공 응답은 `Cache-Control: no-store`. 전체 Evidence는 인증 전 Repository 조회를 차단하며 401에 `WWW-Authenticate: Bearer`를 반환한다.
+- 토큰을 URL/Git/문서의 실제 값/브라우저 JavaScript/로그에 넣지 않는다.
+- 임시 Gate는 사용자 인증·RBAC·객체별 인가·감사·HTTPS가 아니며 일반 조회 API와 metadata의 사용자별 접근 통제도 미완료다. 외부 공개 금지, 호환성 및 팀 승인 필요.
+- #94의 UTC Timeline 정렬 수정 및 Reason 참조 저장 검증은 별도 Draft다. [통합·릴리스 검토](../release-readiness.md).

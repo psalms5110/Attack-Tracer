@@ -5,7 +5,7 @@ Incident Log Analysis & Attack Trace Platform
 > 문서 목적: 프로젝트의 기준 방향, 구현 범위, 아키텍처, 검증 방식 및 팀 협업 기준을 정리한다.  
 > 예상 기간: 3~4개월  
 > 개발 인원: 4명  
-> 현재 구현 상태(2026-11-04): Lab·개별 실험·Nginx/Suricata 정규화·PostgreSQL Repository·DET-002/초기 Correlation 확보. API·전체 Incident 재구성·화면 연동은 미완료. 상세 검증은 [개발 기록](progress/README.md) 참조.
+> 현재 검증 기준(2026-11-25): main의 실측 Recon-Web 후보와 부분 조회 기능, Draft #95의 합성 전체 Scenario B DB/API/Chromium 검증, 독립 Draft #96의 auditd 입력 검증을 구분한다. 전체 RAW→UI 결합 및 실측은 미완료. [최신 기준선](project-status-2026-11-25.md), [개발 기록](progress/README.md) 참조.
 
 ---
 
@@ -569,6 +569,8 @@ Node / Edge를 선택했을 때 해당 관계를 구성한 Evidence를 확인할
 
 ## 12. Current Validation Status
 
+2026-11-25 기준 최신 검증 근거는 [Project Status](project-status-2026-11-25.md)에 정리한다. 아래 서버 Onboarding 기록은 초기 환경 검증 이력이며, 전체 Scenario B의 실측 성공을 뜻하지 않는다.
+
 팀원 Onboarding 전에 Lab Server를 4단계로 점검하였다.
 
 ```text
@@ -601,6 +603,8 @@ Node / Edge를 선택했을 때 해당 관계를 구성한 Evidence를 확인할
 ---
 
 ## 13. Evaluation
+
+실측 판정 단위, 지표 산식, 제외 기준 및 기록 양식은 [실측 평가 및 Demo 계획](evaluation-and-demo-plan.md)을 따른다. 다음 항목은 기존 평가 목표다.
 
 ### Parser
 
@@ -742,6 +746,8 @@ All
 ---
 
 ## 17. Development Plan
+
+최신 통합 순서와 인수 조건은 [릴리스 계획](release-readiness.md)을 기준으로 팀에서 검토한다. 아래는 초기 계획의 역사적 단계다.
 
 초기 Lab 구축·Onboarding과 독립적인 실험 기록은 확보했다. 2026-11-04 현재 정규화·저장소·초기 탐지/상관분석 구현이 진행됐으나, 아래 목록은 **최초 개발 계획의 단계 순서**이며 개별 항목의 현재 완료 상태를 뜻하지 않는다. 최신 구현·검증 상태는 루트 [README](../README.md)와 [Development Progress](progress/README.md)를 참고한다.
 

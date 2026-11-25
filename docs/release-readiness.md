@@ -1,0 +1,101 @@
+# Integration & Release Readiness — review proposal
+
+기준일: 2026-11-25 (KST). 이 문서는 팀 합의 전 병합 계획이며 실제 병합
+지시나 승인 기록이 아니다. 초기 기준선은 `main` 4b2ff58 및 Draft PR 25건이었다.
+[검증 기준선](project-status-2026-11-25.md)을 먼저 확인한다.
+
+## 최신 통합 후보 (2026-11-25)
+
+#104 head 8d8fb7a의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211760), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211702), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211715) 모두 성공. [PR #105](https://github.com/psalms5110/2026-fall-semester-capstone/pull/105) (`a5e13a1`)에서 기존 9개 테이블에 seed를 저장한 뒤 실제 001 SQL migration을 적용하는 CI fixture를 추가했다. 모든 기존 행 및 9개 API 응답의 전후 동일성, 신규 제약 조건·반복 적용 거부, 기존 저장/재사용 회귀를 검사한다. Chromium은 새 DB 생성 경로 유지. 새 CI 조회: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45601722006): in_progress; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45601721796): success. 실제 팀 DB 적용 및 기능 병합은 미수행. #99–105 팀 리뷰·기능 통합, 실제 DB 운영 절차 및 실측 평가를 진행해야 한다.
+
+
+#103 수정 head 75bab02의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45598889886), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45598889304), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45598889308) 모두 성공. [PR #104](https://github.com/psalms5110/2026-fall-semester-capstone/pull/104) (`8d8fb7a`)에 기존 Event/Detection의 opt-in 검증 기반 재사용을 추가했다. 기존 데이터의 모든 저장 필드와 Detection membership이 일치할 때만 재사용하고 불일치 시 전체 rollback한다. 신규 CI 조회: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211715): in_progress; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211702): success; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211760): success. 실제 DB/실측 및 기능 병합은 미수행. 기존 DB migration 시험, 재사용 정책 리뷰, #99–104 기능 통합 및 실제 Run 실측이 필요하다.
+
+
+#102 수정 head 6f65f95의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596459542), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596459600), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596459580) 모두 성공. [PR #103](https://github.com/psalms5110/2026-fall-semester-capstone/pull/103) (`75bab02`)에는 전체 Scenario B의 canonical/storage Reason binding을 10번째 테이블에 저장하는 기능을 추가했다. 새 CI 조회: [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45598889304): success; [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45598889308): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45598889886): in_progress. 기존 DB 마이그레이션 미적용·실제 Lab 미검증·기능 미병합. 기존 데이터 재사용, SQL migration 실제 검증·승인, #99–103 통합 리뷰와 실측이 필요하다.
+
+
+#101 head a427a4e의 [Detection CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45594044293), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45594044393) 모두 성공. [PR #102](https://github.com/psalms5110/2026-fall-semester-capstone/pull/102) (`83585d9`)에 검토된 전체 후보의 Event·Detection·Incident·Reason·Attack Path 일괄 저장을 단일 트랜잭션으로 구현했다. 새 CI 조회: [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191888): in_progress; [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191651): in_progress; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191642): success. 기존 ID 충돌은 전체 rollback, 자동 재사용/덮어쓰기 없음. 기능 미병합 및 실제 Lab/DB 미실행. #99 팀 리뷰 및 기능 병합, #100–102 후속 통합, 실측과 저장 정책 검토가 필요하다.
+
+#100 head 21894d6의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45590393124), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45590393033), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45590393034) 모두 성공. [PR #101](https://github.com/psalms5110/2026-fall-semester-capstone/pull/101) (a427a4e)에 검토된 JSONL → DET-001~004 → Scenario B → Attack Path/Storage Handoff 오프라인 실행 경로를 추가했다. 신규 CI 조회: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45594044393): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45594044293): success. 기능 미병합, DB 쓰기 및 실제 Lab 실측 없음. #99 승인 리뷰 및 코드 병합, #100/#101 후속 통합, 실측 입력 및 저장 정책이 남아 있다.
+
+[PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) `a6c968a`의 Detection ([CI 45588490368](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490368)), Quality ([CI 45588490359](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490359)), PostgreSQL/API/Chromium ([CI 45588490315](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490315)) 모두 성공. main의 후속 변경은 문서 8개뿐임을 확인했다. PR은 Ready for review로 전환했으며 팀 승인·기능 병합은 미완료다. [PR #100](https://github.com/psalms5110/2026-fall-semester-capstone/pull/100) `21894d6`에는 선택적 RAW auditd 수집 CLI 및 JSONL→DET-003 테스트를 추가했다. 신규 CI 결과 및 실제 RAW/전체 실측은 미확인이다.
+
+
+[PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) — main cc14cb1 기반, 기존 25개 Draft의 핵심 최신 기능을 단일 검토 후보로 구성했다. #95/#96/#77/#75 및 #82의 Local Event UI와 테스트를 포함하고, main의 Backend Evidence Gate/metadata 구현을 그대로 보존한다. 기존 Draft를 일괄 병합 또는 종료하지 않는다. 새 head CI와 담당자 검토 후 중복 여부를 확정한다. 초기 Lab 도구 #13/#14/#20/#21은 제외했다. [작업 기록](progress/2026-11-25/team-scenario-b-release-candidate.md).
+
+## 1. PR 의존 관계 및 중복 방지 (초기 계획)
+
+```text
+main
+├─ #87 → #89 → #90 → #91 → #92 → #93 → #94 → #95
+│   └─ #96 (auditd, independent)
+├─ #88 (DET-004 copied into #90)
+├─ #84 (builder copied into #92)
+├─ #85 → #86 (integrity/tests in #94; UI subset in #95)
+├─ #75 / #76 / #77 / #78 / #79 / #80
+├─ #81 → #82 (separate preflight/security)
+└─ #13 / #14 / #20 / #21 (older Lab/Backend review)
+```
+
+| 그룹 | 처리 제안 |
+| --- | --- |
+| [#87](https://github.com/psalms5110/2026-fall-semester-capstone/pull/87) [#89](https://github.com/psalms5110/2026-fall-semester-capstone/pull/89) [#90](https://github.com/psalms5110/2026-fall-semester-capstone/pull/90) [#91](https://github.com/psalms5110/2026-fall-semester-capstone/pull/91) [#92](https://github.com/psalms5110/2026-fall-semester-capstone/pull/92) [#93](https://github.com/psalms5110/2026-fall-semester-capstone/pull/93) [#94](https://github.com/psalms5110/2026-fall-semester-capstone/pull/94) [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95) | 최신 #95 전체 diff를 기준으로 기능·테스트·문서 리뷰. 스택 순차 또는 단일 통합 브랜치 중 팀이 결정 |
+| [#88](https://github.com/psalms5110/2026-fall-semester-capstone/pull/88) [#84](https://github.com/psalms5110/2026-fall-semester-capstone/pull/84) [#85](https://github.com/psalms5110/2026-fall-semester-capstone/pull/85) [#86](https://github.com/psalms5110/2026-fall-semester-capstone/pull/86) | 이미 포함된 파일과 아직 포함되지 않은 문서/수정 비교. 전부 별도 병합하지 않음 |
+| [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96) | auditd 구현 독립 검토, #95와 결합 후 회귀 |
+| [#77](https://github.com/psalms5110/2026-fall-semester-capstone/pull/77) | 평가 도구와 정의 검토, README 충돌은 문서 통합으로 처리 |
+| [#75](https://github.com/psalms5110/2026-fall-semester-capstone/pull/75) [#76](https://github.com/psalms5110/2026-fall-semester-capstone/pull/76) [#78](https://github.com/psalms5110/2026-fall-semester-capstone/pull/78) [#79](https://github.com/psalms5110/2026-fall-semester-capstone/pull/79) | #86/#94/#95와 실제 diff 비교 후 대체 여부 결정 |
+| [#80](https://github.com/psalms5110/2026-fall-semester-capstone/pull/80) [#81](https://github.com/psalms5110/2026-fall-semester-capstone/pull/81) [#82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82) | Evidence 상세와 보안 계약 재정리. #81은 preflight로 승인된 릴리스 아님. #82를 새 통합 기준에 재적용하고 테스트 |
+| [#13](https://github.com/psalms5110/2026-fall-semester-capstone/pull/13) [#14](https://github.com/psalms5110/2026-fall-semester-capstone/pull/14) [#20](https://github.com/psalms5110/2026-fall-semester-capstone/pull/20) [#21](https://github.com/psalms5110/2026-fall-semester-capstone/pull/21) | 담당자와 최신 main 대비 유효성 확인, 자동 닫기/병합 금지 |
+
+중복은 기능 및 파일 단위의 관찰에 근거한 검토 후보일 뿐 모든 변경이
+완전히 대체되었다는 선언이 아니다. PR의 base/head 및 mergeability를
+다시 확인한다. Draft를 닫거나 rebase/force-push/merge하기 전에 작성자와
+리뷰어가 변경 이력 보존을 협의한다.
+
+## 2. 단계별 통합 기준
+
+| 단계 | 제안 담당 | 완료 조건 |
+| --- | --- | --- |
+| A. 통합 기준선 | 전원 | main 최신 확인, #95/#96/#77/#82 및 기존 PR diff 검토, 충돌 해결, 단일 통합 후보 생성 |
+| B. 입력 연결 | Lab + Backend + Detection | 실제 RAW 검토, source ID/host/EUID 일치, 기존 CLI 호환, 지원 밖/실패 기록 보고 |
+| C. 데이터 저장 | Backend + Detection | 원래 Reason/저장 Reason 매핑, 중복 후보/승격 정책, 원자적 저장 또는 명시적 복구 검증 |
+| D. UI와 보호 | Backend + Frontend | Local API 읽기 전용, Mock 분리, Evidence 접근 기본 차단, 응답에 민감정보 배제, 에러/재시도 |
+| E. 통합 CI | 전원 | Detection/Contract, Quality, disposable PG/API/Chromium 성공; 실행 head와 결과 고정 |
+| F. 실측 및 제출 | 전원 | 평가·실제 데이터 데모·설치 재현·문서 링크·검토 승인, 제출 기준 commit/tag |
+
+CI는 새 변경에 따른 자동 실행을 활용하며 동일 실패의 무의미한 반복 실행은
+피한다. 각 실패의 원인·수정·재실행 결과를 기록한다. 실제 공용 DB를 테스트
+대상으로 사용하지 않고, CI에 개인 실험 원본이나 인증 비밀을 전달하지 않는다.
+
+## 3. 아직 승인되지 않은 정책
+
+- Incident-scoped Reason ID: #93의 결정적 식별자 방식은 DB 충돌을 회피하는
+  제안이며 기존 부분 사건을 삭제하지 않는다. 같은 사건의 중복 집계/승격 및
+  Canonical Reason Binding 영속화는 별도 결정이다.
+- Incident와 Attack Path 저장은 현재 별도 트랜잭션이다. 결합 저장 원자성 또는
+  실패 후 복구/재시도 계약을 정의해야 한다.
+- #82는 Raw Evidence의 임시 공유 토큰 및 metadata-only 응답이다. 사용자별
+  RBAC·객체별 인가·감사·HTTPS가 아니며 #95에는 포함되지 않았다. 이후 main dfa5688에서 서버 Gate와 metadata가 구현되었고 #99에서 Local UI/테스트를 결합했다.
+- #96은 RAW execution SYSCALL만 지원하며, 소켓 소유권이나 요청 인과관계,
+  실제 Lab에서의 parser coverage를 보장하지 않는다.
+- 현재 관계 목록을 그래프 캔버스로 오인하지 않는다. 시각화 고도화는 MVP
+  시연에 필수인지 팀에서 결정한다. 필수 검증과 보안을 우선한다.
+
+## 4. 제출 체크리스트
+
+- [ ] 깨끗한 checkout에서 설치/실행 절차 재현 (Python/Node/PostgreSQL 버전 기록)
+- [ ] 비밀값 없는 환경 설정 예시, 실패 시 복구 방법 및 DB 초기화 범위 확인
+- [ ] 실제 Run·합성 fixture·Mock 각각의 표시와 결과 설명 구분
+- [ ] Evidence 권한 및 로그 정제 검토, 외부 공개 금지
+- [ ] 기능·테스트·문서의 최종 기준 SHA 및 실행 결과 확인
+- [ ] 팀원별 대표 기여/PR 확인; 개인 기여를 임의로 재배정하지 않음
+- [ ] README, 설계 문서, 테스트 결과, 사용 안내, 보고서 및 발표 자료 동기화
+- [ ] 팀 승인 및 main 병합; 필요 시 제출용 tag 생성
+
+이 문서 작업에서는 코드·PR 상태·실제 DB·Lab을 변경하지 않는다.
+
+
+### 2026-11-25 — 원자적 저장 회귀 수정
+
+#102 최초 head `83585d9`의 Detection 단위 테스트 427개는 통과했으나 Repository 회귀에서 기존 잘못된 Incident 입력을 DB 연결 전에 거부하는 동작이 깨졌다 ([실패 기록](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191888)). 최초 PG/API job은 성공했으며 새 원자적 저장·rollback 테스트를 포함했다 ([실행](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191651)). 수정 head `6f65f95`에서는 입력 준비/검증과 connection-bound INSERT를 분리하여 공개 save의 사전 검증을 복구하고 2개 회귀 테스트를 추가했다. 변경 범위 8개 파일 (+382/-128). 수정 head CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596459580): pending; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596459542): in_progress; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596459600): in_progress. 기능 미병합.
