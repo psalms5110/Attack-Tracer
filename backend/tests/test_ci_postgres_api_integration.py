@@ -877,16 +877,19 @@ def test_zzz_offline_runner_atomic_new_run_persistence(api, monkeypatch):
     """Real PostgreSQL rollback after a late graph insert; no shared DB."""
     from copy import deepcopy
     from dataclasses import asdict
-    from sqlalchemy import delete, func, insert, select
+    from sqlalchemy import delete, func, insert, select, update
     from sqlalchemy.exc import IntegrityError
     from detection_engine.scenario_b_runner import analyze_reviewed_run
-    from detection_engine.scenario_b_persistence import persist_new_scenario_b
+    from detection_engine.scenario_b_persistence import (
+        persist_new_scenario_b, verify_persisted_scenario_b_binding,
+    )
+    from app.repositories.scenario_b_provenance_repository import PostgresScenarioBProvenanceRepository
     from detection_engine.scenario_b_storage import verify_loaded_scenario_b_storage
     from test_scenario_b import ScenarioBTests, BASE
     from app.repositories.postgres import (
         events_table, detections_table, detection_events_table, incidents_table,
         incident_events_table, incident_detections_table, correlation_reasons_table,
-        correlation_reason_events_table, incident_attack_paths_table,
+        correlation_reason_events_table, incident_attack_paths_table, scenario_b_reason_bindings_table,
     )
 
     _assert_disposable_ci_database()
@@ -905,7 +908,7 @@ def test_zzz_offline_runner_atomic_new_run_persistence(api, monkeypatch):
     repos = api.app.state.repositories
     tables = (events_table, detections_table, detection_events_table, incidents_table,
               incident_events_table, incident_detections_table, correlation_reasons_table,
-              correlation_reason_events_table, incident_attack_paths_table)
+              correlation_reason_events_table, incident_attack_paths_table, scenario_b_reason_bindings_table)
 
     def counts():
         with repos.engine.connect() as connection:
@@ -918,6 +921,7 @@ def test_zzz_offline_runner_atomic_new_run_persistence(api, monkeypatch):
             (events_table.c.event_id, eids), (detections_table.c.detection_id, dids),
             (incidents_table.c.incident_id, [iid]), (correlation_reasons_table.c.reason_id, rids),
             (incident_attack_paths_table.c.incident_id, [iid]),
+            (scenario_b_reason_bindings_table.c.incident_id, [iid]),
         ):
             assert connection.execute(select(column).where(column.in_(ids))).first() is None
     baseline = counts()
@@ -955,13 +959,29 @@ def test_zzz_offline_runner_atomic_new_run_persistence(api, monkeypatch):
         assert all(repos.events.get_by_id(eid) is None for eid in eids)
         assert all(repos.detections.get_by_id(did) is None for did in dids)
 
+        # Fail after the actual binding insert: all ten tables must roll back.
+        original_binding = PostgresScenarioBProvenanceRepository._insert_on_connection
+
+        def fail_after_binding(connection, binding):
+            original_binding(connection, binding)
+            original_binding(connection, binding)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(PostgresScenarioBProvenanceRepository, "_insert_on_connection",
+                          staticmethod(fail_after_binding))
+            with pytest.raises(IntegrityError):
+                persist_new_scenario_b(repos.engine, **args)
+        assert counts() == baseline
+        private_repo = PostgresScenarioBProvenanceRepository(repos.engine)
+        assert private_repo.get_by_incident_id(iid) is None
+
         receipt = persist_new_scenario_b(repos.engine, **args)
         assert receipt == dict(incident_id=iid, event_count=8, detection_count=5,
                                reason_count=4, node_count=9, edge_count=11,
-                               database_written=True, provenance_persisted=False)
+                               database_written=True, provenance_persisted=True)
         after = counts()
         expected = (8, 5, sum(len(d["event_ids"]) for d in report["detections"]),
-                    1, 8, 5, 4, sum(len(r["event_ids"]) for r in incident["correlation_reasons"]), 1)
+                    1, 8, 5, 4, sum(len(r["event_ids"]) for r in incident["correlation_reasons"]), 1, 1)
         assert tuple(a-b for a, b in zip(after, baseline)) == expected
         detail = api.get(url)
         graph = api.get(url + "/attack-path")
@@ -971,6 +991,28 @@ def test_zzz_offline_runner_atomic_new_run_persistence(api, monkeypatch):
             preview=report["canonical_preview"],
             **sample.inputs(detections=report["detections"], http_candidate=sample.http))
         assert api.get(url + "/timeline").status_code == 200
+        expected_binding = bundle["unpersisted_reason_binding"]
+        assert private_repo.get_by_incident_id(iid) == expected_binding
+        assert verify_persisted_scenario_b_binding(repos.engine, **args)
+        for field in ("binding_sha256", "canonical_stage_records", "canonical_recon_provenance"):
+            assert field not in detail.text and field not in graph.text
+        # A digest recomputed over altered data is not independent replay.
+        from detection_engine.web_host import event_fingerprint
+        changed = deepcopy(expected_binding)
+        changed["reason_bindings"][0]["canonical_reason_sha256"] = "0" * 64
+        changed.pop("binding_sha256")
+        changed["binding_sha256"] = event_fingerprint(changed)
+        with repos.engine.begin() as connection:
+            connection.execute(update(scenario_b_reason_bindings_table).where(
+                scenario_b_reason_bindings_table.c.incident_id == iid).values(
+                    binding=changed, binding_sha256=changed["binding_sha256"]))
+        with pytest.raises(ValueError, match="differs"):
+            verify_persisted_scenario_b_binding(repos.engine, **args)
+        with repos.engine.begin() as connection:
+            connection.execute(update(scenario_b_reason_bindings_table).where(
+                scenario_b_reason_bindings_table.c.incident_id == iid).values(
+                    binding=expected_binding, binding_sha256=expected_binding["binding_sha256"]))
+        assert verify_persisted_scenario_b_binding(repos.engine, **args)
         # Duplicate run is rejected without modifying previously committed data.
         with pytest.raises(IntegrityError):
             persist_new_scenario_b(repos.engine, **args)
@@ -980,6 +1022,7 @@ def test_zzz_offline_runner_atomic_new_run_persistence(api, monkeypatch):
     finally:
         with repos.engine.begin() as connection:
             for table, column, ids in (
+                (scenario_b_reason_bindings_table, scenario_b_reason_bindings_table.c.incident_id, [iid]),
                 (incident_attack_paths_table, incident_attack_paths_table.c.incident_id, [iid]),
                 (correlation_reason_events_table, correlation_reason_events_table.c.reason_id, rids),
                 (correlation_reasons_table, correlation_reasons_table.c.reason_id, rids),

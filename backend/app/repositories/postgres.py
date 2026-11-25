@@ -249,6 +249,235 @@ incident_attack_paths_table = Table(
 )
 
 
+# Incident-scoped provenance for the full Scenario B storage projection.
+# This table is private; never project the binding through existing HTTP APIs.
+scenario_b_reason_bindings_table = Table(
+    "scenario_b_reason_bindings",
+    metadata,
+    Column("incident_id", String, ForeignKey("incident_attack_paths.incident_id"), primary_key=True),
+    Column("policy", String, nullable=False),
+    Column("binding_sha256", String(64), nullable=False),
+    Column("binding", JSONB, nullable=False),
+    CheckConstraint(
+        "policy = 'scenario_b_incident_scoped_reason_v0.1.0'",
+        name="ck_scenario_b_binding_policy",
+    ),
+    CheckConstraint("binding_sha256 ~ '^[a-f0-9]{64}
+    """Store and query Common Event records in PostgreSQL."""
+
+    def __init__(self, engine: Engine) -> None:
+        self.engine = engine
+
+    def create_tables(self) -> None:
+        """Create all registered database tables if they do not exist."""
+        metadata.create_all(self.engine)
+
+    def save(self, event: EventRecord) -> None:
+        """Save one Event using the existing public transaction boundary."""
+        values = self._prepare_event(event)
+        with self.engine.begin() as connection:
+            connection.execute(insert(events_table).values(**values))
+
+    def _save_on_connection(self, connection: Connection, event: EventRecord) -> None:
+        connection.execute(insert(events_table).values(**self._prepare_event(event)))
+
+    @staticmethod
+    def _prepare_event(event: EventRecord) -> dict:
+        event_id = event.get("event_id")
+
+        if not isinstance(event_id, str) or not event_id.strip():
+            raise ValueError("event must have a non-empty event_id")
+
+        timestamp = event.get("timestamp")
+        if not isinstance(timestamp, str):
+            raise ValueError("event timestamp must be a string")
+
+        try:
+            parsed_timestamp = datetime.fromisoformat(
+                timestamp.replace("Z", "+00:00")
+            )
+        except ValueError as exc:
+            raise ValueError("event timestamp must be ISO 8601") from exc
+
+        if parsed_timestamp.tzinfo is None:
+            raise ValueError("event timestamp must include a timezone")
+
+        values = {
+            "event_id": event["event_id"],
+            "schema_version": event["schema_version"],
+            "timestamp": parsed_timestamp.astimezone(timezone.utc),
+            "source_type": event["source_type"],
+            "event_category": event["event_category"],
+            "event_action": event["event_action"],
+            "host": event["host"],
+            "user": event["user"],
+            "process": event["process"],
+            "src_ip": event["src_ip"],
+            "src_port": event["src_port"],
+            "dst_ip": event["dst_ip"],
+            "dst_port": event["dst_port"],
+            "http": event["http"],
+            "source_fields": event["source_fields"],
+            "raw_ref": event["raw_ref"],
+            "raw_event": event["raw_event"],
+        }
+
+        return values
+
+    def get_by_id(self, event_id: str) -> EventRecord | None:
+        statement = (
+            select(events_table)
+            .where(events_table.c.event_id == event_id)
+        )
+
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                statement
+            ).mappings().first()
+
+        if row is None:
+            return None
+
+        return self._to_event_record(row)
+
+    def list_events(
+        self,
+        *,
+        filters: EventFilters,
+        limit: int,
+        offset: int,
+    ) -> tuple[list[EventRecord], int]:
+        if limit < 1:
+            raise ValueError("limit must be at least 1")
+
+        if offset < 0:
+            raise ValueError("offset must be non-negative")
+
+        conditions = []
+
+        if filters.source_type is not None:
+            conditions.append(
+                events_table.c.source_type == filters.source_type
+            )
+
+        if filters.src_ip is not None:
+            conditions.append(
+                events_table.c.src_ip == filters.src_ip
+            )
+
+        if filters.host is not None:
+            conditions.append(
+                events_table.c.host == filters.host
+            )
+
+        if filters.timestamp_from is not None:
+            conditions.append(
+                events_table.c.timestamp >= filters.timestamp_from
+            )
+
+        if filters.timestamp_to is not None:
+            conditions.append(
+                events_table.c.timestamp <= filters.timestamp_to
+            )
+
+        with self.engine.connect() as connection:
+            total_statement = (
+                select(func.count())
+                .select_from(events_table)
+                .where(*conditions)
+            )
+
+            total = connection.execute(
+                total_statement
+            ).scalar_one()
+
+            page_statement = (
+                select(events_table)
+                .where(*conditions)
+                .order_by(
+                    desc(events_table.c.timestamp),
+                    asc(events_table.c.event_id),
+                )
+                .limit(limit)
+                .offset(offset)
+            )
+
+            rows = connection.execute(
+                page_statement
+            ).mappings().all()
+
+        return [self._to_event_record(row) for row in rows], total
+
+    def get_evidence_by_event_id(
+        self,
+        event_id: str,
+    ) -> dict[str, object] | None:
+        """Return redacted raw evidence for an event."""
+
+        statement = (
+            select(
+                events_table.c.event_id,
+                events_table.c.source_type,
+                events_table.c.raw_ref,
+                events_table.c.raw_event,
+            )
+            .where(events_table.c.event_id == event_id)
+        )
+
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                statement
+            ).mappings().first()
+
+        if row is None:
+            return None
+
+        raw_event = row["raw_event"]
+        sanitized_raw_event = sanitize_raw_event(raw_event)
+
+        # JSON 문자열은 직렬화 공백 차이 등이 redacted 판정에
+        # 영향을 주지 않도록 파싱한 구조끼리 비교한다.
+        if isinstance(raw_event, str):
+            try:
+                original_comparable = json.loads(raw_event)
+                sanitized_comparable = json.loads(sanitized_raw_event)
+            except (json.JSONDecodeError, TypeError):
+                original_comparable = raw_event
+                sanitized_comparable = sanitized_raw_event
+        else:
+            original_comparable = raw_event
+            sanitized_comparable = sanitized_raw_event
+
+        redacted = original_comparable != sanitized_comparable
+
+        return {
+            "event_id": row["event_id"],
+            "source_type": row["source_type"],
+            "raw_ref": row["raw_ref"],
+            "redacted_raw_event": sanitized_raw_event,
+            "redacted": redacted,
+        }
+
+    @staticmethod
+    def _to_event_record(row) -> EventRecord:
+        event = dict(row)
+
+        timestamp = event["timestamp"].astimezone(timezone.utc)
+        event["timestamp"] = (
+            timestamp.isoformat().replace("+00:00", "Z")
+        )
+
+        return event", name="ck_scenario_b_binding_digest"),
+    CheckConstraint("jsonb_typeof(binding) = 'object'", name="ck_scenario_b_binding_object"),
+    CheckConstraint(
+        "(binding->>'incident_id') IS NOT DISTINCT FROM incident_id "
+        "AND (binding->>'policy') IS NOT DISTINCT FROM policy "
+        "AND (binding->>'binding_sha256') IS NOT DISTINCT FROM binding_sha256",
+        name="ck_scenario_b_binding_identity",
+    ),
+)
+
+
 class PostgresEventRepository:
     """Store and query Common Event records in PostgreSQL."""
 
