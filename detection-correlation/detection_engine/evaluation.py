@@ -46,6 +46,15 @@ def evaluate_binary_cases(cases: Sequence[Mapping[str, Any]]) -> dict[str, int |
         else:
             tn += 1
 
+    return metrics_from_counts(tp, fp, tn, fn)
+
+
+def metrics_from_counts(tp: int, fp: int, tn: int, fn: int) -> dict:
+    """Compute identical binary metrics from nonempty validated counts."""
+    counts = (tp, fp, tn, fn)
+    if any(type(value) is not int or value < 0 for value in counts) or not sum(counts):
+        raise ValueError("invalid confusion matrix")
+
     def rate(numerator: int, denominator: int) -> float | None:
         return numerator / denominator if denominator else None
 
@@ -57,7 +66,7 @@ def evaluate_binary_cases(cases: Sequence[Mapping[str, Any]]) -> dict[str, int |
         else (0.0 if precision is not None and recall is not None else None)
     )
     return {
-        "case_count": len(cases),
+        "case_count": sum(counts),
         "true_positive": tp,
         "false_positive": fp,
         "true_negative": tn,
