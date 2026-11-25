@@ -1,0 +1,53 @@
+# Scenario B Atomic Persistence — Draft
+
+Status: [PR #102](https://github.com/psalms5110/2026-fall-semester-capstone/pull/102), head `83585d9d9ac841167e324c8cf0aceb5c1ec4a100`, based on #101. CI snapshot: [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191888): in_progress; [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191651): in_progress; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191642): success. Not merged into main.
+
+## Purpose and boundaries
+
+A new complete reviewed Run is eligible for insert-only persistence. The caller explicitly supplies an authorized PostgreSQL Engine, original normalized Events, external review and offline report. No environment lookup, schema creation, automatic write CLI or API. No real-world incident confirmation or authentication of the external review.
+
+## Interface
+
+`detection_engine.scenario_b_persistence.persist_new_scenario_b(engine, *, events, review, report)`
+
+The operation regenerates the offline report using the report's UTC detection creation timestamp, compares it with the supplied report, and refuses incomplete or different reports. This comparison verifies the generated projection; it does not authenticate every original source or replace the independent review. Caller must retain the original reviewed inputs and output privately.
+
+The existing Repository public save interfaces remain; internal connection-aware inserts reuse their validation and membership logic. A single PostgreSQL connection explicitly sets READ COMMITTED before beginning its transaction. It inserts Events, Detections and memberships, Incident and memberships, scoped Reasons and memberships, then Attack Path. The caller receives a receipt only after the transaction commits.
+
+```mermaid
+flowchart TD
+    A["Reviewed Events + review + offline report"] --> B["Replay and compare"]
+    B --> C["Single PostgreSQL transaction"]
+    C --> D["Events + Detections"]
+    D --> E["Incident + Reasons + memberships"]
+    E --> F["Attack Path"]
+    F --> G["Commit and receipt"]
+    C -. "any exception" .-> H["Rollback"]
+    D -.-> H
+    E -.-> H
+    F -.-> H
+```
+
+## Tables and failure policy
+
+| Table | Stored data |
+| --- | --- |
+| events | normalized Events |
+| detections | Detection Results |
+| detection_events | Detection → Event |
+| incidents | complete candidate |
+| incident_events | Incident → Event |
+| incident_detections | Incident → Detection |
+| correlation_reasons | incident-scoped Reason |
+| correlation_reason_events | Reason → Event |
+| incident_attack_paths | nodes / edges |
+
+Any existing Event, Detection, Incident or Reason ID conflicts rather than being overwritten or reused. No promotion of an existing partial candidate. No automatic retry; caller reviews conflicts and uncertain connection/commit outcomes. Existing public save behavior remains independent. PostgreSQL transactional guarantees apply only to the database writes, not external file operations.
+
+Canonical preview and unpersisted binding remain private external artifacts. No provenance table/migration or evidence authentication is included. The application does not certify that all collected raw evidence was supplied.
+
+## Validation plan
+
+The disposable PostgreSQL integration test regenerates the same synthetic eight-Event/five-Detection report. It rejects modified or incomplete reports without inserts; forces an actual duplicate Attack Path primary key after the first graph insert on a shared transaction; checks rollback across all nine tables and API 404; retries explicitly in the test, checks receipt, persisted counts and API readback; rejects duplicate Run and verifies prior rows unchanged. It exercises an AUTOCOMMIT-configured engine with the explicit isolation override. Only IDs confirmed unused before the test are cleaned up, and only on the existing isolated CI fixture.
+
+Existing schema and public Repository regression tests remain. This is authored verification, not a claim of new CI success. Actual normalized Lab inputs, shared-record reuse, durable provenance, security authorization and live evaluation remain pending.
