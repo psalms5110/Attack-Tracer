@@ -87,3 +87,7 @@ TP/FP/TN/FN과 Precision/Recall/F1 계산을 준비했으며 실측 데이터가
 합성 입력은 독립 기능 시연이다. 실제 단일 Run의 전체 입력→UI 시연은
 실측 및 통합 테스트 통과 후 별도 기록을 남긴다. 실측 실패 시 검증된
 Recon-Web 범위와 합성 전체 결과를 각각 제시하고 전체 실측 성공을 주장하지 않는다.
+
+## 5. 실측 실행 준비 — 후속 작업
+
+[PR #107](https://github.com/psalms5110/2026-fall-semester-capstone/pull/107) (`09911f4`, #106 기반)에서 평가 JSON schema 1.1을 추가해 DET-001–004, CORR-RECON-WEB, CORR-WEB-HOST, CORR-HOST-OUTBOUND, SCENARIO-B-COMPLETE를 각각 집계한다. 1.0 계약은 그대로 유지. 신규 CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619705124): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619705074): success. #106 PG/Chromium 조회: Disposable PostgreSQL, Repository and FastAPI: success; Chromium browser + Vite + FastAPI + disposable PostgreSQL: success. 독립 Ground Truth와 판정 기회 목록이 필요하며 실측·정확도 수치·공용 DB 변경 없음. [실측 인수 및 실행 양식](evaluation/scenario-b-lab-handoff.md). 기존 실제 평가 절차와 안전 경계를 유지하며 8개 평가 단위를 구분한다.

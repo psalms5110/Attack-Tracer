@@ -137,3 +137,13 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.evaluation_report /
 - 출력은 대상별 전체/평가/제외 건수, 제외 이유별 집계, 혼동행렬·지표. 대상 간 통합 정확도를 계산하지 않으며, Case ID나 원본 로그를 출력하지 않는다.
 - `dataset_kind=lab_reviewed`는 입력 작성자의 주장일 뿐이며 도구가 증거 진위를 검증하지 않는다. `provenance_verified_by_tool=false`를 항상 반환한다. 실제 평가에 사용하려면 독립 Ground Truth와 규칙 버전·실험 조건을 별도 검토·보관해야 한다.
 - 읽기 오류·계약 위반 시 종료 코드 2와 일반 오류 문구를 출력한다. 실제 자료는 Git에 넣지 않는다. 합성 CLI 테스트는 평가 도구 동작을 검증할 뿐 실제 탐지 정확도를 입증하지 않는다.
+
+## 10. Full Scenario B 평가 대상 확장 (Draft #107)
+
+[PR #107](https://github.com/psalms5110/2026-fall-semester-capstone/pull/107) (`09911f4`, #106 기반)에서 평가 JSON schema 1.1을 추가해 DET-001–004, CORR-RECON-WEB, CORR-WEB-HOST, CORR-HOST-OUTBOUND, SCENARIO-B-COMPLETE를 각각 집계한다. 1.0 계약은 그대로 유지. 신규 CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619705124): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619705074): success. #106 PG/Chromium 조회: Disposable PostgreSQL, Repository and FastAPI: success; Chromium browser + Vite + FastAPI + disposable PostgreSQL: success. 독립 Ground Truth와 판정 기회 목록이 필요하며 실측·정확도 수치·공용 DB 변경 없음.
+
+1.1은 기존 세 대상에 DET-003/004, CORR-WEB-HOST, CORR-HOST-OUTBOUND, SCENARIO-B-COMPLETE를 추가한다. 레이블/제외 행의 기존 필드 계약은 동일하다. 전체 후보는 독립적인 Run별 평가 단위이며 개별 관계 정확도를 합산하지 않는다. [실측 인수 절차 및 입력 양식](scenario-b-lab-handoff.md).
+
+## 11. 검토 CSV 입력 (Draft #108)
+
+[PR #108](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108)은 기존 1.1 집계 모듈을 재사용하며 별도 JSON 파일을 작성할 필요 없이 검토된 판정표를 집계한다. 이전 JSON 계약과 계산식은 그대로 유지. [입력 양식과 실행법](scenario-b-lab-handoff.md#7-csv-직접-평가-후속-draft-108). 실제 정답 및 예측은 자동 생성하지 않는다.
