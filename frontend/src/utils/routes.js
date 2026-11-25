@@ -12,3 +12,15 @@ const pathFor = (base) => (rawId) => {
 export const eventPath = pathFor('/events');
 export const detectionPath = pathFor('/detections');
 export const incidentPath = pathFor('/incidents');
+
+// Explicit opt-in: regular /incidents/:id routes remain sample-only.
+export const localIncidentPath = (id) => {
+  const path = incidentPath(id);
+  return path ? `${path}?source=local` : null;
+};
+
+// Local API is never the default: it requires an explicit opt-in query.
+export const localEventPath = (rawId) => {
+  const path = eventPath(rawId);
+  return path ? `${path}?source=local` : null;
+};

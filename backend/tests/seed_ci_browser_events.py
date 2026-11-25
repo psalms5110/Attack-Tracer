@@ -11,6 +11,7 @@ from sqlalchemy import inspect
 
 from app.database import create_database_engine
 from app.repositories.postgres import PostgresEventRepository, metadata
+from app.repositories.attack_path_repository import PostgresAttackPathRepository
 from app.repositories.result_repository import (
     PostgresDetectionRepository,
     PostgresIncidentRepository,
@@ -101,7 +102,37 @@ def seed() -> None:
             }],
         })
 
-        print("Prepared 25 fabricated browser events + 2 detections + 1 candidate incident in disposable CI PostgreSQL")
+        # CI-only fabricated stored Attack Path for read-only browser testing.
+        # The labels/relations intentionally contain marker text to detect UI
+        # leakage: the frontend must NOT display backend free-text values.
+        PostgresAttackPathRepository(engine).save(
+            "ci_browser_incident_01",
+            nodes=[
+                {"node_id": "ci_browser_node_client", "entity_type": "ip",
+                 "label": "PRIVATE-LABEL-SOURCE"},
+                {"node_id": "ci_browser_node_server", "entity_type": "service",
+                 "label": "PRIVATE-LABEL-TARGET"},
+                {"node_id": "ci_browser_node_process", "entity_type": "process",
+                 "label": "PRIVATE-LABEL-PROCESS"},
+            ],
+            edges=[
+                {"edge_id": "ci_browser_edge_observed",
+                 "from_node": "ci_browser_node_client",
+                 "to_node": "ci_browser_node_server",
+                 "relation": "PRIVATE-RELATION-NOT-FOR-UI",
+                 "evidence_kind": "observed",
+                 "event_ids": ["ci_browser_event_21"], "reason_id": None},
+                {"edge_id": "ci_browser_edge_inferred",
+                 "from_node": "ci_browser_node_server",
+                 "to_node": "ci_browser_node_process",
+                 "relation": "PRIVATE-INFERRED-NOT-FOR-UI",
+                 "evidence_kind": "inferred",
+                 "event_ids": ["ci_browser_event_25"],
+                 "reason_id": "ci_browser_reason_01"},
+            ],
+        )
+
+        print("Prepared 25 fabricated browser events + 2 detections + 1 candidate incident + 1 path in disposable CI PostgreSQL")
     finally:
         engine.dispose()
 

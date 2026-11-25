@@ -387,3 +387,456 @@ def test_real_pg_result_api_missing_resources_return_404(api):
         response = api.get(path)
         assert response.status_code == 404, path
         assert response.json()["error"]["code"] == "NOT_FOUND"
+
+
+@pytest.mark.parametrize(
+    ("evidence_kind", "event_ids", "reason_id", "message"),
+    [
+        ("inferred", ["ci_pg_api_event_02"], "ci_pg_api_reason_01",
+         "belong to its referenced reason"),
+        ("inferred", ["ci_pg_api_event_01", "ci_pg_api_event_02"],
+         "ci_pg_api_reason_01", "belong to its referenced reason"),
+        ("observed", ["ci_pg_api_event_02"], "ci_pg_api_reason_01",
+         "belong to its referenced reason"),
+        ("observed", ["ci_pg_api_event_01"], "ci_pg_api_reason_missing",
+         "reason must belong to this Incident"),
+        ("inferred", ["ci_pg_api_event_01"], "ci_pg_api_reason_missing",
+         "reason must belong to this Incident"),
+    ],
+)
+def test_real_pg_attack_path_rejects_unrelated_reason_evidence(
+    api, evidence_kind, event_ids, reason_id, message,
+):
+    # Event 02 belongs to the Incident but not to Reason 01. The already
+    # stored valid graph must survive every rejected save unchanged.
+    repository = api.app.state.repositories.attack_paths
+    incident_id = "ci_pg_api_incident_01"
+    before = repository.get_by_incident_id(incident_id)
+    assert before is not None
+    edge = dict(before["edges"][1], evidence_kind=evidence_kind,
+                event_ids=event_ids, reason_id=reason_id)
+    with pytest.raises(ValueError, match=message):
+        repository.save(incident_id, before["nodes"], [edge])
+    assert repository.get_by_incident_id(incident_id) == before
+
+
+def test_zz_detector_generated_recon_web_attack_path_pg_api_round_trip(api):
+    """Real DET-001/002 + Correlation producer, disposable DB, live FastAPI.
+
+    The fixture is synthetic, not a replay of protected Lab evidence.
+    Only CI's isolated PostgreSQL is writable; the module-scoped `api`
+    fixture enforces that and initializes the empty disposable database.
+    """
+    from sqlalchemy import delete, select
+
+    from detection_engine.attack_path import build_attack_path
+
+    from detection_engine.provenance_roundtrip import (
+        verify_loaded_incident_provenance,
+    )
+    from test_incident_integration import IncidentPathIntegrationTests
+    from app.repositories.postgres import (
+        correlation_reason_events_table,
+        correlation_reasons_table,
+        detection_events_table,
+        detections_table,
+        incident_detections_table,
+        incident_events_table,
+        incidents_table,
+        incident_attack_paths_table,
+        events_table,
+    )
+
+    synthetic = IncidentPathIntegrationTests(
+        "test_combined_candidate_contains_six_events_three_detections_two_reasons"
+    )
+    synthetic.setUp()
+    generated = synthetic.build()
+    candidate = generated["incident"]
+    sidecar = generated["unpersisted_provenance_record"]
+    events = synthetic.events
+    detections = synthetic.detections
+
+    assert len(events) == 6
+    assert len(detections) == 3
+    assert len(candidate["event_ids"]) == 6
+    assert len(candidate["detection_ids"]) == 3
+    assert len(candidate["correlation_reasons"]) == 2
+    assert candidate["status"] == "candidate"
+    assert candidate["severity"] is None
+    assert candidate["confidence"] is None
+
+    repos = api.app.state.repositories
+    event_ids = [record["event_id"] for record in events]
+    detection_ids = [record["detection_id"] for record in detections]
+    reason_ids = [
+        reason["reason_id"] for reason in candidate["correlation_reasons"]
+    ]
+    incident_id = candidate["incident_id"]
+
+    # Before any writes, prove that all fixture identifiers are unused.
+    # The disposable DB is private to this serial test suite.
+    with repos.engine.connect() as connection:
+        for column, ids in (
+            (events_table.c.event_id, event_ids),
+            (detections_table.c.detection_id, detection_ids),
+            (incidents_table.c.incident_id, [incident_id]),
+            (correlation_reasons_table.c.reason_id, reason_ids),
+            (incident_attack_paths_table.c.incident_id, [incident_id]),
+        ):
+            assert connection.execute(
+                select(column).where(column.in_(ids))
+            ).first() is None
+
+    path = build_attack_path(
+        candidate, events=events, detections=detections,
+        provenance_records=[sidecar], verified_run=synthetic.manifest,
+    )
+    assert path is not None
+    assert path["incident_id"] == incident_id
+    assert len(path["nodes"]) == 5
+    assert len(path["edges"]) == 6
+    inferred = [edge for edge in path["edges"] if edge["evidence_kind"] == "inferred"]
+    assert len(inferred) == 1
+    assert inferred[0]["reason_id"] == sidecar["reason_id"]
+    assert set(inferred[0]["event_ids"]) == set(sidecar["event_ids"])
+
+    # Saving producer output is the subject of the test: we do not fabricate
+    # Backend-shaped Detection/Incident IDs or skip the actual rule engines.
+    # No production, Lab, or developer database is ever referenced.
+    try:
+        for event in events:
+            repos.events.save(event)
+        for detection in detections:
+            repos.detections.save(detection)
+        repos.incidents.save(candidate)
+
+        for detection in detections:
+            stored_detection = repos.detections.get_by_id(detection["detection_id"])
+            assert stored_detection is not None
+            assert set(stored_detection["event_ids"]) == set(detection["event_ids"])
+            assert stored_detection["rule_id"] == detection["rule_id"]
+            assert stored_detection["assessment"] == "suspicious_activity"
+
+        loaded = repos.incidents.get_by_id(incident_id)
+        assert loaded is not None
+        assert loaded["status"] == "candidate"
+        assert loaded["severity"] is None
+        assert loaded["confidence"] is None
+        assert set(loaded["event_ids"]) == set(candidate["event_ids"])
+        assert set(loaded["detection_ids"]) == set(candidate["detection_ids"])
+        loaded_reasons = {
+            reason["reason_id"]: reason for reason in loaded["correlation_reasons"]
+        }
+        assert set(loaded_reasons) == set(reason_ids)
+        for reason in candidate["correlation_reasons"]:
+            stored_reason = loaded_reasons[reason["reason_id"]]
+            assert set(stored_reason["event_ids"]) == set(reason["event_ids"])
+            assert stored_reason["description"] == reason["description"]
+
+        # DB relationship queries reorder IDs. The original unpersisted
+        # Provenance sidecar must still agree with the retrieved Incident.
+        assert verify_loaded_incident_provenance(loaded, sidecar) is True
+
+        detail_response = api.get(f"/api/v1/incidents/{incident_id}")
+        assert detail_response.status_code == 200
+        detail = detail_response.json()
+        assert detail["incident_id"] == incident_id
+        assert detail["status"] == "candidate"
+        assert detail["severity"] is None
+        assert detail["confidence"] is None
+        assert set(detail["event_ids"]) == set(candidate["event_ids"])
+        assert set(detail["detection_ids"]) == set(candidate["detection_ids"])
+        assert {
+            reason["reason_id"] for reason in detail["correlation_reasons"]
+        } == set(reason_ids)
+        assert "unpersisted_provenance_record" not in detail
+        assert "raw_event" not in detail
+        assert "raw_ref" not in detail
+        assert synthetic.manifest["verification_ref"] not in detail_response.text
+
+        timeline_response = api.get(f"/api/v1/incidents/{incident_id}/timeline")
+        assert timeline_response.status_code == 200
+        timeline = timeline_response.json()
+        assert timeline["incident_id"] == incident_id
+        assert len(timeline["items"]) == 6
+        assert {item["event_id"] for item in timeline["items"]} == set(event_ids)
+        from datetime import datetime
+        timeline_keys = [
+            (datetime.fromisoformat(item["observed_at"].replace("Z", "+00:00")),
+             item["event_id"])
+            for item in timeline["items"]
+        ]
+        assert timeline_keys == sorted(timeline_keys)
+        # No path is automatically created by Incident persistence.
+        endpoint = f"/api/v1/incidents/{incident_id}/attack-path"
+        assert api.get(endpoint).status_code == 404
+
+        # Use the genuine builder output, not manually authored graph rows.
+        repos.attack_paths.save(incident_id, path["nodes"], path["edges"])
+        assert repos.attack_paths.get_by_incident_id(incident_id) == path
+        response = api.get(endpoint)
+        assert response.status_code == 200
+        assert response.json() == path
+        for forbidden in (
+            "192.0.2.10", "192.0.2.20", "id=1%27",
+            synthetic.manifest["verification_ref"], "raw_ref",
+            "raw_event", "record_locator", "synthetic_run_1",
+        ):
+            assert forbidden not in response.text
+
+        # Each graph reference must still resolve through the API Incident
+        # and its persisted Reasons. A graph must not promote a candidate.
+        reason_events = {
+            reason["reason_id"]: set(reason["event_ids"])
+            for reason in detail["correlation_reasons"]
+        }
+        for edge in response.json()["edges"]:
+            assert set(edge["event_ids"]) <= set(detail["event_ids"])
+            if edge["reason_id"] is not None:
+                assert set(edge["event_ids"]) <= reason_events[edge["reason_id"]]
+        assert api.get(f"/api/v1/incidents/{incident_id}").json()["status"] == "candidate"
+    finally:
+        # Remove ONLY the fabricated rows created by this test, even if an
+        # assertion failed. Existing module fixture rows remain unchanged.
+        # This code is unreachable outside the guarded disposable CI DB.
+        with repos.engine.begin() as connection:
+            connection.execute(
+                delete(incident_attack_paths_table).where(
+                    incident_attack_paths_table.c.incident_id == incident_id
+                )
+            )
+            connection.execute(
+                delete(correlation_reason_events_table).where(
+                    correlation_reason_events_table.c.reason_id.in_(reason_ids)
+                )
+            )
+            connection.execute(
+                delete(correlation_reasons_table).where(
+                    correlation_reasons_table.c.reason_id.in_(reason_ids)
+                )
+            )
+            connection.execute(
+                delete(incident_detections_table).where(
+                    incident_detections_table.c.incident_id == incident_id
+                )
+            )
+            connection.execute(
+                delete(incident_events_table).where(
+                    incident_events_table.c.incident_id == incident_id
+                )
+            )
+            connection.execute(
+                delete(incidents_table).where(
+                    incidents_table.c.incident_id == incident_id
+                )
+            )
+            connection.execute(
+                delete(detection_events_table).where(
+                    detection_events_table.c.detection_id.in_(detection_ids)
+                )
+            )
+            connection.execute(
+                delete(detections_table).where(
+                    detections_table.c.detection_id.in_(detection_ids)
+                )
+            )
+            connection.execute(
+                delete(events_table).where(events_table.c.event_id.in_(event_ids))
+            )
+
+
+def test_zz_full_scenario_b_partial_and_full_postgres_api_round_trip(api):
+    """Generated partial and full candidates share Events but not storage Reasons.
+
+    The module fixture enforces an initially empty, isolated CI service DB.
+    Review flags and all input Events are fabricated; no actual Lab evidence.
+    """
+    from copy import deepcopy
+    from sqlalchemy import delete, select, func
+    from sqlalchemy.exc import IntegrityError
+    from detection_engine.attack_path import build_attack_path
+    from detection_engine.incident_integration import reconstruct_recon_web_incident
+    from detection_engine.recon_web import correlate_recon_web
+    from detection_engine.scenario_b import reconstruct_scenario_b
+    from detection_engine.scenario_b_storage import (
+        prepare_scenario_b_storage, verify_loaded_scenario_b_storage,
+    )
+    from detection_engine.provenance_roundtrip import verify_loaded_incident_provenance
+    from test_scenario_b import ScenarioBTests
+    from app.repositories.postgres import (
+        correlation_reason_events_table, correlation_reasons_table,
+        detection_events_table, detections_table, incident_detections_table,
+        incident_events_table, incidents_table, incident_attack_paths_table,
+        events_table,
+    )
+
+    _assert_disposable_ci_database()
+    sample = ScenarioBTests()
+    sample.setUp()
+    inputs = sample.inputs(http_candidate=sample.http)
+    common = dict(events=sample.events, detections=sample.detections,
+                  verified_run=sample.manifest)
+    rw, = correlate_recon_web(**common)
+    partial = reconstruct_recon_web_incident(rw, **common, http_candidate=sample.http)
+    partial_inc = partial["incident"]
+    partial_path = build_attack_path(
+        partial_inc, **common,
+        provenance_records=[partial["unpersisted_provenance_record"]],
+    )
+    preview = reconstruct_scenario_b(**inputs)
+    assert preview is not None
+    bundle = prepare_scenario_b_storage(preview, **inputs)
+    full = bundle["incident"]
+    path = bundle["attack_path"]
+    partial_id, full_id = partial_inc["incident_id"], full["incident_id"]
+    assert partial_id != full_id
+    old_ids = {r["reason_id"] for r in partial_inc["correlation_reasons"]}
+    canonical_ids = {r["reason_id"] for r in preview["incident"]["correlation_reasons"]}
+    scoped_ids = {r["reason_id"] for r in full["correlation_reasons"]}
+    assert len(old_ids & canonical_ids) == 2
+    assert old_ids.isdisjoint(scoped_ids)
+    assert len(scoped_ids) == 4
+    assert (len(full["event_ids"]), len(full["detection_ids"])) == (8, 5)
+    assert (len(path["nodes"]), len(path["edges"])) == (9, 11)
+
+    repos = api.app.state.repositories
+    event_ids = [e["event_id"] for e in sample.events]
+    det_ids = [d["detection_id"] for d in sample.detections]
+    incident_ids = [partial_id, full_id]
+    cleanup_reasons = sorted(canonical_ids | scoped_ids | old_ids)
+    tables = (events_table, detections_table, detection_events_table,
+              incidents_table, incident_events_table, incident_detections_table,
+              correlation_reasons_table, correlation_reason_events_table,
+              incident_attack_paths_table)
+
+    def counts():
+        with repos.engine.connect() as connection:
+            return tuple(connection.execute(select(func.count()).select_from(t)).scalar_one()
+                         for t in tables)
+
+    # Guard every ID that the test could insert or clean up, including
+    # canonical IDs used by the deliberate failing insertion.
+    with repos.engine.connect() as connection:
+        for column, ids in (
+            (events_table.c.event_id, event_ids),
+            (detections_table.c.detection_id, det_ids),
+            (incidents_table.c.incident_id, incident_ids),
+            (correlation_reasons_table.c.reason_id, cleanup_reasons),
+            (incident_attack_paths_table.c.incident_id, incident_ids),
+        ):
+            assert connection.execute(select(column).where(column.in_(ids))).first() is None
+    baseline = counts()
+    full_url = f"/api/v1/incidents/{full_id}"
+    partial_url = f"/api/v1/incidents/{partial_id}"
+
+    def get_json(url):
+        response = api.get(url)
+        assert response.status_code == 200, response.status_code
+        return response.json()
+
+    try:
+        for event in sample.events:
+            repos.events.save(event)
+        for detection in sample.detections:
+            repos.detections.save(detection)
+        repos.incidents.save(partial_inc)
+        repos.attack_paths.save(partial_id, partial_path["nodes"], partial_path["edges"])
+        partial_before = get_json(partial_url)
+        partial_graph_before = get_json(partial_url + "/attack-path")
+        assert verify_loaded_incident_provenance(
+            partial_before, partial["unpersisted_provenance_record"]
+        )
+        assert partial_graph_before == partial_path
+
+        # Show the real global PK failure without the storage projection,
+        # and check transaction rollback including membership and Reasons.
+        before_conflict = counts()
+        with pytest.raises(IntegrityError):
+            repos.incidents.save(preview["incident"])
+        assert counts() == before_conflict
+        assert repos.incidents.get_by_id(full_id) is None
+        assert api.get(full_url).status_code == 404
+        assert get_json(partial_url) == partial_before
+
+        # Same full candidate with the proposed scoped Reason IDs succeeds.
+        repos.incidents.save(full)
+        assert api.get(full_url + "/attack-path").status_code == 404
+        before_path = counts()
+        # Even a valid Event shared by both Incidents cannot justify a
+        # cross-Incident Reason or a same-Incident unrelated Reason.
+        inferred = [e for e in path["edges"] if e["evidence_kind"] == "inferred"]
+        recon_edge = next(e for e in inferred
+                          if e["relation"] == "candidate_recon_precedes_web")
+        old_recon = partial["unpersisted_provenance_record"]["reason_id"]
+        wrong_owner = dict(recon_edge, reason_id=old_recon)
+        with pytest.raises(ValueError, match="reason must belong to this Incident"):
+            repos.attack_paths.save(full_id, path["nodes"], [wrong_owner])
+        wrong_event = dict(recon_edge, event_ids=[sample.f["event_id"]])
+        with pytest.raises(ValueError, match="belong to its referenced reason"):
+            repos.attack_paths.save(full_id, path["nodes"], [wrong_event])
+        assert counts() == before_path
+        assert repos.attack_paths.get_by_incident_id(full_id) is None
+
+        repos.attack_paths.save(full_id, path["nodes"], path["edges"])
+        loaded = repos.incidents.get_by_id(full_id)
+        loaded_path = repos.attack_paths.get_by_incident_id(full_id)
+        assert verify_loaded_scenario_b_storage(
+            loaded, loaded_path, bundle=bundle, preview=preview, **inputs
+        )
+        detail = get_json(full_url)
+        api_path = get_json(full_url + "/attack-path")
+        assert verify_loaded_scenario_b_storage(
+            detail, api_path, bundle=bundle, preview=preview, **inputs
+        )
+        timeline = get_json(full_url + "/timeline")
+        assert timeline["incident_id"] == full_id
+        assert [item["event_id"] for item in timeline["items"]] == full["event_ids"]
+        assert len(timeline["items"]) == 8
+        assert {item["label"] for item in timeline["items"]} >= {
+            "flow", "http_request", "process_exec",
+        }
+        for detection in sample.detections:
+            result = get_json("/api/v1/detections/" + detection["detection_id"])
+            assert result["rule_id"] == detection["rule_id"]
+            assert set(result["event_ids"]) == set(detection["event_ids"])
+            assert result["assessment"] == "suspicious_activity"
+        reason_events = {r["reason_id"]: set(r["event_ids"]) for r in detail["correlation_reasons"]}
+        for edge in api_path["edges"]:
+            assert set(edge["event_ids"]) <= set(detail["event_ids"])
+            if edge["reason_id"] is not None:
+                assert set(edge["event_ids"]) == reason_events[edge["reason_id"]]
+        assert len(inferred) == 3
+        for forbidden in ("PRIVATE-", "synthetic-private", "raw_ref", "raw_event",
+                          "record_locator", "unpersisted_reason_binding", "binding_sha256",
+                          "192.0.2.", "198.51.100.20"):
+            assert forbidden not in str(detail)
+            assert forbidden not in str(api_path)
+
+        # Duplicate insert is a rejection, not silent overwrite or success.
+        before_retry = counts()
+        with pytest.raises(IntegrityError):
+            repos.incidents.save(deepcopy(full))
+        with pytest.raises(IntegrityError):
+            repos.attack_paths.save(full_id, path["nodes"], path["edges"])
+        assert counts() == before_retry
+        assert get_json(full_url) == detail
+        assert get_json(full_url + "/attack-path") == api_path
+        assert get_json(partial_url) == partial_before
+        assert get_json(partial_url + "/attack-path") == partial_graph_before
+    finally:
+        # Only IDs proven unused before this test; disposable CI DB only.
+        with repos.engine.begin() as connection:
+            for table, column, ids in (
+                (incident_attack_paths_table, incident_attack_paths_table.c.incident_id, incident_ids),
+                (correlation_reason_events_table, correlation_reason_events_table.c.reason_id, cleanup_reasons),
+                (correlation_reasons_table, correlation_reasons_table.c.reason_id, cleanup_reasons),
+                (incident_detections_table, incident_detections_table.c.incident_id, incident_ids),
+                (incident_events_table, incident_events_table.c.incident_id, incident_ids),
+                (incidents_table, incidents_table.c.incident_id, incident_ids),
+                (detection_events_table, detection_events_table.c.detection_id, det_ids),
+                (detections_table, detections_table.c.detection_id, det_ids),
+                (events_table, events_table.c.event_id, event_ids),
+            ):
+                connection.execute(delete(table).where(column.in_(ids)))
+    assert counts() == baseline

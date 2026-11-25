@@ -80,6 +80,7 @@ export default function EventsApiPreview({ sample, query, onPageChange }) {
           items={currentPage.items}
           total={currentPage.total}
           offset={currentPage.offset}
+          detailSource={showingSample ? 'sample' : 'local'}
         />
       ) : null}
       {navigation && (

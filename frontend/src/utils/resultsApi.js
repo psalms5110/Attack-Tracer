@@ -86,7 +86,7 @@ function readPage(value, projection) {
   return { total: value.total, items: value.items.map(projection) };
 }
 
-async function fetchJson(path, { signal, fetchImpl }) {
+async function fetchJson(path, { signal, fetchImpl, notFoundAsNull = false }) {
   if (typeof fetchImpl !== 'function') throw new Error('Local API unavailable');
   const response = await fetchImpl(path, {
     method: 'GET',
@@ -95,6 +95,7 @@ async function fetchJson(path, { signal, fetchImpl }) {
     cache: 'no-store',
     signal,
   });
+  if (notFoundAsNull && response.status === 404) return null;
   if (!response.ok) throw new Error('Local Results API request failed');
   const type = response.headers?.get('content-type') ?? '';
   if (!/^application\/(?:[\w.+-]+\+)?json(?:\s*;|\s*$)/i.test(type)) {
@@ -147,4 +148,117 @@ export async function fetchIncidentTimeline({
   });
   if (seen.size !== allowed.size) throw new Error('Incomplete Incident timeline');
   return { incident_id: incident.incident_id, items };
+}
+
+/**
+ * Read one explicitly selected local Incident, not a sample fallback.
+ * Project to reference IDs and contract-approved summary fields only:
+ * never forward title, reason descriptions, raw evidence, or arbitrary JSON.
+ */
+export async function fetchLocalIncidentDetail({
+  incidentId, signal, fetchImpl = globalThis.fetch,
+} = {}) {
+  if (!nonEmpty(incidentId)) throw new Error('Invalid Incident ID');
+  const path = '/api/v1/incidents/' + encodeURIComponent(incidentId);
+  const response = await fetchJson(path, { signal, fetchImpl });
+  if (!isObject(response) || response.incident_id !== incidentId) {
+    throw new Error('Incident ID does not match request');
+  }
+  const projected = readIncident(response);
+  if (Date.parse(projected.start_time) > Date.parse(projected.end_time)
+    || response.correlation_reasons.some((reason) => !nonEmpty(reason.description))) {
+    throw new Error('Invalid Incident detail contract');
+  }
+  return {
+    ...projected,
+    reasons: response.correlation_reasons.map((reason) => ({
+      reason_id: reason.reason_id,
+      event_ids: [...reason.event_ids],
+    })),
+  };
+}
+
+/**
+ * Read a previously stored graph only for an explicitly selected Incident.
+ * 404 means there is no stored path; other HTTP/contract errors fail closed.
+ * No backend-provided labels or free-text relation strings are forwarded.
+ */
+export async function fetchLocalAttackPath({
+  incident, signal, fetchImpl = globalThis.fetch,
+} = {}) {
+  if (!incident || !nonEmpty(incident.incident_id) || !ids(incident.event_ids)
+    || !Array.isArray(incident.reasons)) {
+    throw new Error('Invalid selected Incident for Attack Path');
+  }
+  const path = '/api/v1/incidents/' + encodeURIComponent(incident.incident_id) + '/attack-path';
+  const response = await fetchJson(path, {
+    signal, fetchImpl, notFoundAsNull: true,
+  });
+  if (response === null) return { status: 'missing', nodes: [], edges: [] };
+  if (!isObject(response) || response.incident_id !== incident.incident_id
+    || !Array.isArray(response.nodes) || !Array.isArray(response.edges)) {
+    throw new Error('Invalid Attack Path contract');
+  }
+
+  const incidentEvents = new Set(incident.event_ids);
+  const reasons = new Map();
+  for (const reason of incident.reasons) {
+    if (!isObject(reason) || !nonEmpty(reason.reason_id)
+      || reasons.has(reason.reason_id) || !ids(reason.event_ids)
+      || !reason.event_ids.every((eventId) => incidentEvents.has(eventId))) {
+      throw new Error('Invalid Incident reasons for Attack Path');
+    }
+    reasons.set(reason.reason_id, new Set(reason.event_ids));
+  }
+
+  const allowedTypes = new Set([
+    'ip', 'host', 'service', 'process', 'user', 'file', 'domain', 'network', 'activity',
+  ]);
+  const nodeMap = new Map();
+  const nodes = response.nodes.map((node) => {
+    if (!isObject(node) || !nonEmpty(node.node_id)
+      || !nonEmpty(node.entity_type) || !nonEmpty(node.label)
+      || nodeMap.has(node.node_id)) {
+      throw new Error('Invalid Attack Path node');
+    }
+    const projected = {
+      node_id: node.node_id,
+      entity_type: allowedTypes.has(node.entity_type) ? node.entity_type : 'entity',
+    };
+    nodeMap.set(node.node_id, projected);
+    return projected;
+  });
+
+  const edgeIds = new Set();
+  const edges = response.edges.map((edge) => {
+    if (!isObject(edge) || !nonEmpty(edge.edge_id)
+      || edgeIds.has(edge.edge_id) || !nonEmpty(edge.from_node)
+      || !nonEmpty(edge.to_node) || !nodeMap.has(edge.from_node)
+      || !nodeMap.has(edge.to_node) || !nonEmpty(edge.relation)
+      || !['observed', 'inferred'].includes(edge.evidence_kind)
+      || !ids(edge.event_ids)
+      || !edge.event_ids.every((eventId) => incidentEvents.has(eventId))
+      || !(edge.reason_id === null || nonEmpty(edge.reason_id))) {
+      throw new Error('Invalid Attack Path edge');
+    }
+    if (edge.evidence_kind === 'inferred' && !nonEmpty(edge.reason_id)) {
+      throw new Error('Inferred Attack Path edge has no Reason');
+    }
+    if (edge.reason_id !== null) {
+      const reasonEvents = reasons.get(edge.reason_id);
+      if (!reasonEvents || !edge.event_ids.every((id) => reasonEvents.has(id))) {
+        throw new Error('Invalid Attack Path reason reference');
+      }
+    }
+    edgeIds.add(edge.edge_id);
+    return {
+      edge_id: edge.edge_id,
+      from_node: edge.from_node,
+      to_node: edge.to_node,
+      evidence_kind: edge.evidence_kind,
+      event_ids: [...edge.event_ids],
+      reason_id: edge.reason_id,
+    };
+  });
+  return { status: 'available', nodes, edges };
 }

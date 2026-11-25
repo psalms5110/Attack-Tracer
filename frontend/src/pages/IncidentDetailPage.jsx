@@ -1,4 +1,5 @@
 import React from 'react';
+import LocalIncidentDetail from '../components/LocalIncidentDetail';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import ErrorState from '../components/ErrorState';
@@ -153,6 +154,10 @@ function Overview({ incident }) {
 export default function IncidentDetailPage() {
   const { incidentId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+  // Only the explicit ?source=local route makes a live API request.
+  if (searchParams.get('source') === 'local') {
+    return <LocalIncidentDetail incidentId={incidentId} />;
+  }
   const incident = findById(sampleIncidents, 'incident_id', incidentId);
 
   if (!incident) {

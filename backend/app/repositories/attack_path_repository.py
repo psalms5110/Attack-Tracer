@@ -9,6 +9,7 @@ from app.repositories.postgres import (
     incident_events_table,
     incidents_table,
     correlation_reasons_table,
+    correlation_reason_events_table,
 )
 
 
@@ -158,30 +159,54 @@ class PostgresAttackPathRepository:
                         "to this Incident"
                     )
 
-            inferred_reason_ids = {
+            referenced_reason_ids = {
                 edge["reason_id"]
                 for edge in edges
-                if edge["evidence_kind"] == "inferred"
+                if edge["reason_id"] is not None
             }
 
-            if inferred_reason_ids:
-                existing_reason_ids = set(
-                    connection.execute(
-                        select(correlation_reasons_table.c.reason_id).where(
-                            correlation_reasons_table.c.incident_id
-                            == incident_id,
-                            correlation_reasons_table.c.reason_id.in_(
-                                inferred_reason_ids
-                            ),
-                        )
-                    ).scalars().all()
-                )
-
-                if existing_reason_ids != inferred_reason_ids:
-                    raise ValueError(
-                        "Every inferred edge must reference a reason "
-                        "belonging to this Incident"
+            if referenced_reason_ids:
+                # Check every non-null Reason reference, including optional
+                # Reasons on observed edges. Membership in the Incident alone
+                # does not establish that a Reason supports a given Event.
+                reason_events = {}
+                rows = connection.execute(
+                    select(
+                        correlation_reasons_table.c.reason_id,
+                        correlation_reason_events_table.c.event_id,
                     )
+                    .select_from(
+                        correlation_reasons_table.outerjoin(
+                            correlation_reason_events_table,
+                            correlation_reasons_table.c.reason_id
+                            == correlation_reason_events_table.c.reason_id,
+                        )
+                    )
+                    .where(
+                        correlation_reasons_table.c.incident_id == incident_id,
+                        correlation_reasons_table.c.reason_id.in_(
+                            referenced_reason_ids
+                        ),
+                    )
+                )
+                for reason_id, event_id in rows:
+                    event_ids = reason_events.setdefault(reason_id, set())
+                    if event_id is not None:
+                        event_ids.add(event_id)
+
+                if set(reason_events) != referenced_reason_ids:
+                    raise ValueError(
+                        "Every referenced reason must belong to this Incident"
+                    )
+
+                for edge in edges:
+                    reason_id = edge["reason_id"]
+                    if reason_id is not None and not set(
+                        edge["event_ids"]
+                    ).issubset(reason_events[reason_id]):
+                        raise ValueError(
+                            "Every edge event_id must belong to its referenced reason"
+                        )
 
             connection.execute(
                 insert(incident_attack_paths_table).values(

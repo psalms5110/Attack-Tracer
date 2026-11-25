@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { detectionPath, eventPath, incidentPath } from './routes.js';
+import { detectionPath, eventPath, incidentPath, localIncidentPath } from './routes.js';
 import { detectionsForEvent, findById, resolveRefs } from './lookup.js';
 
 test('detail paths encode opaque IDs without interpreting them', () => {
@@ -54,4 +54,10 @@ test('resolveRefs keeps order, drops invalid IDs, and marks missing targets', ()
     [['evt_2', 'evt_2'], ['evt_missing', null], ['evt_1', 'evt_1']],
   );
   assert.deepEqual(resolveRefs(items, 'event_id', null), []);
+});
+
+test('local Incident detail path explicitly opts in and encodes opaque IDs', () => {
+  assert.equal(localIncidentPath('inc_test'), '/incidents/inc_test?source=local');
+  assert.equal(localIncidentPath('inc/1?x=1'), '/incidents/inc%2F1%3Fx%3D1?source=local');
+  assert.equal(localIncidentPath(''), null);
 });

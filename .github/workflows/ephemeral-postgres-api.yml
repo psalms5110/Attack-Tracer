@@ -5,6 +5,8 @@ on:
     paths:
       - ".github/workflows/ephemeral-postgres-api.yml"
       - "backend/**"
+      - "detection-correlation/detection_engine/**"
+      - "detection-correlation/tests/**"
       - "frontend/src/**"
       - "frontend/e2e/**"
       - "docs/specs/**"
@@ -44,7 +46,7 @@ jobs:
       DB_HOST: 127.0.0.1
       DB_PORT: "5432"
       DB_NAME: capstone_ci_ephemeral
-      PYTHONPATH: ${{ github.workspace }}/backend
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/detection-correlation:${{ github.workspace }}/detection-correlation/tests
     steps:
       - name: Check out proposed code without persistent credentials
         uses: actions/checkout@v7
@@ -87,7 +89,7 @@ jobs:
       DB_HOST: 127.0.0.1
       DB_PORT: "5432"
       DB_NAME: capstone_ci_ephemeral
-      PYTHONPATH: ${{ github.workspace }}/backend
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/detection-correlation:${{ github.workspace }}/detection-correlation/tests
     steps:
       - name: Check out code without persistent credentials
         uses: actions/checkout@v7
@@ -135,6 +137,16 @@ jobs:
       - name: Verify opt-in Detection Incident and Timeline panels in Chromium
         working-directory: frontend
         run: node e2e/ci-results-browser.mjs
+      - name: Append generated Recon-Web graph after existing regressions
+        run: python backend/tests/seed_ci_generated_attack_path.py
+      - name: Verify generated Recon-Web Attack Path in Chromium
+        working-directory: frontend
+        run: node e2e/ci-generated-attack-path.mjs
+      - name: Append full Scenario B candidate using shared synthetic evidence
+        run: python backend/tests/seed_ci_scenario_b.py
+      - name: Verify full Scenario B in Chromium
+        working-directory: frontend
+        run: node e2e/ci-scenario-b.mjs
       - name: Print bounded local service logs on failure
         if: failure()
         run: |
