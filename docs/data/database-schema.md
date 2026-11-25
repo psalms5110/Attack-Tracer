@@ -206,3 +206,6 @@ Detection 및 Incident 저장 시 관련 관계 데이터도 하나의 트랜잭
 - FastAPI ↔ Frontend API Contract v0.1.0
 
 본 문서의 데이터 구조는 위 계약 문서를 기준으로 하며, 계약에 정의되지 않은 필드나 의미를 임의로 추가하지 않는다.
+## Draft #103 확장 제안 — Scenario B Reason Binding
+
+현재 9개 테이블을 유지하고 별도 `scenario_b_reason_bindings` 테이블을 추가하는 구현안이다. [스키마·마이그레이션 상세](scenario-b-provenance-persistence.md). main의 실제 스키마 및 기존 API는 변경하지 않았으며 Backend 승인 전 기존 DB에 적용하지 않는다.

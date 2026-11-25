@@ -65,3 +65,5 @@
 - [Scenario B Offline Runner](correlation/scenario-b-offline-runner.md) — [PR #101](https://github.com/psalms5110/2026-fall-semester-capstone/pull/101), #100 이후 JSONL 입력부터 저장 인계까지 오프라인 실행 계약. 실제 DB 자동 저장 및 실측은 별도다.
 
 - [Scenario B Atomic Persistence](data/scenario-b-atomic-persistence.md) — [PR #102](https://github.com/psalms5110/2026-fall-semester-capstone/pull/102), 새 Run의 9개 테이블 원자적 insert 및 실패 rollback 검증 계획.
+
+- [Scenario B Provenance Persistence](data/scenario-b-provenance-persistence.md) — [PR #103](https://github.com/psalms5110/2026-fall-semester-capstone/pull/103), Incident-scoped binding 및 10개 테이블 원자적 저장.
