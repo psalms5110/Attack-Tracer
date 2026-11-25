@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | Detection / Correlation | 검토 CSV 직접 평가 및 기존 Lab 자료 재사용 검토 | L_kkkxn | #108 Draft; 새 CI 별도 확인 | [View log](2026-11-25/reviewed-evaluation-csv.md) · [PR #108](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108) |
 | 2026-11-25 | Detection / Correlation | 평가 대상 확장 및 실측 인수 절차 | L_kkkxn | #107 Draft, 새 CI 별도 확인 | [View log](2026-11-25/scenario-b-evaluation-preparation.md) · [PR #107](https://github.com/psalms5110/2026-fall-semester-capstone/pull/107) |
 | 2026-11-25 | Shared Integration / Detection | #105 최종 CI 성공 및 단일 기능 검토 후보 통합 | L_kkkxn | #106 Draft; 새 CI 별도 확인 | [View log](2026-11-25/scenario-b-final-review.md) · [PR #106](https://github.com/psalms5110/2026-fall-semester-capstone/pull/106) |
 | 2026-11-25 | Backend / Detection · Shared Integration | #104 CI 통과 및 기존 9테이블 SQL 마이그레이션 검증 | L_kkkxn | #105 Draft; 신규 CI 별도 확인 | [View log](2026-11-25/scenario-b-migration-validation.md) · [PR #105](https://github.com/psalms5110/2026-fall-semester-capstone/pull/105) |

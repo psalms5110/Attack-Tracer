@@ -143,3 +143,7 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.evaluation_report /
 [PR #107](https://github.com/psalms5110/2026-fall-semester-capstone/pull/107) (`09911f4`, #106 기반)에서 평가 JSON schema 1.1을 추가해 DET-001–004, CORR-RECON-WEB, CORR-WEB-HOST, CORR-HOST-OUTBOUND, SCENARIO-B-COMPLETE를 각각 집계한다. 1.0 계약은 그대로 유지. 신규 CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619705124): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619705074): success. #106 PG/Chromium 조회: Disposable PostgreSQL, Repository and FastAPI: success; Chromium browser + Vite + FastAPI + disposable PostgreSQL: success. 독립 Ground Truth와 판정 기회 목록이 필요하며 실측·정확도 수치·공용 DB 변경 없음.
 
 1.1은 기존 세 대상에 DET-003/004, CORR-WEB-HOST, CORR-HOST-OUTBOUND, SCENARIO-B-COMPLETE를 추가한다. 레이블/제외 행의 기존 필드 계약은 동일하다. 전체 후보는 독립적인 Run별 평가 단위이며 개별 관계 정확도를 합산하지 않는다. [실측 인수 절차 및 입력 양식](scenario-b-lab-handoff.md).
+
+## 11. 검토 CSV 입력 (Draft #108)
+
+[PR #108](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108)은 기존 1.1 집계 모듈을 재사용하며 별도 JSON 파일을 작성할 필요 없이 검토된 판정표를 집계한다. 이전 JSON 계약과 계산식은 그대로 유지. [입력 양식과 실행법](scenario-b-lab-handoff.md#7-csv-직접-평가-후속-draft-108). 실제 정답 및 예측은 자동 생성하지 않는다.

@@ -122,3 +122,13 @@ PYTHONPATH=detection-correlation python -m detection_engine.evaluation_report "$
 ## 6. 인수 종료 조건
 
 실측 준비 완료와 실제 평가 완료를 분리한다. 현재 실제 Run, 레이블, 원본 검토 및 성능 수치 미확보. 실험 전에 팀 승인, 자료 인수, 평가 단위 고정, exact commit/정책 고정이 필요하다. 실제 결과가 부분 후보이면 그렇게 기록한다. 합성 CI를 실측 성과로 발표하지 않는다.
+
+## 7. CSV 직접 평가 (후속 Draft #108)
+
+[PR #108](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108)의 `detection_engine.evaluation_csv`는 4절의 정확한 13열 헤더로 작성한 판정표를 직접 집계한다. 앞서 설명한 수동 JSON 변환은 #108 사용 시 불필요하다. [빈 CSV 양식](reviewed-evaluation-template.csv)을 Git 외부에 복사한 뒤 실제 검토 결과를 작성한다. 헤더만 있는 파일은 오류이며 평가 결과가 아니다.
+
+```bash
+PYTHONPATH=detection-correlation python -m detection_engine.evaluation_csv "$RUN_DIR/labels/reviewed-cases.csv" --dataset-kind lab_reviewed
+```
+
+실제 검토된 자료에만 lab_reviewed를 사용한다. 합성 연습은 synthetic. UTF-8 BOM/CRLF 및 CSV 인용 필드 지원, 입력 최대 2 MiB. evaluated 행에는 actual_positive/predicted_positive를 정확히 true 또는 false로 입력하고 ground_truth_basis 및 prediction_basis를 기재한다. excluded 행의 두 레이블은 빈 칸으로 두고 허용된 exclusion_reason을 기록한다. 모든 행의 run_id/opportunity_definition/reviewer/rule_version/policy_ref가 비어 있으면 거부한다(개별 필드가 하나라도 비면 오류). 평가 도구는 검토 내용의 진위를 인증하지 않는다. CLI는 1.1 집계 JSON만 stdout으로 출력하며 오류 시 종료코드 2, 원본 행·개인 식별자·검토 참조를 출력하지 않는다. 이전 JSON CLI는 유지된다. [Lab 자료 재사용 검토](lab-dataset-reuse-review.md).
