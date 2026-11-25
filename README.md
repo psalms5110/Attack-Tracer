@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-25, KST)
 
+- v0.5 Incident 계약 호환성 보강: #114 head `ad72f9f`의 Detection, Quality, PG/API/Chromium CI 모두 최종 성공. 후속 브랜치에서 빈 Event, UTC 형식, 중복 Reason ID, 제공된 Detection의 Incident 경계 검증을 강화하고 canonical/storage Incident의 동일성 및 Backend 저장 준비 검증을 위한 회귀 테스트를 추가했다. 신규 CI 및 팀 검토는 미완료. 기존 Scenario B 식별자·재실행·DB 정책은 변경하지 않으며 실제 Lab 평가도 미수행. [개발 기록](docs/progress/2026-11-25/incident-mapper-compatibility.md).
+
 - v0.5 통합 검토 후보: main `3d7b2fe`와 #113 `fcbc8c7`의 변경을 합친 `c81d8d6`. main의 24개 후속 변경(Incident contract mapper 및 테스트 2개 포함)을 보존하고 #113의 기능 변경 75개를 유지했다. 양쪽 변경 경로 중복 없음 및 compare 파일 통계 일치 확인. #113 Detection 및 PG/API/Chromium CI 최종 성공. 새 통합 head CI 및 팀 승인, 실측 검증은 별도이며 아직 완료되지 않았다. [개발 기록](docs/progress/2026-11-25/scenario-b-v05-integration.md).
 
 - #111 Detection 및 PostgreSQL/API/Chromium 최종 CI 성공. [PR #113](https://github.com/psalms5110/2026-fall-semester-capstone/pull/113) (`fcbc8c7`, #111 기반)에 2–100개 독립 Run의 재실행 기반 평가와 대상별 혼동행렬 합산을 추가했다. 중복 Run/Event/raw_ref 및 합성·실측 자료 혼합을 거부하고 미대응 예측이 있는 Run이 포함되면 해당 대상의 합산 metrics를 보류한다. 신규 CI: [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45628273832): success; [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45628273949): in_progress. 실제 Lab 자료·정답·실측 성능 미확보. [Multi-Run 평가](docs/evaluation/scenario-b-multi-run-evaluation.md).
