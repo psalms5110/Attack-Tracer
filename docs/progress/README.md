@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | Detection / Correlation · Shared Integration | #100 CI 완료 및 Scenario B Offline Runner | L_kkkxn | #100 CI passed; #101 Draft, 신규 CI 별도 확인 | [View log](2026-11-25/scenario-b-offline-runner.md) · [PR #101](https://github.com/psalms5110/2026-fall-semester-capstone/pull/101) |
 | 2026-11-25 | Backend / Detection · Shared Integration | #99 전체 통합 CI 성공 및 선택적 auditd CLI 연결 | L_kkkxn | #99 Ready for review; #100 Draft CI 미확인, 실측 미완료 | [View log](2026-11-25/auditd-ingestion-cli-integration.md) · [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) · [PR #100](https://github.com/psalms5110/2026-fall-semester-capstone/pull/100) |
 | 2026-11-25 | Shared Integration / Detection | 최신 main 기반 Scenario B 통합 후보, Evidence 계약·테스트 조정 | L_kkkxn | Draft integration; CI 결과는 정확한 head 기준 별도 확인 | [View log](2026-11-25/team-scenario-b-release-candidate.md) · [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) |
 | 2026-11-25 | Backend / Data | Evidence API 임시 접근 게이트 및 메타데이터 API 구현·로컬 테스트 | somm3122 | Completed (임시 접근 경계; 운영 인증·인가 및 실제 Scenario B 미완료) | [View log](2026-11-25/backend-data-evidence-access-boundary.md) |

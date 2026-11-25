@@ -6,6 +6,8 @@
 
 ## 2026-11-25 후속 통합 현황
 
+#100 head 21894d6의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45590393124), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45590393033), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45590393034) 모두 성공. [PR #101](https://github.com/psalms5110/2026-fall-semester-capstone/pull/101) (a427a4e)에 검토된 JSONL → DET-001~004 → Scenario B → Attack Path/Storage Handoff 오프라인 실행 경로를 추가했다. 신규 CI 조회: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45594044393): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45594044293): success. 기능 미병합, DB 쓰기 및 실제 Lab 실측 없음. [개발 기록](progress/2026-11-25/scenario-b-offline-runner.md).
+
 [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) `a6c968a`의 Detection ([CI 45588490368](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490368)), Quality ([CI 45588490359](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490359)), PostgreSQL/API/Chromium ([CI 45588490315](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490315)) 모두 성공. main의 후속 변경은 문서 8개뿐임을 확인했다. PR은 Ready for review로 전환했으며 팀 승인·기능 병합은 미완료다. [PR #100](https://github.com/psalms5110/2026-fall-semester-capstone/pull/100) `21894d6`에는 선택적 RAW auditd 수집 CLI 및 JSONL→DET-003 테스트를 추가했다. 신규 CI 결과 및 실제 RAW/전체 실측은 미확인이다.
 
 

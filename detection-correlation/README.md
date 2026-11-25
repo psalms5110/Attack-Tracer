@@ -91,3 +91,7 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.cli \
 평가 모듈 `evaluation.py`는 검토된 판정 기회별 TP/FP/TN/FN, Precision/Recall/F1, FPR/FNR을 계산한다. 분모 0은 미산정으로 표시한다. #77의 후속 `evaluation_report.py`는 검토자가 작성한 JSON의 평가/제외 상태를 받아 DET-001, DET-002, CORR-RECON-WEB별 결과를 분리하고 원본이나 Case ID를 출력하지 않는다. 이 CLI의 지원 대상은 현재 네 탐지 규칙 전체가 아니며 실측 정량 평가도 미수행이다. 명령과 입력 계약은 위 평가 문서의 9절에서 확인한다.
 
 모든 추가 기능은 원본 PR의 합성 검증 범위에서 읽는다. 현재 main 실행 명령과 구별하며 실제 데이터 수집·통합 실행 전에는 [실측 평가 계획](../docs/evaluation-and-demo-plan.md)을 따른다.
+
+## Scenario B Offline Runner (Draft #101)
+
+#100 head 21894d6의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45590393124), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45590393033), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45590393034) 모두 성공. [PR #101](https://github.com/psalms5110/2026-fall-semester-capstone/pull/101) (a427a4e)에 검토된 JSONL → DET-001~004 → Scenario B → Attack Path/Storage Handoff 오프라인 실행 경로를 추가했다. 신규 CI 조회: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45594044393): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45594044293): success. 기능 미병합, DB 쓰기 및 실제 Lab 실측 없음. [입력 계약·실행 절차](../docs/correlation/scenario-b-offline-runner.md). 기존 DET-002 CLI는 변경하지 않았다. 검토된 Run과 Event 집합이 정확히 일치해야 하며 연결 근거가 부족하면 전체 후보를 생성하지 않는다.

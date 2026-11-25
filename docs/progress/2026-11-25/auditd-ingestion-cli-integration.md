@@ -33,3 +33,7 @@
 ## Limitations & Next Steps
 
 실제 RAW auditd export, 서비스 계정·호스트 및 연결 근거 검토, 전체 원본→UI 실행, Provenance 영속화 및 결합 트랜잭션, 평가 실측은 남아 있다. #99 팀 리뷰 및 기능 병합과 #100 CI를 확인한 뒤 통합을 이어간다. 수동 CI 실행 없음.
+
+## 후속 CI 확인
+
+#100 head 21894d6의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45590393124), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45590393033), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45590393034) 모두 성공. [PR #101](https://github.com/psalms5110/2026-fall-semester-capstone/pull/101) (a427a4e)에 검토된 JSONL → DET-001~004 → Scenario B → Attack Path/Storage Handoff 오프라인 실행 경로를 추가했다. 신규 CI 조회: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45594044393): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45594044293): success. 기능 미병합, DB 쓰기 및 실제 Lab 실측 없음.

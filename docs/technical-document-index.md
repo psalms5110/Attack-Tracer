@@ -59,3 +59,7 @@
 - 코드의 신규 구현, 합성 CI, 실측, main 병합을 별도로 표기한다.
 - 의미 있는 작업 이후 관련 README·설계·Progress의 링크 및 검증 상태를 맞춘다.
 - 기능 변경을 포함하지 않는 문서 반영은 별도 커밋으로 진행하고, 팀 검토가 필요한 정책은 제안으로 남긴다.
+
+## 6. 후속 실행 모듈
+
+- [Scenario B Offline Runner](correlation/scenario-b-offline-runner.md) — [PR #101](https://github.com/psalms5110/2026-fall-semester-capstone/pull/101), #100 이후 JSONL 입력부터 저장 인계까지 오프라인 실행 계약. 실제 DB 자동 저장 및 실측은 별도다.
