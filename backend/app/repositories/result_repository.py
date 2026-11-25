@@ -145,11 +145,14 @@ class PostgresDetectionRepository:
 
     def save(self, detection: dict[str, object]) -> None:
         """Save one Detection and its Event relationships atomically."""
+        prepared = self._prepare_detection(detection)
         with self.engine.begin() as connection:
-            self._save_on_connection(connection, detection)
+            self._insert_detection(connection, *prepared)
 
     def _save_on_connection(self, connection: Connection, detection: dict[str, object]) -> None:
-        """Save one Detection and its Event relationships atomically."""
+        self._insert_detection(connection, *self._prepare_detection(detection))
+
+    def _prepare_detection(self, detection: dict[str, object]):
         event_ids = self._validate_detection(detection)
 
         detected_at = self._parse_utc_timestamp(
@@ -171,6 +174,10 @@ class PostgresDetectionRepository:
             "assessment": detection["assessment"],
         }
 
+        return values, event_ids
+
+    @staticmethod
+    def _insert_detection(connection: Connection, values, event_ids) -> None:
         connection.execute(
             insert(detections_table).values(**values)
         )
@@ -179,7 +186,7 @@ class PostgresDetectionRepository:
             insert(detection_events_table),
             [
                 {
-                    "detection_id": detection["detection_id"],
+                    "detection_id": values["detection_id"],
                     "event_id": event_id,
                 }
                 for event_id in event_ids
@@ -398,11 +405,14 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
 
     def save(self, incident: dict[str, object]) -> None:
         """Save an Incident and all relationships atomically."""
+        prepared = self._prepare_incident(incident)
         with self.engine.begin() as connection:
-            self._save_on_connection(connection, incident)
+            self._insert_incident(connection, *prepared)
 
     def _save_on_connection(self, connection: Connection, incident: dict[str, object]) -> None:
-        """Save an Incident and all relationships atomically."""
+        self._insert_incident(connection, *self._prepare_incident(incident))
+
+    def _prepare_incident(self, incident: dict[str, object]):
         event_ids, detection_ids, reasons = self._validate_incident(
             incident
         )
@@ -433,6 +443,10 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
             "confidence": incident["confidence"],
         }
 
+        return values, event_ids, detection_ids, reasons
+
+    @staticmethod
+    def _insert_incident(connection: Connection, values, event_ids, detection_ids, reasons) -> None:
         connection.execute(
             insert(incidents_table).values(**values)
         )
@@ -441,7 +455,7 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
             insert(incident_events_table),
             [
                 {
-                    "incident_id": incident["incident_id"],
+                    "incident_id": values["incident_id"],
                     "event_id": event_id,
                 }
                 for event_id in event_ids
@@ -453,7 +467,7 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
                 insert(incident_detections_table),
                 [
                     {
-                        "incident_id": incident["incident_id"],
+                        "incident_id": values["incident_id"],
                         "detection_id": detection_id,
                     }
                     for detection_id in detection_ids
@@ -464,7 +478,7 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
             connection.execute(
                 insert(correlation_reasons_table).values(
                     reason_id=reason["reason_id"],
-                    incident_id=incident["incident_id"],
+                    incident_id=values["incident_id"],
                     description=reason["description"],
                 )
             )

@@ -261,10 +261,15 @@ class PostgresEventRepository:
 
     def save(self, event: EventRecord) -> None:
         """Save one Event using the existing public transaction boundary."""
+        values = self._prepare_event(event)
         with self.engine.begin() as connection:
-            self._save_on_connection(connection, event)
+            connection.execute(insert(events_table).values(**values))
 
     def _save_on_connection(self, connection: Connection, event: EventRecord) -> None:
+        connection.execute(insert(events_table).values(**self._prepare_event(event)))
+
+    @staticmethod
+    def _prepare_event(event: EventRecord) -> dict:
         event_id = event.get("event_id")
 
         if not isinstance(event_id, str) or not event_id.strip():
@@ -304,9 +309,7 @@ class PostgresEventRepository:
             "raw_event": event["raw_event"],
         }
 
-        connection.execute(
-            insert(events_table).values(**values)
-        )
+        return values
 
     def get_by_id(self, event_id: str) -> EventRecord | None:
         statement = (

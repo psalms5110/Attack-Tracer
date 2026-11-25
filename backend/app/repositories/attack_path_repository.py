@@ -129,8 +129,9 @@ class PostgresAttackPathRepository:
         edges: list[dict[str, object]],
     ) -> None:
         """Save an Attack Path for an existing Incident."""
+        self._validate_path_input(incident_id, nodes, edges)
         with self.engine.begin() as connection:
-            self._save_on_connection(connection, incident_id, nodes, edges)
+            self._insert_path(connection, incident_id, nodes, edges)
 
     def _save_on_connection(
         self,
@@ -139,12 +140,17 @@ class PostgresAttackPathRepository:
         nodes: list[dict[str, object]],
         edges: list[dict[str, object]],
     ) -> None:
-        """Save an Attack Path for an existing Incident."""
+        """Insert a validated Attack Path on the caller's transaction."""
+        self._validate_path_input(incident_id, nodes, edges)
+        self._insert_path(connection, incident_id, nodes, edges)
+
+    def _validate_path_input(self, incident_id, nodes, edges) -> None:
         if not isinstance(incident_id, str) or not incident_id.strip():
             raise ValueError("incident_id must be a non-empty string")
 
         self._validate(nodes, edges)
 
+    def _insert_path(self, connection: Connection, incident_id, nodes, edges) -> None:
         incident = connection.execute(
             select(incidents_table.c.incident_id).where(
                 incidents_table.c.incident_id == incident_id

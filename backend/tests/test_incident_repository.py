@@ -128,6 +128,15 @@ class TestIncidentValidation(unittest.TestCase):
         ):
             repository.save(incident)
 
+    def test_other_repositories_reject_invalid_input_without_database(self):
+        from app.repositories.postgres import PostgresEventRepository
+        from app.repositories.attack_path_repository import PostgresAttackPathRepository
+
+        with self.assertRaises(ValueError):
+            PostgresEventRepository(engine=None).save({"event_id": ""})
+        with self.assertRaises(ValueError):
+            PostgresAttackPathRepository(engine=None).save("inc-test", [], [])
+
 
 if __name__ == "__main__":
     unittest.main()
