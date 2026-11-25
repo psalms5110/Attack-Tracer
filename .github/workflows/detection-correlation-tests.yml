@@ -45,6 +45,10 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/detection-correlation
         run: python -m unittest discover -s detection-correlation/tests -v
+      - name: Bounded synthetic Scenario B benchmark smoke
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/detection-correlation
+        run: python detection-correlation/tests/benchmark_scenario_b.py --sizes 8 32 --repeats 1 --warmups 0
       - name: Backend Incident validation tests
         env:
           PYTHONPATH: ${{ github.workspace }}/backend

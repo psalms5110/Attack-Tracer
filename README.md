@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-26, KST)
 
+- 안정화 Phase 02: #124 Detection 및 PG/API/Chromium CI 최종 성공. 후속 후보는 고정 합성 후보 + 정상 HTTP/UDP noise에 대한 6개 분석 작업의 반복 벤치마크를 추가한다. 시간·처리량 및 선택적 별도 Python allocation peak 측정, 결과 동등성 확인. 신규 CI/실측값 미확인; DB/API/RAW 성능 및 실제 Lab 정확도 범위 아님. [벤치마크 실행서](docs/progress/2026-11-26/scenario-b-performance-benchmark.md).
+
 - 안정화 Phase 01: #123 `614ba60`의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667766533) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667766703) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667766684) CI 3종 최종 성공. 후속 후보는 단일 Workflow 호출 내 동일한 전체 replay 중복을 제거한다. 독립 진단/평가 API와 DB 검증 경계 유지, 결과 계약 유지; 신규 CI 및 실제 성능 측정은 미확인. [안정화 기록](docs/progress/2026-11-26/scenario-b-workflow-replay-refinement.md).
 
 - 실측 인수 포함 통합 검토 후보: #121 연속 합성 E2E 최종 성공 ([Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914065) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914073)), #122 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329544) success · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329515) in_progress (조회 시점). main 대비 누락 커밋 없음. `release/scenario-b-v05-lab-20261126`는 #122 기능을 유지하고 현장 점검·실험 인수·평가·승인 절차만 문서화한다. [현장 실행서](docs/evaluation/scenario-b-field-runbook.md). 실제 서버 점검과 실측 자료 확보, 팀 승인 및 신규 RC CI는 별도.
