@@ -69,3 +69,5 @@
 - [Scenario B Provenance Persistence](data/scenario-b-provenance-persistence.md) — [PR #103](https://github.com/psalms5110/2026-fall-semester-capstone/pull/103), Incident-scoped binding 및 10개 테이블 원자적 저장.
 
 - [Scenario B Verified Record Reuse](data/scenario-b-verified-record-reuse.md) — [PR #104](https://github.com/psalms5110/2026-fall-semester-capstone/pull/104), 기존 Event/Detection 검증 및 신규 후보 원자적 저장.
+
+- [Scenario B Migration Validation](data/scenario-b-migration-validation.md) — [PR #105](https://github.com/psalms5110/2026-fall-semester-capstone/pull/105), 기존 데이터가 있는 9개 테이블에서 SQL 적용 및 회귀 검사.

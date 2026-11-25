@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | Backend / Detection · Shared Integration | #104 CI 통과 및 기존 9테이블 SQL 마이그레이션 검증 | L_kkkxn | #105 Draft; 신규 CI 별도 확인 | [View log](2026-11-25/scenario-b-migration-validation.md) · [PR #105](https://github.com/psalms5110/2026-fall-semester-capstone/pull/105) |
 | 2026-11-25 | Backend / Detection · Shared Integration | #103 CI 통과 및 검증 기반 Event/Detection 재사용 | L_kkkxn | #104 Draft; 신규 CI 별도 확인 | [View log](2026-11-25/scenario-b-verified-record-reuse.md) · [PR #104](https://github.com/psalms5110/2026-fall-semester-capstone/pull/104) |
 | 2026-11-25 | Backend / Detection · Shared Integration | #102 CI 통과 및 Scenario B Provenance 영속화 | L_kkkxn | #103 Draft; 신규 CI 별도 확인 | [View log](2026-11-25/scenario-b-provenance-persistence.md) · [PR #103](https://github.com/psalms5110/2026-fall-semester-capstone/pull/103) |
 | 2026-11-25 | Backend / Detection · Shared Integration | #101 CI 성공 및 Scenario B 단일 트랜잭션 저장 | L_kkkxn | #102 Draft; 초기 PG/API 성공, 사전 검증 회귀 수정 후 CI 별도 확인 | [View log](2026-11-25/scenario-b-atomic-persistence.md) · [PR #102](https://github.com/psalms5110/2026-fall-semester-capstone/pull/102) |
