@@ -276,9 +276,41 @@ def test_real_pg_api_event_view_does_not_expose_stored_evidence(api):
 
 
 
-def test_real_pg_evidence_endpoint_redacts_password(api):
-    response = api.get("/api/v1/events/ci_pg_api_event_05/evidence")
+def test_real_pg_evidence_endpoint_redacts_password(api, monkeypatch):
+    # Anonymous full Evidence reads are denied by default, even with DB data.
+    monkeypatch.delenv("EVIDENCE_READ_TOKEN", raising=False)
+    denied = api.get("/api/v1/events/ci_pg_api_event_05/evidence")
+    assert denied.status_code == 503
+    assert "fixture-value-5" not in denied.text
+
+    metadata = api.get("/api/v1/events/ci_pg_api_event_05/evidence/metadata")
+    assert metadata.status_code == 200
+    assert metadata.json() == {
+        "event_id": "ci_pg_api_event_05",
+        "source_type": "nginx",
+        "has_raw_reference": True,
+        "has_redacted_record": True,
+        "redacted": True,
+    }
+    assert "fixture-value-5" not in metadata.text
+    assert "raw_ref" not in metadata.json()
+    assert "redacted_raw_event" not in metadata.json()
+    assert metadata.headers["cache-control"] == "no-store"
+
+    # A disposable CI-only secret unlocks the already-redacted full response.
+    token = "ci-test-only-" + "x" * 48
+    monkeypatch.setenv("EVIDENCE_READ_TOKEN", token)
+    for headers in ({}, {"Authorization": "Bearer " + "n" * 48}):
+        unauthorized = api.get("/api/v1/events/ci_pg_api_event_05/evidence", headers=headers)
+        assert unauthorized.status_code == 401
+        assert unauthorized.headers["www-authenticate"] == "Bearer"
+        assert "record_locator" not in unauthorized.text
+    response = api.get(
+        "/api/v1/events/ci_pg_api_event_05/evidence",
+        headers={"Authorization": "Bearer " + token},
+    )
     assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
     body = response.json()
     assert body["redacted"] is True
     assert body["redacted_raw_event"][SENSITIVE_FIELD] == "[REDACTED]"

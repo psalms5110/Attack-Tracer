@@ -337,12 +337,21 @@ def get_timeline(
             "event_category": event["event_category"],
         })
 
-    items.sort(
-        key=lambda item: (
-            item["observed_at"],
-            item["event_id"],
-        )
-    )
+    # UTC strings can have optional fractional seconds: ".200000Z"
+    # sorts before "Z" lexically, despite being later in the same second.
+    def timeline_key(item):
+        try:
+            stamp = item["observed_at"]
+            if not isinstance(stamp, str) or not stamp.endswith("Z"):
+                raise ValueError("expected UTC timestamp")
+            parsed = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                raise ValueError("expected timezone-aware timestamp")
+        except (ValueError, TypeError) as exc:
+            raise HTTPException(500, "Incident references an invalid Event timestamp") from exc
+        return parsed, item["event_id"]
+
+    items.sort(key=timeline_key)
 
     return {
         "incident_id": incident_id,
