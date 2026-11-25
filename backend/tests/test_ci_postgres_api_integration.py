@@ -1036,3 +1036,187 @@ def test_zzz_offline_runner_atomic_new_run_persistence(api, monkeypatch):
                 connection.execute(delete(table).where(column.in_(ids)))
     assert counts() == baseline
 
+def test_zzzz_verified_reuse_preserves_partial_candidate(api, monkeypatch):
+    """Six shared Events/three Detections, no overwrite, atomic new candidate."""
+    from copy import deepcopy
+    from dataclasses import asdict
+    from datetime import timedelta
+    from sqlalchemy import delete, func, insert, select, update
+    from sqlalchemy.exc import IntegrityError
+    from detection_engine.attack_path import build_attack_path
+    from detection_engine.incident_integration import reconstruct_recon_web_incident
+    from detection_engine.recon_web import correlate_recon_web
+    from detection_engine.scenario_b_runner import analyze_reviewed_run
+    from detection_engine.scenario_b_persistence import (
+        persist_new_scenario_b, persist_scenario_b_with_verified_reuse,
+        verify_persisted_scenario_b_binding,
+    )
+    from detection_engine.scenario_b_storage import verify_loaded_scenario_b_storage
+    from app.repositories.scenario_b_provenance_repository import PostgresScenarioBProvenanceRepository
+    from app.repositories.postgres import (
+        events_table, detections_table, detection_events_table, incidents_table,
+        incident_events_table, incident_detections_table, correlation_reasons_table,
+        correlation_reason_events_table, incident_attack_paths_table, scenario_b_reason_bindings_table,
+    )
+    from test_scenario_b import ScenarioBTests, BASE
+
+    _assert_disposable_ci_database()
+    sample = ScenarioBTests()
+    sample.setUp()
+    review = dict(verified_run=sample.manifest, identity=asdict(sample.identity),
+                  endpoint=asdict(sample.endpoint), web_host_links=[sample.wh],
+                  host_outbound_links=[sample.ho], http_candidate=sample.http)
+    report = analyze_reviewed_run(sample.events, review, detected_at=BASE)
+    args = dict(events=sample.events, review=review, report=report)
+    common = dict(events=sample.events, detections=report["detections"], verified_run=sample.manifest)
+    rw, = correlate_recon_web(**common)
+    partial = reconstruct_recon_web_incident(rw, **common, http_candidate=sample.http)
+    old_inc = partial["incident"]
+    old_path = build_attack_path(old_inc, **common,
+                                 provenance_records=[partial["unpersisted_provenance_record"]])
+    bundle = report["unpersisted_storage_handoff"]
+    full = bundle["incident"]
+    old_id, full_id = old_inc["incident_id"], full["incident_id"]
+    ids = [old_id, full_id]
+    eids = [e["event_id"] for e in sample.events]
+    dids = [d["detection_id"] for d in report["detections"]]
+    rids = [r["reason_id"] for inc in (old_inc, full) for r in inc["correlation_reasons"]]
+    repos = api.app.state.repositories
+    tables = (events_table, detections_table, detection_events_table, incidents_table,
+              incident_events_table, incident_detections_table, correlation_reasons_table,
+              correlation_reason_events_table, incident_attack_paths_table, scenario_b_reason_bindings_table)
+
+    def counts():
+        with repos.engine.connect() as conn:
+            return tuple(conn.execute(select(func.count()).select_from(table)).scalar_one()
+                         for table in tables)
+
+    with repos.engine.connect() as conn:
+        for col, values in (
+            (events_table.c.event_id, eids), (detections_table.c.detection_id, dids),
+            (incidents_table.c.incident_id, ids), (correlation_reasons_table.c.reason_id, rids),
+            (incident_attack_paths_table.c.incident_id, ids),
+            (scenario_b_reason_bindings_table.c.incident_id, ids),
+        ):
+            assert conn.execute(select(col).where(col.in_(values))).first() is None
+    baseline = counts()
+    old_url, full_url = "/api/v1/incidents/" + old_id, "/api/v1/incidents/" + full_id
+
+    try:
+        shared_events = [e for e in sample.events if e["event_id"] in old_inc["event_ids"]]
+        shared_dets = [d for d in report["detections"] if d["detection_id"] in old_inc["detection_ids"]]
+        assert (len(shared_events), len(shared_dets)) == (6, 3)
+        for e in shared_events:
+            repos.events.save(e)
+        for d in shared_dets:
+            repos.detections.save(d)
+        repos.incidents.save(old_inc)
+        repos.attack_paths.save(old_id, old_path["nodes"], old_path["edges"])
+        partial_counts = counts()
+        old_detail = api.get(old_url).json()
+        old_graph = api.get(old_url + "/attack-path").json()
+        old_events = {e["event_id"]: repos.events.get_by_id(e["event_id"]) for e in shared_events}
+        old_dets = {d["detection_id"]: repos.detections.get_by_id(d["detection_id"]) for d in shared_dets}
+
+        # The original insert-only method keeps its previous behavior.
+        with pytest.raises(IntegrityError):
+            persist_new_scenario_b(repos.engine, **args)
+        assert counts() == partial_counts
+
+        # Same ID, different raw reference. No API view/masking comparison.
+        event = shared_events[-1]
+        eid = event["event_id"]
+        with repos.engine.begin() as conn:
+            conn.execute(update(events_table).where(events_table.c.event_id == eid).values(
+                raw_ref=dict(event["raw_ref"], record_locator="different-ci-record")))
+        with pytest.raises(ValueError, match="existing Event differs"):
+            persist_scenario_b_with_verified_reuse(repos.engine, **args)
+        assert counts() == partial_counts
+        with repos.engine.begin() as conn:
+            conn.execute(update(events_table).where(events_table.c.event_id == eid).values(
+                raw_ref=event["raw_ref"]))
+
+        # Detection creation time is not silently reconciled to a new replay.
+        det = shared_dets[-1]
+        did = det["detection_id"]
+        with repos.engine.begin() as conn:
+            conn.execute(update(detections_table).where(detections_table.c.detection_id == did).values(
+                detected_at=BASE + timedelta(seconds=1)))
+        with pytest.raises(ValueError, match="existing Detection differs"):
+            persist_scenario_b_with_verified_reuse(repos.engine, **args)
+        assert counts() == partial_counts
+        with repos.engine.begin() as conn:
+            conn.execute(update(detections_table).where(detections_table.c.detection_id == did).values(
+                detected_at=BASE))
+        # Match the exact relationship set as well as the Detection row.
+        member = det["event_ids"][0]
+        with repos.engine.begin() as conn:
+            conn.execute(delete(detection_events_table).where(
+                detection_events_table.c.detection_id == did,
+                detection_events_table.c.event_id == member))
+        changed_counts = counts()
+        with pytest.raises(ValueError, match="existing Detection membership differs"):
+            persist_scenario_b_with_verified_reuse(repos.engine, **args)
+        assert counts() == changed_counts
+        with repos.engine.begin() as conn:
+            conn.execute(insert(detection_events_table).values(detection_id=did, event_id=member))
+        assert counts() == partial_counts
+
+        # Late failure after the binding INSERT preserves old rows and
+        # removes every new row; no partially upgraded Incident.
+        original = PostgresScenarioBProvenanceRepository._insert_on_connection
+
+        def fail_after_binding(connection, binding):
+            original(connection, binding)
+            original(connection, binding)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(PostgresScenarioBProvenanceRepository, "_insert_on_connection",
+                          staticmethod(fail_after_binding))
+            with pytest.raises(IntegrityError):
+                persist_scenario_b_with_verified_reuse(repos.engine, **args)
+        assert counts() == partial_counts
+        assert api.get(full_url).status_code == 404
+        assert api.get(old_url).json() == old_detail
+        assert api.get(old_url + "/attack-path").json() == old_graph
+
+        receipt = persist_scenario_b_with_verified_reuse(repos.engine, **args)
+        assert receipt["incident_id"] == full_id
+        assert (receipt["reused_event_count"], receipt["inserted_event_count"],
+                receipt["reused_detection_count"], receipt["inserted_detection_count"]) == (6, 2, 3, 2)
+        new_dets = [d for d in report["detections"] if d["detection_id"] not in old_inc["detection_ids"]]
+        expected = (2, 2, sum(len(d["event_ids"]) for d in new_dets),
+                    1, 8, 5, 4, sum(len(r["event_ids"]) for r in full["correlation_reasons"]), 1, 1)
+        after = counts()
+        assert tuple(a-b for a,b in zip(after, partial_counts)) == expected
+        assert verify_persisted_scenario_b_binding(repos.engine, **args)
+        assert verify_loaded_scenario_b_storage(
+            api.get(full_url).json(), api.get(full_url + "/attack-path").json(),
+            bundle=bundle, preview=report["canonical_preview"],
+            **sample.inputs(detections=report["detections"], http_candidate=sample.http))
+        assert api.get(old_url).json() == old_detail
+        assert api.get(old_url + "/attack-path").json() == old_graph
+        assert all(repos.events.get_by_id(eid) == value for eid, value in old_events.items())
+        assert all(repos.detections.get_by_id(did) == value for did, value in old_dets.items())
+        # Even matching Events/Detections cannot turn a duplicate Incident into success.
+        with pytest.raises(IntegrityError):
+            persist_scenario_b_with_verified_reuse(repos.engine, **args)
+        assert counts() == after
+        assert api.get(old_url).json() == old_detail
+    finally:
+        with repos.engine.begin() as conn:
+            for table, column, values in (
+                (scenario_b_reason_bindings_table, scenario_b_reason_bindings_table.c.incident_id, ids),
+                (incident_attack_paths_table, incident_attack_paths_table.c.incident_id, ids),
+                (correlation_reason_events_table, correlation_reason_events_table.c.reason_id, rids),
+                (correlation_reasons_table, correlation_reasons_table.c.reason_id, rids),
+                (incident_detections_table, incident_detections_table.c.incident_id, ids),
+                (incident_events_table, incident_events_table.c.incident_id, ids),
+                (incidents_table, incidents_table.c.incident_id, ids),
+                (detection_events_table, detection_events_table.c.detection_id, dids),
+                (detections_table, detections_table.c.detection_id, dids),
+                (events_table, events_table.c.event_id, eids),
+            ):
+                conn.execute(delete(table).where(column.in_(values)))
+    assert counts() == baseline
+
