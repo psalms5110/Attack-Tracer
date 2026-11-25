@@ -66,6 +66,42 @@ def _scoped_replay(events, detections, approved, identity, endpoint):
     return scoped, [supplied[did] for did in sorted(supplied)]
 
 
+STAGE_NAMES = ("CORR-RECON-WEB", "CORR-WEB-HOST", "CORR-HOST-OUTBOUND")
+
+
+def _stage_candidates(common, *, identity, endpoint, web_host_links, host_outbound_links,
+                      recon_window_seconds=1800.0, web_host_window_seconds=60.0,
+                      host_outbound_window_seconds=60.0):
+    """Run the same three existing gates for reconstruction and diagnostics."""
+    return (
+        correlate_recon_web(**common, window_seconds=recon_window_seconds),
+        correlate_web_host(**common, identity=identity, reviewed_links=web_host_links,
+                           window_seconds=web_host_window_seconds),
+        correlate_host_outbound(**common, identity=identity, endpoint=endpoint,
+                                reviewed_links=host_outbound_links,
+                                window_seconds=host_outbound_window_seconds),
+    )
+
+
+def _composition_blockers(stages):
+    """Describe emitted-candidate cardinality and shared anchors, not raw causes."""
+    blockers = []
+    for name, stage in zip(STAGE_NAMES, stages):
+        if len(stage) != 1:
+            blockers.append({"stage": name, "code": "no_emitted_candidate" if not stage
+                             else "multiple_emitted_candidates"})
+    if blockers:
+        return blockers
+    for name, left, right in (
+        ("RECON-WEB/HOST", stages[0][0], stages[1][0]),
+        ("WEB-HOST/OUTBOUND", stages[1][0], stages[2][0]),
+    ):
+        if (left["event_ids"][-1] != right["event_ids"][0]
+                or left["detection_ids"][-1] != right["detection_ids"][0]):
+            blockers.append({"stage": name, "code": "disconnected_anchor"})
+    return blockers
+
+
 def reconstruct_scenario_b(
     events: Sequence[Mapping[str, Any]],
     detections: Sequence[Mapping[str, Any]],
@@ -93,21 +129,15 @@ def reconstruct_scenario_b(
     _, approved = attested
     scoped, scoped_dets = _scoped_replay(events, detections, approved, identity, endpoint)
     common = dict(events=scoped, detections=scoped_dets, verified_run=verified_run)
-    recon = correlate_recon_web(**common, window_seconds=recon_window_seconds)
-    web_host = correlate_web_host(**common, identity=identity, reviewed_links=web_host_links,
-                                  window_seconds=web_host_window_seconds)
-    host_outbound = correlate_host_outbound(
-        **common, identity=identity, endpoint=endpoint, reviewed_links=host_outbound_links,
-        window_seconds=host_outbound_window_seconds,
+    stages = _stage_candidates(
+        common, identity=identity, endpoint=endpoint, web_host_links=web_host_links,
+        host_outbound_links=host_outbound_links, recon_window_seconds=recon_window_seconds,
+        web_host_window_seconds=web_host_window_seconds,
+        host_outbound_window_seconds=host_outbound_window_seconds,
     )
-    if any(len(stage) != 1 for stage in (recon, web_host, host_outbound)):
+    if _composition_blockers(stages):
         return None
-    rw, wh, ho = recon[0], web_host[0], host_outbound[0]
-    if (rw["event_ids"][-1] != wh["event_ids"][0]
-            or rw["detection_ids"][-1] != wh["detection_ids"][0]
-            or wh["event_ids"][-1] != ho["event_ids"][0]
-            or wh["detection_ids"][-1] != ho["detection_ids"][0]):
-        return None
+    rw, wh, ho = (stage[0] for stage in stages)
     base = reconstruct_recon_web_incident(
         rw, **common, http_candidate=http_candidate, window_seconds=recon_window_seconds,
     )["incident"]
