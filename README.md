@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-26, KST)
 
+- v0.5 검증된 Workflow→PostgreSQL 연결: #118 head `7807a5d`의 Detection 및 PG/API/Chromium CI 최종 성공. 후속 Draft에서 오프라인 plan, 명시적 신규 insert, 읽기 전용 verify CLI를 추가했다. 기존 원자적 저장을 재사용하고 Incident/Attack Path/private Reason binding을 저장 직후 재조회한다. 접속 대상은 명시된 loopback PostgreSQL 및 DB 이름 확인으로 제한한다. 신규 CI·실측·팀 DB 적용 미완료. [개발 기록](docs/progress/2026-11-26/scenario-b-persistence-workflow.md).
+
 - RAW→Workflow 인수 연결: #117 head `6bce759`의 Detection 및 PG/API/Chromium CI 최종 성공. 신규 후보에서 세 원본 파일의 SHA-256, 정규화 결과 및 오류/지원 밖 기록을 비공개 prepare package로 보존하고, 별도 검토 후 재수집 결과와 정확히 일치할 때만 기존 Workflow로 전달한다. 오류 포함 자료는 분석 거부, 사전 구획된 전체 Event 집합만 지원. 신규 CI·실측·팀 승인 미완료. [개발 기록](docs/progress/2026-11-26/scenario-b-raw-workflow.md).
 
 ### 최신 검증 요약 (2026-11-25, KST)

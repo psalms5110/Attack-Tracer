@@ -1119,10 +1119,18 @@ def test_zzz_offline_runner_atomic_new_run_persistence(api, monkeypatch):
         private_repo = PostgresScenarioBProvenanceRepository(repos.engine)
         assert private_repo.get_by_incident_id(iid) is None
 
-        receipt = persist_new_scenario_b(repos.engine, **args)
-        assert receipt == dict(incident_id=iid, event_count=8, detection_count=5,
+        from detection_engine.scenario_b_workflow import build_run_package
+        from detection_engine.scenario_b_persistence_workflow import (
+            insert_workflow_storage, verify_workflow_storage,
+        )
+        package = build_run_package(sample.events, review, detected_at=BASE)
+        workflow_args = dict(events=sample.events, review=review, package=package)
+        receipt = insert_workflow_storage(repos.engine, **workflow_args)
+        assert receipt == dict(status="committed", event_count=8, detection_count=5,
                                reason_count=4, node_count=9, edge_count=11,
+                               replay_verified=True, external_review_authenticated=False,
                                database_written=True, provenance_persisted=True)
+        assert verify_workflow_storage(repos.engine, **workflow_args)["incident_path_binding_verified"]
         after = counts()
         expected = (8, 5, sum(len(d["event_ids"]) for d in report["detections"]),
                     1, 8, 5, 4, sum(len(r["event_ids"]) for r in incident["correlation_reasons"]), 1, 1)
@@ -1152,6 +1160,8 @@ def test_zzz_offline_runner_atomic_new_run_persistence(api, monkeypatch):
                     binding=changed, binding_sha256=changed["binding_sha256"]))
         with pytest.raises(ValueError, match="differs"):
             verify_persisted_scenario_b_binding(repos.engine, **args)
+        with pytest.raises(ValueError, match="differs"):
+            verify_workflow_storage(repos.engine, **workflow_args)
         with repos.engine.begin() as connection:
             connection.execute(update(scenario_b_reason_bindings_table).where(
                 scenario_b_reason_bindings_table.c.incident_id == iid).values(
