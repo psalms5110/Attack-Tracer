@@ -4,7 +4,11 @@
 지시나 승인 기록이 아니다. 초기 기준선은 `main` 4b2ff58 및 Draft PR 25건이었다.
 [검증 기준선](project-status-2026-11-25.md)을 먼저 확인한다.
 
-## 2026-11-26 — v0.5 단일 Release Candidate (팀 검토 제안)
+## 2026-11-26 — 실측 인수 포함 최신 통합 검토 제안
+
+기능 기준 [#122](https://github.com/psalms5110/2026-fall-semester-capstone/pull/122) `eea0b30ab3be5fb4b69583263196d6302753489d`는 main `3d7b2fe` 대비 ahead 27 / behind 0, 106 files (+10385/-148). #121 동일 합성 RAW→Workflow→DB/API→Chromium CI 최종 성공 ([Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914065) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914073)). #122 현재 CI: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329544) success · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329515) in_progress (조회 시점). 최신 통합 검토 브랜치 `release/scenario-b-v05-lab-20261126`는 #122 위의 문서 변경만 포함한다. 정확한 신규 head CI 및 담당자 승인 필요. 이전 #120은 역사적 기준이며 별도 독립 병합을 제안하지 않는다. [현장 검증 실행서](evaluation/scenario-b-field-runbook.md). 실제 Lab, Ground Truth, 팀 DB 적용·병합·배포는 미완료.
+
+## 2026-11-26 — 이전 v0.5 단일 Release Candidate (역사적 기록)
 
 기능 기준: [#119](https://github.com/psalms5110/2026-fall-semester-capstone/pull/119) `e9f496e594f47bf4f14fa4ee4353597d3157ff9b`, main `3d7b2fee63600b8c922dcfd960bd5a6f0f25701a` 포함. 비교 결과 ahead 24, behind 0, 변경 93개 (+9598/-141). 기능 기준 CI 3종 최종 성공: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926801) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926942) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926778). 신규 RC는 해당 head 위에 문서만 추가하며 기능·테스트·workflow·SQL blob은 유지한다. RC head의 별도 CI와 팀 검토는 아직 미완료다.
 

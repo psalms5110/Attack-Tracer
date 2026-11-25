@@ -3,7 +3,7 @@
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
-> 현재 단계(2026-11-26 KST): main의 부분 분석·조회 및 실측 Recon-Web 후보 검증 확보. v0.5 기능 기준 #119의 Detection·Quality·PG/API/Chromium CI 3종 성공; 단일 팀 검토용 RC 준비. 전체 실측·공용 DB 적용·main 기능 병합 미완료.  
+> 현재 단계(2026-11-26 KST): main의 부분 분석·조회 및 실측 Recon-Web 후보 검증 확보. #121 동일 합성 RAW→DB/API→Chromium 통합 CI 성공; #122 자료 인수 점검 Detection CI 성공, 통합 CI 확인 중. 실측 인수 포함 최신 통합 검토 후보 준비. 전체 실측·공용 DB 적용·main 기능 병합 미완료.  
 > 공식 진행률 스냅샷 기준일: 2026-11-15 (KST). 최신 검증과 별도 잠정 판단은 [Project Status](docs/project-status-2026-11-25.md) 참조.
 
 ## Overview
@@ -111,6 +111,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 ## Current Progress
 
 ### 최신 검증 요약 (2026-11-26, KST)
+
+- 실측 인수 포함 통합 검토 후보: #121 연속 합성 E2E 최종 성공 ([Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914065) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914073)), #122 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329544) success · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329515) in_progress (조회 시점). main 대비 누락 커밋 없음. `release/scenario-b-v05-lab-20261126`는 #122 기능을 유지하고 현장 점검·실험 인수·평가·승인 절차만 문서화한다. [현장 실행서](docs/evaluation/scenario-b-field-runbook.md). 실제 서버 점검과 실측 자료 확보, 팀 승인 및 신규 RC CI는 별도.
 
 - Lab RAW 인수 사전점검: #121 Quality 성공, PG/API/Chromium 최초 조회 실행 중. 기존 Recon-Web preflight를 유지하고, 후속 후보에 별도 읽기 전용 private RAW intake 점검을 추가했다. POSIX 파일·디렉터리 권한, 3종 출처, UTC 범위, 파싱 및 관측 형태 집계만 검증한다. 실제 센서·원본 진위·독립 검토·실측은 별도. [실행 및 인수 체크리스트](docs/evaluation/scenario-b-lab-intake-preflight.md).
 

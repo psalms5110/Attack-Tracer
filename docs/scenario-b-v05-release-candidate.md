@@ -2,7 +2,11 @@
 
 기준일: 2026-11-26 KST. 팀 승인 전 검토 제안; 배포·병합·실측 성공 기록이 아니다.
 
-## 1. 검토 기준선
+## 2026-11-26 — 실측 인수 포함 최신 통합 검토 제안
+
+기능 기준 [#122](https://github.com/psalms5110/2026-fall-semester-capstone/pull/122) `eea0b30ab3be5fb4b69583263196d6302753489d`는 main `3d7b2fe` 대비 ahead 27 / behind 0, 106 files (+10385/-148). #121 동일 합성 RAW→Workflow→DB/API→Chromium CI 최종 성공 ([Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914065) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914073)). #122 현재 CI: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329544) success · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329515) in_progress (조회 시점). 최신 통합 검토 브랜치 `release/scenario-b-v05-lab-20261126`는 #122 위의 문서 변경만 포함한다. 정확한 신규 head CI 및 담당자 승인 필요. 이전 #120은 역사적 기준이며 별도 독립 병합을 제안하지 않는다. [현장 검증 실행서](evaluation/scenario-b-field-runbook.md). 실제 Lab, Ground Truth, 팀 DB 적용·병합·배포는 미완료.
+
+## 1. 이전 검토 기준선 (#120)
 
 | 구분 | 값 |
 | --- | --- |
@@ -32,7 +36,7 @@
 
 ## 2.1 후속 연속 합성 회귀
 
-기존 browser seed 경로는 유지한다. 후속 브랜치는 동일 합성 RAW 파일로 prepare/analyze와 persistence plan/insert/verify CLI entrypoint를 실행한 뒤 정확한 Incident ID로 Chromium에서 detail/Timeline/Attack Path를 비교한다. 신규 CI 결과는 별도 확인하며 실제 Lab 실측은 여전히 미완료다. [검증 기록](progress/2026-11-26/scenario-b-raw-browser-e2e.md).
+기존 browser seed 경로는 유지한다. 후속 브랜치는 동일 합성 RAW 파일로 prepare/analyze와 persistence plan/insert/verify CLI entrypoint를 실행한 뒤 정확한 Incident ID로 Chromium에서 detail/Timeline/Attack Path를 비교한다. #121 exact head `a243383`의 Quality 및 PG/API/Chromium CI 최종 성공. 실제 Lab 실측은 여전히 미완료다. [검증 기록](progress/2026-11-26/scenario-b-raw-browser-e2e.md).
 
 ## 3. 팀 인수 및 승인 체크리스트
 

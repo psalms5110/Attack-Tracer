@@ -4,7 +4,12 @@
 
 > 2026-11-04 기준. 이전 날짜에 작성한 실험 기록은 당시의 관측 상태를 보존한다. 이후 진행 상황은 [개발 기록](../docs/progress/README.md)을 참고한다.
 
-## 최신 인계 상태 (2026-11-25)
+## 최신 인계 상태 (2026-11-26)
+
+- #121 동일 합성 RAW→Workflow→DB/API→Chromium 통합 CI 성공. #122는 비공개 RAW 인수 preflight를 추가했고 Detection CI 성공, PG/API/Chromium 확인 중. 아직 main 병합 및 실제 전체 실측은 미수행.
+- [현장 검증 실행서](../docs/evaluation/scenario-b-field-runbook.md)를 팀 협의 후 사용한다. 현재 센서 설정·서비스 실행·수집 범위는 현장에서 재확인하며 기존 실험 자료와 설정을 변경하지 않는다.
+
+## 이전 인계 상태 (2026-11-25)
 
 - [단일 RECON-WEB 실측 기록](../docs/progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md): 동일 Run 후보 1건, Event 7 / Detection 3 / Incident 0. 전체 Host/Outbound 연결은 미검증.
 - 저장소의 `scenarios/scenario-b/auditd-events.log`는 합성 CSV이며 실제 RAW SYSCALL이 아니다. [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96)의 RAW 입력 지원은 합성 CI로만 검증되었으며 실제 서비스 EUID/host/원본 검토가 필요하다.

@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-26 | Shared Integration / Detection | 실제 Lab 현장 점검 및 최신 통합 검토 후보 | L_kkkxn | #121 CI 성공; #122 통합 CI 확인 중; 현장 미실행 | [View log](2026-11-26/scenario-b-field-readiness.md) |
 | 2026-11-26 | Detection / Telemetry handoff | RAW 자료 인수 읽기 전용 preflight | L_kkkxn | 신규 CI 및 실제 Lab 별도 확인 | [View log](../evaluation/scenario-b-lab-intake-preflight.md) |
 | 2026-11-26 | Shared Integration / Detection | 동일 RAW→Workflow→DB/API→Chromium 연속 회귀 | L_kkkxn | #120 CI 3종 성공; 신규 CI 별도 확인 | [View log](2026-11-26/scenario-b-raw-browser-e2e.md) |
 | 2026-11-26 | Shared Integration / Detection | v0.5 단일 RC 및 팀 인수 기준 | L_kkkxn | RC Draft; CI 별도 확인 | [View log](2026-11-26/scenario-b-v05-release-candidate.md) |
