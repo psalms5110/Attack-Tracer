@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-25, KST)
 
+- v0.5 통합 실행 CLI: #116 head `c223e7c`의 Detection 및 PG/API/Chromium CI 최종 성공. 후속 브랜치에서 분석·재실행·진단을 단일 private JSON package로 생성하고, 기존 package 및 독립 labels를 제공하면 정량 평가까지 실행하는 도구를 추가했다. 새 파일만 원자적으로 발행하며 기존 결과 형식 및 저장 정책은 유지한다. 신규 CI·실측·팀 승인 미완료. [개발 기록 및 실행 방법](docs/progress/2026-11-25/scenario-b-workflow.md).
+
 - v0.5 분석 중단 진단: #115 head `eb5fb5a`의 Detection 및 PG/API/Chromium CI 최종 성공. 후속 브랜치에 기존 3개 연관 Gate와 구성 조건을 공유하는 재실행 검증 기반 집계 진단 CLI를 추가했다. 후보 미출력·복수 출력·연결점 불일치를 구분하되 기존 분석/저장/평가 출력과 식별자는 변경하지 않는다. 신규 CI·실측·팀 승인 미완료. [개발 기록](docs/progress/2026-11-25/scenario-b-diagnostics.md).
 
 - v0.5 Incident 계약 호환성 보강: #114 head `ad72f9f`의 Detection, Quality, PG/API/Chromium CI 모두 최종 성공. 후속 브랜치에서 빈 Event, UTC 형식, 중복 Reason ID, 제공된 Detection의 Incident 경계 검증을 강화하고 canonical/storage Incident의 동일성 및 Backend 저장 준비 검증을 위한 회귀 테스트를 추가했다. 신규 CI 및 팀 검토는 미완료. 기존 Scenario B 식별자·재실행·DB 정책은 변경하지 않으며 실제 Lab 평가도 미수행. [개발 기록](docs/progress/2026-11-25/incident-mapper-compatibility.md).
