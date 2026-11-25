@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from datetime import datetime
 import hashlib
 import json
 import math
@@ -15,6 +16,7 @@ from .recon_web import _index, _validate_manifest, _utc
 from .web_host import event_fingerprint
 
 VERSION = "0.1.0"
+FLOW_TIME_VERSION = "0.2.0"
 RELATION = "candidate_host_precedes_outbound"
 DEFAULT_WINDOW_SECONDS = 60.0
 _SHA = re.compile(r"[0-9a-f]{64}")
@@ -52,6 +54,45 @@ def _reviewed_pairs(links, run_id, approved, events):
                 raise ValueError("reviewed Event snapshot differs")
         pairs.append((host, flow))
     return pairs
+
+
+_FLOW_STAMP = re.compile(
+    r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+    r"(?:\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:?[0-9]{2})"
+)
+
+
+def _flow_stamp(value):
+    if not isinstance(value, str) or not _FLOW_STAMP.fullmatch(value):
+        raise ValueError("invalid Suricata Flow timestamp")
+    try:
+        stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError("invalid Suricata Flow timestamp") from exc
+    if stamp.utcoffset() is None:
+        raise ValueError("invalid Suricata Flow timezone")
+    return stamp
+
+
+def _outbound_time(event):
+    """Use reviewed raw Flow interval where available; preserve legacy reports."""
+    report = _utc(event.get("timestamp"))
+    raw = event.get("raw_event")
+    if not isinstance(raw, Mapping) or "flow" not in raw:
+        return report, None
+    flow = raw["flow"]
+    if not isinstance(flow, Mapping):
+        raise ValueError("invalid Suricata Flow metadata")
+    if "start" not in flow and "end" not in flow:
+        return report, None
+    if raw.get("event_type") != "flow":
+        raise ValueError("invalid Suricata Flow evidence type")
+    if _flow_stamp(raw.get("timestamp")) != report:
+        raise ValueError("Flow report timestamp differs from normalized Event")
+    start, end = _flow_stamp(flow.get("start")), _flow_stamp(flow.get("end"))
+    if not start <= end <= report:
+        raise ValueError("invalid Suricata Flow interval")
+    return start, (report - end).total_seconds()
 
 
 def correlate_host_outbound(
@@ -132,14 +173,16 @@ def correlate_host_outbound(
         fid = by_event.get(("DET-004", flow))
         if hid is None or fid is None:
             raise ValueError("reviewed link lacks regenerated stage Detection")
-        gap = (_utc(ev[flow].get("timestamp")) - _utc(ev[host].get("timestamp"))).total_seconds()
+        outbound_time, report_delay = _outbound_time(ev[flow])
+        gap = (outbound_time - _utc(ev[host].get("timestamp"))).total_seconds()
         if (host_counts[host] != 1 or outbound_counts[flow] != 1
                 or flow_counts[flow_keys[flow]] != 1 or not 0 < gap <= window_seconds):
             continue
-        key = json.dumps([VERSION, RELATION, run_id, hid, fid], separators=(",", ":"))
+        version = VERSION if report_delay is None else FLOW_TIME_VERSION
+        key = json.dumps([version, RELATION, run_id, hid, fid], separators=(",", ":"))
         result.append({
             "reason_id": "corr_" + hashlib.sha256(key.encode("utf-8")).hexdigest(),
-            "reason_version": VERSION,
+            "reason_version": version,
             "relation_type": RELATION,
             "evidence_kind": "inferred",
             "event_ids": [host, flow],
@@ -148,6 +191,7 @@ def correlate_host_outbound(
                 "검토된 단일 Run의 프로세스-소켓-Flow 연결 근거와 탐지 결과를 "
                 "재검사하여 Host 이후 Outbound 관측 연관 후보를 구성함. "
                 "통신 성공, 인과관계 및 정보 유출은 확정하지 않음."
+                + ("" if report_delay is None else " 시간 조건에는 검토된 Flow 시작 시각을 사용함.")
             ),
             "matching_criteria": {
                 "observed_gap_seconds": round(gap, 6),
@@ -157,6 +201,10 @@ def correlate_host_outbound(
                 "reviewed_socket_flow_link": True,
                 "event_snapshots_matched": True,
                 "unique_flow_observation": True,
+                **({} if report_delay is None else {
+                    "time_basis": "suricata_flow_start",
+                    "flow_report_delay_seconds": round(report_delay, 6),
+                }),
             },
             "limitations": [
                 "External review assertions and snapshot hashes do not authenticate evidence.",

@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-26 | Detection / Correlation | 실측 센서 관측 및 Host–Outbound Flow 시작 시각 처리 | L_kkkxn | #125 CI 성공; 새 CI 및 실제 탐지 미확인 | [View log](2026-11-26/scenario-b-flow-time-semantics.md) |
 | 2026-11-26 | Detection / Correlation | 안정화 Phase 02: bounded synthetic benchmark | L_kkkxn | #124 CI 성공; 신규 측정/CI 별도 확인 | [View log](2026-11-26/scenario-b-performance-benchmark.md) |
 | 2026-11-26 | Detection / Correlation | 안정화 Phase 01: 동일 호출의 중복 replay 제거 | L_kkkxn | #123 CI 3종 성공; 신규 CI 별도 확인 | [View log](2026-11-26/scenario-b-workflow-replay-refinement.md) |
 | 2026-11-26 | Shared Integration / Detection | 실제 Lab 현장 점검 및 최신 통합 검토 후보 | L_kkkxn | #121 CI 성공; #122 통합 CI 확인 중; 현장 미실행 | [View log](2026-11-26/scenario-b-field-readiness.md) |

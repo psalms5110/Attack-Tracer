@@ -85,6 +85,21 @@ class ScenarioBRawWorkflowTests(unittest.TestCase):
         self.assertEqual(len(result["report"]["canonical_preview"]["incident"]["event_ids"]), 7)
         self.assertEqual((prepared, review), before)
 
+    def test_delayed_outbound_report_keeps_reviewed_full_candidate(self):
+        rows = [json.loads(line) for line in self.paths["suricata"].read_text().splitlines()]
+        rows[-1].update(timestamp="2026-10-14T12:50:36.113798+0000",
+                        flow={"start": "2026-10-14T12:49:30.293091+0000",
+                              "end": "2026-10-14T12:49:30.313763+0000"})
+        self.paths["suricata"].write_text("".join(json.dumps(e) + "\n" for e in rows))
+        prepared = self.prepare()
+        self.assertEqual(prepared["status"], "review_required")
+        flow = next(e for e in prepared["events"] if e["dst_ip"] == "198.51.100.20")
+        self.assertEqual(flow["timestamp"], "2026-10-14T12:50:36.113798Z")
+        result = self.analyze(prepared, self.review(prepared))
+        self.assertEqual(result["report"]["status"], "candidate_preview")
+        self.assertEqual(result["report"]["detection_counts"],
+                         {"DET-001": 1, "DET-002": 2, "DET-003": 1, "DET-004": 1})
+
     def test_raw_byte_change_even_without_event_change_rejected(self):
         prepared = self.prepare()
         review = self.review(prepared)

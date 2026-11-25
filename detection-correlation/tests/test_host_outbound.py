@@ -108,6 +108,52 @@ class HostOutboundTests(unittest.TestCase):
         self.assertEqual(self.run_rule(window_seconds=9), [])
         self.assertEqual(len(self.run_rule(window_seconds=10)), 1)
 
+    def delayed_flow(self, start="2026-11-24T00:00:10.293091+0000",
+                     end="2026-11-24T00:00:10.313763+0000"):
+        flow = copy.deepcopy(self.f)
+        flow["timestamp"] = "2026-11-24T00:01:16.113798Z"
+        flow["raw_event"]["timestamp"] = "2026-11-24T00:01:16.113798+0000"
+        flow["raw_event"]["flow"].update(start=start, end=end)
+        return flow
+
+    def test_delayed_flow_uses_start_without_changing_event(self):
+        flow = self.delayed_flow()
+        before = copy.deepcopy(flow)
+        item, = self.run_rule(events=[self.h, flow], reviewed_links=[self.review(self.h, flow)])
+        self.assertEqual(item["reason_version"], "0.2.0")
+        self.assertEqual(item["matching_criteria"]["time_basis"], "suricata_flow_start")
+        self.assertAlmostEqual(item["matching_criteria"]["observed_gap_seconds"], 10.293091)
+        self.assertAlmostEqual(item["matching_criteria"]["flow_report_delay_seconds"], 65.800035)
+        self.assertEqual(flow, before)
+        self.assertNotEqual(item["reason_id"], self.run_rule()[0]["reason_id"])
+        self.assertEqual(self.run_rule()[0]["reason_version"], "0.1.0")
+
+    def test_delayed_flow_cannot_hide_wrong_start_order(self):
+        flow = self.delayed_flow(start="2026-11-23T23:59:59Z")
+        self.assertEqual(self.run_rule(events=[self.h, flow],
+                         reviewed_links=[self.review(self.h, flow)]), [])
+        flow = self.delayed_flow(start="2026-11-24T00:01:01Z",
+                                 end="2026-11-24T00:01:02Z")
+        self.assertEqual(self.run_rule(events=[self.h, flow],
+                         reviewed_links=[self.review(self.h, flow)]), [])
+
+    def test_invalid_flow_interval_does_not_fall_back(self):
+        for start, end in ((None, "2026-11-24T00:00:10Z"),
+                           ("2026-11-24T00:00:10", "2026-11-24T00:00:11Z"),
+                           ("2026-11-24T00:00:12Z", "2026-11-24T00:00:11Z"),
+                           ("2026-11-24T00:00:10Z", "2026-11-24T00:02:00Z")):
+            flow = self.delayed_flow(start, end)
+            with self.assertRaises(ValueError):
+                self.run_rule(events=[self.h, flow], reviewed_links=[self.review(self.h, flow)])
+        flow = self.delayed_flow()
+        del flow["raw_event"]["flow"]["end"]
+        with self.assertRaises(ValueError):
+            self.run_rule(events=[self.h, flow], reviewed_links=[self.review(self.h, flow)])
+        flow = self.delayed_flow()
+        flow["raw_event"]["timestamp"] = "2026-11-24T00:01:17Z"
+        with self.assertRaises(ValueError):
+            self.run_rule(events=[self.h, flow], reviewed_links=[self.review(self.h, flow)])
+
     def test_ambiguous_review_even_outside_window(self):
         flow = copy.deepcopy(self.f)
         flow.update(event_id="other_flow", timestamp="2026-11-24T00:02:00Z")
