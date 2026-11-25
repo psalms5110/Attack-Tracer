@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { localIncidentPath } from '../utils/routes';
 import Confidence from './Confidence';
 import EmptyState from './EmptyState';
 import ErrorState from './ErrorState';
@@ -148,16 +150,24 @@ export default function LocalResultsApiPreview() {
                       <div className="text-slate-500">
                         Confidence: <Confidence value={incident.confidence} />
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedId(incident.incident_id);
-                          setTimeline({ status: 'loading', data: null });
-                        }}
-                        className="rounded-md border border-white/15 px-2.5 py-1.5 text-sky-200 hover:bg-white/5"
-                      >
-                        View timeline
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedId(incident.incident_id);
+                            setTimeline({ status: 'loading', data: null });
+                          }}
+                          className="rounded-md border border-white/15 px-2.5 py-1.5 text-sky-200 hover:bg-white/5"
+                        >
+                          View timeline
+                        </button>
+                        <Link
+                          to={localIncidentPath(incident.incident_id)}
+                          className="rounded-md border border-sky-400/30 bg-sky-400/10 px-2.5 py-1.5 text-sky-200 hover:bg-sky-400/20"
+                        >
+                          View local detail
+                        </Link>
+                      </div>
                     </li>
                   ))}
                 </ul>

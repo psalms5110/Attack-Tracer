@@ -14,6 +14,7 @@ from app.repositories.postgres import (
     correlation_reasons_table,
     correlation_reason_events_table,
     incident_attack_paths_table,
+    scenario_b_reason_bindings_table,
 )
 
 
@@ -30,6 +31,7 @@ class TestPostgresSchema(unittest.TestCase):
             "correlation_reasons",
             "correlation_reason_events",
             "incident_attack_paths",
+            "scenario_b_reason_bindings",
         }
 
         self.assertEqual(set(metadata.tables.keys()), expected_tables)
@@ -111,6 +113,9 @@ class TestPostgresSchema(unittest.TestCase):
             incident_attack_paths_table: {
                 "incidents.incident_id",
             },
+            scenario_b_reason_bindings_table: {
+                "incident_attack_paths.incident_id",
+            },
         }
 
         for table, expected_targets in expected_foreign_keys.items():
@@ -126,6 +131,16 @@ class TestPostgresSchema(unittest.TestCase):
             set(incident_attack_paths_table.c.keys()),
             {"incident_id", "nodes", "edges"},
         )
+
+    def test_scenario_b_binding_storage_contract(self):
+        table = scenario_b_reason_bindings_table
+        self.assertEqual(set(table.c.keys()), {"incident_id", "policy", "binding_sha256", "binding"})
+        self.assertEqual(set(table.primary_key.columns.keys()), {"incident_id"})
+        self.assertTrue(all(not col.nullable for col in table.c))
+        self.assertTrue({
+            "ck_scenario_b_binding_policy", "ck_scenario_b_binding_digest",
+            "ck_scenario_b_binding_object", "ck_scenario_b_binding_identity",
+        }.issubset({constraint.name for constraint in table.constraints}))
 
     def test_detection_and_incident_constraints_exist(self):
         detection_constraints = {

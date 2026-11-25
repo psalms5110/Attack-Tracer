@@ -2,13 +2,14 @@
 """Repository for Incident Attack Path storage."""
 
 from sqlalchemy import insert, select
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
 
 from app.repositories.postgres import (
     incident_attack_paths_table,
     incident_events_table,
     incidents_table,
     correlation_reasons_table,
+    correlation_reason_events_table,
 )
 
 
@@ -128,68 +129,108 @@ class PostgresAttackPathRepository:
         edges: list[dict[str, object]],
     ) -> None:
         """Save an Attack Path for an existing Incident."""
+        self._validate_path_input(incident_id, nodes, edges)
+        with self.engine.begin() as connection:
+            self._insert_path(connection, incident_id, nodes, edges)
+
+    def _save_on_connection(
+        self,
+        connection: Connection,
+        incident_id: str,
+        nodes: list[dict[str, object]],
+        edges: list[dict[str, object]],
+    ) -> None:
+        """Insert a validated Attack Path on the caller's transaction."""
+        self._validate_path_input(incident_id, nodes, edges)
+        self._insert_path(connection, incident_id, nodes, edges)
+
+    def _validate_path_input(self, incident_id, nodes, edges) -> None:
         if not isinstance(incident_id, str) or not incident_id.strip():
             raise ValueError("incident_id must be a non-empty string")
 
         self._validate(nodes, edges)
 
-        with self.engine.begin() as connection:
-            incident = connection.execute(
-                select(incidents_table.c.incident_id).where(
-                    incidents_table.c.incident_id == incident_id
-                )
-            ).first()
-
-            if incident is None:
-                raise ValueError("Incident does not exist")
-
-            incident_event_ids = set(
-                connection.execute(
-                    select(incident_events_table.c.event_id).where(
-                        incident_events_table.c.incident_id == incident_id
-                    )
-                ).scalars().all()
+    def _insert_path(self, connection: Connection, incident_id, nodes, edges) -> None:
+        incident = connection.execute(
+            select(incidents_table.c.incident_id).where(
+                incidents_table.c.incident_id == incident_id
             )
+        ).first()
+
+        if incident is None:
+            raise ValueError("Incident does not exist")
+
+        incident_event_ids = set(
+            connection.execute(
+                select(incident_events_table.c.event_id).where(
+                    incident_events_table.c.incident_id == incident_id
+                )
+            ).scalars().all()
+        )
+
+        for edge in edges:
+            if not set(edge["event_ids"]).issubset(incident_event_ids):
+                raise ValueError(
+                    "Every Attack Path edge event_id must belong "
+                    "to this Incident"
+                )
+
+        referenced_reason_ids = {
+            edge["reason_id"]
+            for edge in edges
+            if edge["reason_id"] is not None
+        }
+
+        if referenced_reason_ids:
+            # Check every non-null Reason reference, including optional
+            # Reasons on observed edges. Membership in the Incident alone
+            # does not establish that a Reason supports a given Event.
+            reason_events = {}
+            rows = connection.execute(
+                select(
+                    correlation_reasons_table.c.reason_id,
+                    correlation_reason_events_table.c.event_id,
+                )
+                .select_from(
+                    correlation_reasons_table.outerjoin(
+                        correlation_reason_events_table,
+                        correlation_reasons_table.c.reason_id
+                        == correlation_reason_events_table.c.reason_id,
+                    )
+                )
+                .where(
+                    correlation_reasons_table.c.incident_id == incident_id,
+                    correlation_reasons_table.c.reason_id.in_(
+                        referenced_reason_ids
+                    ),
+                )
+            )
+            for reason_id, event_id in rows:
+                event_ids = reason_events.setdefault(reason_id, set())
+                if event_id is not None:
+                    event_ids.add(event_id)
+
+            if set(reason_events) != referenced_reason_ids:
+                raise ValueError(
+                    "Every referenced reason must belong to this Incident"
+                )
 
             for edge in edges:
-                if not set(edge["event_ids"]).issubset(incident_event_ids):
+                reason_id = edge["reason_id"]
+                if reason_id is not None and not set(
+                    edge["event_ids"]
+                ).issubset(reason_events[reason_id]):
                     raise ValueError(
-                        "Every Attack Path edge event_id must belong "
-                        "to this Incident"
+                        "Every edge event_id must belong to its referenced reason"
                     )
 
-            inferred_reason_ids = {
-                edge["reason_id"]
-                for edge in edges
-                if edge["evidence_kind"] == "inferred"
-            }
-
-            if inferred_reason_ids:
-                existing_reason_ids = set(
-                    connection.execute(
-                        select(correlation_reasons_table.c.reason_id).where(
-                            correlation_reasons_table.c.incident_id
-                            == incident_id,
-                            correlation_reasons_table.c.reason_id.in_(
-                                inferred_reason_ids
-                            ),
-                        )
-                    ).scalars().all()
-                )
-
-                if existing_reason_ids != inferred_reason_ids:
-                    raise ValueError(
-                        "Every inferred edge must reference a reason "
-                        "belonging to this Incident"
-                    )
-
-            connection.execute(
-                insert(incident_attack_paths_table).values(
-                    incident_id=incident_id,
-                    nodes=nodes,
-                    edges=edges,
-                )
+        connection.execute(
+            insert(incident_attack_paths_table).values(
+                incident_id=incident_id,
+                nodes=nodes,
+                edges=edges,
             )
+        )
 
     def get_by_incident_id(
         self,

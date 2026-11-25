@@ -1,4 +1,6 @@
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
+import LocalEventDetail from '../components/LocalEventDetail';
 import { Link, useParams } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import ErrorState from '../components/ErrorState';
@@ -13,6 +15,11 @@ import { sampleDetections, sampleEvents } from '../mocks/sampleData';
 
 export default function EventDetailPage() {
   const { eventId } = useParams();
+  const [searchParams] = useSearchParams();
+  // All regular Event detail routes remain sample-only.
+  if (searchParams.get('source') === 'local') {
+    return <LocalEventDetail eventId={eventId} />;
+  }
   const event = findById(sampleEvents, 'event_id', eventId);
 
   if (!event) {
