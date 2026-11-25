@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | Shared Integration · Backend / Frontend | Ephemeral PostgreSQL → FastAPI → Chromium E2E CI 재검증 (Run #54) | somm3122 | Completed (CI 통합 검증; 합성 데이터) | [View log](2026-11-25/ephemeral-postgres-api-ci-verification.md) · [Run #54](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45516564645) |
 | 2026-11-25 | Shared Documentation | 이전 Draft 기술 문서·상세 검증 기록 통합 | Documentation update | Documentation-only; 기능 미병합 | [View log](2026-11-25/team-technical-document-reconciliation.md) · [기술 문서 색인](../technical-document-index.md) |
 | 2026-11-25 | Shared Documentation / Detection | 최신 검증 기준선, PR 통합 및 실측 평가·Demo 계획 문서화 | Documentation draft (team review pending) | Documentation merged (#97); code / real Lab pending | [View log](2026-11-25/team-documentation-release-readiness.md) |
 | 2026-11-25 | Detection / Correlation · Backend | RAW auditd Parser·Normalizer 및 DET-003 연동 | L_kkkxn | Draft CI passed (synthetic; 미병합) | [View log](2026-11-25/auditd-raw-ingestion-and-det003-verification.md) · [PR #96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96) |
@@ -149,4 +150,3 @@ docs/progress/YYYY-MM-DD/<work-area>-<task>.md
 - [관측 요약 CSV](../../lab/scenarios/kali-validation-2026-10-25/observation-summary.csv): 관측 이벤트 집계이며, 요청별 정답을 확정한 Ground Truth CSV가 아니다.
 
 이번 기록으로 **Scenario B 전체 Incident Reconstruction이 완료된 것은 아니다.** 이후 2026-11-02 호스트 auditd 최소 규칙 검증과 2026-11-04 WEB-001 비공개 정제 후보를 이용한 초기 Detection/Correlation 검증이 추가됐으나, **DVWA 공격과 Host Evidence의 직접 연결**, 최종 요청별 Ground Truth, 하나의 연속된 Scenario B 재현 및 기능별 통합 검증은 계속 진행해야 한다.
-
