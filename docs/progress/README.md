@@ -8,6 +8,13 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-26 | Shared Integration / Detection | v0.5 단일 RC 및 팀 인수 기준 | L_kkkxn | RC Draft; CI 별도 확인 | [View log](2026-11-26/scenario-b-v05-release-candidate.md) |
+| 2026-11-26 | Detection / Backend | Workflow → PostgreSQL 저장·재조회 | L_kkkxn | #119 CI 3종 성공 | [View log](2026-11-26/scenario-b-persistence-workflow.md) |
+| 2026-11-26 | Detection / Backend | RAW → 검토 → Workflow | L_kkkxn | #118 CI 성공 | [View log](2026-11-26/scenario-b-raw-workflow.md) |
+| 2026-11-25 | Detection / Correlation | 통합 분석·평가 실행 CLI | L_kkkxn | #117 CI 성공 | [View log](2026-11-25/scenario-b-workflow.md) |
+| 2026-11-25 | Detection / Correlation | Scenario B 구성 실패 진단 | L_kkkxn | #116 CI 성공 | [View log](2026-11-25/scenario-b-diagnostics.md) |
+| 2026-11-25 | Detection / Correlation | Incident 계약 매퍼 보강 | L_kkkxn | #115 CI 성공 | [View log](2026-11-25/incident-mapper-compatibility.md) |
+| 2026-11-25 | Shared Integration / Detection | 최신 main과 #113 누적 통합 | L_kkkxn | #114 CI 3종 성공 | [View log](2026-11-25/scenario-b-v05-integration.md) |
 | 2026-11-25 | Detection / Correlation | 독립 Run 재실행 및 평가 합산 | L_kkkxn | #113 Draft; 새 CI 별도 확인 | [View log](2026-11-25/scenario-b-multi-run-evaluation.md) · [PR #113](https://github.com/psalms5110/2026-fall-semester-capstone/pull/113) |
 | 2026-11-25 | Detection / Correlation | 독립 Ground Truth 및 엔진 예측의 정확한 기회별 대조 | L_kkkxn | #111 Draft; 새 CI 별도 확인 | [View log](2026-11-25/scenario-b-prediction-matching.md) · [PR #111](https://github.com/psalms5110/2026-fall-semester-capstone/pull/111) |
 | 2026-11-25 | Detection / Correlation | 저장된 분석 결과 재실행 검증 및 snapshot receipt | L_kkkxn | #110 Draft; 신규 CI 별도 확인 | [View log](2026-11-25/scenario-b-replay-receipt.md) · [PR #110](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110) |

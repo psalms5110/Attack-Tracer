@@ -3,6 +3,10 @@
 기준일: 2026-11-25. 계획서이며 새 실험이나 정량 결과를 기록한 문서가 아니다.
 [현재 검증 기준선](project-status-2026-11-25.md) 및 [통합 계획](release-readiness.md)과 함께 사용한다.
 
+## 2026-11-26 v0.5 시연 기준 갱신
+
+#119 기능 기준 `e9f496e`의 3종 CI 성공 ([Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926801) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926942) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926778)). 최신 단일 검토 후보 및 실제 실행 순서는 [v0.5 RC 체크리스트](scenario-b-v05-release-candidate.md)를 사용한다. 기존 합성 UI 회귀와 RAW→Workflow 회귀, Workflow→DB/API 회귀는 서로 연결되는 계약을 검증하지만, 동일 RAW 파일에서 브라우저까지 단일 실측 Run을 끝낸 기록은 아니다. UI 합성 seed는 별도 경로이며 신규 persistence CLI를 직접 실행하는 브라우저 시나리오는 아니다. 이 제한을 발표에서 명시한다. 실측 미확보 시 합성 결과와 기존 실측 Recon-Web을 분리하여 시연한다.
+
 ## 1. 목적과 안전 경계
 
 팀이 승인한 격리 AWS/Kali Lab에서 동일 Run의 관측 증거를 확인하고,

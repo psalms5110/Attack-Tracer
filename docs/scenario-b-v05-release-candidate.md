@@ -1,0 +1,96 @@
+# Scenario B v0.5 — 팀 검토 및 시연 Release Candidate
+
+기준일: 2026-11-26 KST. 팀 승인 전 검토 제안; 배포·병합·실측 성공 기록이 아니다.
+
+## 1. 검토 기준선
+
+| 구분 | 값 |
+| --- | --- |
+| main | `3d7b2fee63600b8c922dcfd960bd5a6f0f25701a` |
+| 기능 기준 | [#119](https://github.com/psalms5110/2026-fall-semester-capstone/pull/119) `e9f496e594f47bf4f14fa4ee4353597d3157ff9b` |
+| 팀 검토 브랜치 | `release/scenario-b-v05-20261126` |
+| 기능 기준 비교 | ahead 24 / behind 0, 93 files, +9598/-141 |
+| 기능 기준 CI | [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926801) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926942) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926778) — 모두 completed/success |
+| RC 변경 | 문서만 변경; 기능 기준의 코드, 테스트, workflow, migration 유지 |
+| RC CI 및 팀 승인 | 별도 확인 필요 |
+
+기능 기준의 main merge-base가 현재 main과 일치한다. 별도 merge commit이 필요하지 않다. 과거 독립/stacked PR을 개별적으로 병합하거나 종료하지 않는다. 현재 main의 새 커밋 여부는 실제 병합 직전에 재확인한다. 기존 #13/#14/#20/#21 등 Lab/Backend 독립 변경은 포함을 단정하지 않고 담당자가 검토한다.
+
+## 2. 기능별 근거
+
+| 단계 | 검증된 구현 및 근거 | 범위 제한 |
+| --- | --- | --- |
+| #114 | 최신 main + #113 통합, 3종 CI | 팀 병합 아님 |
+| #115 | Incident 계약 호환성, 2종 CI | 일반 chain Reason 정책 별도 |
+| #116 | 분석 중단 진단, 2종 CI | 후보 없음의 원인 단정 금지 |
+| #117 | 분석·replay·진단·평가 package, 2종 CI | 독립 labels 별도 |
+| #118 | RAW 3종→prepare/review→Workflow, 2종 CI | 사전 구획된 단일 Run; 오류 시 차단 |
+| #119 | plan/insert/verify 및 DB/API 회귀, 3종 CI | 승인된 로컬 DB, 초기 Incident/Path/binding 조회 |
+
+[개발 기록 색인](progress/README.md). 합성 기준의 8 Events, 5 Detections, 4 Reasons, 9 Nodes, 11 Edges는 optional Nginx HTTP pair를 포함한 정규화 fixture/UI 경로의 기대값이다. RAW bridge 기본 합성 예시는 optional pair 없이 7 Incident Event를 구성하며 전체 입력 8 Event와 구분한다. 동일 원본 RAW→브라우저 단일 실측은 미검증; 브라우저 seed는 기존 별도 경로다. CI 통과를 실측 정확도, 성능, 침해 성공으로 해석하지 않는다.
+
+## 3. 팀 인수 및 승인 체크리스트
+
+| 담당 | 필수 승인 조건 | 상태 |
+| --- | --- | --- |
+| Detection / Correlation | rule scope, review membership, replay/receipt, missing/ambiguous candidate, reason/graph 계약, independent labels | 대기 |
+| Backend / Data | 실제 스키마 차이, 001 migration, backup/restore 시험, 권한, rollback, local destination, Evidence access | 대기 |
+| Frontend / Visualization | live API 선택, mock 구분, Incident 상세/Timeline/Path, observed/inferred, metadata-only Evidence, 민감정보 비노출 | 대기 |
+| Telemetry / Lab | 승인 범위, 실제 RAW 단일 Run, UTC/identity mapping, request-process/socket-flow 근거, 독립 판정 기회 | 대기 |
+| 전체 팀 | exact RC CI 확인, 데이터 및 migration 정책, 병합/배포 승인 | 대기 |
+
+운영 RBAC는 별도 미완료; 기존 Evidence 임시 접근 게이트를 운영 인증으로 발표하지 않는다. 별도 Dashboard 디자인 변경은 Frontend 담당자 협의 대상이다.
+
+## 4. 실행 순서 및 성공 조건
+
+1. RC PR의 정확한 head와 최신 main 비교, CI 확인. 팀 합의 후 승인된 격리 환경에서 의존성/스키마를 준비한다.
+2. [Lab 자료 인수](evaluation/scenario-b-lab-handoff.md): 원본은 Git 외부 비공개 저장, 각 source ID와 host, 실제 scope와 시간 정렬을 기록한다. 서로 다른 Run을 결합하지 않는다.
+3. [RAW workflow](progress/2026-11-26/scenario-b-raw-workflow.md) prepare. Exit 3이면 오류 집계를 보존하고 분석 중단. 지원 범위 밖 기록은 별도 검토한다. 모든 정규화 Event가 해당 Run 범위인지 사람이 확인한다. wider export는 기존 reviewed JSONL 경로 사용.
+4. 독립 review.json과 독립 labels 작성/보존. 검토 플래그를 자동으로 만들지 않는다. RAW analyze 또는 [정규화 Workflow](progress/2026-11-25/scenario-b-workflow.md)로 실행. 실제 원본 비교와 canonical report/receipt를 확인한다.
+5. RAW preparation 사용 시 해당 package의 events를 정확한 JSONL로 비공개 추출하고, 기존 reviewed Event JSONL과 같은 membership을 확인한다. 분석 package의 receipt가 해당 Event snapshot과 일치해야 한다. 추출은 아래 참고.
+6. [Persistence Workflow](progress/2026-11-26/scenario-b-persistence-workflow.md) plan 실행. 완전 후보만 신규 저장 대상. 승인된 로컬 격리 PostgreSQL(필요 migration은 담당자 적용)에서 명시적 insert, 이후 verify. Exit 3/4는 자동 재시도 금지. 실제 팀 DB에는 별도 승인 전 접근/변경하지 않는다.
+7. 승인된 API 및 UI에서 해당 Incident ID를 비공개로 대조하고 Timeline 시간순서, Event/Reason 참조, Observed/Inferred 관계, private binding 비노출을 확인한다. 실제 결과에 맞는 개수를 기록한다.
+8. 보존된 Workflow package와 독립 labels로 평가한다. [Multi-Run](evaluation/scenario-b-multi-run-evaluation.md)은 별도 manifest 계약; package의 report/receipt 및 정확한 입력을 추출하여 사용한다. 미대응 예측은 metrics 보류; 합성/실측 혼합 금지.
+9. 미완료 Gate, 오류 및 제외 사유를 기록. 전체 후보가 없으면 부분 검증 또는 inconclusive로 발표한다.
+
+### RAW prepare package → reviewed JSONL (승인된 전체 Event 집합에만 적용)
+
+프로젝트 루트, private RUN_DIR 환경변수, 기존 접근 제한 reviewed 디렉터리 필요. 해당 package를 별도 보존하며 원본을 변경하지 않는다. 이 예시는 명령 실행 기록이 아니다.
+
+```bash
+umask 077
+python - "${RUN_DIR:?}" <<'PY'
+import json
+import os
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+data = json.loads((root / "normalized/raw-preparation.json").read_text(encoding="utf-8"))
+if data["status"] != "review_required":
+    raise SystemExit("Preparation not eligible")
+# A single file avoids partial three-file publication. Do not overwrite.
+payload = "".join(json.dumps(e, ensure_ascii=False, allow_nan=False) + "\n"
+                  for e in data["events"])
+target = root / "reviewed/events-all.jsonl"
+with target.open("x", encoding="utf-8") as out:
+    out.write(payload)
+PY
+```
+
+위 추출은 독립 검토 또는 무결성 증명을 대신하지 않는다. 기존 CLI에서 --events를 이 단일 파일로 지정할 수 있다. 후속 plan/replay가 receipt와 전체 Event snapshot을 검증해야 한다. 쓰기 도중 실패한 파일은 승인된 담당자가 확인하여 별도 새 파일로 추출한다. Git에 원본·package·receipt·labels를 커밋하지 않는다.
+
+## 5. 시연 및 정량평가 판정
+
+| 항목 | 승인 가능한 결과 | 미충족 시 |
+| --- | --- | --- |
+| 자료 수집/정규화 | 원본 해시·출처·오류/지원 밖 집계 | 원인 조사/제외 |
+| 탐지/연관 | independent review와 실제 관측, 정확한 anchors | 부분 후보/미검증 |
+| 저장·조회 | 승인 DB, replay 검증, UI 참조 일치 | 저장 결과 확인 후 조사 |
+| 정량 평가 | 독립 labels 및 대상별 coverage, TP/FP/TN/FN | N/A 또는 제외 |
+| 발표 | 실측/합성 명시, 증거·한계 설명 | 검증된 범위만 시연 |
+
+실제 성능 수치와 Ground Truth는 확보되지 않았다. 기존 합성 회귀는 대체 실측이 아니다. [기존 Demo 계획](evaluation-and-demo-plan.md). 공식 진행률 스냅샷 및 main의 기존 구현 상태는 변경하지 않는다.
+
+## 6. 병합 기준
+
+최종 RC CI, 담당자 검토, latest main 비교 및 팀의 명시적 합의 후 한 번의 통합 병합을 검토한다. CI 성공만으로 공용 DB migration을 수행하거나 Draft를 일괄 종료하지 않는다. 미병합 기능을 main에 이미 배포된 것으로 표시하지 않는다.

@@ -3,7 +3,7 @@
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
-> 현재 단계(2026-11-25 KST): main의 부분 분석·조회 및 실측 Recon-Web 후보 검증 확보. Draft #95의 합성 Full Scenario B 분석→DB→API→Chromium 및 독립 Draft #96의 RAW auditd 형식→DET-003 CI 검증 완료. 전체 실측·통합 병합은 미완료.  
+> 현재 단계(2026-11-26 KST): main의 부분 분석·조회 및 실측 Recon-Web 후보 검증 확보. v0.5 기능 기준 #119의 Detection·Quality·PG/API/Chromium CI 3종 성공; 단일 팀 검토용 RC 준비. 전체 실측·공용 DB 적용·main 기능 병합 미완료.  
 > 공식 진행률 스냅샷 기준일: 2026-11-15 (KST). 최신 검증과 별도 잠정 판단은 [Project Status](docs/project-status-2026-11-25.md) 참조.
 
 ## Overview
@@ -111,6 +111,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 ## Current Progress
 
 ### 최신 검증 요약 (2026-11-26, KST)
+
+- v0.5 Release Candidate: #119 `e9f496e` CI 3종 최종 성공 ([Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926801) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926942) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926778)); main `3d7b2fe` 대비 ahead 24 / behind 0. 기존 코드 및 테스트를 그대로 유지한 단일 검토 후보 `release/scenario-b-v05-20261126`를 준비했다. [팀 검토·시연 체크리스트](docs/scenario-b-v05-release-candidate.md). 신규 RC CI, 팀 승인, 실제 Lab/DB 적용은 미완료.
 
 - v0.5 검증된 Workflow→PostgreSQL 연결: #118 head `7807a5d`의 Detection 및 PG/API/Chromium CI 최종 성공. 후속 Draft에서 오프라인 plan, 명시적 신규 insert, 읽기 전용 verify CLI를 추가했다. 기존 원자적 저장을 재사용하고 Incident/Attack Path/private Reason binding을 저장 직후 재조회한다. 접속 대상은 명시된 loopback PostgreSQL 및 DB 이름 확인으로 제한한다. 신규 CI·실측·팀 DB 적용 미완료. [개발 기록](docs/progress/2026-11-26/scenario-b-persistence-workflow.md).
 

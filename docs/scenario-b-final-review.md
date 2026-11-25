@@ -2,7 +2,13 @@
 
 기준일: 2026-11-25 KST. 팀 리뷰 요청용이며 병합/배포 승인이 아니다.
 
-## 1. 검토 기준
+## 2026-11-26 — v0.5 단일 Release Candidate (팀 검토 제안)
+
+기능 기준: [#119](https://github.com/psalms5110/2026-fall-semester-capstone/pull/119) `e9f496e594f47bf4f14fa4ee4353597d3157ff9b`, main `3d7b2fee63600b8c922dcfd960bd5a6f0f25701a` 포함. 비교 결과 ahead 24, behind 0, 변경 93개 (+9598/-141). 기능 기준 CI 3종 최종 성공: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926801) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926942) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926778). 신규 RC는 해당 head 위에 문서만 추가하며 기능·테스트·workflow·SQL blob은 유지한다. RC head의 별도 CI와 팀 검토는 아직 미완료다.
+
+팀 검토 브랜치: `release/scenario-b-v05-20261126`. [RC 인수·실행 체크리스트](./scenario-b-v05-release-candidate.md). #114–119는 누적 검토 이력이며 독립 병합을 제안하지 않는다. 과거 #106 및 이전 통합 계획은 아래의 역사적 기록으로 보존한다. 실제 단일 Run, 독립 Ground Truth, 공용 DB migration/배포, 운영 Evidence 인증·인가 및 최종 시연 승인은 미완료다.
+
+## 1. 이전 검토 기준 (#106, 역사적 기록)
 
 최신 단일 팀 검토 후보: [PR #106](https://github.com/psalms5110/2026-fall-semester-capstone/pull/106) (`a07c7d4`, base `b35dc85`). #99–105의 기능 파일 67개를 #105 head `a5e13a1`와 동일한 blob으로 통합하고 main에서 변경된 Markdown 24개를 보존했다. #105 Quality 및 PostgreSQL/API/Chromium 최종 성공, #104 Detection CI 성공( #105는 test-only 변경으로 별도 Detection 실행 없음). #106 새 CI 조회: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619180672): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619180665): success; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619180549): success. 기능 main 병합·실측·팀 DB 적용은 미수행. 이전 PR은 독립 병합하지 않고 팀 합의 전까지 기록으로 보존한다. Dashboard 개선은 Frontend 담당자의 별도 작업으로 유지한다.
 
@@ -25,7 +31,7 @@
 
 ## 3. 통합 및 검증 순서
 
-1. Confirm the exact #106 head and its new CI; if main advances compare again before approving.
+1. Confirm the exact current v0.5 RC head and its CI; if main advances compare again before approving. The #106 head below is historical.
 2. Review the code in one PR, not seven independently merged stacked PRs. Preserve previous component PRs until agreement.
 3. Coordinate Frontend work against this candidate or an explicitly agreed base. This does not include the separately requested new dashboard charts or interactive graph.
 4. On authorized disposable database copy, validate actual schema, privileges, backup and restore, migration rollout and private binding retention. Do not apply SQL to shared DB simply because CI passed.
