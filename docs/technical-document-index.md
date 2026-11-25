@@ -67,3 +67,5 @@
 - [Scenario B Atomic Persistence](data/scenario-b-atomic-persistence.md) — [PR #102](https://github.com/psalms5110/2026-fall-semester-capstone/pull/102), 새 Run의 9개 테이블 원자적 insert 및 실패 rollback 검증 계획.
 
 - [Scenario B Provenance Persistence](data/scenario-b-provenance-persistence.md) — [PR #103](https://github.com/psalms5110/2026-fall-semester-capstone/pull/103), Incident-scoped binding 및 10개 테이블 원자적 저장.
+
+- [Scenario B Verified Record Reuse](data/scenario-b-verified-record-reuse.md) — [PR #104](https://github.com/psalms5110/2026-fall-semester-capstone/pull/104), 기존 Event/Detection 검증 및 신규 후보 원자적 저장.
