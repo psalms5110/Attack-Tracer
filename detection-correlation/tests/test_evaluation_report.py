@@ -81,6 +81,53 @@ class EvaluationReportTests(unittest.TestCase):
                     build_report(bad)
                 self.assertNotIn("PRIVATE-", str(error.exception))
 
+    def test_v11_all_targets_independent_and_v10_unchanged(self):
+        from detection_engine.evaluation_report import TARGETS, SCENARIO_B_TARGETS
+        old = build_report(dataset(evaluated("DET-001", "old", True, True)))
+        self.assertEqual(tuple(old["targets"]), TARGETS)
+        self.assertEqual(old["schema_version"], "1.0")
+        rows = [evaluated(target, "shared", True, True) for target in SCENARIO_B_TARGETS]
+        rows += [evaluated("DET-003", "fp", False, True),
+                 evaluated("DET-004", "fn", True, False),
+                 evaluated("CORR-WEB-HOST", "tn", False, False),
+                 excluded("CORR-HOST-OUTBOUND", "missing", "missing_evidence"),
+                 excluded("SCENARIO-B-COMPLETE", "unknown", "ground_truth_unverified")]
+        source = {**dataset(*rows), "schema_version": "1.1"}
+        report = build_report(source)
+        self.assertEqual(report["schema_version"], "1.1")
+        self.assertEqual(tuple(report["targets"]), SCENARIO_B_TARGETS)
+        self.assertEqual((report["total_cases"], report["evaluated_cases"],
+                          report["excluded_cases"]), (13, 11, 2))
+        self.assertEqual(report["targets"]["DET-003"]["metrics"]["precision"], 0.5)
+        self.assertEqual(report["targets"]["DET-004"]["metrics"]["recall"], 0.5)
+        self.assertEqual(report["targets"]["CORR-WEB-HOST"]["metrics"]["true_negative"], 1)
+        self.assertEqual(report["targets"]["SCENARIO-B-COMPLETE"]["excluded_cases"], 1)
+        self.assertFalse(report["provenance_verified_by_tool"])
+        self.assertNotIn("shared", json.dumps(report))
+        with self.assertRaises(ValueError):
+            build_report(dataset(evaluated("DET-003", "new", True, True)))
+
+    def test_v11_all_excluded_and_invalid_envelope(self):
+        source = {**dataset(excluded("SCENARIO-B-COMPLETE", "missing", "missing_evidence")),
+                  "schema_version": "1.1"}
+        report = build_report(source)
+        self.assertEqual(report["evaluated_cases"], 0)
+        self.assertTrue(all(row["metrics"] is None for row in report["targets"].values()))
+        for bad in ([], {}, None, "1.2"):
+            with self.assertRaises(ValueError):
+                build_report(dict(source, schema_version=bad))
+        with self.assertRaises(ValueError):
+            build_report(dict(source, cases=source["cases"] * 2))
+
+    def test_v11_cli(self):
+        source = {**dataset(evaluated("CORR-HOST-OUTBOUND", "opaque", True, False)),
+                  "schema_version": "1.1"}
+        result = self.invoke(json.dumps(source).encode())
+        self.assertEqual(result.returncode, 0)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["targets"]["CORR-HOST-OUTBOUND"]["metrics"]["false_negative"], 1)
+        self.assertNotIn(b"opaque", result.stdout)
+
     def invoke(self, raw, path=None):
         return subprocess.run(
             [sys.executable, "-m", "detection_engine.evaluation_report", path or "-"],

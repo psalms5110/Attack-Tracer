@@ -8,7 +8,14 @@ import sys
 
 from .evaluation import evaluate_binary_cases
 
+# Preserve the exact v1.0 report contract for existing consumers.
 TARGETS = ("DET-001", "DET-002", "CORR-RECON-WEB")
+SCENARIO_B_TARGETS = (
+    "DET-001", "DET-002", "DET-003", "DET-004",
+    "CORR-RECON-WEB", "CORR-WEB-HOST", "CORR-HOST-OUTBOUND",
+    "SCENARIO-B-COMPLETE",
+)
+TARGETS_BY_VERSION = {"1.0": TARGETS, "1.1": SCENARIO_B_TARGETS}
 EXCLUSION_REASONS = (
     "ground_truth_unverified", "run_boundary_unknown", "missing_evidence",
     "execution_failed", "out_of_scope",
@@ -24,23 +31,27 @@ def build_report(dataset: dict) -> dict:
     """
     if not isinstance(dataset, dict) or set(dataset) != {
         "schema_version", "dataset_kind", "cases"
-    } or dataset["schema_version"] != "1.0":
+    }:
         raise ValueError("invalid evaluation dataset envelope")
+    version = dataset["schema_version"]
+    if not isinstance(version, str) or version not in TARGETS_BY_VERSION:
+        raise ValueError("invalid evaluation schema version")
+    targets = TARGETS_BY_VERSION[version]
     kind = dataset["dataset_kind"]
     if kind not in ("synthetic", "lab_reviewed"):
         raise ValueError("invalid dataset kind")
     cases = dataset["cases"]
     if not isinstance(cases, list) or not cases:
         raise ValueError("evaluation dataset requires cases")
-    grouped = {target: [] for target in TARGETS}
-    exclusions = {target: {reason: 0 for reason in EXCLUSION_REASONS} for target in TARGETS}
+    grouped = {target: [] for target in targets}
+    exclusions = {target: {reason: 0 for reason in EXCLUSION_REASONS} for target in targets}
     seen = set()
     common = {"target", "case_id", "status"}
     for row in cases:
         if not isinstance(row, dict) or not common <= set(row):
             raise ValueError("invalid evaluation row")
         target, case_id, status = row["target"], row["case_id"], row["status"]
-        if not isinstance(target, str) or target not in TARGETS:
+        if not isinstance(target, str) or target not in targets:
             raise ValueError("invalid evaluation target")
         if not isinstance(case_id, str) or not case_id.strip() or (target, case_id) in seen:
             raise ValueError("missing or duplicate target/case ID")
@@ -63,7 +74,7 @@ def build_report(dataset: dict) -> dict:
             raise ValueError("invalid evaluation status")
 
     results = {}
-    for target in TARGETS:
+    for target in targets:
         eligible = len(grouped[target])
         excluded = sum(exclusions[target].values())
         results[target] = {
@@ -74,7 +85,7 @@ def build_report(dataset: dict) -> dict:
             "metrics": evaluate_binary_cases(grouped[target]) if eligible else None,
         }
     return {
-        "schema_version": "1.0",
+        "schema_version": version,
         "dataset_kind": kind,
         "provenance_verified_by_tool": False,
         "total_cases": len(cases),
