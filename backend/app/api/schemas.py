@@ -213,3 +213,13 @@ class EvidenceView(StrictModel):
     raw_ref: dict[str, Any]
     redacted_raw_event: Any
     redacted: bool
+
+
+class EvidenceMetadataView(StrictModel):
+    """Non-content summary safe for unprivileged local preview screens."""
+
+    event_id: NonEmpty
+    source_type: Literal["nginx", "suricata", "auditd"]
+    has_raw_reference: bool
+    has_redacted_record: bool
+    redacted: bool

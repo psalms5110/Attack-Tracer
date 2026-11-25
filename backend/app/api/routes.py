@@ -5,16 +5,18 @@ from datetime import datetime, timezone
 from typing import Literal
 
 from app.normalizers.sanitization import sanitize_data
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import asc, desc, func, select
 
 from app.api.dependencies import ApiRepositories, get_repositories
+from app.api.evidence_access import require_evidence_access
 from app.api.schemas import (
     AttackPathView,
     DetectionView,
     ErrorResponse,
     EventView,
     EvidenceView,
+    EvidenceMetadataView,
     IncidentView,
     Page,
     TimelineView,
@@ -378,6 +380,40 @@ def get_attack_path(
 
 
 # ---------------------------------------------------------------------
+# Evidence Metadata — safe projection for the Local Event preview
+# ---------------------------------------------------------------------
+
+@router.get(
+    "/events/{event_id}/evidence/metadata",
+    response_model=EvidenceMetadataView,
+    responses={
+        404: ERROR_404_RESPONSE,
+        422: ERROR_422_RESPONSE,
+    },
+)
+def get_evidence_metadata(
+    event_id: str,
+    response: Response,
+    repos: ApiRepositories = Depends(get_repositories),
+):
+    # No raw_ref keys or values, redacted_raw_event content, record
+    # locator, or arbitrary log fields leave this endpoint.
+    evidence = repos.events.get_evidence_by_event_id(event_id)
+    if evidence is None:
+        raise _not_found()
+    if evidence.get("event_id") != event_id:
+        raise HTTPException(500, "Evidence reference mismatch")
+    response.headers["Cache-Control"] = "no-store"
+    return {
+        "event_id": event_id,
+        "source_type": evidence["source_type"],
+        "has_raw_reference": bool(evidence["raw_ref"]),
+        "has_redacted_record": evidence["redacted_raw_event"] is not None,
+        "redacted": evidence["redacted"],
+    }
+
+
+# ---------------------------------------------------------------------
 # Event Evidence API
 # ---------------------------------------------------------------------
 
@@ -391,11 +427,16 @@ def get_attack_path(
 )
 def get_evidence(
     event_id: str,
+    response: Response,
+    _access: None = Depends(require_evidence_access),
     repos: ApiRepositories = Depends(get_repositories),
 ):
+    # This route returns potentially sensitive raw_ref and sanitized raw_event.
+    # A shared token is a temporary development gate, not user-level RBAC.
     evidence = repos.events.get_evidence_by_event_id(event_id)
 
     if evidence is None:
         raise _not_found()
 
+    response.headers["Cache-Control"] = "no-store"
     return evidence

@@ -27,6 +27,7 @@ def create_app(repositories=None) -> FastAPI:
         return UTF8JSONResponse(
             status_code=exc.status_code,
             content={"error": {"code": code, "message": message}},
+            headers=exc.headers,
         )
 
     @app.exception_handler(RequestValidationError)

@@ -1,4 +1,4 @@
-# Development Progress
+﻿# Development Progress
 
 침해사고 로그 분석 및 공격 추적 플랫폼의 개발 진행 기록을 관리한다.
 
@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | Backend / Data | Evidence API 임시 접근 게이트 및 메타데이터 API 구현·로컬 테스트 | somm3122 | Completed (임시 접근 경계; 운영 인증·인가 및 실제 Scenario B 미완료) | [View log](2026-11-25/backend-data-evidence-access-boundary.md) |
 | 2026-11-25 | Shared Integration · Backend / Frontend | Ephemeral PostgreSQL → FastAPI → Chromium E2E CI 재검증 (Run #54) | somm3122 | Completed (CI 통합 검증; 합성 데이터) | [View log](2026-11-25/ephemeral-postgres-api-ci-verification.md) · [Run #54](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45516564645) |
 | 2026-11-25 | Shared Documentation | 이전 Draft 기술 문서·상세 검증 기록 통합 | Documentation update | Documentation-only; 기능 미병합 | [View log](2026-11-25/team-technical-document-reconciliation.md) · [기술 문서 색인](../technical-document-index.md) |
 | 2026-11-25 | Shared Documentation / Detection | 최신 검증 기준선, PR 통합 및 실측 평가·Demo 계획 문서화 | Documentation draft (team review pending) | Documentation merged (#97); code / real Lab pending | [View log](2026-11-25/team-documentation-release-readiness.md) |
