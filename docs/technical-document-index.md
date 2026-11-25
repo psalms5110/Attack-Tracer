@@ -73,3 +73,5 @@
 - [Scenario B Migration Validation](data/scenario-b-migration-validation.md) — [PR #105](https://github.com/psalms5110/2026-fall-semester-capstone/pull/105), 기존 데이터가 있는 9개 테이블에서 SQL 적용 및 회귀 검사.
 
 - [Scenario B Final Review](scenario-b-final-review.md) — [PR #106](https://github.com/psalms5110/2026-fall-semester-capstone/pull/106), 단일 검토 후보 및 역할별 인수 조건.
+
+- [Scenario B Lab Handoff and Evaluation](evaluation/scenario-b-lab-handoff.md) — [PR #107](https://github.com/psalms5110/2026-fall-semester-capstone/pull/107), 실측 자료 인수 및 1.1 평가 계약.
