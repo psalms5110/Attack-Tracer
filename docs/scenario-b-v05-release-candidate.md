@@ -12,7 +12,8 @@
 | 기능 기준 비교 | ahead 24 / behind 0, 93 files, +9598/-141 |
 | 기능 기준 CI | [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926801) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926942) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926778) — 모두 completed/success |
 | RC 변경 | 문서만 변경; 기능 기준의 코드, 테스트, workflow, migration 유지 |
-| RC CI 및 팀 승인 | 별도 확인 필요 |
+| #120 exact RC CI | [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45661749448) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45661749378) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45661749444) — 모두 completed/success |
+| 후속 RAW→Browser CI 및 팀 승인 | 별도 확인 필요 |
 
 기능 기준의 main merge-base가 현재 main과 일치한다. 별도 merge commit이 필요하지 않다. 과거 독립/stacked PR을 개별적으로 병합하거나 종료하지 않는다. 현재 main의 새 커밋 여부는 실제 병합 직전에 재확인한다. 기존 #13/#14/#20/#21 등 Lab/Backend 독립 변경은 포함을 단정하지 않고 담당자가 검토한다.
 
@@ -28,6 +29,10 @@
 | #119 | plan/insert/verify 및 DB/API 회귀, 3종 CI | 승인된 로컬 DB, 초기 Incident/Path/binding 조회 |
 
 [개발 기록 색인](progress/README.md). 합성 기준의 8 Events, 5 Detections, 4 Reasons, 9 Nodes, 11 Edges는 optional Nginx HTTP pair를 포함한 정규화 fixture/UI 경로의 기대값이다. RAW bridge 기본 합성 예시는 optional pair 없이 7 Incident Event를 구성하며 전체 입력 8 Event와 구분한다. 동일 원본 RAW→브라우저 단일 실측은 미검증; 브라우저 seed는 기존 별도 경로다. CI 통과를 실측 정확도, 성능, 침해 성공으로 해석하지 않는다.
+
+## 2.1 후속 연속 합성 회귀
+
+기존 browser seed 경로는 유지한다. 후속 브랜치는 동일 합성 RAW 파일로 prepare/analyze와 persistence plan/insert/verify CLI entrypoint를 실행한 뒤 정확한 Incident ID로 Chromium에서 detail/Timeline/Attack Path를 비교한다. 신규 CI 결과는 별도 확인하며 실제 Lab 실측은 여전히 미완료다. [검증 기록](progress/2026-11-26/scenario-b-raw-browser-e2e.md).
 
 ## 3. 팀 인수 및 승인 체크리스트
 
