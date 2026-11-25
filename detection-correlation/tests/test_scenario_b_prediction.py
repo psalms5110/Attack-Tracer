@@ -71,9 +71,16 @@ class PredictionMatchingTests(unittest.TestCase):
         self.assertIsNone(result["evaluation"]["targets"]["DET-002"]["metrics"])
 
     def test_independent_false_and_excluded_labels(self):
+        benign = fixture.web("benign_web", "suricata", 130)
+        benign["http"]["url_path"] = "/vulnerabilities/sqli/?id=1"
         rows = self.all_rows()
+        self.events = self.events + [benign]
+        self.review["verified_run"] = dict(self.review["verified_run"],
+                                           event_ids=[e["event_id"] for e in self.events])
+        self.report = analyze_reviewed_run(self.events, self.review, detected_at=fixture.BASE)
+        self.receipt = verify_reviewed_report(self.events, self.review, self.report)
         rows[1]["actual_positive"] = False
-        rows.append(self.row("DET-002", [self.sample.h["event_id"]], False, "negative"))
+        rows.append(self.row("DET-002", ["benign_web"], False, "negative"))
         result = self.run_eval(rows)
         self.assertEqual(result["evaluation"]["targets"]["DET-002"]["metrics"]["false_positive"], 1)
         self.assertEqual(result["evaluation"]["targets"]["DET-002"]["metrics"]["true_negative"], 1)
@@ -98,7 +105,8 @@ class PredictionMatchingTests(unittest.TestCase):
         row = self.all_rows()[0]
         for rows in ([row, dict(row, case_id="other")],
                      [dict(row, event_ids=["unknown"])],
-                     [dict(row, predicted_positive=True)]):
+                     [dict(row, predicted_positive=True)],
+                     [self.row("DET-002", [self.sample.h["event_id"]], False)]):
             with self.assertRaises(ValueError):
                 self.run_eval(rows)
         for labels in (dict(self.labels([row]), run_id="wrong"),

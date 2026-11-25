@@ -32,6 +32,29 @@ def _key(target, refs, known, *, excluded=False):
             "DET-002", "DET-003", "DET-004", "CORR-WEB-HOST", "CORR-HOST-OUTBOUND"
             ) and len(refs) != MINIMUM[target]):
         raise ValueError("invalid opportunity size")
+    def shape(ref):
+        event = known[ref]
+        return event["source_type"], event["event_category"], event["event_action"]
+
+    flow = ("suricata", "network", "flow")
+    web = ("suricata", "web", "http_request")
+    nginx = ("nginx", "web", "http_request")
+    host = ("auditd", "host", "process_exec")
+    shapes = [shape(ref) for ref in refs]
+    valid = {
+        "DET-001": all(value == flow for value in shapes),
+        "DET-002": shapes[0] in (web, nginx),
+        "DET-003": shapes[0] == host,
+        "DET-004": shapes[0] == flow,
+        "CORR-RECON-WEB": shapes[-1] == web and all(v == flow for v in shapes[:-1]),
+        "CORR-WEB-HOST": shapes == [web, host],
+        "CORR-HOST-OUTBOUND": shapes == [host, flow],
+        "SCENARIO-B-COMPLETE": (shapes.count(flow) >= 5 and shapes.count(host) == 1
+                                and shapes.count(web) == 1 and shapes.count(nginx) <= 1
+                                and all(v in (flow, web, nginx, host) for v in shapes)),
+    }[target]
+    if not valid:
+        raise ValueError("opportunity outside supported event shape")
     return tuple(refs if target in ORDERED else sorted(refs))
 
 
@@ -73,7 +96,7 @@ def evaluate_reviewed_opportunities(events, review, report, receipt, labels):
             or labels["events_sha256"] != verified["events_sha256"]
             or not isinstance(labels["cases"], list) or not labels["cases"]):
         raise ValueError("invalid or mismatched opportunity dataset")
-    known = {event["event_id"] for event in events}
+    known = {event["event_id"]: event for event in events}
     emitted = {}
     for target, rows in _predictions(events, review, report).items():
         keys = [_key(target, refs, known) for refs in rows]
@@ -138,7 +161,12 @@ def main(argv=None):
         events = []
         for path in args.events:
             with path.open(encoding="utf-8") as stream:
-                events.extend(_strict_json(line) for line in stream if line.strip())
+                for line in stream:
+                    if line.strip():
+                        event = _strict_json(line)
+                        if not isinstance(event, dict):
+                            raise ValueError("expected Event object")
+                        events.append(event)
         values = [_strict_json(getattr(args, name).read_text(encoding="utf-8"))
                   for name in ("review", "report", "receipt", "labels")]
         result = evaluate_reviewed_opportunities(events, *values)
