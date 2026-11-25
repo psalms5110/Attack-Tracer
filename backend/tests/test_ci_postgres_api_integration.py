@@ -7,11 +7,12 @@ No browser or application server port is opened by these tests.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 import pytest
-from sqlalchemy import inspect
+from sqlalchemy import inspect, select
 
 from app.database import create_database_engine
 from app.main import create_app
@@ -36,6 +37,7 @@ def _assert_disposable_ci_database():
         "DB_NAME": "capstone_ci_ephemeral",
         "DB_USER": "capstone_ci",
         "DB_HOST": "127.0.0.1",
+        "DB_PORT": "5432",
     }
     if any(os.getenv(key) != value for key, value in required.items()):
         pytest.skip("Ephemeral GitHub Actions PostgreSQL service only")
@@ -77,6 +79,73 @@ def _event(number, *, timestamp, source, ip):
     }
 
 
+# The exact pre-#103 schema, excluding only the new additive table.
+LEGACY_TABLES = tuple(table for table in metadata.sorted_tables
+                      if table.name != "scenario_b_reason_bindings")
+LEGACY_NAMES = {
+    "events", "detections", "detection_events", "incidents", "incident_events",
+    "incident_detections", "correlation_reasons", "correlation_reason_events",
+    "incident_attack_paths",
+}
+
+
+def _legacy_snapshot(engine):
+    """Compare every column and relationship, not just table counts."""
+    with engine.connect() as connection:
+        return {
+            table.name: [dict(row) for row in connection.execute(
+                select(table).order_by(*table.primary_key.columns)
+            ).mappings()]
+            for table in LEGACY_TABLES
+        }
+
+
+def _apply_binding_migration(engine):
+    """Execute the actual SQL file, including its BEGIN and COMMIT.
+
+    Only the disposable CI engine is accepted. Autocommit here means the SQL
+    script itself owns the transaction; never embed BEGIN/COMMIT in engine.begin().
+    """
+    _assert_disposable_ci_database()
+    if (engine.url.host, engine.url.port, engine.url.database, engine.url.username) != (
+        "127.0.0.1", 5432, "capstone_ci_ephemeral", "capstone_ci"
+    ):
+        raise RuntimeError("unexpected migration target")
+    script = (Path(__file__).resolve().parents[1] / "migrations" /
+              "001_scenario_b_reason_bindings.sql").read_text(encoding="utf-8")
+    with engine.connect() as connection:
+        connection = connection.execution_options(isolation_level="AUTOCOMMIT")
+        with connection.connection.driver_connection.cursor() as cursor:
+            try:
+                cursor.execute(script, prepare=False)
+                # Consume any remaining results of the multi-statement script.
+                while cursor.nextset():
+                    pass
+            except Exception:
+                cursor.execute("ROLLBACK")
+                raise
+
+
+def _legacy_api_snapshot(client):
+    routes = (
+        "/api/v1/events?limit=20",
+        "/api/v1/events/ci_pg_api_event_05",
+        "/api/v1/events/ci_pg_api_event_05/evidence/metadata",
+        "/api/v1/detections?limit=20",
+        "/api/v1/detections/ci_pg_api_detection_01",
+        "/api/v1/incidents?limit=20",
+        "/api/v1/incidents/ci_pg_api_incident_01",
+        "/api/v1/incidents/ci_pg_api_incident_01/timeline",
+        "/api/v1/incidents/ci_pg_api_incident_01/attack-path",
+    )
+    result = {}
+    for route in routes:
+        response = client.get(route)
+        assert response.status_code == 200
+        result[route] = response.json()
+    return result
+
+
 @pytest.fixture(scope="module")
 def api():
     _assert_disposable_ci_database()
@@ -86,7 +155,9 @@ def api():
         # ephemeral CI database, never a substitute for migrations.
         if inspect(engine).get_table_names(schema="public"):
             raise RuntimeError("CI PostgreSQL database must start empty")
-        metadata.create_all(engine)
+        assert {table.name for table in LEGACY_TABLES} == LEGACY_NAMES
+        metadata.create_all(engine, tables=LEGACY_TABLES)
+        assert set(inspect(engine).get_table_names(schema="public")) == LEGACY_NAMES
         event_repository = PostgresEventRepository(engine)
         detection_repository = PostgresDetectionRepository(engine)
         incident_repository = PostgresIncidentRepository(engine)
@@ -195,6 +266,16 @@ def api():
             engine=engine,
         )
         with TestClient(create_app(repositories=repositories)) as client:
+            before = _legacy_snapshot(engine)
+            assert all(before.values()), "every legacy table must contain seed data"
+            api_before = _legacy_api_snapshot(client)
+            _apply_binding_migration(engine)
+            assert set(inspect(engine).get_table_names(schema="public")) == (
+                LEGACY_NAMES | {"scenario_b_reason_bindings"})
+            assert _legacy_snapshot(engine) == before
+            assert _legacy_api_snapshot(client) == api_before
+            # All downstream Repository/API/atomicity/reuse tests now use
+            # the migrated legacy database, not metadata.create_all's new table.
             yield client
     finally:
         # GitHub destroys the database service after the job. Do not drop
@@ -206,6 +287,69 @@ def _get_page(client, query=""):
     response = client.get("/api/v1/events" + ("?" + query if query else ""))
     assert response.status_code == 200, response.status_code
     return response.json()
+
+
+def test_existing_schema_migration_constraints_and_repeat_failure(api):
+    """The migrated table matches the intended contract; reapply fails closed."""
+    from psycopg.errors import DuplicateTable
+    from sqlalchemy import insert
+    from sqlalchemy.exc import IntegrityError
+    from app.repositories.postgres import scenario_b_reason_bindings_table
+
+    engine = api.app.state.repositories.engine
+    table = scenario_b_reason_bindings_table
+    inspector = inspect(engine)
+    columns = {col["name"]: col for col in inspector.get_columns(table.name)}
+    assert set(columns) == {"incident_id", "policy", "binding_sha256", "binding"}
+    assert all(not col["nullable"] for col in columns.values())
+    assert columns["binding_sha256"]["type"].length == 64
+    assert columns["binding"]["type"].__class__.__name__ == "JSONB"
+    assert inspector.get_pk_constraint(table.name)["constrained_columns"] == ["incident_id"]
+    foreign_keys = inspector.get_foreign_keys(table.name)
+    assert len(foreign_keys) == 1
+    assert foreign_keys[0]["constrained_columns"] == ["incident_id"]
+    assert foreign_keys[0]["referred_table"] == "incident_attack_paths"
+    assert foreign_keys[0]["referred_columns"] == ["incident_id"]
+    assert {c["name"] for c in inspector.get_check_constraints(table.name)} == {
+        "ck_scenario_b_binding_policy", "ck_scenario_b_binding_digest",
+        "ck_scenario_b_binding_object", "ck_scenario_b_binding_identity",
+    }
+    before = _legacy_snapshot(engine)
+    api_before = _legacy_api_snapshot(api)
+    with engine.connect() as connection:
+        assert connection.execute(select(table)).first() is None  # no invented backfill
+
+    # Same SQL script, no IF NOT EXISTS. A repeated application is a failure,
+    # not a successful no-op hiding a partial or different schema.
+    with pytest.raises(DuplicateTable):
+        _apply_binding_migration(engine)
+    assert _legacy_snapshot(engine) == before
+    assert _legacy_api_snapshot(api) == api_before
+
+    iid = "ci_pg_api_incident_01"
+    policy = "scenario_b_incident_scoped_reason_v0.1.0"
+    digest = "a" * 64
+    binding = {"incident_id": iid, "policy": policy, "binding_sha256": digest}
+    valid_columns = dict(incident_id=iid, policy=policy, binding_sha256=digest, binding=binding)
+    cases = [
+        (dict(valid_columns, incident_id="missing-ci-incident",
+              binding=dict(binding, incident_id="missing-ci-incident")), "23503"),
+        (dict(valid_columns, policy="wrong-policy",
+              binding=dict(binding, policy="wrong-policy")), "23514"),
+        (dict(valid_columns, binding_sha256="bad",
+              binding=dict(binding, binding_sha256="bad")), "23514"),
+        (dict(valid_columns, binding=[]), "23514"),
+        (dict(valid_columns, binding=dict(binding, incident_id="wrong-ci-incident")), "23514"),
+    ]
+    for values, sqlstate in cases:
+        with pytest.raises(IntegrityError) as error:
+            with engine.begin() as connection:
+                connection.execute(insert(table).values(**values))
+        assert error.value.orig.sqlstate == sqlstate
+    with engine.connect() as connection:
+        assert connection.execute(select(table)).first() is None
+    assert _legacy_snapshot(engine) == before
+    assert _legacy_api_snapshot(api) == api_before
 
 
 def test_real_pg_api_paging_and_stable_equal_timestamp_order(api):
