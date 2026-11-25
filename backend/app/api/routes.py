@@ -421,8 +421,22 @@ def get_evidence_metadata(
     "/events/{event_id}/evidence",
     response_model=EvidenceView,
     responses={
+        401: {
+            "model": ErrorResponse,
+            "description": "Evidence authorization required",
+            "headers": {
+                "WWW-Authenticate": {
+                    "schema": {"type": "string"},
+                    "description": "Bearer authentication challenge",
+                }
+            },
+        },
         404: ERROR_404_RESPONSE,
         422: ERROR_422_RESPONSE,
+        503: {
+            "model": ErrorResponse,
+            "description": "Evidence access is disabled",
+        },
     },
 )
 def get_evidence(
