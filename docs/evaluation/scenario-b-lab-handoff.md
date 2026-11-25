@@ -2,6 +2,10 @@
 
 기준일: 2026-11-25 KST. [PR #107](https://github.com/psalms5110/2026-fall-semester-capstone/pull/107), head `09911f46b7ce867048fea41f14908e46e0661068`. 구현 후보 #106 기반. 실제 실험이나 승인 기록이 아닌 실행 준비 문서이다.
 
+## 2026-11-26 후속 인수 절차
+
+[RAW intake preflight](scenario-b-lab-intake-preflight.md)를 현재 후보의 초기 점검으로 사용한다. 기존 Recon-Web preflight 및 아래 역사적 절차를 보존한다. 실제 팀 승인 기준과 최신 CI를 확인하고, 신규 RAW prepare/analyze와 평가/저장 절차는 RC 체크리스트를 따른다. 실제 원본 및 독립 레이블은 미확보.
+
 ## 1. 자료 인수 전 확인
 
 팀이 승인한 격리 Lab에서만 진행한다. 원본/검토 자료와 결과는 Git 외부의 접근 제한 디렉터리에 보관한다. 기존 합성 CSV auditd-events.log를 실제 RAW auditd로 취급하지 않는다. 별개 Run을 이어 붙이지 않는다. 실제 수집·검토가 불가능하면 partial/inconclusive로 기록한다.

@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-26, KST)
 
+- Lab RAW 인수 사전점검: #121 Quality 성공, PG/API/Chromium 최초 조회 실행 중. 기존 Recon-Web preflight를 유지하고, 후속 후보에 별도 읽기 전용 private RAW intake 점검을 추가했다. POSIX 파일·디렉터리 권한, 3종 출처, UTC 범위, 파싱 및 관측 형태 집계만 검증한다. 실제 센서·원본 진위·독립 검토·실측은 별도. [실행 및 인수 체크리스트](docs/evaluation/scenario-b-lab-intake-preflight.md).
+
 - v0.5 RAW→Browser 연속 합성 회귀: #120 `f43de55` CI 3종 최종 성공 ([Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45661749448) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45661749378) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45661749444)). 후속 브랜치에 기존 브라우저 회귀 후 동일 합성 RAW prepare/analyze CLI→Persistence plan/insert/verify→실제 API/Chromium을 연결하는 CI 전용 테스트를 추가했다. 새 CI·실제 Lab·팀 승인 미완료. [검증 기록](docs/progress/2026-11-26/scenario-b-raw-browser-e2e.md).
 
 - v0.5 Release Candidate: #119 `e9f496e` CI 3종 최종 성공 ([Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926801) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926942) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926778)); main `3d7b2fe` 대비 ahead 24 / behind 0. 기존 코드 및 테스트를 그대로 유지한 단일 검토 후보 `release/scenario-b-v05-20261126`를 준비했다. [팀 검토·시연 체크리스트](docs/scenario-b-v05-release-candidate.md). 신규 RC CI, 팀 승인, 실제 Lab/DB 적용은 미완료.
