@@ -79,3 +79,5 @@
 - [Lab Dataset Reuse Review](evaluation/lab-dataset-reuse-review.md) — [PR #108](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108), 기존 자료의 제한 및 검토 CSV 입력.
 
 - [Scenario B Replay Receipt](evaluation/scenario-b-replay-receipt.md) — [PR #110](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110), offline replay and private input snapshot comparison.
+
+- [Scenario B Prediction Matching](evaluation/scenario-b-prediction-matching.md) — [PR #111](https://github.com/psalms5110/2026-fall-semester-capstone/pull/111), independent labels and exact replayed prediction matching.

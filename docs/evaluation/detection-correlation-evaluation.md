@@ -147,3 +147,7 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.evaluation_report /
 ## 11. 검토 CSV 입력 (Draft #108)
 
 [PR #108](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108)은 기존 1.1 집계 모듈을 재사용하며 별도 JSON 파일을 작성할 필요 없이 검토된 판정표를 집계한다. 이전 JSON 계약과 계산식은 그대로 유지. [입력 양식과 실행법](scenario-b-lab-handoff.md#7-csv-직접-평가-후속-draft-108). 실제 정답 및 예측은 자동 생성하지 않는다.
+
+## 12. Exact opportunity prediction matching (Draft #111)
+
+[PR #111](https://github.com/psalms5110/2026-fall-semester-capstone/pull/111)은 한 reviewed Run의 독립 사례에 대해 exact Event references와 방향을 이용해 예측을 산출하고 기존 1.1 계산 모듈로 전달한다. 대상별 미대응 예측을 보고하고 해당 metrics를 null로 보류한다. 자동 매칭 대상은 관측된 Event 단위이며 HTTP 요청 중복 제거, 여러 Run 통합, 관측 누락 및 비지원 범위의 평가 자동화는 포함하지 않는다. [상세 계약](scenario-b-prediction-matching.md).

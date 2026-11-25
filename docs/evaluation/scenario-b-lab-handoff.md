@@ -138,3 +138,9 @@ PYTHONPATH=detection-correlation python -m detection_engine.evaluation_csv "$RUN
 #108 Detection 및 PostgreSQL/API/Chromium 최종 CI 성공. [PR #110](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110) (`b6a680b`, #108 기반)에 저장된 분석 결과 전체의 재실행 비교와 비공개 snapshot receipt 기능을 추가했다. 새 CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45623357370): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45623357270): in_progress. 원본 로그 진위·외부 검토 인증·실측·공용 DB 적용은 별도이며 수행하지 않았다.
 
 실측 판정표 작성 전에 보존한 Event JSONL, review.json, preview.json을 사용하여 [재실행 검증](scenario-b-replay-receipt.md)을 수행한다. 최초 receipt와 실제 입력 자료는 비공개로 보존한다. 변경된 입력을 사용한 재실행은 별도 버전으로 기록한다. receipt는 독립 Ground Truth 또는 원본 진위 검증을 대신하지 않는다.
+
+## 9. 예측 레이블 자동 대조 (Draft #111)
+
+#110 Detection 및 PostgreSQL/API/Chromium 최종 CI 성공. [PR #111](https://github.com/psalms5110/2026-fall-semester-capstone/pull/111) (`4c74f7f`, #110 기반)에 독립 레이블과 재실행 검증된 Event 기회별 예측을 정확히 대조하는 8개 대상 평가 기능을 추가했다. 미대응 출력이 있는 대상의 metrics는 보류한다. 신규 CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45624151515): queued; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45624151548): success. 실제 Ground Truth·실측·정확도는 미확보.
+
+[예측 대조 계약과 실행법](scenario-b-prediction-matching.md). 기존 수동 JSON/CSV 평가는 유지한다. 별도 독립 사례 정의, Event 참조 및 이전 receipt가 있어야 한다. 자동 대조는 원본 로그 진위·센서 누락·정답의 독립성·전체 평가 기회의 완전성을 보장하지 않는다. 미대응 예측을 숨기거나 전체 Incident 부재를 개별 관계의 음성으로 사용하지 않는다.
