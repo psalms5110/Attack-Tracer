@@ -8,7 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-25 | Backend / Detection · Shared Integration | #101 CI 성공 및 Scenario B 단일 트랜잭션 저장 | L_kkkxn | #102 Draft; 신규 CI 별도 확인 | [View log](2026-11-25/scenario-b-atomic-persistence.md) · [PR #102](https://github.com/psalms5110/2026-fall-semester-capstone/pull/102) |
+| 2026-11-25 | Backend / Detection · Shared Integration | #101 CI 성공 및 Scenario B 단일 트랜잭션 저장 | L_kkkxn | #102 Draft; 초기 PG/API 성공, 사전 검증 회귀 수정 후 CI 별도 확인 | [View log](2026-11-25/scenario-b-atomic-persistence.md) · [PR #102](https://github.com/psalms5110/2026-fall-semester-capstone/pull/102) |
 | 2026-11-25 | Detection / Correlation · Shared Integration | #100 CI 완료 및 Scenario B Offline Runner | L_kkkxn | #100 CI passed; #101 Draft, 신규 CI 별도 확인 | [View log](2026-11-25/scenario-b-offline-runner.md) · [PR #101](https://github.com/psalms5110/2026-fall-semester-capstone/pull/101) |
 | 2026-11-25 | Backend / Detection · Shared Integration | #99 전체 통합 CI 성공 및 선택적 auditd CLI 연결 | L_kkkxn | #99 Ready for review; #100 Draft CI 미확인, 실측 미완료 | [View log](2026-11-25/auditd-ingestion-cli-integration.md) · [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) · [PR #100](https://github.com/psalms5110/2026-fall-semester-capstone/pull/100) |
 | 2026-11-25 | Shared Integration / Detection | 최신 main 기반 Scenario B 통합 후보, Evidence 계약·테스트 조정 | L_kkkxn | Draft integration; CI 결과는 정확한 head 기준 별도 확인 | [View log](2026-11-25/team-scenario-b-release-candidate.md) · [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) |
