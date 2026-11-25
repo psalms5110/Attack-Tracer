@@ -23,6 +23,16 @@ def diagnose_reviewed_run(events, review, report, receipt):
     if not isinstance(receipt, dict):
         raise ValueError("previously preserved receipt required")
     verified = verify_reviewed_report(events, review, report, expected_receipt=receipt)
+    return _diagnose_verified_run(events, review, report, verified)
+
+
+def _diagnose_verified_run(events, review, report, verified):
+    """Internal only: same-call replay result, never a caller-supplied receipt.
+
+    The public entrypoint above must replay independently. The orchestrator
+    may call this only after verify_reviewed_report has succeeded on these
+    exact inputs, with no intervening mutation.
+    """
     common = dict(events=events, detections=report["detections"],
                   verified_run=review["verified_run"])
     stages = _stage_candidates(

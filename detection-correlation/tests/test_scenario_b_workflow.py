@@ -7,6 +7,9 @@ from pathlib import Path
 import stat
 import tempfile
 import unittest
+from unittest.mock import patch
+
+from detection_engine import scenario_b_replay, scenario_b_workflow
 
 from detection_engine.scenario_b_workflow import build_run_package, main
 from detection_engine.scenario_b_diagnostics import diagnose_reviewed_run
@@ -51,6 +54,56 @@ class ScenarioBWorkflowTests(unittest.TestCase):
             self.events, self.review, previous["report"], previous["receipt"], self.labels))
         self.assertEqual((previous, self.labels), before)
         self.assertFalse(result["evaluation"]["ground_truth_authenticated"])
+
+    def test_same_call_replay_budget_and_exact_output(self):
+        # Count real calls, not mocked successful verification.
+        with patch.object(scenario_b_workflow, "analyze_reviewed_run",
+                          wraps=scenario_b_workflow.analyze_reviewed_run) as initial_analysis, \
+             patch.object(scenario_b_replay, "analyze_reviewed_run",
+                          wraps=scenario_b_replay.analyze_reviewed_run) as replay_analysis:
+            initial = self.initial()
+            self.assertEqual(initial_analysis.call_count, 1)
+            self.assertEqual(replay_analysis.call_count, 1)
+            replay_analysis.reset_mock()
+            replayed = build_run_package(self.events, self.review, previous=initial)
+            self.assertEqual(initial_analysis.call_count, 1)
+            self.assertEqual(replay_analysis.call_count, 1)
+            replay_analysis.reset_mock()
+            evaluated = build_run_package(self.events, self.review, previous=initial,
+                                          labels=self.labels)
+            self.assertEqual(initial_analysis.call_count, 1)
+            self.assertEqual(replay_analysis.call_count, 1)
+        self.assertEqual(replayed["report"], initial["report"])
+        self.assertEqual(replayed["receipt"], initial["receipt"])
+        self.assertEqual(evaluated["diagnostics"], diagnose_reviewed_run(
+            self.events, self.review, initial["report"], initial["receipt"]))
+        self.assertEqual(evaluated["evaluation"], evaluate_reviewed_opportunities(
+            self.events, self.review, initial["report"], initial["receipt"], self.labels))
+
+    def test_standalone_consumers_still_replay_and_reject_tampering(self):
+        initial = self.initial()
+        with patch.object(scenario_b_replay, "analyze_reviewed_run",
+                          wraps=scenario_b_replay.analyze_reviewed_run) as replay:
+            diagnose_reviewed_run(self.events, self.review, initial["report"], initial["receipt"])
+            evaluate_reviewed_opportunities(self.events, self.review, initial["report"],
+                                            initial["receipt"], self.labels)
+            self.assertEqual(replay.call_count, 2)
+        changed = copy.deepcopy(self.review)
+        changed["verified_run"]["verification_ref"] = "different-private-reference"
+        for fn, extra in ((diagnose_reviewed_run, ()),
+                          (evaluate_reviewed_opportunities, (self.labels,))):
+            with self.subTest(consumer=fn.__name__), self.assertRaises(ValueError):
+                fn(self.events, changed, initial["report"], initial["receipt"], *extra)
+
+    def test_failed_replay_never_reaches_internal_consumers(self):
+        previous = self.initial()
+        previous["receipt"]["events_sha256"] = "0" * 64
+        with patch.object(scenario_b_workflow, "_diagnose_verified_run") as diagnostic, \
+             patch.object(scenario_b_workflow, "_evaluate_verified_opportunities") as evaluation:
+            with self.assertRaises(ValueError):
+                build_run_package(self.events, self.review, previous=previous, labels=self.labels)
+            diagnostic.assert_not_called()
+            evaluation.assert_not_called()
 
     def test_partial_candidate_and_unmatched_coverage(self):
         partial = dict(self.review, host_outbound_links=[])

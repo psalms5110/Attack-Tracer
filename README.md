@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-26, KST)
 
+- 안정화 Phase 01: #123 `614ba60`의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667766533) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667766703) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667766684) CI 3종 최종 성공. 후속 후보는 단일 Workflow 호출 내 동일한 전체 replay 중복을 제거한다. 독립 진단/평가 API와 DB 검증 경계 유지, 결과 계약 유지; 신규 CI 및 실제 성능 측정은 미확인. [안정화 기록](docs/progress/2026-11-26/scenario-b-workflow-replay-refinement.md).
+
 - 실측 인수 포함 통합 검토 후보: #121 연속 합성 E2E 최종 성공 ([Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914065) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914073)), #122 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329544) success · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329515) in_progress (조회 시점). main 대비 누락 커밋 없음. `release/scenario-b-v05-lab-20261126`는 #122 기능을 유지하고 현장 점검·실험 인수·평가·승인 절차만 문서화한다. [현장 실행서](docs/evaluation/scenario-b-field-runbook.md). 실제 서버 점검과 실측 자료 확보, 팀 승인 및 신규 RC CI는 별도.
 
 - Lab RAW 인수 사전점검: #121 Quality 성공, PG/API/Chromium 최초 조회 실행 중. 기존 Recon-Web preflight를 유지하고, 후속 후보에 별도 읽기 전용 private RAW intake 점검을 추가했다. POSIX 파일·디렉터리 권한, 3종 출처, UTC 범위, 파싱 및 관측 형태 집계만 검증한다. 실제 센서·원본 진위·독립 검토·실측은 별도. [실행 및 인수 체크리스트](docs/evaluation/scenario-b-lab-intake-preflight.md).

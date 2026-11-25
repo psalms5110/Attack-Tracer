@@ -89,6 +89,15 @@ def evaluate_reviewed_opportunities(events, review, report, receipt, labels):
     if not isinstance(receipt, dict):
         raise ValueError("previously preserved receipt required")
     verified = verify_reviewed_report(events, review, report, expected_receipt=receipt)
+    return _evaluate_verified_opportunities(events, review, report, verified, labels)
+
+
+def _evaluate_verified_opportunities(events, review, report, verified, labels):
+    """Internal only: use a same-call verified result, not an external receipt.
+
+    Standalone evaluation must still enter through the replaying public API.
+    All label checks and prediction matching remain in this function.
+    """
     if (not isinstance(labels, dict) or set(labels) != {
             "schema_version", "dataset_kind", "run_id", "events_sha256", "cases"}
             or labels["schema_version"] != "1.0"

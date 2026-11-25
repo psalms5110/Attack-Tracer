@@ -8,8 +8,8 @@ import sys
 
 from .scenario_b_runner import analyze_reviewed_run, _strict_json, _publish
 from .scenario_b_replay import verify_reviewed_report
-from .scenario_b_diagnostics import diagnose_reviewed_run
-from .scenario_b_prediction import evaluate_reviewed_opportunities
+from .scenario_b_diagnostics import _diagnose_verified_run
+from .scenario_b_prediction import _evaluate_verified_opportunities
 from .recon_web import _utc
 
 PACKAGE_FIELDS = {
@@ -44,10 +44,13 @@ def build_run_package(events, review, *, detected_at=None, previous=None, labels
         receipt = verify_reviewed_report(events, review, report,
                                          expected_receipt=previous["receipt"])
         scope = "provided_baseline_matched"
-    diagnostics = diagnose_reviewed_run(events, review, report, receipt)
+    # The exact report and input snapshots were just replay-verified above.
+    # Reuse that result within this synchronous call only. Never accept an
+    # externally supplied "verified" flag, cache, or skip-verification option.
+    diagnostics = _diagnose_verified_run(events, review, report, receipt)
     evaluation = None
     if labels is not None:
-        evaluation = evaluate_reviewed_opportunities(events, review, report, receipt, labels)
+        evaluation = _evaluate_verified_opportunities(events, review, report, receipt, labels)
     return {
         "schema_version": "1.0",
         "receipt_scope": scope,
