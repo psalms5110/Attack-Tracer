@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-26 | Detection / Correlation | Process–Socket–Flow Phase 3: socket tuple / SNAT / Flow witness comparison | L_kkkxn | #131 CI 성공; 신규 CI/실측 미확인 | [View log](2026-11-26/scenario-b-socket-flow-mapping.md) |
 | 2026-11-26 | Detection / Correlation | Process–Socket–Flow Phase 2: independent witness comparison | L_kkkxn | #130 Detection CI 성공; 신규 CI/실제 witness 미확인 | [View log](2026-11-26/scenario-b-process-socket-mapping.md) |
 | 2026-11-26 | Detection / Correlation | Process–Socket–Flow Phase 1: private audit observations | L_kkkxn | 신규 CI 및 실제 검사 미확인 | [View log](2026-11-26/scenario-b-audit-socket-evidence.md) |
 | 2026-11-26 | Detection / Correlation | 실제 개별 센서 자료 정규화 및 탐지 실측 | L_kkkxn | #128 CI 성공; 실행자 실제 검증 PASS; 전체 Run 미검증 | [View log](2026-11-26/scenario-b-real-probe-results.md) |
