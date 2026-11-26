@@ -1,6 +1,8 @@
 # Scenario B — 실제 Lab 현장 검증 실행서
 
 2026-11-26 KST / 팀 검토 제안 / 실제 수행 기록 아님.
+
+별개 정상 센서 관측 및 실제 정규화·개별 규칙 검증은 [실측 결과](../progress/2026-11-26/scenario-b-real-probe-results.md) 참조. 전체 Run 승인 및 독립 연결 근거는 미완료이며 아래 빈 체크표는 다음 Run용으로 유지한다.
 기능 기준 #122 `eea0b30ab3be5fb4b69583263196d6302753489d`, 통합 검토 브랜치 `release/scenario-b-v05-lab-20261126`.
 #121 [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914065) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914073) 모두 성공(합성). #122 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329544) success · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329515) in_progress (조회 시점). 실제 시작 전 최신 CI와 승인된 정확한 커밋을 확인한다.
 

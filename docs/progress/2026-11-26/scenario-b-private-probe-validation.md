@@ -17,3 +17,7 @@ PYTHONPATH=backend:detection-correlation python3 -m detection_engine.scenario_b_
 ```
 
 Four synthetic regression methods: shape and private output, checksum/permissions, parse errors and CLI attention, wrong endpoint. Actual preserved evidence not available to GitHub or this development session; operator execution and new CI pending. Do not combine historical probes or fabricate reviewed links. Next: actual aggregate results, remediation if needed, separate full Run with independent evidence.
+
+## Operator-reported execution result (2026-11-26 KST)
+
+#128 exact head `338471e` CI both passed. On Kali, the operator reported exit 0 and expected_probe_results against the preserved five real private exports. See [real probe results](scenario-b-real-probe-results.md) for aggregate counts, provenance and limitations. The earlier pending statement above describes the initial PR state. No full Run correlation or independent ground truth.

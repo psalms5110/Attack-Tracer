@@ -103,3 +103,7 @@ PY
 ## 6. 병합 기준
 
 최종 RC CI, 담당자 검토, latest main 비교 및 팀의 명시적 합의 후 한 번의 통합 병합을 검토한다. CI 성공만으로 공용 DB migration을 수행하거나 Draft를 일괄 종료하지 않는다. 미병합 기능을 main에 이미 배포된 것으로 표시하지 않는다.
+
+## 2026-11-26 — 실제 개별 센서 관측 검증 후속
+
+[실측 결과](progress/2026-11-26/scenario-b-real-probe-results.md): #128 정확한 head CI 2종 통과 및 실행자 보고 실제 개별 정상 관측 검증 PASS. 전체 Run, 독립 연결·레이블, 실제 Incident/Path, 팀 DB 및 배포는 미완료. 이전 RC의 범위와 실제 Run 승인 절차는 유지한다.
