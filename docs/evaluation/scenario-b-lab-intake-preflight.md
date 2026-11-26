@@ -6,7 +6,7 @@
 
 - Lab owner and Detection agree on approved isolated environment, independent Run ID, UTC start/end, sensor/source partitions, reviewed auditd host, and planned positive/normal/noise opportunities. Do not use independent historical runs as one chain.
 - Lab owner confirms sensor collection coverage, clock alignment, service identity, request/process and socket/Flow review material. No automatic flag or label. Missing evidence is recorded as missing; do not manufacture a complete chain.
-- Export only approved stable files, scoped to one Run. Native RAW auditd is required, not historic CSV. Preserve originals and record exclusions privately. The new tool does not collect from servers, change sensor settings or run any experiment.
+- Export only approved stable files, scoped to one Run. Native RAW or ENRICHED auditd is supported by the execution projection, not historic CSV or interpreted-only exports. Preserve the original native file bytes; one ASCII group separator may delimit opaque enrichment, and only validated RAW fields enter Common Event. Socket/connect and auxiliary record types remain outside projection. Preserve originals and record exclusions privately. The new tool does not collect from servers, change sensor settings or run any experiment.
 - No real Lab evidence, shared DB connection, migration, or main merge was performed by this development task.
 
 ## Private workspace (Linux/POSIX analysis machine)

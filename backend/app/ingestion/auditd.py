@@ -1,4 +1,4 @@
-"""Explicit opt-in ingestion for immutable, single-host RAW Audit exports."""
+"""Explicit opt-in ingestion for immutable, single-host native Audit exports."""
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -35,11 +35,11 @@ def ingest_auditd_file(path: str | Path, *, source_id: str, host: str) -> Auditd
             error_type=type(exc).__name__, error_message=str(exc),
             raw_record="[OMITTED: auditd raw record]",
         ))
-    # Do not use splitlines(): enriched audit records may contain ASCII
-    # separators which must be rejected, not split into additional records.
-    with log_path.open(encoding="utf-8", newline="") as stream:
+    # LF-delimited physical lines only: never split on ASCII group separators
+    # or embedded CR. The parser validates the optional enrichment boundary.
+    with log_path.open(encoding="utf-8", newline="\n") as stream:
         for number, line in enumerate(stream, 1):
-            if not line.strip():
+            if not line.strip(" \t\r\n"):
                 continue
             try:
                 parsed = parse_auditd_line(line)

@@ -1,4 +1,4 @@
-"""Conservative RAW Linux Audit SYSCALL reader for process execution only."""
+"""Conservative native RAW/ENRICHED Linux Audit execution reader."""
 from datetime import datetime, timedelta, timezone
 import re
 from typing import Any
@@ -28,17 +28,31 @@ def _uint(value, field, limit):
         raise AuditdParseError("Out-of-range " + field)
     return number
 
-def parse_auditd_line(line: str) -> dict[str, Any] | None:
-    """Parse one RAW SYSCALL record; None means out-of-scope, not benign.
+_ENRICHMENT_PREFIX = re.compile(r" *[A-Z][A-Z0-9_]*=")
 
-    No CSV, interpreted/enriched format, multi-record reconstruction,
-    syscall inference from comm/argv, or socket ownership.
+
+def _raw_prefix(line: str) -> str:
+    """Accept one native group separator; enrichment is opaque, never evidence."""
+    raw, separator, enrichment = line.partition("\x1d")
+    if separator:
+        if not _ENRICHMENT_PREFIX.match(enrichment) or not enrichment.strip():
+            raise AuditdParseError("Invalid audit enrichment boundary")
+        if any(ord(ch) < 32 or ord(ch) == 127 for ch in enrichment):
+            raise AuditdParseError("Unsupported audit enrichment control character")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in raw):
+        raise AuditdParseError("Unsupported audit control character")
+    return raw
+
+
+def parse_auditd_line(line: str) -> dict[str, Any] | None:
+    """Parse the RAW prefix of one native RAW/ENRICHED record.
+
+    None means outside projection, not benign. Enrichment is discarded;
+    no interpreted-only input, CSV, multi-record reconstruction or socket ownership.
     """
     if not isinstance(line, str) or len(line) > 65536:
         raise AuditdParseError("Invalid audit record length/type")
-    line = line.rstrip("\r\n")
-    if any(ord(ch) < 32 or ord(ch) == 127 for ch in line):
-        raise AuditdParseError("Unsupported audit control character")
+    line = _raw_prefix(line.removesuffix("\n").removesuffix("\r"))
     header = _HEADER.fullmatch(line)
     if header is None:
         raise AuditdParseError("Expected RAW audit header")

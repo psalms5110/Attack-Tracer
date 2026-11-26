@@ -1,4 +1,4 @@
-"""RAW-format synthetic fixtures; no claim of actual Lab capture."""
+"""Native RAW/ENRICHED synthetic fixtures; no claim of actual Lab capture."""
 import copy
 import json
 from pathlib import Path
@@ -71,11 +71,78 @@ class AuditdIngestionTests(unittest.TestCase):
         self.assertEqual(normalized(raw)["process"], "/usr/bin/dash")
 
     def test_duplicate_and_malformed_fields(self):
-        for raw in (RAW + " euid=1234", RAW + " invalid", RAW + "\x1dUID=root",
+        for raw in (RAW + " euid=1234", RAW + " invalid", RAW + "\x1d",
                     RAW.replace("success=yes", "success=maybe"),
                     RAW.replace('exe="/usr/bin/dash"', 'exe="relative"')):
             with self.assertRaises(AuditdParseError):
                 parse_auditd_line(raw)
+
+    def test_enriched_exec_matches_raw_and_ignores_names(self):
+        enriched = RAW + '\x1dARCH=x86_64 SYSCALL=execve EUID="PRIVATE-NAME"'
+        self.assertEqual(parse_auditd_line(enriched), parse_auditd_line(RAW))
+        self.assertEqual(normalized(enriched), normalized())
+        self.assertNotIn("PRIVATE-NAME", repr(normalized(enriched)))
+        self.assertEqual(detect_det003(normalized(enriched), identity=IDENTITY)["rule_id"],
+                         "DET-003")
+        # Conflicting translations do not override the numeric RAW fields.
+        altered = RAW.replace("euid=1234", "euid=777")
+        self.assertIsNone(detect_det003(
+            normalized(altered + '\x1dEUID="reviewed" SYSCALL=execve'), identity=IDENTITY))
+        self.assertIsNone(detect_det003(
+            normalized(RAW.replace("success=yes", "success=no") + "\x1dSUCCESS=yes"),
+            identity=IDENTITY))
+
+    def test_enrichment_cannot_repair_missing_or_invalid_raw_fields(self):
+        for raw in (RAW.replace("euid=1234 ", ""),
+                    RAW.replace("syscall=59", "syscall=execve"),
+                    RAW.replace('exe="/usr/bin/dash"', 'exe="/usr/bin/dash')):
+            with self.assertRaises(AuditdParseError):
+                parse_auditd_line(raw + '\x1dEUID=1234 SYSCALL=execve EXE="/usr/bin/dash"')
+        with self.assertRaises(AuditdParseError):
+            parse_auditd_line('type=SYSCALL msg=audit(1:1): \x1dARCH=x86_64 SYSCALL=execve')
+
+    def test_malformed_enrichment_boundary(self):
+        for suffix in ("\x1d", "\x1d ", "\x1dno-field",
+                       "\x1dUID=root\x1dEUID=root", "\x1dUID=root\x00",
+                       "\x1dUID=root\tEUID=root", "\x1dUID=root\rEUID=root"):
+            with self.subTest(suffix=repr(suffix)):
+                with self.assertRaises(AuditdParseError):
+                    parse_auditd_line(RAW + suffix)
+        with self.assertRaises(AuditdParseError):
+            parse_auditd_line(RAW + "\x00\x1dUID=root")
+
+    def test_mixed_native_records_preserve_physical_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "audit.log"
+            rows = [
+                RAW.replace('exe="/usr/bin/dash"', 'exe="/usr/bin/id"'),
+                'type=PATH msg=audit(1795500000.123:42): item=0 name="/tmp/synthetic"\x1dOUID="PRIVATE-NAME"',
+                RAW.replace(":42)", ":43)") + '\x1dARCH=x86_64 SYSCALL=execve EUID="PRIVATE-NAME"',
+                RAW.replace(":42)", ":44)").replace("syscall=59", "syscall=42")
+                + "\x1dARCH=x86_64 SYSCALL=connect",
+                'type=SOCKADDR msg=audit(1795500000.123:44): saddr=02000000\x1dSADDR={ saddr_fam=inet }',
+                "\x1d",
+            ]
+            data = ("\n".join(rows) + "\n").encode()
+            path.write_bytes(data)
+            report = ingest_auditd_file(path, source_id="test-export", host="reviewed-host")
+            self.assertEqual(len(report.events), 2)
+            self.assertEqual(report.skipped_records, 3)
+            self.assertEqual(len(report.errors), 1)
+            self.assertTrue(report.errors[0].record_locator.endswith("#L6"))
+            self.assertTrue(report.events[1]["raw_ref"]["record_locator"].endswith("#L3"))
+            self.assertIsNone(detect_det003(report.events[0], identity=IDENTITY))
+            self.assertIsNotNone(detect_det003(report.events[1], identity=IDENTITY))
+            self.assertNotIn("PRIVATE-NAME", repr(report))
+            self.assertEqual(path.read_bytes(), data)
+
+    def test_raw_enriched_duplicate_identity_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "audit.log"
+            path.write_text(RAW + "\n" + RAW + "\x1dEUID=reviewed\n", encoding="utf-8")
+            report = ingest_auditd_file(path, source_id="test-export", host="reviewed-host")
+            self.assertEqual(report.events, [])
+            self.assertEqual(len(report.errors), 2)
 
     def test_csv_not_raw_and_auxiliary_skipped(self):
         with self.assertRaises(AuditdParseError):

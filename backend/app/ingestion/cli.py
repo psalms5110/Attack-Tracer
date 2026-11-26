@@ -18,7 +18,7 @@ from app.ingestion.pipeline import (
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Ingest Nginx, Suricata and optional RAW auditd logs into JSONL reports."
+        description="Ingest Nginx, Suricata and optional native RAW/ENRICHED auditd logs into JSONL reports."
     )
     parser.add_argument("--nginx", required=True, help="Path to the Nginx log")
     parser.add_argument(
@@ -36,7 +36,7 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="Stable source identifier for the Suricata input",
     )
-    parser.add_argument("--auditd", help="Path to an immutable RAW auditd export")
+    parser.add_argument("--auditd", help="Path to an immutable native RAW or ENRICHED auditd export")
     parser.add_argument("--auditd-source-id", help="Reviewed unique auditd source identifier")
     parser.add_argument("--auditd-host", help="Reviewed auditd host identifier")
     parser.add_argument(

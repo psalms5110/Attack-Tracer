@@ -100,6 +100,24 @@ class ScenarioBRawWorkflowTests(unittest.TestCase):
         self.assertEqual(result["report"]["detection_counts"],
                          {"DET-001": 1, "DET-002": 2, "DET-003": 1, "DET-004": 1})
 
+    def test_enriched_audit_projection_and_private_snapshot(self):
+        original = self.prepare()
+        review = self.review(original)
+        rows = self.paths["auditd"].read_text().split("\n")
+        rows[0] += '\x1dARCH=x86_64 SYSCALL=execve EUID="PRIVATE-TRANSLATION"'
+        self.paths["auditd"].write_text("\n".join(rows), encoding="utf-8")
+        enriched = self.prepare()
+        self.assertEqual(enriched["status"], "review_required")
+        self.assertEqual(enriched["events"], original["events"])
+        self.assertEqual(enriched["source_counts"], original["source_counts"])
+        self.assertEqual(enriched["events_sha256"], original["events_sha256"])
+        self.assertNotEqual(enriched["raw_sha256"]["auditd"], original["raw_sha256"]["auditd"])
+        self.assertNotIn("PRIVATE-TRANSLATION", json.dumps(enriched))
+        with self.assertRaises(ValueError):
+            self.analyze(original, review)
+        self.assertEqual(self.analyze(enriched, self.review(enriched))["report"]["status"],
+                         "candidate_preview")
+
     def test_raw_byte_change_even_without_event_change_rejected(self):
         prepared = self.prepare()
         review = self.review(prepared)
