@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-26 | Detection / Correlation | 비공개 정상 관측 5파일 개별 검증 CLI | L_kkkxn | #127 CI 성공; 신규 CI 및 현장 실행 필요 | [View log](2026-11-26/scenario-b-private-probe-validation.md) |
 | 2026-11-26 | Backend / Detection | native auditd ENRICHED 실행 투영 호환성 | L_kkkxn | #126 CI 성공; 신규 CI/실제 탐지 별도 확인 | [View log](2026-11-26/scenario-b-auditd-enriched-compatibility.md) |
 | 2026-11-26 | Detection / Correlation | 실측 센서 관측 및 Host–Outbound Flow 시작 시각 처리 | L_kkkxn | #125 CI 성공; 새 CI 및 실제 탐지 미확인 | [View log](2026-11-26/scenario-b-flow-time-semantics.md) |
 | 2026-11-26 | Detection / Correlation | 안정화 Phase 02: bounded synthetic benchmark | L_kkkxn | #124 CI 성공; 신규 측정/CI 별도 확인 | [View log](2026-11-26/scenario-b-performance-benchmark.md) |
