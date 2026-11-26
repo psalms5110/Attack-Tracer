@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-26, KST)
 
+- Phase 6b: 실행자 제공 AWS 관리자 조회에서 고정 tracepoint format 13/13 접근 가능, bpftrace 0.25.0 / bpftool 7.7.0 / libbpf 1.7, conntrack/NAT 커널 모듈 및 집계 확인, conntrack 사용자 공간 패키지 미설치 확인. 승인 후 한 개 tracepoint의 제한된 load/attach 및 정상 child 관측 시험 제안; 실제 추적·cookie/NAT 수집 미검증. [개발 기록](docs/progress/2026-11-26/scenario-b-witness-collector-preflight.md).
+
 - Phase 6a 후속: #135 CI 2종 성공. 실행자 제공 AWS 기본 조회에서 x86_64 AWS 커널, BTF 파일, bpftrace/bpftool/perf 가시성 확인; tracefs 관리자 권한 필요, conntrack PATH 미발견 및 proc 테이블 경로 없음. standalone 도구 실측 및 관리자 조회, 실제 수집은 별도 미검증. [개발 기록](docs/progress/2026-11-26/scenario-b-witness-collector-preflight.md).
 
 - Process–Socket–Flow Phase 6a: #134 CI 2종 성공. 실제 독립 witness 수집에 앞서 AWS 비관리자 계정의 /proc·BTF·tracepoint·conntrack·도구 및 권한 가시성을 읽기 전용으로 집계하는 standalone preflight와 수집 계획을 추가했다. 실제 수집/추적 활성화/권한 검증 및 신규 CI·현장 실행은 미완료. [개발 기록](docs/progress/2026-11-26/scenario-b-witness-collector-preflight.md).

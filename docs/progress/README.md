@@ -8,7 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-26 | Detection / Lab | Process–Socket–Flow Phase 6a: witness capability inventory | L_kkkxn | #135 CI 성공; 기본 현장 조회 확인; 수집 미검증 | [View log](2026-11-26/scenario-b-witness-collector-preflight.md) |
+| 2026-11-26 | Detection / Lab | Process–Socket–Flow Phase 6a: witness capability inventory | L_kkkxn | #135 CI 성공; 기본/관리자 현장 조회 확인(13/13); 수집 미검증 | [View log](2026-11-26/scenario-b-witness-collector-preflight.md) |
 | 2026-11-26 | Detection / Correlation | Process–Socket–Flow Phase 5: direct child creation witness | L_kkkxn | #133 Detection CI 성공; 신규 CI/실측 미확인 | [View log](2026-11-26/scenario-b-child-flow-mapping.md) |
 | 2026-11-26 | Detection / Correlation | Process–Socket–Flow Phase 4: RAW mapping review bridge | L_kkkxn | #132 CI 성공; 신규 CI/실측 미확인 | [View log](2026-11-26/scenario-b-mapping-review-bridge.md) |
 | 2026-11-26 | Detection / Correlation | Process–Socket–Flow Phase 3: socket tuple / SNAT / Flow witness comparison | L_kkkxn | #131 CI 성공; 신규 CI/실측 미확인 | [View log](2026-11-26/scenario-b-socket-flow-mapping.md) |
