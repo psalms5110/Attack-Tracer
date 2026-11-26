@@ -107,3 +107,7 @@ PYTHONPATH=backend:detection-correlation python -m detection_engine.scenario_b_l
 | 격리 DB 및 최종 UI | 미실행 |
 
 최초 회신은 서비스 상태, NTP, 저장공간·메모리, 수집 가능 여부 및 오류만 공유한다. IP, 호스트 내부 식별자, 계정명, 원본 로그, 세션, 감사 규칙 원문, 비밀값은 공개 채팅/PR에 붙이지 않는다. 문제가 있으면 수정 전에 진단한다. 이 단계가 끝나야 실제 실험 범위를 확정할 수 있다.
+
+## 6. Independent witness collection feasibility (추가, 미실행)
+
+[Phase 6a 읽기 전용 사전 점검 및 수집 계획](../progress/2026-11-26/scenario-b-witness-collector-preflight.md)을 먼저 실행한다. 기존 승인 계정만 사용한다. 실제 커널 추적·NAT 수집은 점검 결과와 Lab 담당자 별도 승인 이후 검토한다. 사전 점검 성공을 수집 성공으로 간주하지 않는다.
