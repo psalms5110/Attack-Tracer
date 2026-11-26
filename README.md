@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-26, KST)
 
+- Phase 6a 후속: #135 CI 2종 성공. 실행자 제공 AWS 기본 조회에서 x86_64 AWS 커널, BTF 파일, bpftrace/bpftool/perf 가시성 확인; tracefs 관리자 권한 필요, conntrack PATH 미발견 및 proc 테이블 경로 없음. standalone 도구 실측 및 관리자 조회, 실제 수집은 별도 미검증. [개발 기록](docs/progress/2026-11-26/scenario-b-witness-collector-preflight.md).
+
 - Process–Socket–Flow Phase 6a: #134 CI 2종 성공. 실제 독립 witness 수집에 앞서 AWS 비관리자 계정의 /proc·BTF·tracepoint·conntrack·도구 및 권한 가시성을 읽기 전용으로 집계하는 standalone preflight와 수집 계획을 추가했다. 실제 수집/추적 활성화/권한 검증 및 신규 CI·현장 실행은 미완료. [개발 기록](docs/progress/2026-11-26/scenario-b-witness-collector-preflight.md).
 
 - Process–Socket–Flow Phase 5: #133 Detection CI 성공(통합 CI 최초 조회 진행 중). 명시적 독립 생성 witness 기반 direct-child 비교 및 기존 mapping review bridge 선택 모드를 추가했다. 부모 DET-003과 자식 소켓/Flow 후보를 원본 재검증 후 연결하며 PPID 단독 추정·자동 review 없음. 신규 CI 및 실제 수집 미확인. [개발 기록](docs/progress/2026-11-26/scenario-b-child-flow-mapping.md).

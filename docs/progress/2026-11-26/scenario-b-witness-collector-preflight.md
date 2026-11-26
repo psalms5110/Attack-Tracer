@@ -27,3 +27,9 @@ Review only aggregate stdout; don't upload actual identifiers. If tracefs or too
 5. Run opt-in bridge on isolated analysis PC and preserve complete evidence/approval snapshots. No automatic review, capture authenticity or DB write.
 
 Five synthetic test methods cover positive metadata inventory, missing paths, malformed proc data, bounded/denied reads, and CLI root refusal. New CI and actual AWS inventory pending. No actual witness capture, kernel instrumentation or full mapping implemented in this phase; no server configuration, team DB or main changes.
+
+## Operator-reported AWS basic inventory (2026-11-26 KST)
+
+#135 exact head `25db0af`: [Detection CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45744790831), [PG/API/Chromium CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45744790796) completed/success. Operator reported manual read-only inventory from AWS, not execution of the standalone CLI. Architecture x86_64, kernel 7.0.0-1014-aws. bpftrace, bpftool, ss, auditctl, docker, nsenter and perf found on PATH; conntrack not found on PATH. BTF vmlinux regular root-owned readable mode; tracefs root-owned 0700; debugfs tracing permission denied; /proc/net/nf_conntrack not found. No actual kernel attachment, socket cookie, process creation, NAT or mapping observed. No inference of conntrack subsystem absence. Earlier pending statements describe the initial development state.
+
+Next, with existing Lab owner authorization only, inspect versions, package metadata, fixed tracepoint format readability, BTF readability and netfilter aggregate sysctl file presence. No tracing attachment, package installation, rule changes or full conntrack dump. If unavailable, report rather than escalate. Select collector only after the actual metadata results; preserve independent operation-time evidence and review separately. No server identifiers or raw logs included here.
