@@ -68,3 +68,7 @@ must not be merged twice. Existing Recon-Web integration is unchanged.
 Next: revalidate the same shared Host and Web anchors before constructing a
 full Scenario B candidate; preserve separate reasons and unpersisted
 provenance. Real auditd mapping and socket evidence remain prerequisites.
+
+## 2026-11-26 private audit evidence follow-up
+
+[Phase 1](../progress/2026-11-26/scenario-b-audit-socket-evidence.md) adds private native audit execution/socket/connect observations and tentative same-export PID/FD pairs. The existing review contract remains unchanged; tentative pairs do not establish ownership or justify review flags. Actual phase 1 inspection and independent full mapping remain pending.
