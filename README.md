@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-26, KST)
 
+- Process–Socket–Flow Phase 2: #130 Detection CI 성공(통합 CI 확인 중). 비공개 원본 해시와 독립 operation-time witness를 대조하여 boot/PID namespace/start ticks 및 socket cookie/FD 일치, 순서·경쟁 후보를 검사하는 same-process 비교 계층 추가. 실제 witness 수집·인증, 자식 프로세스/NAT/Flow 연결은 미구현·미검증. 신규 CI 별도. [개발 기록](docs/progress/2026-11-26/scenario-b-process-socket-mapping.md).
+
 - Process–Socket–Flow Phase 1: 기존 Common Event/Detection 계약을 유지하고 native audit SYSCALL/SOCKADDR의 비공개 실행·소켓 관측 복원, IPv4 목적지 및 connect 반환 상태 구분, 동일 export PID/FD 기반 잠정 pair 검사 추가. 기존 5파일 집계 CLI 제공; 소유권·NAT·Flow·review 자동 확정 없음. 신규 CI/현장 실행 미확인. [개발 기록](docs/progress/2026-11-26/scenario-b-audit-socket-evidence.md).
 
 - 실제 개별 센서 검증 PASS (실행자 제공 Kali 출력): #128 `338471e` CI 2종 성공, 동일 head에서 원본 체크섬 5/5, 29줄→Common Event 10개, 지원 밖 19줄, 수집·스키마 오류 0, DET-001/002/003/004 = 0/0/1/1, Flow 보고 지연 65.800035초, exit 0. 정상 관측의 규칙 일치이며 공격 성공·정량 정확도·단일 Run 연관·DB 저장은 미검증. [실측 결과](docs/progress/2026-11-26/scenario-b-real-probe-results.md).

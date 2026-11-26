@@ -72,3 +72,5 @@ provenance. Real auditd mapping and socket evidence remain prerequisites.
 ## 2026-11-26 private audit evidence follow-up
 
 [Phase 1](../progress/2026-11-26/scenario-b-audit-socket-evidence.md) adds private native audit execution/socket/connect observations and tentative same-export PID/FD pairs. The existing review contract remains unchanged; tentative pairs do not establish ownership or justify review flags. Actual phase 1 inspection and independent full mapping remain pending.
+
+Phase 2 [same-process witness comparison](../progress/2026-11-26/scenario-b-process-socket-mapping.md) validates consistency of supplied operation-time identities and socket cookies bound to a private audit export. It does not collect or authenticate witnesses, establish ownership or emit review flags. Descendant and NAT/Flow mapping remain separate.
