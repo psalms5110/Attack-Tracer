@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-26, KST)
 
+- Process–Socket–Flow Phase 4: #132 CI 2종 성공. 후속 후보에 원본 재수집/매핑 replay, audit serial·EVE line 기반 Event binding 및 별도 검토 snapshot을 요구하는 opt-in RAW 분석 진입점을 추가했다. 기존 Host–Outbound gate/Workflow 재사용, 기존 일반 진입점 유지, 자동 review/DB 없음. 실제 witness·자식 프로세스·전체 Run 및 신규 CI 미확인. [개발 기록](docs/progress/2026-11-26/scenario-b-mapping-review-bridge.md).
+
 - Process–Socket–Flow Phase 3: #131 CI 2종 성공. 후속 후보에 원본 audit/EVE 해시와 Phase 2 witness 재실행, 독립 socket 5-tuple 및 명시적 SNAT original/reply 대응, Flow 시작·유효구간·경쟁 관측 비교를 추가했다. 수집/인증/실제 매핑 및 Correlation Gate 연동 미완료; 신규 CI 별도. [개발 기록](docs/progress/2026-11-26/scenario-b-socket-flow-mapping.md).
 
 - Process–Socket–Flow Phase 2: #130 Detection CI 성공(통합 CI 확인 중). 비공개 원본 해시와 독립 operation-time witness를 대조하여 boot/PID namespace/start ticks 및 socket cookie/FD 일치, 순서·경쟁 후보를 검사하는 same-process 비교 계층 추가. 실제 witness 수집·인증, 자식 프로세스/NAT/Flow 연결은 미구현·미검증. 신규 CI 별도. [개발 기록](docs/progress/2026-11-26/scenario-b-process-socket-mapping.md).

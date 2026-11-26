@@ -76,3 +76,5 @@ provenance. Real auditd mapping and socket evidence remain prerequisites.
 Phase 2 [same-process witness comparison](../progress/2026-11-26/scenario-b-process-socket-mapping.md) validates consistency of supplied operation-time identities and socket cookies bound to a private audit export. It does not collect or authenticate witnesses, establish ownership or emit review flags. Descendant and NAT/Flow mapping remain separate.
 
 Phase 3 [Socket–Flow witness comparison](../progress/2026-11-26/scenario-b-socket-flow-mapping.md) replays phase 2 and compares supplied socket and optional source NAT observations against original EVE Flow records. No actual capture, ownership authentication or automatic reviewed link; current gate unchanged.
+
+Phase 4 [opt-in RAW mapping review bridge](../progress/2026-11-26/scenario-b-mapping-review-bridge.md) regenerates mapping and Event snapshots and validates separately supplied independent review/approval before calling this existing gate and Workflow. The legacy paths remain unchanged and do not automatically enforce the opt-in contract. No automatic review or evidence authentication.
