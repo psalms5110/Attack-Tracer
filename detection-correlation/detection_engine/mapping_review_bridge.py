@@ -13,6 +13,7 @@ from .host import ServiceIdentity, detect_det003
 from .outbound import ReviewedOutboundEndpoint, detect_det004
 from .process_socket_mapping import _text
 from .socket_flow_mapping import compare_socket_flow
+from .child_flow_mapping import compare_child_flow
 from .scenario_b_raw_workflow import SOURCES, prepare_raw_exports
 from .scenario_b_replay import _canonical, _digest
 from .scenario_b_workflow import build_run_package
@@ -41,7 +42,7 @@ def _snapshots(paths):
 
 
 def _prepare(paths, source_ids, *, auditd_host, prepared, process_evidence,
-             flow_evidence, identity, endpoint):
+             flow_evidence, identity, endpoint, lineage_evidence=None):
     if not isinstance(identity, dict) or not isinstance(endpoint, dict):
         raise ValueError("Explicit policies required")
     service = ServiceIdentity(**identity)
@@ -62,9 +63,15 @@ def _prepare(paths, source_ids, *, auditd_host, prepared, process_evidence,
         physical.pop()
     if text.splitlines() != physical:
         raise ValueError("Unsupported EVE line boundary")
-    mapping = compare_socket_flow(
-        before["auditd"], before["suricata"], source_id=service.source_id,
-        host=auditd_host, process_evidence=process_evidence, evidence=flow_evidence)
+    if lineage_evidence is None:
+        mapping = compare_socket_flow(
+            before["auditd"], before["suricata"], source_id=service.source_id,
+            host=auditd_host, process_evidence=process_evidence, evidence=flow_evidence)
+    else:
+        mapping = compare_child_flow(
+            before["auditd"], before["suricata"], source_id=service.source_id,
+            host=auditd_host, process_evidence=process_evidence, flow_evidence=flow_evidence,
+            lineage_evidence=lineage_evidence)
     if mapping["flow_source_id"] != target.source_id:
         raise ValueError("Flow mapping source differs")
     observations = {o["serial"]: o for o in read_audit_observations(
@@ -116,20 +123,24 @@ def _prepare(paths, source_ids, *, auditd_host, prepared, process_evidence,
         "review_created": False, "external_witness_authenticated": False,
         "capture_completeness_verified": False, "database_written": False,
     }
+    if lineage_evidence is not None:
+        preview["lineage_evidence_sha256"] = mapping["lineage_evidence_sha256"]
+        preview["mapping_mode"] = "direct_child"
     return current, preview
 
 
 def prepare_mapping_review(paths, source_ids, *, auditd_host, prepared,
-                           process_evidence, flow_evidence, identity, endpoint):
+                           process_evidence, flow_evidence, identity, endpoint,
+                           lineage_evidence=None):
     """Private preview of stage-eligible mapped Event pairs, not reviewed links."""
     return _prepare(paths, source_ids, auditd_host=auditd_host, prepared=prepared,
                     process_evidence=process_evidence, flow_evidence=flow_evidence,
-                    identity=identity, endpoint=endpoint)[1]
+                    identity=identity, endpoint=endpoint, lineage_evidence=lineage_evidence)[1]
 
 
 def analyze_mapping_reviewed_run(paths, source_ids, *, auditd_host, prepared,
                                  process_evidence, flow_evidence, preview, review,
-                                 approval, detected_at=None):
+                                 approval, detected_at=None, lineage_evidence=None):
     """Rebuild preview, bind independent review, invoke existing gates and workflow.
 
     Exact pair membership required; do not select a favorable subset of
@@ -142,7 +153,8 @@ def analyze_mapping_reviewed_run(paths, source_ids, *, auditd_host, prepared,
     current, actual = _prepare(
         paths, source_ids, auditd_host=auditd_host, prepared=prepared,
         process_evidence=process_evidence, flow_evidence=flow_evidence,
-        identity=review.get("identity"), endpoint=review.get("endpoint"))
+        identity=review.get("identity"), endpoint=review.get("endpoint"),
+        lineage_evidence=lineage_evidence)
     if _canonical(preview) != _canonical(actual):
         raise ValueError("Mapping preview differs from replay")
     attested = _validate_manifest(review.get("verified_run"))

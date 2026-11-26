@@ -1,0 +1,15 @@
+# Process–Socket–Flow phase 5 — direct child creation witness
+
+2026-11-26 KST. Parent #133 `1ba2909`: [Detection CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45742022579) success; [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45742022566) in progress at initial inspection.
+
+## Contract
+
+Add `compare_child_flow` and optional `lineage_evidence` to the existing opt-in mapping review bridge. With no argument the previous same-process behavior/output remains unchanged. With lineage evidence, use direct-child mode only (no mixing same-process and child candidates). Replay phase 3 and its child-owned socket evidence; no inherited FD. Evidence fields exactly schema_version (1.0), run_id, audit_sha256, process_evidence_sha256, flow_evidence_sha256, births. Each birth exactly parent_exec_serial, child_exec_serial, boot_id, pid_namespace, network_namespace, parent_pid, parent_start_ticks, child_pid, child_start_ticks, observed_at (UTC Z), monotonic_ns, evidence_ref. These are externally reviewed associations to a retained independent operation-time process creation record; do not infer birth from PPID or copy values from audit records. Same canonical JSON digest as previous phase.
+
+Require same boot/PID/network namespace, distinct parent/child PID and consistent start ticks, child PPID observed at exec, increasing serials, birth monotonic clock strictly between parent/child exec, wall clock between audit exec observations, unique refs across phases. Require successful parent exec, same EUID and ABI, one parent supported operation and one observed child lifetime; competitors withhold even if missing birth witnesses. Parent-to-connect within 60s wall and monotonic time. Phase 2/3 checks still apply to actual child's own exec/socket/connect and Flow. No multi-hop, reparenting, namespace transitions, parent socket operations, or generalized process graph. All relevant competitors must be supplied; unobserved records are not ruled out.
+
+## Integration
+
+Child candidate retains connector_exec_serial and independent birth ref; host anchor becomes parent exec serial, which must separately satisfy existing DET-003, while Flow satisfies DET-004. Bind to regenerated raw Common Events as before. Preview includes lineage digest and explicit mode, so old approvals cannot survive lineage changes. Existing independently supplied review and full pair-set checks unchanged. No public schema/Detection/Reason change, no auto review, no assertion of actual parentage or socket ownership. Existing same-process/legacy paths preserved.
+
+Six synthetic tests cover child connector -> parent shell -> existing Host–Outbound gate, no creation witness, scope/digest, identity/order/duplicate refs, observed competing child, and changed birth after approval. New CI and actual process creation/operation-time collection pending. Existing separate benign probes cannot prove parentage. Next: collector feasibility and real benign same-run evidence acquisition with team approval; do not fabricate missing witnesses. No server settings, main merge or DB change.

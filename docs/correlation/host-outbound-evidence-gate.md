@@ -78,3 +78,5 @@ Phase 2 [same-process witness comparison](../progress/2026-11-26/scenario-b-proc
 Phase 3 [Socket–Flow witness comparison](../progress/2026-11-26/scenario-b-socket-flow-mapping.md) replays phase 2 and compares supplied socket and optional source NAT observations against original EVE Flow records. No actual capture, ownership authentication or automatic reviewed link; current gate unchanged.
 
 Phase 4 [opt-in RAW mapping review bridge](../progress/2026-11-26/scenario-b-mapping-review-bridge.md) regenerates mapping and Event snapshots and validates separately supplied independent review/approval before calling this existing gate and Workflow. The legacy paths remain unchanged and do not automatically enforce the opt-in contract. No automatic review or evidence authentication.
+
+Phase 5 [direct-child witness comparison](../progress/2026-11-26/scenario-b-child-flow-mapping.md) optionally binds a parent execution to its independently witnessed direct child that owns the socket. No inferred PPID lineage, inherited descriptor, automatic review or actual collector. Previous same-process mode unchanged.
