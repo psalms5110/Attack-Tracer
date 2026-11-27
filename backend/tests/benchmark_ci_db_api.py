@@ -32,6 +32,48 @@ from seed_ci_mapping_workflow import _snapshot, require
 SIZES = (1, 8, 32)
 READ_REPEATS = 20
 WARMUPS = 1
+# Exact field names, not substrings of legitimate summary keys.
+PRIVATE_KEYS = frozenset((
+    "binding_sha256", "canonical_stage_records", "canonical_recon_provenance",
+    "raw_event", "raw_ref", "redacted_raw_event", "record_locator",
+    "mapping_preview_sha256", "approval_sha256", "process_evidence_sha256",
+    "flow_evidence_sha256", "lineage_evidence_sha256", "socket_cookie",
+    "witness_refs", "socket_ref", "nat_ref", "creation_ref", "boot_id",
+    "monotonic_ns", "start_ticks", "network_namespace", "pid_namespace",
+))
+PRIVATE_MARKERS = (
+    "PRIVATE-", "synthetic-independent-approval", "synthetic-ref-",
+    "tuple-ref", "nat-ref", "synthetic-birth",
+)
+METADATA_KEYS = frozenset(("event_id", "source_type", "has_raw_reference",
+                           "has_redacted_record", "redacted"))
+
+
+def check_public_response(body, *, metadata=False):
+    """Fixture regression guard, not a general-purpose redaction/security audit.
+
+    Walk nested JSON by exact key; retain string-value substring checks for
+    private field names and known synthetic witness markers. The evidence
+    metadata booleans are permitted only by the explicit metadata contract.
+    Never include response values in failure messages.
+    """
+    if metadata:
+        require(isinstance(body, dict) and set(body) == METADATA_KEYS
+                and all(type(body[key]) is bool for key in
+                        ("has_raw_reference", "has_redacted_record", "redacted")),
+                "Invalid Evidence metadata projection")
+    pending = [body]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, dict):
+            require(not PRIVATE_KEYS.intersection(value), "Private benchmark field in API response")
+            pending.extend(value.values())
+        elif isinstance(value, list):
+            pending.extend(value)
+        elif isinstance(value, str):
+            require(not any(marker in value for marker in PRIVATE_KEYS)
+                    and not any(marker in value for marker in PRIVATE_MARKERS),
+                    "Private benchmark marker in API response")
 
 
 def guarded_engine():
@@ -170,16 +212,12 @@ def read_stage(engine,meter,client,repos,last,totals):
     def repo_page_check(body):
         require(body[1]==totals["events"] and len(body[0])==min(20,totals["events"]),
                 "Wrong Event repository page")
-    def http_check(check):
+    def http_check(check, *, metadata=False):
         def validate(response):
             require(response.status_code==200 and response.headers.get("cache-control")=="no-store",
                     "Unexpected API status/cache policy")
             body=response.json()
-            encoded=json.dumps(body,sort_keys=True)
-            require(not any(field in encoded for field in
-                        ("binding_sha256","canonical_stage_records","raw_event","raw_ref",
-                         "socket_cookie","witness_refs","approval_sha256","record_locator")),
-                    "Private benchmark field in API response")
+            check_public_response(body, metadata=metadata)
             check(body)
         return validate
     # Freeze all rows outside timed region; reads must not write anything.
@@ -193,7 +231,10 @@ def read_stage(engine,meter,client,repos,last,totals):
         "repo_attack_path":(lambda:repos.attack_paths.get_by_incident_id(iid),graph_check),
     }
     for name,(fn,check) in repo_ops.items():
-        rows[name]=measure_reads(meter,fn,check)
+        try:
+            rows[name]=measure_reads(meter,fn,check)
+        except RuntimeError as exc:
+            raise RuntimeError(f"Repository benchmark failed: {name}, population={totals['incidents']}") from exc
     api_ops={
         "api_events_page20":("/events?limit=20&offset=0",page_check(totals["events"],20)),
         "api_events_page100":("/events?limit=100&offset=0",page_check(totals["events"],100)),
@@ -210,7 +251,12 @@ def read_stage(engine,meter,client,repos,last,totals):
         "api_evidence_metadata":("/events/"+eid+"/evidence/metadata",identity("event_id",eid)),
     }
     for name,(path,check) in api_ops.items():
-        rows[name]=measure_reads(meter,lambda:client.get("/api/v1"+path),http_check(check),http=True)
+        try:
+            rows[name]=measure_reads(
+                meter,lambda:client.get("/api/v1"+path),
+                http_check(check, metadata=name=="api_evidence_metadata"),http=True)
+        except RuntimeError as exc:
+            raise RuntimeError(f"API benchmark failed: {name}, population={totals['incidents']}") from exc
     require(_snapshot(engine)==before,"Read benchmark modified database rows")
     return rows
 
