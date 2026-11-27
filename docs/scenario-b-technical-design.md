@@ -355,3 +355,7 @@ $$
 ### 후속 성능 분석 (Phase 07-E)
 
 [합성 단계별 성능 기준](progress/2026-11-27/scenario-b-stage-performance-baseline.md)은 밀집 TCP 및 경쟁 Recon-Web 입력, 독립 규칙/연관/분석, 고정 RAW/Mapping 실행 비용을 분리한다. 실제 측정 결과는 신규 CI 확인 후 기록한다. 운영 처리량·실측 정확도와 구분한다.
+
+### 후속 DET-001 최적화 (Phase 07-F, 기준 #149 이후)
+
+[필수 Window cardinality bound](progress/2026-11-27/scenario-b-det001-window-optimization.md)는 #151 실제 합성 baseline에서 확인한 밀집 입력 병목을 대상으로 한다. 기존 설계서의 #149 알고리즘을 기준으로 불가능한 시작점만 제거하며 전체 최악 O(n²)는 유지될 수 있다. 신규 differential/paired CI 결과 대기.

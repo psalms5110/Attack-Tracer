@@ -50,3 +50,7 @@ PYTHONPATH=backend:detection-correlation python detection-correlation/tests/benc
 ```
 
 Three test functions verify deterministic unique fixtures, expected results, complete mapping both modes, output privacy and bounds. Mapping fixture uses temporary synthetic private workspace and cleans it; no actual DB or network. CI prints aggregate measurements; new CI and timing results pending at creation. DB/API performance, reliable P95, RSS, high-density full pipeline scaling and actual Lab workloads remain separate follow-up. No production code, team DB, AWS or main changes.
+
+## CI measurement follow-up — #151
+
+Exact head `5dea121909c9b032b0074b32a63892a27508744b`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46005812602) and [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46005812666) completed/success. Actual PERF_BASELINE medians are recorded in [Phase 07-F](scenario-b-det001-window-optimization.md). No real Lab performance claim.

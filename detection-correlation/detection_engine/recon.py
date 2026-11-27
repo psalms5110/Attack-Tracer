@@ -7,7 +7,7 @@ run association, or a multi-stage Incident.
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime
 import hashlib
 import ipaddress
@@ -106,6 +106,39 @@ def _detection(events: list[tuple[datetime, str, int]], min_ports: int) -> dict[
     }
 
 
+def _eligible_starts(records, min_ports, window_seconds):
+    """Necessary cardinality bound, not a replacement for greedy selection.
+
+    For each sorted start, maintain the exact original inclusive window.
+    A successful greedy result must use distinct ports AND flow IDs, so
+    either cardinality below the threshold makes success impossible.
+    A positive bound does not prove a valid greedy result.
+    """
+    size = len(records)
+    eligible = bytearray(size)
+    if (size < min_ports
+            or len({row[2] for row in records}) < min_ports
+            or len({row[3] for row in records}) < min_ports):
+        return eligible
+    ports, flows = Counter(), Counter()
+    end = 0
+    for start, (first, _, port, flow_id) in enumerate(records):
+        while (end < size
+               and (records[end][0] - first).total_seconds() <= window_seconds):
+            ports[records[end][2]] += 1
+            flows[records[end][3]] += 1
+            end += 1
+        eligible[start] = len(ports) >= min_ports and len(flows) >= min_ports
+        # Every start is in its own positive-duration window.
+        ports[port] -= 1
+        flows[flow_id] -= 1
+        if not ports[port]:
+            del ports[port]
+        if not flows[flow_id]:
+            del flows[flow_id]
+    return eligible
+
+
 def detect_det001(
     events: list[dict[str, Any]],
     *,
@@ -148,8 +181,12 @@ def detect_det001(
     output: list[dict[str, Any]] = []
     for key in sorted(groups):
         records = sorted(groups[key], key=lambda item: (item[0], item[1]))
+        eligible = _eligible_starts(records, min_ports, window_seconds)
         start = 0
         while start < len(records):
+            if not eligible[start]:
+                start += 1
+                continue
             first = records[start][0]
             selected: list[tuple[datetime, str, int]] = []
             ports: set[int] = set()

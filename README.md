@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-27, KST)
 
+- 안정화 Phase 07-F: #151 CI 2종 성공, 밀집 2048 TCP baseline 332.606ms(합성 중앙값). DET-001 필수 cardinality bound로 불가능한 시작점만 건너뛰고 기존 greedy 결과 보존. 600 seeded differential 및 동일 runner paired benchmark 추가. 신규 CI/개선율 대기. [최적화 설계·실측 기준](docs/progress/2026-11-27/scenario-b-det001-window-optimization.md).
+
 - 안정화 Phase 07-E: 합성 밀집 TCP/분산 구획/경쟁 Recon-Web/개별 탐지·연관·분석/고정 RAW 및 same-process·direct-child Mapping 단계별 성능 기준 추가. 출력 일치 및 aggregate CI 측정, 신규 결과 대기. 실제 성능 및 DB/API latency 미검증. [성능 검증 설계·수식](docs/progress/2026-11-27/scenario-b-stage-performance-baseline.md).
 
 - 안정화 Phase 07-D: #149 정확한 head CI 3종 성공. [종합 기술 설계서](docs/scenario-b-technical-design.md) 작성(아키텍처, 탐지·상관분석, 독립 증거, 재현성, ERD, API 보안, 평가 수식 및 검증 한계). 실제 Lab/운영 승인 보류. [개발 기록](docs/progress/2026-11-27/scenario-b-technical-design.md).
