@@ -4,7 +4,13 @@
 지시나 승인 기록이 아니다. 초기 기준선은 `main` 4b2ff58 및 Draft PR 25건이었다.
 [검증 기준선](project-status-2026-11-25.md)을 먼저 확인한다.
 
-## 2026-11-27 — 안정화 Release Candidate (현재)
+## 2026-11-28 — 최신 통합 검토 후보 (현재)
+
+기능 기준 [#158](https://github.com/psalms5110/2026-fall-semester-capstone/pull/158) `de23033532d7cc07fbfc69c6f267936d110c4190`. main `75a3382ca7e3db9b0001625a2a921ff3a826447d` 포함, ahead 66 / behind 0, 190 files (+16872/-255). 정확한 기능 head CI 3종 및 6개 Job 모두 성공: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422565) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422618) · [PG/API/Chromium + benchmark](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422564). 합성 RAW 및 same-process/direct-child mapping → PostgreSQL → FastAPI → Chromium, 그래프, 탐지·상관·DB/API 성능 비교 검증. 새 단일 검토 브랜치 `release/scenario-b-v05-final-review-20261128`는 이 기능 기준에서 Markdown만 수정/추가한다. 새 PR head의 별도 CI 및 팀 승인 대기. [종합 검증 보고서](evaluation/scenario-b-consolidated-validation-20261128.md) · [통합 검토 기록](progress/2026-11-28/scenario-b-final-integration-candidate.md).
+
+이전 #139–158 누적 작업은 개별 병합/종료하지 않는다. #13/#14/#20/#21은 조회 시 모두 open Draft, main과 충돌; 별도 담당자 검토 대상이며 이 후보에 추가 병합하지 않는다. 실제 Witness Collector, 단일 실제 Scenario B, 독립 Ground Truth, 공용 DB migration/복구, 운영 인증·인가·TLS, 최종 시연·병합/배포는 미완료. 실제 실험 없이 합성 시연만 진행할 경우 반드시 합성임을 표시한다.
+
+## 2026-11-27 — 이전 안정화 Release Candidate (역사적 기록)
 
 기능 기준 [#148](https://github.com/psalms5110/2026-fall-semester-capstone/pull/148) `ee80a5f26bb983b88cf687a9e42ee529128a364f`, main `75a3382ca7e3db9b0001625a2a921ff3a826447d` 포함(ahead 54 / behind 0, 157 files, +15464/-170). 정확한 기능 head의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46000125307), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46000125354), [PostgreSQL/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46000125926) 모두 completed/success. #147 direct-child E2E도 성공. 신규 검토 브랜치 `release/scenario-b-v05-stabilized-20261127`는 위 기준에서 Markdown 문서만 추가/수정하며 기존 코드/SQL/테스트/workflow를 유지한다. #139–148은 누적 이력이며 별도 병합/종료하지 않는다. 최신 main을 다시 확인하고 새 RC head CI 및 팀 승인 후 병합을 결정한다.
 

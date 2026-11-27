@@ -55,3 +55,7 @@
 ## #157 Batch page performance
 
 [Paired page results](../progress/2026-11-28/scenario-b-batch-page-optimization.md#verified-paired-results--157) all CI passed. At max tier Detection100 129.859→16.580ms (202→3 SQL), Incident32 106.073→19.169ms (226→6 SQL). Smaller/empty regressions retained. [Detail and Timeline follow-up](../progress/2026-11-28/scenario-b-batch-detail-optimization.md) new CI pending.
+
+## #158 Detail / Timeline results
+
+[Verified paired details](../progress/2026-11-28/scenario-b-batch-detail-optimization.md#verified-paired-results--158), CI 3종 성공. 32 Incidents에서 Timeline 10.452→5.561ms (14→6 SQL), Incident detail 5.554→4.970ms (7→5), Path 6.021→5.436ms (8→6). 모든 9개 비교는 연결 문서에 기록. 실제 환경 정확도 및 운영 SLA와 구분. [종합 검증·인수 보고서](scenario-b-consolidated-validation-20261128.md).

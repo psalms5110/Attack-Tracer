@@ -32,3 +32,21 @@ Path adds one lookup to detail. Fixture r=3,e=7 gives predicted detail 7→5, Ti
 ## Verification
 
 Frozen #157 Incident detail SQL in test-only reference and old per-ID full Event adapter. Keep previous page benchmark legacy Incident detail reference frozen (otherwise old query count expectations drift). Same DB comparison of raw Incident object, exact four-column projections, HTTP bytes/status/cache policy for detail, Timeline and Path. 20 paired samples per operation per population 1/8/32, alternated order, descriptive P95; check exact SQL counts and whole ten-table snapshot unchanged. Real DB 1001-ID probe with one existing and 1000 missing synthetic IDs verifies two chunks and no false membership, empty input no queries. No large reason fixture yet. Missing Incident 404 compared; existing missing Event and fractional UTC tests retained, two new injected API tests for one batch call, mismatched reference and ordering. Legacy adapter shares current sorting and response model, not independent complete route oracle. Actual new CI and paired times pending. No production SLA, network latency, concurrent mutation, AWS/shared DB/main change.
+
+## Verified paired results — #158
+
+Exact functional head `de23033532d7cc07fbfc69c6f267936d110c4190`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422565) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422618) · [PG/API/Chromium + benchmark](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422564), all completed/success. Performance job [140595473541](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422564/job/140595473541). PostgreSQL 16.16, Python 3.11.18, Linux x86_64, 2 logical CPUs. All existing page comparisons, detail/Timeline/Path paired responses, SQL count, projection, empty and 1001-ID probes, missing Incident and read-only snapshot checks succeeded. Each detail operation has 20 paired samples, P95 nearest-rank descriptive, units ms.
+
+| Population (Incidents) | Operation | Reference P50 | Batch P50 | Reference P95 | Batch P95 | SQL cursor executions | Reduction % |
+| ---: | --- | ---: | ---: | ---: | ---: | --- | ---: |
+| 1 | attack_path | 7.273 | 6.690 | 7.602 | 7.174 | 8→6 | 8.02 |
+| 1 | incident_detail | 6.439 | 5.886 | 6.637 | 6.127 | 7→5 | 8.58 |
+| 1 | timeline | 11.297 | 6.302 | 12.403 | 7.270 | 14→6 | 44.21 |
+| 8 | attack_path | 6.180 | 5.644 | 7.118 | 6.596 | 8→6 | 8.68 |
+| 8 | incident_detail | 5.478 | 4.829 | 5.883 | 5.899 | 7→5 | 11.85 |
+| 8 | timeline | 11.278 | 6.193 | 11.530 | 6.654 | 14→6 | 45.09 |
+| 32 | attack_path | 6.021 | 5.436 | 6.231 | 5.682 | 8→6 | 9.72 |
+| 32 | incident_detail | 5.554 | 4.970 | 6.328 | 5.688 | 7→5 | 10.52 |
+| 32 | timeline | 10.452 | 5.561 | 10.933 | 6.314 | 14→6 | 46.79 |
+
+At 32 Incidents, Timeline 10.452→5.561ms (14→6 cursor executions). The actual query-count formula matches the three fixture scales. No independent review of real witnesses, large reason population, concurrent mutation, network/SLA or production claims. Owner approval remains pending.

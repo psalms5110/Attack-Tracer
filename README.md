@@ -3,7 +3,7 @@
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
-> 현재 단계(2026-11-27 KST): #148 기능 기준 CI 3종 성공, 단일 안정화 Release Candidate 팀 검토 준비. 합성 RAW→Mapping CLI→DB/API→Chromium(same-process/direct-child) 검증 완료. 실제 Witness 수집·전체 Scenario B·독립 Ground Truth, 운영 인증, 팀 DB 적용 및 main 기능 병합 미완료.  
+> 현재 단계(2026-11-28 KST): #158 기능 기준 CI 3종/6개 Job 성공, 최신 단일 Release Candidate 팀 검토 준비. 합성 RAW/Mapping→DB/API→Chromium, Attack Path 그래프 및 성능 비교 검증 완료. 실제 Witness 수집·전체 Scenario B·독립 Ground Truth, 운영 인증, 팀 DB 적용 및 main 기능 병합 미완료. [종합 검증 보고서](docs/evaluation/scenario-b-consolidated-validation-20261128.md).  
 > 공식 진행률 스냅샷 기준일: 2026-11-15 (KST). 최신 검증과 별도 잠정 판단은 [Project Status](docs/project-status-2026-11-25.md) 참조.
 
 ## Overview
@@ -111,6 +111,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 ## Current Progress
 
 ### 최신 검증 요약 (2026-11-28, KST)
+
+- 안정화 Phase 07-H: #158 CI 3종/6개 Job 성공, Timeline 10.452→5.561ms(14→6 SQL). 종합 검증 및 인수 조건 정리, Markdown-only 최신 통합 후보 제안. [종합 검증 보고서](docs/evaluation/scenario-b-consolidated-validation-20261128.md) · [통합 기록](docs/progress/2026-11-28/scenario-b-final-integration-candidate.md).
 
 - 안정화 Phase 07-G4: #157 CI 3종 성공, Detection100 129.859→16.580ms(202→3 SQL), Incident32 106.073→19.169ms(226→6 SQL). Incident Reason 참조 및 Timeline 4-column batch 조회 추가, 상세/Timeline/Path 동일 DB paired 비교 및 오류 검증. 신규 CI/Backend 검토 대기. [상세 조회 설계](docs/progress/2026-11-28/scenario-b-batch-detail-optimization.md).
 

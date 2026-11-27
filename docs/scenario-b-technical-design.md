@@ -383,3 +383,7 @@ $$
 ### 후속 상세 조회 및 Timeline 최적화 (Phase 07-G4)
 
 #157 [paired 실측](progress/2026-11-28/scenario-b-batch-page-optimization.md) CI 3종 성공, Detection100 129.859→16.580ms 및 Incident32 106.073→19.169ms. [상세/Timeline batch 설계](progress/2026-11-28/scenario-b-batch-detail-optimization.md)는 Reason 참조와 Timeline의 네 필드 projection만 ID 1000개 단위로 조회. Timeline 순서 및 오류 계약 유지(잘못된 ID 명시적 거부 추가), Path 저장 그래프 유지. 신규 CI 및 담당자 검토 대기.
+
+## 12. 최신 통합 검증 기준 (2026-11-28, Phase 07-H)
+
+이 문서의 기존 본문은 #149 당시 설계 기준과 후속 변경 이력이다. 현재 검토 대상 기능 기준은 #158 `de23033532d7cc07fbfc69c6f267936d110c4190`이며 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422565) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422618) · [PG/API/Chromium + benchmark](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422564) 모두 성공. [상세/Timeline 실측](progress/2026-11-28/scenario-b-batch-detail-optimization.md)과 [종합 검증·인수 보고서](evaluation/scenario-b-consolidated-validation-20261128.md)가 현재 상태를 우선한다. 아래처럼 구분한다: 합성 기능/계약/회귀/성능은 검증됨; 실제 공격 인과관계, witness authenticity, capture completeness, 독립 실측 labels, 팀 DB 운영, production auth/RBAC/TLS 및 승인 미완료. 이전 본문에서 CI 대기라고 기록된 부분은 해당 시점 기록이다. 신규 RC는 문서만 변경하며 기능 기준의 검증 결과를 신규 head 실행으로 간주하지 않는다.
