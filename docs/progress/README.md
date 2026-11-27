@@ -7,6 +7,7 @@
 ## Development Log Index
 
 | Date | Work Area | Task | Author | Status | Log |
+| 2026-11-27 | Telemetry / Lab | EC2 텔레메트리·시간 동기화 1차 점검, 계약/Preflight 테스트 재실행 및 Scenario B 인수 준비 | kimmi | In Progress | [View log](2026-11-27/telemetry-lab-readiness-and-handoff.md) · `main` @ `c8d956c` |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-25 | Detection / Correlation | 독립 Run 재실행 및 평가 합산 | L_kkkxn | #113 Draft; 새 CI 별도 확인 | [View log](2026-11-25/scenario-b-multi-run-evaluation.md) · [PR #113](https://github.com/psalms5110/2026-fall-semester-capstone/pull/113) |
 | 2026-11-25 | Detection / Correlation | 독립 Ground Truth 및 엔진 예측의 정확한 기회별 대조 | L_kkkxn | #111 Draft; 새 CI 별도 확인 | [View log](2026-11-25/scenario-b-prediction-matching.md) · [PR #111](https://github.com/psalms5110/2026-fall-semester-capstone/pull/111) |
