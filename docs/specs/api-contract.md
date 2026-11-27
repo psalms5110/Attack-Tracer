@@ -91,7 +91,11 @@
 | GET | `/api/v1/events/{event_id}/evidence` | 기존 Evidence 계약; 임시 Bearer Gate 필요 |
 
 - metadata 응답에는 `raw_ref`, `redacted_raw_event`를 포함하지 않는다.
-- 원본 참조 및 정제 본문을 반환하는 기존 Evidence 경로는 승인된 폐쇄형 서버의 `EVIDENCE_READ_TOKEN`(32자 이상, 앞뒤 공백 불가)과 Authorization Bearer 일치가 필요하다. 미설정/설정 오류는 503, 누락/불일치는 401. 두 Evidence 성공 응답은 `Cache-Control: no-store`. 전체 Evidence는 인증 전 Repository 조회를 차단하며 401에 `WWW-Authenticate: Bearer`를 반환한다.
+- 원본 참조 및 정제 본문을 반환하는 기존 Evidence 경로는 승인된 폐쇄형 서버의 `EVIDENCE_READ_TOKEN`(32~512자, ASCII bearer-token 문자만 허용; 아래 보안 보강 제안 참고)과 Authorization Bearer 일치가 필요하다. 미설정/설정 오류는 503, 누락/불일치는 401. 두 Evidence 성공 응답은 `Cache-Control: no-store`. 전체 Evidence는 인증 전 Repository 조회를 차단하며 401에 `WWW-Authenticate: Bearer`를 반환한다.
 - 토큰을 URL/Git/문서의 실제 값/브라우저 JavaScript/로그에 넣지 않는다.
 - 임시 Gate는 사용자 인증·RBAC·객체별 인가·감사·HTTPS가 아니며 일반 조회 API와 metadata의 사용자별 접근 통제도 미완료다. 외부 공개 금지, 호환성 및 팀 승인 필요.
 - #94의 UTC Timeline 정렬 수정 및 Reason 참조 저장 검증은 별도 Draft다. [통합·릴리스 검토](../release-readiness.md).
+
+### 2026-11-27 — API boundary hardening (검토 후보)
+
+기존 공유 토큰의 임시 개발 게이트는 유지한다. 설정 및 요청 토큰은 32~512자의 ASCII `A-Za-z0-9._~+/-`와 선택적 끝 padding `=` 최대 2개만 허용한다. 단일 Authorization 헤더와 기존 `Bearer ` 접두어를 요구하며, 잘못된 설정은 503, 누락/중복/문법 불일치/값 불일치는 401 (Bearer challenge)이다. 두 토큰을 ASCII 검증 후 바이트 단위 compare_digest로 비교한다. Evidence ID가 요청과 불일치하면 일반화한 500 오류이며 증거를 반환하지 않는다. `/api/v1`의 정상 및 처리된 오류 응답에는 `Cache-Control: no-store` 적용. 처리되지 않은 서버 오류와 reverse proxy 캐시 정책은 별도 확인한다. 잘못된 UTC 변환 범위는 422. JSON 응답 Schema 및 정상 조회 계약 유지. 공유 토큰 길이는 엔트로피 보장이 아니며 전체 조회 API는 아직 인증되지 않음. 외부 공개 금지; 사용자 인증/RBAC/접근 감사/TLS/프록시 정책은 팀 설계 승인 후 구현. [보안 검토 기록](../progress/2026-11-27/scenario-b-api-boundary-hardening.md).

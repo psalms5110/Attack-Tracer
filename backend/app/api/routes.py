@@ -93,7 +93,10 @@ def _parse_time(value: str | None, field: str) -> datetime | None:
     if parsed.tzinfo is None:
         raise HTTPException(422, f"{field} must include a timezone")
 
-    return parsed.astimezone(timezone.utc)
+    try:
+        return parsed.astimezone(timezone.utc)
+    except (ValueError, OverflowError) as exc:
+        raise HTTPException(422, f"Invalid {field} timestamp") from exc
 
 
 # ---------------------------------------------------------------------
@@ -460,6 +463,8 @@ def get_evidence(
 
     if evidence is None:
         raise _not_found()
+    if evidence.get("event_id") != event_id:
+        raise HTTPException(500, "Evidence reference mismatch")
 
     response.headers["Cache-Control"] = "no-store"
     return evidence

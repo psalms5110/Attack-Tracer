@@ -42,3 +42,7 @@ Reuse the same CLI and real PostgreSQL test path from Phase 07: partial candidat
 ## 3. Scope
 
 No new production code, SQL migration, API or UI behavior, collection, team DB or main changes. New CI pending. Same-process baseline #145 already verified, direct-child end-to-end success requires new CI. Actual independent witnesses, clock calibration, full real Scenario B and broader operational security remain pending. Do not mistake synthetic lineage for measured lineage.
+
+## CI follow-up
+
+#147 exact head `7407f11`: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45998969102) and [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45998969073) completed/success; both new direct-child integration and browser steps successful. Detection-only workflow not executed at this test-only head. No actual Lab acquisition.

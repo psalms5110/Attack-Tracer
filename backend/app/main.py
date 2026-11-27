@@ -20,6 +20,18 @@ def create_app(repositories=None) -> FastAPI:
     app.state.repositories = repositories
     app.include_router(router)
 
+    @app.middleware("http")
+    async def prevent_api_caching(request: Request, call_next):
+        # Even the local preview carries sensitive operational metadata.
+        # Cover successful and handled error responses uniformly. This is
+        # not access control and does not govern unhandled server failures
+        # or reverse-proxy behavior.
+        response = await call_next(request)
+        path = request.url.path
+        if path == "/api/v1" or path.startswith("/api/v1/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     @app.exception_handler(StarletteHTTPException)
     async def http_error_handler(request: Request, exc: StarletteHTTPException):
         code = "NOT_FOUND" if exc.status_code == 404 else "HTTP_ERROR"

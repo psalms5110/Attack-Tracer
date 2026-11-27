@@ -604,3 +604,86 @@ def test_timeline_invalid_stored_timestamp_is_integrity_error(monkeypatch):
     response = client().get("/api/v1/incidents/inc-1/timeline")
     assert response.status_code == 500
     assert response.json()["error"]["code"] == "HTTP_ERROR"
+
+
+def test_evidence_rejects_non_ascii_or_ambiguous_authorization_before_read(monkeypatch):
+    secret = "ci-test-only-" + "a" * 40
+    monkeypatch.setenv("EVIDENCE_READ_TOKEN", secret)
+
+    def must_not_query(self, event_id):
+        raise AssertionError("Evidence queried before authorization")
+
+    monkeypatch.setattr(FakeEvents, "get_evidence_by_event_id", must_not_query)
+    good = ("Bearer " + secret).encode("ascii")
+    malformed = (
+        [(b"authorization", b"Bearer " + b"\xe9" * 40)],
+        [(b"authorization", good), (b"authorization", good)],
+        [(b"authorization", good), (b"authorization", b"Bearer " + b"n"*40)],
+        [(b"authorization", good+b", "+good)],
+        [(b"authorization", b"Bearer  "+secret.encode("ascii"))],
+        [(b"authorization", good+b" ")],
+        [(b"authorization", b"Bearer "+b"a"*513)],
+    )
+    c = client()
+    for headers in malformed:
+        response = c.get("/api/v1/events/evt-1/evidence", headers=headers)
+        assert response.status_code == 401
+        assert response.headers["www-authenticate"] == "Bearer"
+        assert response.headers["cache-control"] == "no-store"
+        assert secret not in response.text
+
+
+def test_evidence_invalid_config_fails_closed_before_read(monkeypatch):
+    def must_not_query(self, event_id):
+        raise AssertionError("Evidence queried with disabled configuration")
+
+    monkeypatch.setattr(FakeEvents, "get_evidence_by_event_id", must_not_query)
+    c = client()
+    for secret in ("가"*40, "a"*32+" b", "a"*513, "a"*32+",", "a"*31):
+        monkeypatch.setenv("EVIDENCE_READ_TOKEN", secret)
+        response = c.get("/api/v1/events/evt-1/evidence")
+        assert response.status_code == 503
+        assert response.headers["cache-control"] == "no-store"
+        assert response.json()["error"]["message"] == "Evidence access is disabled"
+
+
+def test_evidence_reference_mismatch_never_returns_wrong_record(monkeypatch):
+    secret = "ci-test-only-" + "a" * 40
+    monkeypatch.setenv("EVIDENCE_READ_TOKEN", secret)
+    wrong = dict(EVIDENCE, event_id="different-event", redacted_raw_event={"marker":"PRIVATE-WRONG-RECORD"})
+    monkeypatch.setattr(FakeEvents, "get_evidence_by_event_id", lambda self, event_id: wrong)
+    c = client()
+    for suffix in ("", "/metadata"):
+        response = c.get("/api/v1/events/evt-1/evidence"+suffix,
+                         headers={"Authorization":"Bearer "+secret})
+        assert response.status_code == 500
+        assert response.headers["cache-control"] == "no-store"
+        assert "PRIVATE-WRONG-RECORD" not in response.text
+        assert "different-event" not in response.text
+
+
+def test_api_no_store_on_local_views_and_handled_errors(monkeypatch):
+    monkeypatch.delenv("EVIDENCE_READ_TOKEN", raising=False)
+    c = client()
+    for path, expected in (
+        ("/events", 200), ("/events/evt-1", 200), ("/detections", 200),
+        ("/incidents/inc-1", 200), ("/incidents/inc-1/timeline", 200),
+        ("/incidents/inc-1/attack-path", 200),
+        ("/events/evt-1/evidence/metadata", 200), ("/events/evt-1/evidence", 503),
+        ("/events/missing", 404), ("/events?limit=101", 422),
+        ("/not-a-route", 404),
+    ):
+        response = c.get("/api/v1"+path)
+        assert response.status_code == expected
+        assert response.headers["cache-control"] == "no-store"
+    assert c.get("/openapi.json").status_code == 200
+
+
+def test_event_time_conversion_overflow_is_client_error():
+    c = client()
+    for stamp in ("0001-01-01T00:00:00+01:00", "9999-12-31T23:59:59-01:00"):
+        for field in ("from", "to"):
+            response = c.get("/api/v1/events", params={field:stamp})
+            assert response.status_code == 422
+            assert response.headers["cache-control"] == "no-store"
+            assert response.json()["error"]["message"] == f"Invalid {field} timestamp"

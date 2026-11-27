@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-27, KST)
 
+- 안정화 Phase 07-B: #147 Quality/PG/API/Chromium 및 direct-child 신규 단계 성공. 임시 Evidence Bearer 입력 엄격화(ASCII/중복/길이), Event ID 대조, v1 정상·처리된 오류 no-store, UTC 경계 422, 5개 API 회귀 추가. 운영 인증/RBAC/접근 감사 미완료, 폐쇄형 개발 환경 유지. 신규 CI 대기. [보안 검토·구조도·수식](docs/progress/2026-11-27/scenario-b-api-boundary-hardening.md).
+
 - 안정화 Phase 07-A: 실제 Lab 작업 일시 보류, 합성 direct-child Mapping CLI를 별도 격리 DB/Chromium 후보로 확장. 부모 셸 Host 근거, 자식 socket 소유 관계, lineage 누락/변조/모드 변경 거부, 10개 테이블 rollback 및 기존 데이터 보존 검증. 신규 CI 대기. [검증 구조도·수식](docs/progress/2026-11-27/scenario-b-direct-child-integration.md).
 
 - 안정화 Phase 07 검증 완료: #145 `3717faf` CI 3종 성공. 신규 Mapping CLI의 격리 PostgreSQL rollback/insert/readback 및 동일 Chromium 후보 검증 단계도 success 확인. Phase 08 실제 witness 수집은 AWS 기본/관리자 metadata 조회만 완료; 승인된 eBPF load/attach 및 child exec smoke 미실행. [현장 검증 Gate](docs/progress/2026-11-27/scenario-b-witness-field-gates.md).
