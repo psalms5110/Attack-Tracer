@@ -116,6 +116,38 @@ async function run() {
     assert.deepEqual(graph, expected.graph);
     const panel = detail.getByTestId('local-attack-path');
     await panel.getByText(new RegExp(`${graph.nodes.length} referenced entities · ${graph.edges.length} recorded relationships`)).waitFor();
+    const visualization = panel.getByTestId('local-attack-path-graph');
+    await visualization.getByRole('heading', { name: 'Stored relationship graph' }).waitFor();
+    const actualNodes = await visualization.getByTestId('graph-node').evaluateAll(items => items.map(el => el.getAttribute('data-node-id')));
+    assert.deepEqual(sorted(actualNodes), sorted(graph.nodes.map(n => n.node_id)));
+    const actualEdges = await visualization.getByTestId('graph-edge').evaluateAll(items => items.map(el => ({
+      id: el.getAttribute('data-edge-id'), from: el.getAttribute('data-from'), to: el.getAttribute('data-to'),
+      kind: el.getAttribute('data-kind'), dashed: el.querySelector('path[marker-end]').hasAttribute('stroke-dasharray'),
+      arrow: Boolean(el.querySelector('path[marker-end]').getAttribute('marker-end')),
+    })));
+    for (const edge of graph.edges) {
+      assert.deepEqual(actualEdges.find(e => e.id === edge.edge_id), {
+        id: edge.edge_id, from: edge.from_node, to: edge.to_node, kind: edge.evidence_kind,
+        dashed: edge.evidence_kind === 'inferred', arrow: true,
+      });
+    }
+    assert.equal(actualEdges.length, graph.edges.length);
+    const graphSelection = visualization.getByTestId('graph-selection');
+    await visualization.getByTestId('graph-node').first().focus();
+    await visualization.getByTestId('graph-node').first().press('Enter');
+    assert.ok((await graphSelection.innerText()).includes(actualNodes[0]));
+    const selectedIndex = actualEdges.findIndex(e => e.kind === 'inferred');
+    assert.ok(selectedIndex >= 0);
+    await visualization.getByLabel('Select relationship', { exact: true }).selectOption(String(selectedIndex + 1));
+    const selected = graph.edges.find(e => e.edge_id === actualEdges[selectedIndex].id);
+    const selectedText = await graphSelection.innerText();
+    assert.ok(selectedText.includes(selected.edge_id) && selectedText.includes(selected.reason_id));
+    for (const id of selected.event_ids) assert.ok(selectedText.includes(id));
+    await visualization.getByRole('button', { name: 'Zoom in', exact: true }).click();
+    assert.equal(await visualization.getByLabel('Graph zoom').innerText(), '125%');
+    await visualization.getByRole('button', { name: 'Reset graph' }).click();
+    assert.equal(await visualization.getByLabel('Graph zoom').innerText(), '100%');
+    assert.match(await graphSelection.innerText(), /Select an entity/);
     const edges = panel.getByTestId('local-attack-path-edges');
     assert.equal(await edges.locator('li').count(), graph.edges.length);
     const inferred = graph.edges.filter((e) => e.evidence_kind === 'inferred');

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import EmptyState from './EmptyState';
+import AttackPathGraph from './AttackPathGraph';
 import ErrorState from './ErrorState';
 import EvidenceKindBadge from './EvidenceKindBadge';
 import LoadingState from './LoadingState';
@@ -22,6 +23,7 @@ function PathEdges({ graph }) {
         {graph.nodes.length} referenced entities · {graph.edges.length} recorded relationships.
         An arrow represents a stored relationship, not a confirmed attack sequence.
       </p>
+      <AttackPathGraph graph={graph} />
       {graph.edges.length === 0
         ? <EmptyState message="No relationships recorded for this path." />
         : (
@@ -103,7 +105,7 @@ export default function LocalAttackPathPanel({ incident }) {
           ) : active.status === 'missing'
             ? <EmptyState message="No Attack Path has been stored for this Incident." />
             : active.graph
-              ? <PathEdges graph={active.graph} />
+              ? <PathEdges key={key} graph={active.graph} />
               : null}
     </section>
   );

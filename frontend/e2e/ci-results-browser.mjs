@@ -94,6 +94,7 @@ async function run() {
     }));
     await detail.getByRole('button', { name: 'Attack Path' }).click();
     await pathPanel.getByText('No Attack Path has been stored for this Incident.').waitFor();
+    assert.equal(await pathPanel.getByTestId('local-attack-path-graph').count(), 0);
     await page.unroute(pathPattern);
     await detail.getByRole('button', { name: 'Overview' }).click();
 
@@ -106,6 +107,7 @@ async function run() {
       'Local Attack Path API is unavailable or returned invalid references. No sample data substituted.'
     ).waitFor();
     assert.equal(await pathPanel.getByTestId('local-attack-path-edges').count(), 0);
+    assert.equal(await pathPanel.getByTestId('local-attack-path-graph').count(), 0);
     await page.unroute(pathPattern);
     await pathPanel.getByRole('button', { name: 'Try again' }).click();
     await edges.locator('li').first().waitFor();

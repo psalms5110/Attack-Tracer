@@ -367,3 +367,7 @@ $$
 ### DET-001 lazy bound 및 Recon-Web 측정 후속 (Phase 07-F3)
 
 [Recon-Web corrected paired 결과](progress/2026-11-27/scenario-b-recon-web-index-optimization.md) 128×128 경쟁 27.157→13.592ms, 작은 입력 일부 저하. [Lazy bound 설계](progress/2026-11-27/scenario-b-det001-lazy-bound.md)는 기존 greedy 실패 이후에만 suffix bound를 한 번 구성해 양성 입력의 불필요한 사전 검사 비용을 줄이려는 후속 후보. 3자 비교 및 신규 CI 대기. 기존 기준 #149와 실제 검증/운영 한계 유지.
+
+### 후속 그래프 표현 및 성능 검증 (Phase 07-G)
+
+#154 CI 2종, 608 unit tests 성공. [종합 성능 보고서](evaluation/scenario-b-synthetic-performance-summary.md)에는 실제 합성 측정 전체와 성능 저하 사례를 보존. [Attack Path graph](progress/2026-11-27/scenario-b-attack-path-graph.md)는 기준 #149 관계 목록을 유지하면서 safe projection 기반 SVG 방향 그래프를 추가하는 담당자 검토 후보이다. Circular layout은 시각 배치이지 시간 순서가 아니다. 신규 CI/시각 검토 대기. 운영 및 실제 Lab 한계 유지.

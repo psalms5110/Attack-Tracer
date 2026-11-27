@@ -45,3 +45,27 @@ By induction on each start transition, success advances to the same last-used+1,
 Existing 600 seeded differential tests now compare original, eager and lazy outputs. Frozen eager reference extracted from #153, shares unchanged parser/bound/ID helpers. Three new tests assert positive groups never build bounds, mixed workload builds exactly one suffix bound after failure, and short groups still validate all records. Existing full workflow and PG/API/Chromium regression retained.
 
 Same-run three-way comparison, 128/512/2048 records, three samples and one warmup, rotate methods through positions, exact output equality. Four existing workloads plus mixed positive prefix/negative middle/positive suffix separated by 61-second boundaries. Mixed fixture count independently checked at multiples of 16. No timing threshold or performance claim before measurement; report both improvement and regressions vs original/eager. PERF_DET001_LAZY aggregate JSON, no DB/API latency or actual Lab. New CI pending. No AWS, shared DB, team UI change or main merge.
+
+## Verified CI / final three-way comparison — #154
+
+Exact head `463d2cfd2ec752ecabdba813b975113d5e1bb059`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46018220327) and [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46018220342) success. 608 unit tests and all benchmark steps passed. Job 140570756686, Linux x86_64 Python 3.11.18, 2 logical CPUs, three samples per method. All results equal. Median ms:
+
+| Events | Workload | Original | Eager | Lazy | Reduction vs original % | Reduction vs eager % |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 128 | dense_single_port | 2.498 | 1.205 | 1.226 | 50.90 | -1.76 |
+| 128 | dense_four_ports | 1.667 | 1.926 | 1.588 | 4.70 | 17.54 |
+| 128 | isolated_groups | 1.353 | 1.247 | 1.256 | 7.14 | -0.75 |
+| 128 | separated_port_windows | 1.594 | 1.424 | 1.424 | 10.66 | -0.04 |
+| 128 | mixed_positive_negative | 1.804 | 1.710 | 1.624 | 9.98 | 5.05 |
+| 512 | dense_single_port | 25.656 | 4.723 | 4.764 | 81.43 | -0.87 |
+| 512 | dense_four_ports | 6.176 | 7.062 | 6.221 | -0.73 | 11.90 |
+| 512 | isolated_groups | 5.216 | 4.793 | 4.877 | 6.49 | -1.76 |
+| 512 | separated_port_windows | 10.573 | 5.540 | 5.655 | 46.52 | -2.08 |
+| 512 | mixed_positive_negative | 10.749 | 6.241 | 6.112 | 43.14 | 2.07 |
+| 2048 | dense_single_port | 360.900 | 18.355 | 18.658 | 94.83 | -1.65 |
+| 2048 | dense_four_ports | 24.160 | 27.357 | 23.962 | 0.82 | 12.41 |
+| 2048 | isolated_groups | 20.764 | 19.037 | 19.322 | 6.95 | -1.49 |
+| 2048 | separated_port_windows | 109.959 | 21.496 | 21.695 | 80.27 | -0.93 |
+| 2048 | mixed_positive_negative | 108.341 | 24.584 | 24.070 | 77.78 | 2.09 |
+
+2048 single-port 19.343x original speedup, mixed 4.501x. Dense four-port 2048 improves vs eager 12.41%, vs original 0.82%; 512 is 0.73% slower vs original. Lazy incurs small additional negative-case overhead vs eager. Retain lazy as bounded trade-off, not universal speedup. No P95, RSS or real Lab claim.
