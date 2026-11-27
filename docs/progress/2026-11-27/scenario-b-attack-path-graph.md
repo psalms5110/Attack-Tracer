@@ -31,3 +31,7 @@ SVG uses arrows and solid Observed / dashed Inferred strokes, keyboard Enter/Spa
 ## Verification
 
 Two layout unit tests cover deterministic order, direction, exact references, safe projection, parallel/reverse/cycles/self loops, isolated/empty/limits and unknown endpoints. Existing browser regression expanded for actual RAW/same-process/direct-child PG→API→UI: exact node/edge IDs/direction/evidence kind, arrow and dash, keyboard node selection, native relationship selection and reference details, zoom/reset, existing list and privacy/GET-only checks. Missing and error paths must not create a graph. New CI pending; no manual visual inspection, touch/drag interaction, independent Lab or team approval. [Consolidated performance report](../../evaluation/scenario-b-synthetic-performance-summary.md) records #154 exact measurements. No main merge, shared DB or AWS change.
+
+## CI follow-up — #155
+
+Exact head `46df0f17e6c3b8bfad90869f560fda9c41b71de0`: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46021226529) and [PostgreSQL/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46021226525) success. Browser job 140581405752 verified RAW, same-process and direct-child graph assertions plus prior browser regressions. Manual visual/accessibility review and Frontend owner approval remain pending.

@@ -167,3 +167,46 @@ jobs:
         run: |
           if [ -f "$RUNNER_TEMP/ci-api.log" ]; then tail -n 35 "$RUNNER_TEMP/ci-api.log"; fi
           if [ -f "$RUNNER_TEMP/ci-vite.log" ]; then tail -n 35 "$RUNNER_TEMP/ci-vite.log"; fi
+
+  performance-db-api:
+    name: Bounded synthetic PostgreSQL and ASGI API performance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: capstone_ci_ephemeral
+          POSTGRES_USER: capstone_ci
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U capstone_ci -d capstone_ci_ephemeral"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      RUN_EPHEMERAL_PG_API_TESTS: "1"
+      RUN_CI_PERFORMANCE_BENCHMARK: "1"
+      DB_USER: capstone_ci
+      DB_PASSWORD: ${{ github.run_id }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_NAME: capstone_ci_ephemeral
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/detection-correlation:${{ github.workspace }}/detection-correlation/tests
+    steps:
+      - name: Check out proposed code without persistent credentials
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install existing runtime and validation dependencies
+        run: python -m pip install -r backend/requirements.txt jsonschema
+      - name: Measure verified mapping persistence and repository and ASGI reads
+        run: python backend/tests/benchmark_ci_db_api.py

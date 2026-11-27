@@ -42,3 +42,6 @@
 ## 해석 및 남은 측정
 
 개선율은 100×(1−T_after/T_before), 속도 향상은 T_before/T_after. 3개 sample은 tail latency 추정이나 SLA에 부족하며 작은 차이의 통계적 유의성은 평가하지 않음. Python allocation/RSS, DB transaction/API latency, high-density full pipeline 및 실제 Lab은 별도. #151 fixed RAW/Mapping 및 stage baseline, #152 paired, #153 실패 및 수정, #154 lazy 기록을 보존한다. 상세: [기초 측정](../progress/2026-11-27/scenario-b-stage-performance-baseline.md), [DET-001](../progress/2026-11-27/scenario-b-det001-window-optimization.md), [Recon-Web](../progress/2026-11-27/scenario-b-recon-web-index-optimization.md), [Lazy](../progress/2026-11-27/scenario-b-det001-lazy-bound.md).
+## 후속 Database/API 측정 (Phase 07-G2)
+
+[격리 PostgreSQL 및 ASGI API 성능 설계](../progress/2026-11-28/scenario-b-db-api-performance.md) 추가. 실제 mapping insert/replay readback, repository와 ASGI read latency, SQL cursor 실행 수 측정. 신규 CI 측정 대기; 네트워크 지연/운영 SLA와 구분.

@@ -110,7 +110,9 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ## Current Progress
 
-### 최신 검증 요약 (2026-11-27, KST)
+### 최신 검증 요약 (2026-11-28, KST)
+
+- 안정화 Phase 07-G2: #155 Quality/PG/API/Chromium 성공, 실제 저장 그래프 자동 검증. 전용 격리 CI DB 1/8/32 Incident의 mapping 저장·readback, Repository/ASGI 읽기 18종, SQL 실행 수 및 latency 측정 추가. 신규 CI 대기, 운영/공용 DB 미변경. [DB/API 성능 설계](docs/progress/2026-11-28/scenario-b-db-api-performance.md).
 
 - 안정화 Phase 07-G: #154 CI 2종/608개 단위 테스트 및 3자 성능 비교 성공. [합성 성능 종합 보고서](docs/evaluation/scenario-b-synthetic-performance-summary.md). 저장된 Attack Path의 안전한 projection 기반 SVG 방향 그래프, 선택·zoom·scroll 및 기존 목록 유지; Frontend 담당자 검토 후보, 신규 CI 대기. [그래프 설계](docs/progress/2026-11-27/scenario-b-attack-path-graph.md).
 

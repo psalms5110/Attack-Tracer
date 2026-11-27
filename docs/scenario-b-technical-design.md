@@ -371,3 +371,7 @@ $$
 ### 후속 그래프 표현 및 성능 검증 (Phase 07-G)
 
 #154 CI 2종, 608 unit tests 성공. [종합 성능 보고서](evaluation/scenario-b-synthetic-performance-summary.md)에는 실제 합성 측정 전체와 성능 저하 사례를 보존. [Attack Path graph](progress/2026-11-27/scenario-b-attack-path-graph.md)는 기준 #149 관계 목록을 유지하면서 safe projection 기반 SVG 방향 그래프를 추가하는 담당자 검토 후보이다. Circular layout은 시각 배치이지 시간 순서가 아니다. 신규 CI/시각 검토 대기. 운영 및 실제 Lab 한계 유지.
+
+### PostgreSQL/API 성능 측정 후속 (Phase 07-G2)
+
+#155 Quality 및 PG/API/Chromium 성공, 실제 저장 그래프 UI 검증 완료. [격리 성능 측정](progress/2026-11-28/scenario-b-db-api-performance.md)은 신규 전용 CI DB에서 1/8/32 합성 Incident, mapping persistence 및 repository/ASGI read 비용·SQL cursor 실행 수를 측정한다. 기존 코드/계약 그대로 유지, 신규 결과 대기. 실제 운영/네트워크 지연 미검증.
