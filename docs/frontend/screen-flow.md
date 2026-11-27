@@ -140,3 +140,27 @@ Detection Detail ──→ Event Detail ──→ Evidence Panel
 | 2026-11-20 | 초안 작성 (Phase 1 산출물) | Frontend |
 | 2026-11-20 | Phase 5~6 구현 반영 (라우팅 구현, 샘플 기반 상세, 탭 URL, Evidence 표시 위치) | Frontend |
 | 2026-11-28 | 데이터 모드(Sample/Local) 통합, Local 목록·상세·Timeline·Attack Path·Evidence Metadata 연결 (Dashboard 개선 요청서 반영) | Frontend |
+
+## Local API 상세 화면 및 Evidence 변경안 — Draft
+
+아래는 #76/#79/#80/#82/#95 변경안이다. 기존 main 화면 표 및 Mock 구현 기록과 구별한다.
+
+| 화면 | 경로 / 동작 | API |
+| --- | --- | --- |
+| Local Incident Detail | `/incidents/:incidentId?source=local` | `GET /api/v1/incidents/{id}` |
+| Local Timeline | `&tab=timeline` | `GET /api/v1/incidents/{id}/timeline` |
+| Local Attack Path | `&tab=path` | `GET /api/v1/incidents/{id}/attack-path` |
+| Local Event Detail | `/events/:eventId?source=local` | `GET /api/v1/events/{id}` |
+| Local Evidence Metadata (#82) | 버튼 선택 시만 요청 | `GET /api/v1/events/{id}/evidence/metadata` |
+
+Dashboard 기본 카드와 Sample 상세는 Mock을 유지한다. Local Preview의 View local detail 링크에서 명시적 opt-in으로 전환한다. 오류 시 Sample 대체 없이 404(미저장)/503 및 계약 오류를 구분하고 재시도한다. Attack Path 탭은 저장된 방향 관계 목록에서 Observed/Inferred와 참조 ID를 보여주며 자유 텍스트는 전달하지 않는다. Timeline/Path의 Event·Reason 무결성 및 시간 순서를 검증한다. 일반 Event/Detection 상세의 실제 drill-down은 별도다.
+
+#80의 초기 Local Event/Evidence 표시 제한을 #82의 서버 metadata-only 계약으로 보완한다. #95 브라우저 CI에서는 전체 합성 Incident/Timeline/Path만 검증했으며 #82는 독립 보안 Draft다. 현재 main에서 위 Local 상세 경로를 사용할 수 있다는 의미가 아니다.
+
+| 날짜 | 변경 이력 | 상태 |
+| --- | --- | --- |
+| 2026-11-23 | Local Incident Overview/Timeline 및 저장 Path 조회 | #76/#79 합성 검증 |
+| 2026-11-23 | Local Event 및 Evidence metadata/서버 접근 보호 | #80/#82 합성 검증 |
+| 2026-11-25 | Full Scenario B 브라우저 조회 | #95 합성 검증 |
+
+[상세 API 계약](../specs/api-contract.md), [Chromium 개발 기록](../progress/2026-11-25/scenario-b-browser-roundtrip.md).

@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | Frontend / Visualization | Dashboard 개선 요청서 1차 반영: Sample/Local 데이터 모드 통합, Local Dashboard·Incident·Detection·Event 목록/상세 연동, Timeline·Attack Path SVG 그래프(Node/Edge 선택) | nagyeong-lee | In Progress (#106 기준 작업 브랜치; 로컬 test·lint·build·Sample/오류 화면 확인; Local 실데이터·E2E 미검증; PR 대상 확인 대기) | [View log](2026-11-28/frontend-local-data-integration.md) |
 | 2026-11-25 | Backend / Detection · Shared Integration | #104 CI 통과 및 기존 9테이블 SQL 마이그레이션 검증 | L_kkkxn | #105 Draft; 신규 CI 별도 확인 | [View log](2026-11-25/scenario-b-migration-validation.md) · [PR #105](https://github.com/psalms5110/2026-fall-semester-capstone/pull/105) |
 | 2026-11-25 | Backend / Detection · Shared Integration | #103 CI 통과 및 검증 기반 Event/Detection 재사용 | L_kkkxn | #104 Draft; 신규 CI 별도 확인 | [View log](2026-11-25/scenario-b-verified-record-reuse.md) · [PR #104](https://github.com/psalms5110/2026-fall-semester-capstone/pull/104) |
 | 2026-11-25 | Backend / Detection · Shared Integration | #102 CI 통과 및 Scenario B Provenance 영속화 | L_kkkxn | #103 Draft; 신규 CI 별도 확인 | [View log](2026-11-25/scenario-b-provenance-persistence.md) · [PR #103](https://github.com/psalms5110/2026-fall-semester-capstone/pull/103) |

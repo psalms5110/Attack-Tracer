@@ -2,7 +2,7 @@
 
 침해사고 로그 분석 결과(Event, Detection, Incident, Evidence, Attack Path)를 분석가가 읽기 쉽게 보여주는 웹 화면입니다.
 
-> 화면은 `react-router-dom` 기반의 Dashboard / Incidents / Detections / Events 페이지로 구성된다. 목록·상세 화면과 Dashboard의 요약 카드·Recent Incidents/Detections·Relationship은 기존 **Mock Data(Sample)** 를 사용한다. Events 페이지의 **Load local API**는 실제 Event 목록만 조회한다. Dashboard 아래 별도 **Local Detection / Incident API Preview**에서 **Load local results**를 직접 선택하면 로컬 FastAPI의 Detection·Incident 목록과 선택한 Incident의 Timeline을 조회한다. 두 Preview는 기본적으로 비활성화되며 Mock과 실제 데이터가 섞이지 않는다.
+> 화면은 `react-router-dom` 기반의 Dashboard / Incidents / Detections / Events 페이지로 구성되며, 모든 페이지가 **Sample(Mock, 기본)** 과 **Local API(`?source=local`)** 두 데이터 모드로 동작한다. Header의 `Sample` / `Local API` 버튼으로 전환하고, 메뉴·목록·상세·탭 링크가 같은 모드를 유지한다. Local 모드는 로컬 FastAPI의 읽기 전용 GET만 사용하며, 실패해도 Mock으로 대체하지 않는다. Sample 모드의 Dashboard에는 기존 **Local Detection / Incident API Preview**(Load local results)도 그대로 남아 있다.
 > Mock은 `docs/specs/examples`의 API Contract v0.1 예제 구조를 따르며, 실제 수집·탐지 결과가 아닙니다.
 
 ## 최신 통합 검증 (2026-11-25)
@@ -45,23 +45,26 @@ npm run build
 
 > 2026-11-20에는 spending limit으로 CI 실행이 제한됐으나 2026-11-25 확인한 #95 Quality 및 Chromium CI는 성공했다. 계정 한도·향후 실행 가능성은 별도이며 수동 재실행은 최소화한다.
 
-## 화면 구성 / 라우팅 (Phase 5~6)
+## 화면 구성 / 라우팅
 
 | 경로 | 화면 | 내용 |
 |---|---|---|
-| `/` | Dashboard | 요약 카드, Recent Incidents / Detections (클릭 시 상세), Local API Preview, Relationships |
-| `/events` | Event 목록 | EventFilter, Event 표 (Sample / Local API 선택), 행 클릭 시 상세 |
-| `/events/:eventId` | Event 상세 | 관련 Detection(`event_ids` 참조), Event 필드 + Evidence |
-| `/detections` | Detection 목록 | Detected, Type, Severity, Rule, Assessment, Confidence, Event 수 |
-| `/detections/:detectionId` | Detection 상세 | Rule·Assessment·Confidence, 관련 Event 링크, Detection Basis(Reason·Matched Fields) + Evidence |
-| `/incidents` | Incident 목록 | Title, Status, Start–End, Severity, Confidence, Detection / Event 수 |
-| `/incidents/:incidentId` | Incident 상세 | 요약, Overview(Correlation Reasons, 관련 Detection / Event) / Timeline / Attack Path 탭 (`?tab=`) |
-| 그 외 | Not found | `Resource not found` |
+| 경로 | Sample (기본) | Local API (`?source=local`) |
+|---|---|---|
+| `/` | 요약 카드, Recent 목록, Local API Preview, Relationships (Mock) | 카드 3개 = 목록 API `total` (오류 시 `Unavailable`), Recent Incidents / Detections 각 5건 |
+| `/events` | EventFilter, Event 표 (Sample / Load local API 선택) | API 조회로 시작, 필터·페이지 동일 |
+| `/events/:eventId` | 관련 Detection, Event 필드 + Evidence (Mock) | Event 요약 + `Load evidence metadata` |
+| `/detections` | Detection 표 (Mock) | Detection 표 + Previous / Next |
+| `/detections/:detectionId` | Rule·근거·Evidence (Mock) | Rule·Version·Assessment·Confidence, 관련 Event **전체** 링크 |
+| `/incidents` | Incident 표 (Mock) | Incident 표(ID·Status·시간·Severity·Confidence·Event / Detection / Reason 수) + Previous / Next |
+| `/incidents/:incidentId` | Overview / Timeline / Attack Path 탭 (Mock) | 같은 탭 구조, Detection·Event·Reason Event가 Local 상세 링크 |
+| 그 외 | `Resource not found` | `Resource not found` |
 
-- 상세 화면은 API 연동(Phase 10) 전까지 **Mock 데이터에서만** ID를 찾는다. 없는 ID는 `Resource not found`로 표시하고, 다른 값으로 대체하지 않는다.
-- 참조 대상이 Mock에 없으면 링크를 만들지 않고 `Not available in sample data`로 표시한다.
-- ID는 URL 인코딩만 하고 의미를 해석하지 않는다 (`src/utils/routes.js`).
-- Incident 상세의 Timeline / Attack Path 탭은 자리만 있으며 Phase 7·8에서 구현한다.
+- **데이터 모드**는 URL(`?source=local`)에 있어서 새로고침·뒤로가기에도 유지된다 (`src/utils/dataMode.js`). 상세 화면에서 모드를 바꾸면 해당 목록으로 이동한다 (Sample과 Local은 ID가 다름).
+- ID는 URL 인코딩만 하고 의미를 해석하지 않는다 (`src/utils/routes.js`). Sample에서 참조 대상이 Mock에 없으면 링크를 만들지 않는다.
+- **Timeline**은 응답 순서와 정밀도를 그대로 보여주며 클라이언트에서 다시 정렬하지 않는다. 항목을 누르면 같은 모드의 Event 상세로 이동한다.
+- **Attack Path**는 응답의 Node / Edge만 SVG로 그린다. Observed 초록 실선, Inferred 보라 점선, 알 수 없는 값은 회색 점선(Observed처럼 그리지 않음). 라벨 없는 Node는 `Host 1`, `Activity 2` 같은 타입별 별칭을 쓰고, Node·Edge를 선택하면 연결 관계와 참조 Event 링크를 보여준다. 화살표는 저장된 관계 방향이며 인과관계·공격 성공을 확정하지 않는다. Local은 기존 관계 목록도 함께 표시한다.
+- Local 모드는 안전한 표시 계약 전까지 Incident 제목, Reason 설명, Detection `reason`·`matched_fields`, Event 네트워크·HTTP·Host 필드, Timeline·Node 라벨, Edge relation을 표시하지 않는다.
 
 화면 흐름과 Wireframe은 [`docs/frontend/screen-flow.md`](../docs/frontend/screen-flow.md), [`docs/frontend/wireframes.md`](../docs/frontend/wireframes.md)를 참고한다.
 
@@ -91,7 +94,7 @@ EventFilter의 **Apply/Reset**은 `source_type`, `from`, `to`, `src_ip`를 사�
 
 Local API 응답이 성공하면 **Previous/Next** 버튼이 `offset`을 페이지 크기(`limit=20`)만큼 이동시키며 적용한 필터를 그대로 유지한다. 필터·페이지를 빠르게 전환하면 이전 요청을 취소하고, 이전 조회 결과를 새 조건의 결과처럼 표시하지 않는다. 0건 결과, 마지막 페이지, 조회 오류에서는 다음 페이지로 넘어가지 않는다. API 오류 시 Mock 데이터로 자동 대체하지 않는다.
 
-Local API로 불러온 Event 행을 클릭하면 Event 상세로 이동하지만, 상세 화면은 아직 Mock에서만 조회하므로 `Resource not found`가 표시될 수 있다 (상세 API 연동은 Phase 10).
+Local API로 불러온 Event 행을 클릭하면 Local Event 상세(`/events/:id?source=local`)로 이동한다.
 
 이 기능은 `src/utils/eventsPagination.js` 및 `eventsPagination.test.js`의 합성 단위 테스트와 기존 `eventsApi.test.js`로 검증한다. 실제 브라우저 상호작용·격리된 PostgreSQL·인증·E2E 통합 검증은 아직 수행하지 않았다.
 
@@ -135,19 +138,21 @@ frontend/
    ├─ main.jsx
    ├─ App.jsx              # BrowserRouter + Layout + Routes
    ├─ index.css            # Tailwind 설정, glass / neon 공통 스타일
-   ├─ pages/               # Event / Detection / Incident 목록·상세 페이지
+   ├─ pages/               # Event / Detection / Incident 목록·상세 (모드에 따라 Sample / Local 화면 선택)
+   ├─ hooks/               # useDataMode(URL → 모드), useLocalRequest(취소·재시도·이전 응답 무시)
    ├─ components/          # Layout, Sidebar, Header, 공통 Component
    ├─ mocks/               # API Contract v0.1 구조의 Mock Data (sampleData.js: 상세 조회용 묶음)
-   └─ utils/               # 경로 / ID 조회 / 시간 / 라벨 / 마스킹 / 쿼리 생성 함수
+   └─ utils/               # 데이터 모드 / 경로 / ID 조회 / Local API 읽기 / Timeline·Attack Path 표시 데이터 / 시간 / 라벨 / 마스킹 / 쿼리 생성
 ```
 
 ## 구현된 공통 UI
 
 | 구분 | Component |
 |---|---|
-| 틀 | `Layout`, `Sidebar`(URL 기준 메뉴 강조), `Header`, `PageHeader` |
+| 틀 | `Layout`, `Sidebar`(URL 기준 메뉴 강조, 모드 유지), `Header`(데이터 모드 전환), `PageHeader`(모드 배지) |
 | 값 표시 | `SeverityBadge`, `StatusBadge`, `Confidence`, `Timestamp`, `EntityLabel`, `EvidenceKindBadge` |
-| 목록 / 상세 | `EventTable`, `EvidencePanel`, `RelationshipList` |
+| 목록 / 상세 | `EventTable`, `EvidencePanel`, `RelationshipList`, `Pager`, `AttackTimeline`, `AttackPathGraph` |
+| Local 화면 | `LocalDashboard`, `LocalIncidentList`, `LocalDetectionList`, `LocalIncidentDetail`, `LocalDetectionDetail`, `LocalEventDetail`, `LocalAttackPathPanel` |
 | 조회 조건 | `EventFilter` (`source_type`, `from`, `to`, `src_ip`) |
 | 상태 화면 | `LoadingState`, `ErrorState`, `EmptyState` |
 
@@ -185,17 +190,31 @@ frontend/
 | 4 | 공통 UI 구조 (Layout, 공통 Component, UI Naming) | 완료 |
 | 5 | Event / Detection 목록·상세, 라우팅 (Mock 기반) | 완료 |
 | 6 | Incident 목록·상세, Correlation Reasons, 관련 Detection / Event 링크 (Mock 기반) | 완료 |
-| 7 ~ 9 | Attack Timeline, Attack Path, Evidence Review | 예정 |
-| 10 | Backend API 연동 (현재 Event 목록·Detection/Incident/Timeline Preview만 선택적 조회) | 부분 구현 |
+| 7 | Attack Timeline (두 모드, 서버 순서 유지, Event 링크) | 완료 |
+| 8 | Reconstructed Attack Path (SVG 그래프, Node / Edge 선택, 별칭 라벨) | 완료 |
+| 9 | Evidence Review (Sample Evidence Panel, Local Evidence Metadata) | 완료 (전체 Evidence 열람은 권한 계약 후) |
+| 10 | Backend API 연동 (데이터 모드, Dashboard·목록·상세·Timeline·Attack Path·Evidence Metadata) | 1차 완료 (Local 실데이터 화면·E2E 확인 필요) |
+| - | Dashboard 차트 (Log Source / Rule / Severity), Attack Path 미리보기 | 예정 (Rule·Severity는 집계 API 협의 필요) |
 
 ## 알려진 제한
 
-- 목록·상세 화면과 Dashboard의 요약/Recent Incidents/Detections/Relationship은 Mock이며, Events 페이지의 Event 표와 Dashboard의 Detection·Incident·Timeline Preview만 사용자 선택 시 로컬 API 데이터를 보여준다. 전체 서비스/실제 React 브라우저 WEB-001 통합은 아직 미검증이다.
-- 상세 화면(`/events/:id`, `/detections/:id`, `/incidents/:id`)은 Mock에서만 조회한다. 상세 API 연동은 Phase 10에서 진행한다.
-- `EvidencePanel`은 Event의 `raw_event`, `raw_ref`, `source_fields`를 읽지만, API 계약상 EventView에는 이 필드가 없고 Evidence Endpoint(`redacted_raw_event`)로 받아야 한다. Phase 9~10에서 계약에 맞춘다.
-- Mock Incident의 `correlation_reasons`가 빈 배열이라, Correlation Reason이 있는 경우의 화면은 브라우저로 확인하지 못했다.
+- 2026-11-28 데이터 모드·Local 화면은 단위 테스트, lint, build, Sample 화면과 Local 오류 상태로 확인했다. Local 실데이터 화면과 Chromium E2E는 아직 확인하지 않았다.
+- Sample `EvidencePanel`은 Mock Event의 `raw_event`, `raw_ref`를 읽는다. Local은 Evidence Metadata만 조회하며, 전체 Evidence 열람 UI는 권한·정제 계약 전까지 만들지 않는다.
+- Rule / Severity / Status별 집계와 Detection·Incident 목록 필터는 Backend 계약이 없어 구현하지 않았다. Incident `total`은 저장된 기록 수이며 독립적인 공격 건수가 아니다.
+- Attack Path 그래프의 다수 노드 배치는 Mock(노드 2개)으로만 브라우저 확인했다.
+- Mock Incident의 `correlation_reasons`가 빈 배열이라, Sample 모드에서 Correlation Reason이 있는 화면은 확인하지 못했다.
 - `EventFilter`의 Apply/Reset은 Local API Events 모드에서만 실제 요청을 보내며, Sample 모드에서는 여전히 쿼리 미리보기만 갱신합니다. 인증 및 브라우저 E2E는 미검증입니다.
-- `EventsApiPreview`, `LocalResultsApiPreview`에 lint 경고(set-state-in-effect) 3건이 남아 있다.
+- `EventsApiPreview`, `LocalResultsApiPreview`에 기존 lint 경고(set-state-in-effect) 3건이 남아 있다.
+
+## 데이터 모드 통합 및 Local 화면 연결 (2026-11-28)
+
+Frontend / Dashboard 기능 개선 요청서(2026-11-25)의 개발 순서 1~3을 통합 후보 #106 위에서 반영했다. 아래 Draft 섹션의 Local 상세·Attack Path·Evidence Metadata 검증 로직(`resultsApi.js`, `eventsApi.js`)은 그대로 사용한다.
+
+- Header 데이터 모드 전환, 모든 링크·탭의 모드 유지 (`src/utils/dataMode.js`, `src/hooks/useDataMode.js`)
+- Local Dashboard: 카드 = `GET /api/v1/{events|detections|incidents}?limit=1&offset=0`의 `total`, Recent 5건
+- Local 목록·상세: `fetchIncidentsPage`, `fetchDetectionsPage`(요청한 limit / offset과 응답 일치 검증), `fetchLocalDetectionDetail`(ID 일치 검증). 기존 안전 projection 유지, `detection_type`·`rule_version`은 코드 형식만 허용
+- Incident 상세의 Detection / Event / Reason Event 참조를 Local 상세 링크로 연결, Timeline 세로 표시, Attack Path 그래프 추가 (기존 관계 목록·E2E가 확인하는 화면 구조 유지)
+- 테스트: `dataMode.test.js`, `localPagesApi.test.js`, `incidentViews.test.js`
 
 ## Local API 상세·Attack Path·Evidence 변경안 (Draft, 2026-11-25)
 
