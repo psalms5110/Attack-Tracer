@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-27, KST)
 
+- 안정화 Phase 02: #139 통합 CI 3종 성공. 원본 RAW·mapping witness·독립 검토·전체 wrapper를 저장 직전에 재실행/대조하는 opt-in plan/insert/verify Python API 추가. 완전 후보와 무차단 mapping만 허용. 기존 DB schema/legacy 경로 유지, 매핑 증거 자체는 DB 미저장. 신규 CI 및 mapping 전용 PostgreSQL 실측/통합은 별도. [개발 기록](docs/progress/2026-11-27/scenario-b-mapping-persistence.md).
+
 - 안정화 Phase 01: #137과 최신 main을 두 부모 merge `bb40da9`로 결합했다. Lab 11/27 기록 원문과 양쪽 progress index 보존(표 구분선 위치 수정). 신규 코드 변경 없음; 새 통합 CI 및 팀 승인 별도. [통합 및 안정화 기록](docs/progress/2026-11-27/scenario-b-v05-stabilization-integration.md).
 
 ### 이전 검증 요약 (2026-11-26, KST)

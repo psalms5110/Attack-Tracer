@@ -29,3 +29,7 @@
 | P2 | private mapping CLI, replay 및 저장·브라우저 통합, 팀 인수와 평가/문서 |
 
 기존 #13/#14/#20/#21은 별도 Lab/Backend 담당자 검토 대상이며 자동 포함/종료하지 않는다. 누적 PR은 새 단일 검토 후보로 제안하되 팀 합의 전 기존 PR/branch 보존. 실제 수집·실험 및 team DB, migration, main 기능 병합, 배포, 공식 진행률 변경 없음. 검토는 코드/문서/CI 상태 기반이며 신규 실측 결과를 생성하지 않았다.
+
+## Phase 01 CI follow-up / Phase 02
+
+#139 exact head `5178edf` [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45991349203), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45991349238), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45991349196) completed/success. [Phase 02](scenario-b-mapping-persistence.md) adds opt-in full mapping replay before insert/readback; new CI and mapping-specific DB integration pending. No team approval or main merge.

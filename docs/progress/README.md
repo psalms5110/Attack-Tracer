@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-27 | Detection / Backend | 안정화 Phase 02: mapping-aware persistence replay | L_kkkxn | #139 CI 3종 성공; 신규 CI 대기 | [View log](2026-11-27/scenario-b-mapping-persistence.md) |
 | 2026-11-27 | Shared Integration / Detection | v0.5 통합 안정화 Phase 01: main + #137 | L_kkkxn | merge snapshot 검증; 신규 CI/팀 승인 대기 | [View log](2026-11-27/scenario-b-v05-stabilization-integration.md) |
 | 2026-11-27 | Telemetry / Lab | EC2 텔레메트리·시간 동기화 1차 점검, 계약/Preflight 테스트 재실행 및 Scenario B 인수 준비 | kimmi | In Progress | [View log](2026-11-27/telemetry-lab-readiness-and-handoff.md) · `main` @ `c8d956c` |
 | 2026-11-26 | Detection / Lab | Process–Socket–Flow Phase 6a: witness capability inventory | L_kkkxn | #135 CI 성공; 기본/관리자 현장 조회 확인(13/13); 수집 미검증 | [View log](2026-11-26/scenario-b-witness-collector-preflight.md) |

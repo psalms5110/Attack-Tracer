@@ -82,3 +82,5 @@ Phase 4 [opt-in RAW mapping review bridge](../progress/2026-11-26/scenario-b-map
 Phase 5 [direct-child witness comparison](../progress/2026-11-26/scenario-b-child-flow-mapping.md) optionally binds a parent execution to its independently witnessed direct child that owns the socket. No inferred PPID lineage, inherited descriptor, automatic review or actual collector. Previous same-process mode unchanged.
 
 Phase 6a [collector capability inventory](../progress/2026-11-26/scenario-b-witness-collector-preflight.md) provides unprivileged read-only feasibility checks and a proposed bounded collection plan. It does not attach instrumentation or generate any witness.
+
+2026-11-27 [Mapping-aware persistence](../progress/2026-11-27/scenario-b-mapping-persistence.md) adds opt-in pre-insert/readback original evidence replay. Mapping wrapper is retained externally; no mapping-specific DB provenance or global enforcement of the new path.
