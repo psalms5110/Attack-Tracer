@@ -119,3 +119,7 @@ PYTHONPATH=backend:detection-correlation python -m detection_engine.scenario_b_l
 ### 2026-11-27 — opt-in Mapping CLI
 
 After actual approved intake and independent external witness acquisition, use [Phase 06 private CLI contract](../progress/2026-11-27/scenario-b-mapping-workflow-cli.md). The CLI does not collect or validate capture completeness. Do not create approval until independent review; preserve the full private wrapper. Only complete unblocked plan may proceed to separately approved isolated DB.
+
+### 2026-11-27 — Phase 08 field gate
+
+#145 exact head synthetic integration passed all three CI workflows. Follow [field verification gates](../progress/2026-11-27/scenario-b-witness-field-gates.md) and the already documented separately authorized bounded smoke test. No new capture claim. Do not implement or approve an actual mapping using guessed kernel fields, previous unrelated probes or fabricated witnesses.
