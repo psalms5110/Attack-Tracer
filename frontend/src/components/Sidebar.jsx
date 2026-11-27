@@ -1,5 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useDataMode } from '../hooks/useDataMode';
+import { withMode } from '../utils/dataMode';
 
 const menus = [
   { to: '/', label: 'Dashboard', desc: 'Summary overview', end: true },
@@ -14,6 +16,8 @@ const idleClass =
   'block rounded-xl px-4 py-2.5 text-slate-400 transition hover:bg-white/5 hover:text-white';
 
 export default function Sidebar() {
+  // Menu links keep the current data mode.
+  const mode = useDataMode();
   return (
     <aside className="glass-card flex w-64 flex-col text-slate-300">
       {/* Logo */}
@@ -26,7 +30,7 @@ export default function Sidebar() {
         {menus.map((m) => (
           <NavLink
             key={m.to}
-            to={m.to}
+            to={withMode(m.to, mode)}
             end={m.end}
             className={({ isActive }) => (isActive ? activeClass : idleClass)}
           >
