@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import sys
 
+from .evaluation import valid_case_id
 from .evaluation_report import MAX_BYTES, build_report
 
 HEADER = (
@@ -51,7 +52,7 @@ def report_from_csv(raw: bytes, *, dataset_kind: str) -> dict:
         row = dict(zip(HEADER, values))
         if any(not row[key].strip() for key in REQUIRED_CONTEXT):
             raise ValueError("missing review context")
-        if not row["case_id"] or row["case_id"] != row["case_id"].strip():
+        if not valid_case_id(row["case_id"]):
             raise ValueError("invalid case ID")
         case = {key: row[key] for key in ("target", "case_id", "status")}
         if row["status"] == "evaluated":
