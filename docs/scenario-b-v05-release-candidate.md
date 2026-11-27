@@ -1,5 +1,7 @@
 # Scenario B v0.5 — 팀 검토 및 시연 Release Candidate
 
+> 2026-11-28 후속: #159 exact head CI 3종/6 jobs 성공. [재현 가이드](reproduction-guide.md) · [최종 시연 실행서](evaluation/scenario-b-demo-runbook.md) 참조. #160 CI: [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032543015): completed/success · [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032543153): completed/success · [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032542981): completed/success. 팀 승인·실제 시연/실측 별도.
+
 기준일: 2026-11-26 KST. 팀 승인 전 검토 제안; 배포·병합·실측 성공 기록이 아니다.
 
 ## 2026-11-28 — 최신 통합 검토 후보 (현재)

@@ -1,5 +1,7 @@
 # Technical Document Index — 2026-11-25
 
+> 2026-11-28 Phase 07-J: [최종 시연 실행서](evaluation/scenario-b-demo-runbook.md) 추가. 기존 기술/검증 문서와 연결하여 사용한다.
+
 > 2026-11-28 후속: [설치·실행 재현 가이드](reproduction-guide.md) · [종합 검증 및 인수](evaluation/scenario-b-consolidated-validation-20261128.md). #159 정확한 head CI 3종 성공; 아래 기존 색인은 당시 기준이다.
 
 이 문서는 이전 개발 PR에만 존재하던 상세 기술 문서와 검증 이력을 main에서 확인하기 위한 색인이다. 원본 문서의 설계, 입력 계약, 제한 사항과 작성 당시의 상태는 보존하고, 상단에 출처와 후속 검증 상태를 추가했다.

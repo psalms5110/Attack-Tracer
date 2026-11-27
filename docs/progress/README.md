@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | Shared Integration / Documentation | 안정화 Phase 07-J: 최종 시연 실행서 | L_kkkxn | 문서 작성; 리허설/실측/승인 대기 | [View log](2026-11-28/scenario-b-demo-preparation.md) |
 | 2026-11-28 | Shared Integration / Documentation | 안정화 Phase 07-I: 설치·실행 재현성 검토 | L_kkkxn | #159 전체 CI 성공; 신규 가이드·담당자 검토 대기 | [View log](2026-11-28/scenario-b-reproduction-guide.md) |
 | 2026-11-28 | Shared Integration / Documentation | 안정화 Phase 07-H: 최종 통합 검토 후보 | L_kkkxn | #159 CI 3종/6 jobs 성공; 팀 승인 대기 | [View log](2026-11-28/scenario-b-final-integration-candidate.md) |
 | 2026-11-28 | Backend / Shared Integration / Performance | 안정화 Phase 07-G4: batch detail and timeline reads | L_kkkxn | #158 CI 3종 및 paired 성공 | [View log](2026-11-28/scenario-b-batch-detail-optimization.md) |

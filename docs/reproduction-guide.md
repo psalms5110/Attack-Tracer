@@ -156,3 +156,7 @@ curl -f 'http://127.0.0.1:8000/api/v1/events?limit=1&offset=0'
 
 인수 기록: 실행자 / UTC / OS / exact SHA / Node·Python 버전 / 설치 성공 여부 / 테스트·빌드 결과 / Sample 또는 Local 구분 / DB·실험 승인 여부 / 미검증 항목. 실제 실행 결과가 없는 항목은 미확인으로 유지한다. 새로운 PC/Windows/Codespaces 및 독립 재현은 아직 확인하지 않았다. Main 병합, production auth/RBAC/TLS, 실제 Lab 검증은 별도.
 
+
+## 9. 발표 시연 연결 (Phase 07-J)
+
+[최종 시연 실행서](evaluation/scenario-b-demo-runbook.md)에서 A/B/C/D의 발표 흐름, no-DB 최소 회귀, Local 클릭 경로, 성공/중단 조건을 확인한다. CI seed guard는 변경하지 않는다. 실제 시연 DB 및 리허설은 별도 승인 후 진행하며 기존 #159 CI를 live 시연 성공으로 간주하지 않는다.
