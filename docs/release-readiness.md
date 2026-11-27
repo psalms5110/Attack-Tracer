@@ -4,7 +4,11 @@
 지시나 승인 기록이 아니다. 초기 기준선은 `main` 4b2ff58 및 Draft PR 25건이었다.
 [검증 기준선](project-status-2026-11-25.md)을 먼저 확인한다.
 
-## 2026-11-28 — 최신 통합 검토 후보 (현재)
+## 2026-11-28 — v0.6 후속 개발 검증 (팀 검토 전)
+
+[#162](https://github.com/psalms5110/2026-fall-semester-capstone/pull/162) `db45d8253b642659a64cc814459719d74cec15db`는 #161 후속 평가 입력 무결성 수정이다. main 대비 ahead 76 / behind 0, [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46038349886) 및 [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46038349857) 2 workflows / 4 jobs success. [중간 개발 현황](project-status-2026-11-28.md)에서 각 head 검증 및 남은 Gate를 구분한다. #159의 main 대상 검토 후보 지위를 자동 변경하지 않으며, 실제 현장·DB·팀 승인 및 병합은 미완료이다.
+
+## 2026-11-28 — v0.5 통합 검토 후보
 
 기능 기준 [#158](https://github.com/psalms5110/2026-fall-semester-capstone/pull/158) `de23033532d7cc07fbfc69c6f267936d110c4190`. main `75a3382ca7e3db9b0001625a2a921ff3a826447d` 포함, ahead 66 / behind 0, 190 files (+16872/-255). 정확한 기능 head CI 3종 및 6개 Job 모두 성공: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422565) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422618) · [PG/API/Chromium + benchmark](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422564). 합성 RAW 및 same-process/direct-child mapping → PostgreSQL → FastAPI → Chromium, 그래프, 탐지·상관·DB/API 성능 비교 검증. 새 단일 검토 브랜치 `release/scenario-b-v05-final-review-20261128`는 이 기능 기준에서 Markdown만 수정/추가한다. 새 PR head의 별도 CI 및 팀 승인 대기. [종합 검증 보고서](evaluation/scenario-b-consolidated-validation-20261128.md) · [통합 검토 기록](progress/2026-11-28/scenario-b-final-integration-candidate.md).
 
