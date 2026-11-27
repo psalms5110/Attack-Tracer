@@ -3,7 +3,7 @@
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
-> 현재 단계(2026-11-26 KST): main의 부분 분석·조회 및 실측 Recon-Web 후보 검증 확보. #121 동일 합성 RAW→DB/API→Chromium 통합 CI 성공; #122 자료 인수 점검 Detection CI 성공, 통합 CI 확인 중. 실측 인수 포함 최신 통합 검토 후보 준비. 전체 실측·공용 DB 적용·main 기능 병합 미완료.  
+> 현재 단계(2026-11-27 KST): #137과 최신 main을 통합한 안정화 검토 브랜치 준비. 합성 RAW→DB/API→Chromium 및 Mapping 비교 기능 CI 검증, 별개 정상 로그 실측·AWS 수집 환경 조회 확보. 새 통합 CI, 실제 Witness 수집·전체 Scenario B, 팀 DB 적용 및 main 기능 병합 미완료.  
 > 공식 진행률 스냅샷 기준일: 2026-11-15 (KST). 최신 검증과 별도 잠정 판단은 [Project Status](docs/project-status-2026-11-25.md) 참조.
 
 ## Overview
@@ -110,7 +110,11 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ## Current Progress
 
-### 최신 검증 요약 (2026-11-26, KST)
+### 최신 검증 요약 (2026-11-27, KST)
+
+- 안정화 Phase 01: #137과 최신 main을 두 부모 merge `bb40da9`로 결합했다. Lab 11/27 기록 원문과 양쪽 progress index 보존(표 구분선 위치 수정). 신규 코드 변경 없음; 새 통합 CI 및 팀 승인 별도. [통합 및 안정화 기록](docs/progress/2026-11-27/scenario-b-v05-stabilization-integration.md).
+
+### 이전 검증 요약 (2026-11-26, KST)
 
 - Phase 6b: 실행자 제공 AWS 관리자 조회에서 고정 tracepoint format 13/13 접근 가능, bpftrace 0.25.0 / bpftool 7.7.0 / libbpf 1.7, conntrack/NAT 커널 모듈 및 집계 확인, conntrack 사용자 공간 패키지 미설치 확인. 승인 후 한 개 tracepoint의 제한된 load/attach 및 정상 child 관측 시험 제안; 실제 추적·cookie/NAT 수집 미검증. [개발 기록](docs/progress/2026-11-26/scenario-b-witness-collector-preflight.md).
 

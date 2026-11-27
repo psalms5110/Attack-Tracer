@@ -2,7 +2,13 @@
 
 기준일: 2026-11-25 KST. 팀 리뷰 요청용이며 병합/배포 승인이 아니다.
 
-## 2026-11-26 — 실측 인수 포함 최신 통합 검토 제안
+## 2026-11-27 — 안정화 통합 검토 기준 (현재)
+
+`integration/scenario-b-v05-stabilization-20261127`는 #137 `939405b`와 main `75a3382`의 실제 두 부모 merge `bb40da9`를 포함한다. 병합 직전 비교: ahead 43 / behind 2, 139 files; main 독립 변경 2문서, 공통 변경 경로는 progress index 하나. merge 결과 main 대비 ahead 44 / behind 0, 139 files; #137 대비 변경은 Lab 인수 문서와 progress index뿐이다. Lab 문서 blob 동일 검증 완료. 이후 통합 검토 문서만 추가한다. 기능 기준 #135 Detection 및 PG/API/Chromium CI 성공 ([Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45744790831), [Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45744790796)); #136–137 문서만 변경. 새 통합 head의 세 CI는 별도 확인해야 한다. [통합·안정화 기록](progress/2026-11-27/scenario-b-v05-stabilization-integration.md).
+
+이 브랜치를 다음 단일 검토 대상으로 제안한다. 아래 이전 기준과 개별 PR은 역사적 기록이다. 이전 PR의 독립 병합/종료 금지(팀 합의 전). main 직접 병합, 팀 DB migration, 실제 전체 Scenario B 및 eBPF/NAT 수집 미완료. 우선 Mapping evidence→persistence 재검증, Flow 시작/종료·보고 시각의 intake 정책, clock consistency, audit 불완전 기록 처리, 선택적 Mapping CLI를 안정화한다. 신규 기능 범위 확대보다 실제 단일 Run 및 팀 인수 우선.
+
+## 2026-11-26 — 실측 인수 포함 이전 통합 검토 제안 (역사적 기록)
 
 기능 기준 [#122](https://github.com/psalms5110/2026-fall-semester-capstone/pull/122) `eea0b30ab3be5fb4b69583263196d6302753489d`는 main `3d7b2fe` 대비 ahead 27 / behind 0, 106 files (+10385/-148). #121 동일 합성 RAW→Workflow→DB/API→Chromium CI 최종 성공 ([Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914065) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914073)). #122 현재 CI: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329544) success · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329515) in_progress (조회 시점). 최신 통합 검토 브랜치 `release/scenario-b-v05-lab-20261126`는 #122 위의 문서 변경만 포함한다. 정확한 신규 head CI 및 담당자 승인 필요. 이전 #120은 역사적 기준이며 별도 독립 병합을 제안하지 않는다. [현장 검증 실행서](evaluation/scenario-b-field-runbook.md). 실제 Lab, Ground Truth, 팀 DB 적용·병합·배포는 미완료.
 
