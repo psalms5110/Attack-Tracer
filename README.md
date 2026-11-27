@@ -3,7 +3,7 @@
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
-> 현재 단계(2026-11-27 KST): #137과 최신 main을 통합한 안정화 검토 브랜치 준비. 합성 RAW→DB/API→Chromium 및 Mapping 비교 기능 CI 검증, 별개 정상 로그 실측·AWS 수집 환경 조회 확보. 새 통합 CI, 실제 Witness 수집·전체 Scenario B, 팀 DB 적용 및 main 기능 병합 미완료.  
+> 현재 단계(2026-11-27 KST): #148 기능 기준 CI 3종 성공, 단일 안정화 Release Candidate 팀 검토 준비. 합성 RAW→Mapping CLI→DB/API→Chromium(same-process/direct-child) 검증 완료. 실제 Witness 수집·전체 Scenario B·독립 Ground Truth, 운영 인증, 팀 DB 적용 및 main 기능 병합 미완료.  
 > 공식 진행률 스냅샷 기준일: 2026-11-15 (KST). 최신 검증과 별도 잠정 판단은 [Project Status](docs/project-status-2026-11-25.md) 참조.
 
 ## Overview
@@ -111,6 +111,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 ## Current Progress
 
 ### 최신 검증 요약 (2026-11-27, KST)
+
+- 안정화 Phase 07-C: #148 CI 3종 성공; 최신 main 대비 54 ahead/0 behind, 157 files. 검증 코드 유지 및 단일 RC 문서 정비. 실제 Lab 보류, 팀 승인/공용 DB/운영 배포 미수행. [통합 검토 기록](docs/progress/2026-11-27/scenario-b-stabilized-release-candidate.md).
 
 - 안정화 Phase 07-B: #147 Quality/PG/API/Chromium 및 direct-child 신규 단계 성공. 임시 Evidence Bearer 입력 엄격화(ASCII/중복/길이), Event ID 대조, v1 정상·처리된 오류 no-store, UTC 경계 422, 5개 API 회귀 추가. 운영 인증/RBAC/접근 감사 미완료, 폐쇄형 개발 환경 유지. 신규 CI 대기. [보안 검토·구조도·수식](docs/progress/2026-11-27/scenario-b-api-boundary-hardening.md).
 

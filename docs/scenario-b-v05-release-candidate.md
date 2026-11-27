@@ -2,7 +2,13 @@
 
 기준일: 2026-11-26 KST. 팀 승인 전 검토 제안; 배포·병합·실측 성공 기록이 아니다.
 
-## 2026-11-27 — 안정화 통합 검토 기준 (현재)
+## 2026-11-27 — 안정화 Release Candidate (현재)
+
+기능 기준 [#148](https://github.com/psalms5110/2026-fall-semester-capstone/pull/148) `ee80a5f26bb983b88cf687a9e42ee529128a364f`, main `75a3382ca7e3db9b0001625a2a921ff3a826447d` 포함(ahead 54 / behind 0, 157 files, +15464/-170). 정확한 기능 head의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46000125307), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46000125354), [PostgreSQL/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46000125926) 모두 completed/success. #147 direct-child E2E도 성공. 신규 검토 브랜치 `release/scenario-b-v05-stabilized-20261127`는 위 기준에서 Markdown 문서만 추가/수정하며 기존 코드/SQL/테스트/workflow를 유지한다. #139–148은 누적 이력이며 별도 병합/종료하지 않는다. 최신 main을 다시 확인하고 새 RC head CI 및 팀 승인 후 병합을 결정한다.
+
+[통합 검토 기록 및 승인 Gate](progress/2026-11-27/scenario-b-stabilized-release-candidate.md). 실제 Witness Collector 및 전체 단일 Scenario B/독립 Ground Truth는 Kali 미사용으로 보류; 별도 과거 probe를 결합하지 않는다. Mapping 증거는 외부 비공개 보존, 기존 경로에 새 정책 강제하지 않음. 운영 사용자 인증/RBAC/audit/TLS 미완료로 폐쇄형 개발 환경만 검토한다. 팀 DB migration/backup/restore 및 실제 배포/병합은 미승인·미수행. #13/#14/#20/#21 독립 Draft PR은 충돌 상태로 담당자 별도 확인 대상이며 이 RC에 독립 변경을 추가 병합하지 않는다.
+
+## 2026-11-27 — 이전 안정화 통합 검토 기준 (#139, 역사적 기록)
 
 `integration/scenario-b-v05-stabilization-20261127`는 #137 `939405b`와 main `75a3382`의 실제 두 부모 merge `bb40da9`를 포함한다. 병합 직전 비교: ahead 43 / behind 2, 139 files; main 독립 변경 2문서, 공통 변경 경로는 progress index 하나. merge 결과 main 대비 ahead 44 / behind 0, 139 files; #137 대비 변경은 Lab 인수 문서와 progress index뿐이다. Lab 문서 blob 동일 검증 완료. 이후 통합 검토 문서만 추가한다. 기능 기준 #135 Detection 및 PG/API/Chromium CI 성공 ([Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45744790831), [Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45744790796)); #136–137 문서만 변경. 새 통합 head의 세 CI는 별도 확인해야 한다. [통합·안정화 기록](progress/2026-11-27/scenario-b-v05-stabilization-integration.md).
 

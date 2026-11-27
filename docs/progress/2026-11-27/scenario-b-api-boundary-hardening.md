@@ -51,3 +51,7 @@ Only if Q holds may the evidence repository be queried. Valid grammar: 32–512 
 Five new injected-repository test functions: non-ASCII/duplicate/comma/whitespace/oversized credentials never read DB; invalid config never reads DB; mismatched reference returns generic 500 for both evidence endpoints; no-store for normal and handled-error v1 routes; UTC boundary conversion returns 422. Existing response schemas and default local preview behavior remain. Cache middleware does not govern unhandled server failures, hostile proxies, or client retention. Actual deployment must separately verify private network boundary and proxy policies.
 
 P0 before public release: approved user authentication, authorization including evidence and object scope, access audit, credential lifecycle, TLS and proxy configuration. This is a narrow reviewed change proposal for Backend owner, not completion of production security. No public deployment, real DB/schema changes, server changes, frontend behavior change or main merge. New CI pending.
+
+## CI follow-up
+
+#148 exact head `ee80a5f26bb983b88cf687a9e42ee529128a364f` [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46000125307), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46000125354), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46000125926) all completed/success. Production identity/RBAC/audit/TLS still not implemented. No deployment approval.
