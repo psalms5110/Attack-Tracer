@@ -351,3 +351,7 @@ $$
 | 최종 Release | 최신 main 비교, 팀 승인, 실제 검증/시연 범위 결정 | 대기 |
 
 상세 실행과 승인 조건은 [Field runbook](evaluation/scenario-b-field-runbook.md), [RC](scenario-b-v05-release-candidate.md), [Release readiness](release-readiness.md)를 따른다. 설계서는 기준 코드를 설명하며 기존 계약을 변경하지 않는다. 신규 기능 구현, 실제 실험, 배포 또는 main 병합을 의미하지 않는다.
+
+### 후속 성능 분석 (Phase 07-E)
+
+[합성 단계별 성능 기준](progress/2026-11-27/scenario-b-stage-performance-baseline.md)은 밀집 TCP 및 경쟁 Recon-Web 입력, 독립 규칙/연관/분석, 고정 RAW/Mapping 실행 비용을 분리한다. 실제 측정 결과는 신규 CI 확인 후 기록한다. 운영 처리량·실측 정확도와 구분한다.

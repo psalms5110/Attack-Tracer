@@ -49,6 +49,10 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/detection-correlation
         run: python detection-correlation/tests/benchmark_scenario_b.py --sizes 8 32 --repeats 1 --warmups 0
+      - name: Synthetic stage and density performance baseline
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/detection-correlation
+        run: python detection-correlation/tests/benchmark_scenario_b_stages.py --flow-sizes 128 512 2048 --pair-sizes 1 16 64 --repeats 3 --warmups 1 --mapping
       - name: Backend Incident validation tests
         env:
           PYTHONPATH: ${{ github.workspace }}/backend

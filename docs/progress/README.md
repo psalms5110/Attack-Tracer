@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-27 | Detection / Performance | 안정화 Phase 07-E: synthetic stage/density baseline | L_kkkxn | 신규 CI/측정 대기 | [View log](2026-11-27/scenario-b-stage-performance-baseline.md) |
 | 2026-11-27 | Shared Integration / Documentation | 안정화 Phase 07-D: 종합 기술 설계서 | L_kkkxn | #149 CI 3종 성공; 문서 검토 대기 | [View log](2026-11-27/scenario-b-technical-design.md) |
 | 2026-11-27 | Shared Integration / Detection | 안정화 Phase 07-C: consolidated Release Candidate | L_kkkxn | #149 CI 3종 성공; 팀 승인/실측 대기 | [View log](2026-11-27/scenario-b-stabilized-release-candidate.md) |
 | 2026-11-27 | Backend / Security | 안정화 Phase 07-B: API access boundary hardening | L_kkkxn | #148 CI 3종 성공 | [View log](2026-11-27/scenario-b-api-boundary-hardening.md) |
