@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import sys
 
-from .evaluation import evaluate_binary_cases
+from .evaluation import evaluate_binary_cases, valid_case_id
 
 # Preserve the exact v1.0 report contract for existing consumers.
 TARGETS = ("DET-001", "DET-002", "CORR-RECON-WEB")
@@ -53,7 +53,7 @@ def build_report(dataset: dict) -> dict:
         target, case_id, status = row["target"], row["case_id"], row["status"]
         if not isinstance(target, str) or target not in targets:
             raise ValueError("invalid evaluation target")
-        if not isinstance(case_id, str) or not case_id.strip() or (target, case_id) in seen:
+        if not valid_case_id(case_id) or (target, case_id) in seen:
             raise ValueError("missing or duplicate target/case ID")
         seen.add((target, case_id))
         if status == "evaluated":
