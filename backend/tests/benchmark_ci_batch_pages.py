@@ -1,13 +1,14 @@
 """Same-DB reference vs batch list measurement, using exact old page lookup.
 
 Only called from the guarded disposable benchmark. No separate engine or writes.
-The old detail methods are unchanged and are the shared decoding oracle.
+Incident detail is frozen at #157; Detection detail remains unchanged.
 """
 from sqlalchemy import asc, desc, func, select
 from fastapi.testclient import TestClient
 from app.api.dependencies import ApiRepositories
 from app.main import create_app
 from app.repositories.postgres import detections_table, incidents_table
+from reference_ci_incident_detail import LegacyIncidentDetail
 
 
 class LegacyPage:
@@ -31,7 +32,7 @@ def compare_pages(engine, meter, client, repos, totals, summarize, check_public_
     legacy = ApiRepositories(repos.events,
         LegacyPage(engine,repos.detections,detections_table,
                    detections_table.c.detected_at,detections_table.c.detection_id),
-        LegacyPage(engine,repos.incidents,incidents_table,
+        LegacyPage(engine,LegacyIncidentDetail(engine),incidents_table,
                    incidents_table.c.start_time,incidents_table.c.incident_id),
         repos.attack_paths,engine)
     results = {}

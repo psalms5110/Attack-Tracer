@@ -40,6 +40,15 @@ def _group_links(connection, parent, child, ids):
     return groups
 
 
+def _reason_links(connection, ids):
+    result = {}
+    for start in range(0, len(ids), 1000):
+        result.update(_group_links(connection, correlation_reason_events_table.c.reason_id,
+                                   correlation_reason_events_table.c.event_id,
+                                   ids[start:start + 1000]))
+    return result
+
+
 def _result_row(row, timestamps):
     result = dict(row)
     for name in timestamps:
@@ -587,25 +596,12 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
                 .order_by(correlation_reasons_table.c.reason_id)
             ).mappings().all()
 
-            reasons = []
-
-            for reason_row in reason_rows:
-                reason_event_ids = connection.execute(
-                    select(correlation_reason_events_table.c.event_id)
-                    .where(
-                        correlation_reason_events_table.c.reason_id
-                        == reason_row["reason_id"]
-                    )
-                    .order_by(correlation_reason_events_table.c.event_id)
-                ).scalars().all()
-
-                reasons.append(
-                    {
-                        "reason_id": reason_row["reason_id"],
-                        "description": reason_row["description"],
-                        "event_ids": list(reason_event_ids),
-                    }
-                )
+            reason_events = _reason_links(connection, [r["reason_id"] for r in reason_rows])
+            reasons = [
+                {"reason_id": r["reason_id"], "description": r["description"],
+                 "event_ids": reason_events[r["reason_id"]]}
+                for r in reason_rows
+            ]
 
         result = dict(row)
 
@@ -655,11 +651,7 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
             reason_ids = [row["reason_id"] for row in reason_rows]
             # Bounded parent page does not bound children; use chunks for
             # bind-parameter safety. Typical small reason sets use one query.
-            reason_events = {}
-            for start in range(0, len(reason_ids), 1000):
-                reason_events.update(_group_links(
-                    connection, correlation_reason_events_table.c.reason_id,
-                    correlation_reason_events_table.c.event_id, reason_ids[start:start+1000]))
+            reason_events = _reason_links(connection, reason_ids)
         reasons = {identity: [] for identity in ids}
         for reason in reason_rows:
             reasons[reason["incident_id"]].append({

@@ -38,6 +38,14 @@ class EventRepository(Protocol):
         """Return an event by its exact ID, or None if it does not exist."""
         ...
 
+    def get_timeline_events(self, event_ids: list[str]) -> dict[str, EventRecord]:
+        """Return available Timeline projections keyed by exact Event ID.
+
+        Missing references are absent; only event_id, timestamp,
+        event_action and event_category are required in each projection.
+        """
+        ...
+
     def list_events(
         self,
         *,

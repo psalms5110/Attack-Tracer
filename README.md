@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-28, KST)
 
+- 안정화 Phase 07-G4: #157 CI 3종 성공, Detection100 129.859→16.580ms(202→3 SQL), Incident32 106.073→19.169ms(226→6 SQL). Incident Reason 참조 및 Timeline 4-column batch 조회 추가, 상세/Timeline/Path 동일 DB paired 비교 및 오류 검증. 신규 CI/Backend 검토 대기. [상세 조회 설계](docs/progress/2026-11-28/scenario-b-batch-detail-optimization.md).
+
 - 안정화 Phase 07-G3: 수정 #156 성능 job 성공, Detection page100 202회/209.906ms, Incident page100(32 반환) 226회/170.857ms. Batch Loading 목록 구현 및 동일 DB paired 응답/SQL 비교 추가. 기존 상세·Timeline·API 계약 유지, 신규 CI/Backend 검토 대기. [Batch 설계](docs/progress/2026-11-28/scenario-b-batch-page-optimization.md).
 
 - #156 최초 Quality·기존 격리 DB/API·Chromium 성공, 성능 전용 job의 응답 검사 실패. `raw_ref` 부분문자열이 허용된 `has_raw_reference` Boolean에도 일치하는 오류 확인. Benchmark guard만 정확한 중첩 key 검사 및 metadata 형식 확인으로 수정, 4개 회귀 테스트 추가. 수정 CI 및 실측 대기. [오류·수정 기록](docs/progress/2026-11-28/scenario-b-db-api-performance.md#initial-ci-failure-and-guard-correction--156).

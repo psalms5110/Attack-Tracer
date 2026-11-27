@@ -286,9 +286,10 @@ def get_timeline(
         raise _not_found()
 
     items = []
+    events = repos.events.get_timeline_events(incident["event_ids"])
 
     for event_id in incident["event_ids"]:
-        event = repos.events.get_by_id(event_id)
+        event = events.get(event_id)
 
         if event is None:
             # A broken stored reference is an integrity error, not an empty timeline.
@@ -296,6 +297,9 @@ def get_timeline(
                 500,
                 "Incident references a missing Event",
             )
+
+        if event.get("event_id") != event_id:
+            raise HTTPException(500, "Incident references a mismatched Event")
 
         items.append({
             "event_id": event_id,

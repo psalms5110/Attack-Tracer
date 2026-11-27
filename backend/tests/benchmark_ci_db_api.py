@@ -29,6 +29,7 @@ from test_mapping_workflow_cli import MappingWorkflowCLITests
 from seed_ci_raw_workflow import _counts
 from seed_ci_mapping_workflow import _snapshot, require
 from benchmark_ci_batch_pages import compare_pages
+from benchmark_ci_detail_reads import compare_detail
 
 SIZES = (1, 8, 32)
 READ_REPEATS = 20
@@ -259,8 +260,9 @@ def read_stage(engine,meter,client,repos,last,totals):
         except RuntimeError as exc:
             raise RuntimeError(f"API benchmark failed: {name}, population={totals['incidents']}") from exc
     paired=compare_pages(engine,meter,client,repos,totals,summarize,check_public_response,require)
+    details=compare_detail(engine,meter,client,repos,incident,summarize,check_public_response,require)
     require(_snapshot(engine)==before,"Read benchmark modified database rows")
-    return rows,paired
+    return rows,paired,details
 
 
 def run():
@@ -313,11 +315,11 @@ def run():
                 totals=_counts(engine)
                 require((totals["events"],totals["detections"],totals["incidents"])==
                         (8*target,4*target,target),"Unexpected benchmark population")
-                reads,paired=read_stage(engine,meter,client,repos,last,totals)
+                reads,paired,details=read_stage(engine,meter,client,repos,last,totals)
                 tiers.append(dict(incident_count=target,table_counts=totals,
                                   write_population_from=previous,write_population_to=target,
                                   mapping_insert=summarize(writes),mapping_readback=summarize(verifies),
-                                  read_operations=reads,paired_pages=paired))
+                                  read_operations=reads,paired_pages=paired,paired_details=details))
                 previous=target
         return dict(schema_version="1.0",dataset_kind="synthetic",database_written=True,
                     disposable_ci_only=True,real_lab_measured=False,api_transport="in_process_ASGI_TestClient",

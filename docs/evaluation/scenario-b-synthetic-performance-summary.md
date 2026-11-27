@@ -51,3 +51,7 @@
 ## #156 corrected DB/API baseline
 
 [Measured DB/API baseline](../progress/2026-11-28/scenario-b-db-api-performance.md#corrected-baseline-measured--156): 32 Incidents, 128 Detections, 256 Events; Detection page100 209.906ms/202 SQL cursor executions; Incident page100 (32 returned) 170.857ms/226 executions; Mapping insert/readback population 8→32 92.116/80.714ms, 30/9 executions. All 54 read operation results in linked record. New [batch page proposal](../progress/2026-11-28/scenario-b-batch-page-optimization.md) paired measurement pending.
+
+## #157 Batch page performance
+
+[Paired page results](../progress/2026-11-28/scenario-b-batch-page-optimization.md#verified-paired-results--157) all CI passed. At max tier Detection100 129.859→16.580ms (202→3 SQL), Incident32 106.073→19.169ms (226→6 SQL). Smaller/empty regressions retained. [Detail and Timeline follow-up](../progress/2026-11-28/scenario-b-batch-detail-optimization.md) new CI pending.

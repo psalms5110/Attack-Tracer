@@ -130,6 +130,9 @@ class FakeEvents:
     def get_by_id(self, event_id):
         return EVENT if event_id == "evt-1" else None
 
+    def get_timeline_events(self, event_ids):
+        return {eid: row for eid in event_ids if (row := self.get_by_id(eid)) is not None}
+
     def get_evidence_by_event_id(self, event_id):
         return EVIDENCE if event_id == "evt-1" else None
 
@@ -707,3 +710,33 @@ def test_result_page_empty_and_validation():
         assert response.json() == {"items": [], "total": 1, "limit": 1, "offset": 1}
         assert c.get(f"/api/v1/{resource}?limit=101").status_code == 422
         assert c.get(f"/api/v1/{resource}?offset=-1").status_code == 422
+
+
+def test_timeline_batch_called_once_and_mismatched_reference_rejected(monkeypatch):
+    calls = []
+    def batch(self, ids):
+        calls.append(list(ids))
+        return {"evt-1": dict(EVENT, event_id="evt-other")}
+    monkeypatch.setattr(FakeEvents, "get_timeline_events", batch)
+    def forbidden(*args):
+        raise AssertionError("per-Event detail lookup is not allowed")
+    monkeypatch.setattr(FakeEvents, "get_by_id", forbidden)
+    response = client().get("/api/v1/incidents/inc-1/timeline")
+    assert calls == [["evt-1"]]
+    assert response.status_code == 500
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json()["error"]["message"] == "Incident references a mismatched Event"
+
+
+def test_timeline_batch_order_is_not_output_order(monkeypatch):
+    ids = ["evt-b", "evt-a"]
+    monkeypatch.setattr(FakeIncidents, "get_by_id", lambda self, iid: dict(INCIDENT, event_ids=ids))
+    calls = []
+    def batch(self, requested):
+        calls.append(list(requested))
+        return {eid: dict(EVENT, event_id=eid) for eid in reversed(requested)}
+    monkeypatch.setattr(FakeEvents, "get_timeline_events", batch)
+    response = client().get("/api/v1/incidents/inc-1/timeline")
+    assert calls == [ids]
+    assert response.status_code == 200
+    assert [item["event_id"] for item in response.json()["items"]] == ["evt-a", "evt-b"]

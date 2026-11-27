@@ -121,3 +121,7 @@ Exact head `3f784409a1e0cabf7b8e4884df048101d88a7599`, [performance job](https:/
 | 8→32 | 24 | 92.116 | 30–30 | 80.714 | 9–9 |
 
 Insert and readback include replay, not isolated SQL timing. 32 incidents / 128 detections: detection page100 202 executions, 209.906ms; incident page100 returns 32, 226 executions, 170.857ms. Confirms source-level counts. No SLA or network load conclusion. See next [batch-page optimization](scenario-b-batch-page-optimization.md).
+
+## Corrected workflow completion
+
+All three jobs of [#156 corrected PG/API workflow](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46023493578) completed successfully, including Chromium. #157 paired page results recorded in [Batch pages](scenario-b-batch-page-optimization.md).

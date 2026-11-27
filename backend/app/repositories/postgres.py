@@ -351,6 +351,27 @@ class PostgresEventRepository:
 
         return self._to_event_record(row)
 
+    def get_timeline_events(self, event_ids: list[str]) -> dict[str, EventRecord]:
+        """Read only the four columns needed by Timeline, by exact ID.
+
+        Missing IDs remain absent; the route rejects broken references.
+        Deduplicate query inputs only, not the Incident's membership list.
+        """
+        ids = list(dict.fromkeys(event_ids))
+        if not ids:
+            return {}
+        result = {}
+        with self.engine.connect() as connection:
+            for start in range(0, len(ids), 1000):
+                rows = connection.execute(
+                    select(events_table.c.event_id, events_table.c.timestamp,
+                           events_table.c.event_action, events_table.c.event_category)
+                    .where(events_table.c.event_id.in_(ids[start:start + 1000]))
+                ).mappings().all()
+                for row in rows:
+                    result[row["event_id"]] = self._to_event_record(row)
+        return result
+
     def list_events(
         self,
         *,

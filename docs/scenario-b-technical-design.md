@@ -379,3 +379,7 @@ $$
 ### 후속 Batch Loading (Phase 07-G3)
 
 #156 corrected performance job 성공: Detection page100 202회/209.906ms, Incident page100(32개 반환) 226회/170.857ms. [DB/API 실측](progress/2026-11-28/scenario-b-db-api-performance.md). [Batch page 후보](progress/2026-11-28/scenario-b-batch-page-optimization.md)는 부모 페이지 및 자식 참조의 분리된 IN 쿼리와 reason ID chunk를 사용한다. 기존 상세/Timeline/Path/스키마 유지, 새 CI/paired 및 담당자 검토 대기.
+
+### 후속 상세 조회 및 Timeline 최적화 (Phase 07-G4)
+
+#157 [paired 실측](progress/2026-11-28/scenario-b-batch-page-optimization.md) CI 3종 성공, Detection100 129.859→16.580ms 및 Incident32 106.073→19.169ms. [상세/Timeline batch 설계](progress/2026-11-28/scenario-b-batch-detail-optimization.md)는 Reason 참조와 Timeline의 네 필드 projection만 ID 1000개 단위로 조회. Timeline 순서 및 오류 계약 유지(잘못된 ID 명시적 거부 추가), Path 저장 그래프 유지. 신규 CI 및 담당자 검토 대기.
