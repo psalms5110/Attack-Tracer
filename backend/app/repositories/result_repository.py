@@ -3,7 +3,7 @@
 
 from datetime import datetime, timezone
 
-from sqlalchemy import insert, select
+from sqlalchemy import asc, desc, func, insert, select
 from sqlalchemy.engine import Connection, Engine
 
 from app.repositories.postgres import (
@@ -15,6 +15,38 @@ from app.repositories.postgres import (
     correlation_reasons_table,
     correlation_reason_events_table,
 )
+
+
+def _page_rows(connection, table, timestamp, identity, limit, offset):
+    if type(limit) is not int or not 1 <= limit <= 100:
+        raise ValueError("limit must be between 1 and 100")
+    if type(offset) is not int or offset < 0:
+        raise ValueError("offset must be nonnegative")
+    total = connection.execute(select(func.count()).select_from(table)).scalar_one()
+    rows = connection.execute(
+        select(table).order_by(desc(timestamp), asc(identity)).limit(limit).offset(offset)
+    ).mappings().all()
+    return rows, total
+
+
+def _group_links(connection, parent, child, ids):
+    """Sorted, separate relationship query; no Cartesian product joins."""
+    groups = {identity: [] for identity in ids}
+    if ids:
+        for identity, value in connection.execute(
+            select(parent, child).where(parent.in_(ids)).order_by(parent, child)
+        ):
+            groups[identity].append(value)
+    return groups
+
+
+def _result_row(row, timestamps):
+    result = dict(row)
+    for name in timestamps:
+        result[name] = result[name].astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    if result["confidence"] is not None:
+        result["confidence"] = float(result["confidence"])
+    return result
 
 
 class PostgresDetectionRepository:
@@ -237,6 +269,23 @@ class PostgresDetectionRepository:
         result["event_ids"] = list(event_ids)
 
         return result
+
+
+    def list_page(self, *, limit: int, offset: int):
+        """Fetch a bounded page and all linked Event IDs in at most three executions."""
+        with self.engine.connect() as connection:
+            rows, total = _page_rows(connection, detections_table,
+                                     detections_table.c.detected_at,
+                                     detections_table.c.detection_id, limit, offset)
+            ids = [row["detection_id"] for row in rows]
+            links = _group_links(connection, detection_events_table.c.detection_id,
+                                 detection_events_table.c.event_id, ids)
+        items = []
+        for row in rows:
+            result = _result_row(row, ("detected_at",))
+            result["event_ids"] = links[row["detection_id"]]
+            items.append(result)
+        return items, total
 
 
 class PostgresIncidentRepository(PostgresDetectionRepository):
@@ -576,3 +625,54 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
         result["correlation_reasons"] = reasons
 
         return result
+
+
+    def list_page(self, *, limit: int, offset: int):
+        """Fetch page, memberships and reasons with bounded parameter batches.
+
+        Parent page and each child collection remain separate to avoid a
+        multiplicative join. READ COMMITTED is not a repeatable snapshot.
+        """
+        with self.engine.connect() as connection:
+            rows, total = _page_rows(connection, incidents_table,
+                                     incidents_table.c.start_time,
+                                     incidents_table.c.incident_id, limit, offset)
+            ids = [row["incident_id"] for row in rows]
+            if not ids:
+                return [], total
+            events = _group_links(connection, incident_events_table.c.incident_id,
+                                  incident_events_table.c.event_id, ids)
+            detections = _group_links(connection, incident_detections_table.c.incident_id,
+                                      incident_detections_table.c.detection_id, ids)
+            reason_rows = connection.execute(
+                select(correlation_reasons_table.c.incident_id,
+                       correlation_reasons_table.c.reason_id,
+                       correlation_reasons_table.c.description)
+                .where(correlation_reasons_table.c.incident_id.in_(ids))
+                .order_by(correlation_reasons_table.c.incident_id,
+                          correlation_reasons_table.c.reason_id)
+            ).mappings().all()
+            reason_ids = [row["reason_id"] for row in reason_rows]
+            # Bounded parent page does not bound children; use chunks for
+            # bind-parameter safety. Typical small reason sets use one query.
+            reason_events = {}
+            for start in range(0, len(reason_ids), 1000):
+                reason_events.update(_group_links(
+                    connection, correlation_reason_events_table.c.reason_id,
+                    correlation_reason_events_table.c.event_id, reason_ids[start:start+1000]))
+        reasons = {identity: [] for identity in ids}
+        for reason in reason_rows:
+            reasons[reason["incident_id"]].append({
+                "reason_id": reason["reason_id"],
+                "description": reason["description"],
+                "event_ids": reason_events[reason["reason_id"]],
+            })
+        items = []
+        for row in rows:
+            identity = row["incident_id"]
+            result = _result_row(row, ("start_time", "end_time"))
+            result["event_ids"] = events[identity]
+            result["detection_ids"] = detections[identity]
+            result["correlation_reasons"] = reasons[identity]
+            items.append(result)
+        return items, total

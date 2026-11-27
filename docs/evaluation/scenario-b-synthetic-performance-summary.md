@@ -47,3 +47,7 @@
 [격리 PostgreSQL 및 ASGI API 성능 설계](../progress/2026-11-28/scenario-b-db-api-performance.md) 추가. 실제 mapping insert/replay readback, repository와 ASGI read latency, SQL cursor 실행 수 측정. 신규 CI 측정 대기; 네트워크 지연/운영 SLA와 구분.
 
 #156 initial dedicated benchmark failed during response guard validation, while existing Quality/DB/API/Chromium succeeded. No aggregate measurements emitted. See [failure/correction](../progress/2026-11-28/scenario-b-db-api-performance.md#initial-ci-failure-and-guard-correction--156); corrected CI pending.
+
+## #156 corrected DB/API baseline
+
+[Measured DB/API baseline](../progress/2026-11-28/scenario-b-db-api-performance.md#corrected-baseline-measured--156): 32 Incidents, 128 Detections, 256 Events; Detection page100 209.906ms/202 SQL cursor executions; Incident page100 (32 returned) 170.857ms/226 executions; Mapping insert/readback population 8→32 92.116/80.714ms, 30/9 executions. All 54 read operation results in linked record. New [batch page proposal](../progress/2026-11-28/scenario-b-batch-page-optimization.md) paired measurement pending.

@@ -6,7 +6,6 @@ from typing import Literal
 
 from app.normalizers.sanitization import sanitize_data
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from sqlalchemy import asc, desc, func, select
 
 from app.api.dependencies import ApiRepositories, get_repositories
 from app.api.evidence_access import require_evidence_access
@@ -22,7 +21,6 @@ from app.api.schemas import (
     TimelineView,
 )
 from app.repositories.event_repository import EventFilters
-from app.repositories.postgres import detections_table, incidents_table
 
 
 router = APIRouter(prefix="/api/v1")
@@ -188,24 +186,8 @@ def list_detections(
     offset: int = Query(default=0, ge=0),
     repos: ApiRepositories = Depends(get_repositories),
 ):
-    with repos.engine.connect() as connection:
-        total = connection.execute(
-            select(func.count()).select_from(detections_table)
-        ).scalar_one()
-
-        ids = connection.execute(
-            select(detections_table.c.detection_id)
-            .order_by(
-                desc(detections_table.c.detected_at),
-                asc(detections_table.c.detection_id),
-            )
-            .limit(limit).offset(offset)
-        ).scalars().all()
-
-    items = [
-        sanitize_data(repos.detections.get_by_id(item_id))
-        for item_id in ids
-    ]
+    records, total = repos.detections.list_page(limit=limit, offset=offset)
+    items = [sanitize_data(record) for record in records]
 
     return {
         "items": items,
@@ -251,24 +233,8 @@ def list_incidents(
     offset: int = Query(default=0, ge=0),
     repos: ApiRepositories = Depends(get_repositories),
 ):
-    with repos.engine.connect() as connection:
-        total = connection.execute(
-            select(func.count()).select_from(incidents_table)
-        ).scalar_one()
-
-        ids = connection.execute(
-            select(incidents_table.c.incident_id)
-            .order_by(
-                desc(incidents_table.c.start_time),
-                asc(incidents_table.c.incident_id),
-            )
-            .limit(limit).offset(offset)
-        ).scalars().all()
-
-    items = [
-        sanitize_data(repos.incidents.get_by_id(item_id))
-        for item_id in ids
-    ]
+    records, total = repos.incidents.list_page(limit=limit, offset=offset)
+    items = [sanitize_data(record) for record in records]
 
     return {
         "items": items,

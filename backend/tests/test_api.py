@@ -135,11 +135,21 @@ class FakeEvents:
 
 
 class FakeDetections:
+    def list_page(self, *, limit, offset):
+        rows = [self.get_by_id("det-1")]
+        rows = [row for row in rows if row is not None]
+        return rows[offset:offset + limit], len(rows)
+
     def get_by_id(self, detection_id):
         return DETECTION if detection_id == "det-1" else None
 
 
 class FakeIncidents:
+    def list_page(self, *, limit, offset):
+        rows = [self.get_by_id("inc-1")]
+        rows = [row for row in rows if row is not None]
+        return rows[offset:offset + limit], len(rows)
+
     def get_by_id(self, incident_id):
         return INCIDENT if incident_id == "inc-1" else None
 
@@ -687,3 +697,13 @@ def test_event_time_conversion_overflow_is_client_error():
             assert response.status_code == 422
             assert response.headers["cache-control"] == "no-store"
             assert response.json()["error"]["message"] == f"Invalid {field} timestamp"
+
+
+def test_result_page_empty_and_validation():
+    c = client()
+    for resource in ("detections", "incidents"):
+        response = c.get(f"/api/v1/{resource}?limit=1&offset=1")
+        assert response.status_code == 200
+        assert response.json() == {"items": [], "total": 1, "limit": 1, "offset": 1}
+        assert c.get(f"/api/v1/{resource}?limit=101").status_code == 422
+        assert c.get(f"/api/v1/{resource}?offset=-1").status_code == 422

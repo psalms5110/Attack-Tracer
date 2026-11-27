@@ -52,3 +52,72 @@ New job PERF_DB_API pending. No latency threshold, production SLA, network/concu
 Exact initial head `4a5c1d53db011e81775021a92516333dd23957e3`: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46022724716) success; [PG/API workflow](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46022724689) failure only in dedicated performance job 140586187858. Existing isolated DB/API and Chromium jobs succeeded. The performance traceback failed in response validation during warmup with `Private benchmark field in API response`; no PERF_DB_API result emitted. No latency or cursor counts are claimed.
 
 Source-level diagnosis: the previous serialized-JSON substring check for `raw_ref` also matches the contract-approved `has_raw_reference` boolean in EvidenceMetadataView (and get_evidence_metadata). This is a reproducible false-positive predicate; original log does not identify operation/population, so not established that it was the sole failure. Fix benchmark only: exact recursive forbidden keys (including private binding/witness keys), continued checks of string values for field-name and synthetic witness markers, exact metadata key set and boolean types, four regression tests before benchmark, static operation/population diagnostics without payloads or IDs. No API schema or redaction policy relaxed; still a limited fixture regression, not a comprehensive disclosure audit. Re-run required. Batch loading is deferred until complete measured baseline and Backend review.
+
+## Corrected baseline measured — #156
+
+Exact head `3f784409a1e0cabf7b8e4884df048101d88a7599`, [performance job](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46023493578/job/140588823393) success, guard tests success, Quality [success](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46023493586), isolated DB/API job success; full Chromium workflow was still running at the initial check. PERF_DB_API: PostgreSQL 16.16, Python 3.11.18, Linux x86_64 2 logical CPU. All ten-table deltas and repeated output/snapshot assertions passed. All 54 operation medians and descriptive P95 below (ms), SQL cursor range and body bytes where applicable.
+
+| Incidents | Operation | P50 ms | P95 ms | SQL executions | Bytes |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1 | api_attack_path | 10.421 | 10.779 | 8–8 | 4169 |
+| 1 | api_detection_detail | 6.284 | 6.523 | 2–2 | 714 |
+| 1 | api_detections_page100 | 14.323 | 14.929 | 10–10 | 3177 |
+| 1 | api_detections_page20 | 14.496 | 14.823 | 10–10 | 3176 |
+| 1 | api_event_detail | 5.576 | 5.698 | 1–1 | 350 |
+| 1 | api_events_offset100 | 6.049 | 6.412 | 2–2 | 46 |
+| 1 | api_events_page100 | 6.401 | 6.874 | 2–2 | 2981 |
+| 1 | api_events_page20 | 6.633 | 7.071 | 2–2 | 2980 |
+| 1 | api_evidence_metadata | 5.516 | 5.819 | 1–1 | 177 |
+| 1 | api_incident_detail | 9.630 | 9.855 | 7–7 | 2865 |
+| 1 | api_incidents_page100 | 11.236 | 11.642 | 9–9 | 2910 |
+| 1 | api_incidents_page20 | 11.520 | 12.795 | 9–9 | 2909 |
+| 1 | api_timeline | 18.430 | 18.617 | 14–14 | 1295 |
+| 1 | repo_attack_path | 1.896 | 2.404 | 1–1 | — |
+| 1 | repo_detection_detail | 2.699 | 2.893 | 2–2 | — |
+| 1 | repo_event_detail | 2.024 | 2.323 | 1–1 | — |
+| 1 | repo_event_page20 | 2.871 | 2.949 | 2–2 | — |
+| 1 | repo_incident_detail | 5.579 | 5.763 | 7–7 | — |
+| 8 | api_attack_path | 10.394 | 10.829 | 8–8 | 4169 |
+| 8 | api_detection_detail | 6.276 | 7.030 | 2–2 | 1017 |
+| 8 | api_detections_page100 | 71.332 | 74.335 | 66–66 | 25109 |
+| 8 | api_detections_page20 | 47.065 | 47.813 | 42–42 | 15637 |
+| 8 | api_event_detail | 5.430 | 5.685 | 1–1 | 350 |
+| 8 | api_events_offset100 | 6.069 | 6.278 | 2–2 | 47 |
+| 8 | api_events_page100 | 8.769 | 9.006 | 2–2 | 23541 |
+| 8 | api_events_page20 | 7.047 | 8.087 | 2–2 | 7504 |
+| 8 | api_evidence_metadata | 5.412 | 5.542 | 1–1 | 177 |
+| 8 | api_incident_detail | 9.366 | 9.664 | 7–7 | 2865 |
+| 8 | api_incidents_page100 | 47.073 | 47.709 | 58–58 | 22972 |
+| 8 | api_incidents_page20 | 47.117 | 48.104 | 58–58 | 22971 |
+| 8 | api_timeline | 18.350 | 19.164 | 14–14 | 1295 |
+| 8 | repo_attack_path | 1.844 | 2.454 | 1–1 | — |
+| 8 | repo_detection_detail | 2.563 | 2.702 | 2–2 | — |
+| 8 | repo_event_detail | 1.878 | 2.056 | 1–1 | — |
+| 8 | repo_event_page20 | 3.055 | 3.195 | 2–2 | — |
+| 8 | repo_incident_detail | 5.465 | 5.632 | 7–7 | — |
+| 32 | api_attack_path | 10.512 | 10.957 | 8–8 | 4169 |
+| 32 | api_detection_detail | 6.200 | 6.599 | 2–2 | 670 |
+| 32 | api_detections_page100 | 209.906 | 215.536 | 202–202 | 79384 |
+| 32 | api_detections_page20 | 46.971 | 47.602 | 42–42 | 16591 |
+| 32 | api_event_detail | 5.573 | 10.276 | 1–1 | 350 |
+| 32 | api_events_offset100 | 7.425 | 7.847 | 2–2 | 7707 |
+| 32 | api_events_page100 | 10.295 | 10.670 | 2–2 | 38282 |
+| 32 | api_events_page20 | 7.077 | 7.312 | 2–2 | 7165 |
+| 32 | api_evidence_metadata | 5.492 | 5.744 | 1–1 | 177 |
+| 32 | api_incident_detail | 9.557 | 9.807 | 7–7 | 2865 |
+| 32 | api_incidents_page100 | 170.857 | 180.945 | 226–226 | 91757 |
+| 32 | api_incidents_page20 | 109.212 | 112.719 | 142–142 | 57364 |
+| 32 | api_timeline | 18.820 | 19.245 | 14–14 | 1295 |
+| 32 | repo_attack_path | 1.800 | 1.966 | 1–1 | — |
+| 32 | repo_detection_detail | 2.475 | 2.790 | 2–2 | — |
+| 32 | repo_event_detail | 1.838 | 2.024 | 1–1 | — |
+| 32 | repo_event_page20 | 3.109 | 3.315 | 2–2 | — |
+| 32 | repo_incident_detail | 5.287 | 5.572 | 7–7 | — |
+
+| Population | Samples | Mapping insert P50 ms | SQL | Readback P50 ms | SQL |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0→1 | 1 | 101.621 | 30–30 | 106.820 | 9–9 |
+| 1→8 | 7 | 92.411 | 30–30 | 80.895 | 9–9 |
+| 8→32 | 24 | 92.116 | 30–30 | 80.714 | 9–9 |
+
+Insert and readback include replay, not isolated SQL timing. 32 incidents / 128 detections: detection page100 202 executions, 209.906ms; incident page100 returns 32, 226 executions, 170.857ms. Confirms source-level counts. No SLA or network load conclusion. See next [batch-page optimization](scenario-b-batch-page-optimization.md).

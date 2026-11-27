@@ -8,7 +8,8 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-28 | Backend / Shared Integration / Performance | 안정화 Phase 07-G2: disposable DB/API benchmark | L_kkkxn | #156 최초 측정 실패; 검사 수정 CI 대기 | [View log](2026-11-28/scenario-b-db-api-performance.md) |
+| 2026-11-28 | Backend / Shared Integration / Performance | 안정화 Phase 07-G3: batch result pages | L_kkkxn | #156 performance 성공; 신규 paired CI 대기 | [View log](2026-11-28/scenario-b-batch-page-optimization.md) |
+| 2026-11-28 | Backend / Shared Integration / Performance | 안정화 Phase 07-G2: disposable DB/API benchmark | L_kkkxn | 수정 #156 성능 job 성공; 전체 통합 CI 확인 중 | [View log](2026-11-28/scenario-b-db-api-performance.md) |
 | 2026-11-27 | Frontend / Shared Integration | 안정화 Phase 07-G: stored relationship graph | L_kkkxn | #155 CI 2종 성공; 담당자 검토 대기 | [View log](2026-11-27/scenario-b-attack-path-graph.md) |
 | 2026-11-27 | Detection / Performance | 안정화 Phase 07-F3: lazy DET-001 bound | L_kkkxn | #154 CI 2종 및 3자 성능 비교 성공 | [View log](2026-11-27/scenario-b-det001-lazy-bound.md) |
 | 2026-11-27 | Detection / Correlation / Performance | 안정화 Phase 07-F2: indexed Recon-Web | L_kkkxn | 수정 #153 CI 2종 및 paired 성공 | [View log](2026-11-27/scenario-b-recon-web-index-optimization.md) |

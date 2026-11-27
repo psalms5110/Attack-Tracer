@@ -375,3 +375,7 @@ $$
 ### PostgreSQL/API 성능 측정 후속 (Phase 07-G2)
 
 #155 Quality 및 PG/API/Chromium 성공, 실제 저장 그래프 UI 검증 완료. [격리 성능 측정](progress/2026-11-28/scenario-b-db-api-performance.md)은 신규 전용 CI DB에서 1/8/32 합성 Incident, mapping persistence 및 repository/ASGI read 비용·SQL cursor 실행 수를 측정한다. 기존 코드/계약 그대로 유지, 신규 결과 대기. 실제 운영/네트워크 지연 미검증.
+
+### 후속 Batch Loading (Phase 07-G3)
+
+#156 corrected performance job 성공: Detection page100 202회/209.906ms, Incident page100(32개 반환) 226회/170.857ms. [DB/API 실측](progress/2026-11-28/scenario-b-db-api-performance.md). [Batch page 후보](progress/2026-11-28/scenario-b-batch-page-optimization.md)는 부모 페이지 및 자식 참조의 분리된 IN 쿼리와 reason ID chunk를 사용한다. 기존 상세/Timeline/Path/스키마 유지, 새 CI/paired 및 담당자 검토 대기.
