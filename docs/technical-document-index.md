@@ -1,5 +1,7 @@
 # Technical Document Index — 2026-11-25
 
+> 2026-11-28 후속: [설치·실행 재현 가이드](reproduction-guide.md) · [종합 검증 및 인수](evaluation/scenario-b-consolidated-validation-20261128.md). #159 정확한 head CI 3종 성공; 아래 기존 색인은 당시 기준이다.
+
 이 문서는 이전 개발 PR에만 존재하던 상세 기술 문서와 검증 이력을 main에서 확인하기 위한 색인이다. 원본 문서의 설계, 입력 계약, 제한 사항과 작성 당시의 상태는 보존하고, 상단에 출처와 후속 검증 상태를 추가했다.
 
 **문서 반영 ≠ 기능 코드 병합.** 아래 구현안은 원본 PR 기준이다. main의 실행 가능한 기능 및 최신 검증 상태는 [Project Status](project-status-2026-11-25.md), 각 모듈 README, [Release Readiness](release-readiness.md)를 따른다. 서로 다른 브랜치의 성공한 합성 CI는 통합된 실측 성공을 뜻하지 않는다.

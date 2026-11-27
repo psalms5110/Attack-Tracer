@@ -1,5 +1,7 @@
 # Frontend — 침해사고 로그 분석 및 공격 추적 플랫폼
 
+> 2026-11-28 최신 통합 후보 #159: CI 3종/6 jobs 성공. [설치 및 실행 재현 가이드](../docs/reproduction-guide.md)가 최신 코드 기준, 환경, DB 없는 검증 및 격리 CI/현장 실행의 구분을 안내한다. 아래 날짜가 명시된 설명은 기존 시점의 역사적 기록이며 현재 기능 상태는 최신 가이드와 [종합 검증](../docs/evaluation/scenario-b-consolidated-validation-20261128.md)을 우선한다. main 미병합, 실제 Lab 및 운영 승인 별도.
+
 침해사고 로그 분석 결과(Event, Detection, Incident, Evidence, Attack Path)를 분석가가 읽기 쉽게 보여주는 웹 화면입니다.
 
 > 화면은 `react-router-dom` 기반의 Dashboard / Incidents / Detections / Events 페이지로 구성된다. 목록·상세 화면과 Dashboard의 요약 카드·Recent Incidents/Detections·Relationship은 기존 **Mock Data(Sample)** 를 사용한다. Events 페이지의 **Load local API**는 실제 Event 목록만 조회한다. Dashboard 아래 별도 **Local Detection / Incident API Preview**에서 **Load local results**를 직접 선택하면 로컬 FastAPI의 Detection·Incident 목록과 선택한 Incident의 Timeline을 조회한다. 두 Preview는 기본적으로 비활성화되며 Mock과 실제 데이터가 섞이지 않는다.

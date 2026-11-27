@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-28, KST)
 
+- 안정화 Phase 07-I: #159 최종 통합 후보 CI 3종/6 jobs 성공. [설치·실행 재현 가이드](docs/reproduction-guide.md) 작성(Sample / DB 없는 회귀 / CI E2E / 승인된 실제 DB 분리). Node 24.22.3, Python 3.11.18, PostgreSQL 16.16 실측 버전과 경고 기록. 로컬/Windows/Codespaces 재현 미확인. 신규 문서 CI 및 팀 승인 별도.
+
 - 안정화 Phase 07-H: #158 CI 3종/6개 Job 성공, Timeline 10.452→5.561ms(14→6 SQL). 종합 검증 및 인수 조건 정리, Markdown-only 최신 통합 후보 제안. [종합 검증 보고서](docs/evaluation/scenario-b-consolidated-validation-20261128.md) · [통합 기록](docs/progress/2026-11-28/scenario-b-final-integration-candidate.md).
 
 - 안정화 Phase 07-G4: #157 CI 3종 성공, Detection100 129.859→16.580ms(202→3 SQL), Incident32 106.073→19.169ms(226→6 SQL). Incident Reason 참조 및 Timeline 4-column batch 조회 추가, 상세/Timeline/Path 동일 DB paired 비교 및 오류 검증. 신규 CI/Backend 검토 대기. [상세 조회 설계](docs/progress/2026-11-28/scenario-b-batch-detail-optimization.md).

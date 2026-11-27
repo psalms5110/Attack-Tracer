@@ -13,3 +13,7 @@ Create `release/scenario-b-v05-final-review-20261128` from exact #158 head, targ
 3. Backend migration/restore/authorization review; Frontend manual visual/accessibility review; team decide demo scope and final release.
 
 This is targeted source and evidence review, not exhaustive manual code/security audit. No additional optimizations or new dependencies; real metrics unavailable. Official progress snapshot unchanged.
+
+## Exact RC CI follow-up
+
+#159 exact head `113b4389719fd15e7976d8b82191d0123e8fe7bd`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194739) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194901) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194915) all completed/success (6 jobs). Main remains `75a3382ca7e3db9b0001625a2a921ff3a826447d`, ahead 67 / behind 0 at check. [Reproduction guide](../../reproduction-guide.md) follow-up; new docs-only PR separate. Team approval and field gates pending.

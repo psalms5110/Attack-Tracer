@@ -1,5 +1,7 @@
 # Scenario B 실측 평가 및 Demo 검증 계획
 
+> 2026-11-28 후속 기준: #159 exact CI 3종/6 jobs 성공. [설치·실행 재현 가이드](reproduction-guide.md) 및 [종합 검증](evaluation/scenario-b-consolidated-validation-20261128.md) 참조. Sample 화면과 disposable CI 전체 합성 통합 결과, 실제 Run을 구분한다. 현재 전체 실제 Run 미확보이며 합성 시연은 실제 공격 검증이 아니다.
+
 기준일: 2026-11-25. 계획서이며 새 실험이나 정량 결과를 기록한 문서가 아니다.
 [현재 검증 기준선](project-status-2026-11-25.md) 및 [통합 계획](release-readiness.md)과 함께 사용한다.
 

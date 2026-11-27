@@ -8,7 +8,8 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-28 | Shared Integration / Documentation | 안정화 Phase 07-H: 최종 통합 검토 후보 | L_kkkxn | #158 CI 3종/6 jobs 성공; 신규 RC 승인 대기 | [View log](2026-11-28/scenario-b-final-integration-candidate.md) |
+| 2026-11-28 | Shared Integration / Documentation | 안정화 Phase 07-I: 설치·실행 재현성 검토 | L_kkkxn | #159 전체 CI 성공; 신규 가이드·담당자 검토 대기 | [View log](2026-11-28/scenario-b-reproduction-guide.md) |
+| 2026-11-28 | Shared Integration / Documentation | 안정화 Phase 07-H: 최종 통합 검토 후보 | L_kkkxn | #159 CI 3종/6 jobs 성공; 팀 승인 대기 | [View log](2026-11-28/scenario-b-final-integration-candidate.md) |
 | 2026-11-28 | Backend / Shared Integration / Performance | 안정화 Phase 07-G4: batch detail and timeline reads | L_kkkxn | #158 CI 3종 및 paired 성공 | [View log](2026-11-28/scenario-b-batch-detail-optimization.md) |
 | 2026-11-28 | Backend / Shared Integration / Performance | 안정화 Phase 07-G3: batch result pages | L_kkkxn | #157 CI 3종 및 paired 성공 | [View log](2026-11-28/scenario-b-batch-page-optimization.md) |
 | 2026-11-28 | Backend / Shared Integration / Performance | 안정화 Phase 07-G2: disposable DB/API benchmark | L_kkkxn | 수정 #156 전체 CI 및 실측 성공 | [View log](2026-11-28/scenario-b-db-api-performance.md) |
