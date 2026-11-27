@@ -181,10 +181,15 @@ def detect_det001(
     output: list[dict[str, Any]] = []
     for key in sorted(groups):
         records = sorted(groups[key], key=lambda item: (item[0], item[1]))
-        eligible = _eligible_starts(records, min_ports, window_seconds)
+        # The eager bound penalizes quickly successful positive workloads.
+        # Start with the exact legacy greedy search and construct the bound
+        # at most once, only after a failed start that has enough remaining
+        # records to justify another attempt.
+        eligible = None
+        bound_offset = 0
         start = 0
-        while start < len(records):
-            if not eligible[start]:
+        while len(records) - start >= min_ports:
+            if eligible is not None and not eligible[start - bound_offset]:
                 start += 1
                 continue
             first = records[start][0]
@@ -206,6 +211,9 @@ def detect_det001(
                     break
             if last_used is None:
                 start += 1
+                if eligible is None and len(records) - start >= min_ports:
+                    bound_offset = start
+                    eligible = _eligible_starts(records[start:], min_ports, window_seconds)
                 continue
             result = _detection(selected, min_ports)
             result["detected_at"] = effective_detected_at

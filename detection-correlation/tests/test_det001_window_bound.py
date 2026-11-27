@@ -3,6 +3,9 @@ from copy import deepcopy
 from datetime import timedelta
 import random
 import unittest
+from unittest.mock import patch
+import detection_engine.recon as recon_module
+from reference_det001_eager import eager_detect_det001
 
 from detection_engine.recon import detect_det001
 from reference_det001 import reference_detect_det001
@@ -24,6 +27,7 @@ class ReconWindowBoundTests(unittest.TestCase):
         expected = reference_detect_det001(events, detected_at=BASE, **kwargs)
         actual = detect_det001(events, detected_at=BASE, **kwargs)
         self.assertEqual(expected, actual)
+        self.assertEqual(expected, eager_detect_det001(events, detected_at=BASE, **kwargs))
         self.assertEqual(before, events)
         self.assertEqual(actual, detect_det001(list(reversed(events)), detected_at=BASE, **kwargs))
         return actual
@@ -73,6 +77,36 @@ class ReconWindowBoundTests(unittest.TestCase):
             with self.subTest(trial=trial):
                 self.compare(rows,min_ports=rng.randint(2,12),
                              window_seconds=rng.choice([0.000001,1,5,60,600]))
+
+    def test_positive_fast_path_does_not_construct_bound(self):
+        rows = [record(i,8000+i%4,i+1,0) for i in range(129)]
+        with patch.object(recon_module, "_eligible_starts", wraps=recon_module._eligible_starts) as bound:
+            actual = detect_det001(rows, detected_at=BASE)
+            self.assertEqual(len(actual),32)
+            bound.assert_not_called()
+        self.assertEqual(actual,reference_detect_det001(rows,detected_at=BASE))
+
+    def test_mixed_group_constructs_only_suffix_bound_once(self):
+        rows = [record(i,8000+i,i+1,0) for i in range(4)]
+        rows += [record(i,443,i+1,61) for i in range(4,20)]
+        rows += [record(i,8000+i%4,i+1,122) for i in range(20,24)]
+        expected = reference_detect_det001(rows,detected_at=BASE)
+        with patch.object(recon_module, "_eligible_starts", wraps=recon_module._eligible_starts) as bound:
+            actual = detect_det001(rows,detected_at=BASE)
+            self.assertEqual(actual,expected)
+            self.assertEqual(len(actual),2)
+            bound.assert_called_once()
+            self.assertEqual(bound.call_args.args[0][0][1],"diff_000005")
+            self.assertEqual(len(bound.call_args.args[0]),19)
+
+    def test_short_group_and_tail_still_validate_inputs(self):
+        rows = [record(i,443,i+1,0) for i in range(3)]
+        with patch.object(recon_module, "_eligible_starts", wraps=recon_module._eligible_starts) as bound:
+            self.assertEqual(detect_det001(rows,detected_at=BASE),[])
+            bound.assert_not_called()
+        rows[-1]["timestamp"] = "invalid"
+        with self.assertRaises(ValueError):
+            detect_det001(rows,detected_at=BASE)
 
     def test_invalid_input_still_rejected_before_bound(self):
         base = record(0,443,1,0)

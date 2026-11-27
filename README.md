@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-27, KST)
 
+- 안정화 Phase 07-F3: 수정 #153 CI 2종/605개 단위 테스트 성공, Recon-Web 128×128 경쟁 27.157→13.592ms(49.95% 감소). DET-001 양성 경로의 eager 비용을 줄이기 위해 최초 greedy 실패 후 필요한 suffix bound만 1회 구성, 기존/ eager/ lazy 3자 비교 추가. 신규 CI 대기. [설계 및 측정 기준](docs/progress/2026-11-27/scenario-b-det001-lazy-bound.md).
+
 - #153 최초 CI: PG/API/Chromium 및 604개 단위 테스트 성공, Recon-Web paired benchmark 실패. 합성 source/destination 동일 IP 생성 오류를 확인해 fixture 수정 및 1/16/64/128 전체 규모 회귀 추가. 탐지·상관 정책 유지, 수정 head CI/성능 결과 대기. [실패 원인 및 수정 기록](docs/progress/2026-11-27/scenario-b-recon-web-index-optimization.md#initial-ci-failure-and-correction--153).
 
 - 안정화 Phase 07-F2: #152 CI 2종 성공, DET-001 2048 밀집 합성 336.006→17.877ms(94.68% 감소), 4포트 반복 15.46% 시간 증가도 기록. Recon-Web endpoint/time index 및 range degree로 기존 1:1 후보 정책 보존, 300 seeded differential/paired benchmark 추가. 신규 CI 대기. [상관분석 최적화](docs/progress/2026-11-27/scenario-b-recon-web-index-optimization.md).

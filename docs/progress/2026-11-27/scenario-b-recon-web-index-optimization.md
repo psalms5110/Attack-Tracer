@@ -44,3 +44,20 @@ Frozen #152 full correlation function uses unchanged validation/replay helpers; 
 Exact initial head `36002c3d32c8c2f2c6cfd3c6f93b8751b2239ed2`: [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46011266770) passed. [Detection CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46011266734) failed at the paired Recon-Web benchmark with generic ValueError (job 140547075944). The 604-test suite and earlier benchmark steps passed; subsequent Backend Incident/contract steps were skipped. No paired Recon-Web measurement was emitted.
 
 Source-level diagnosis: the partitioned workload generated source addresses 192.0.2.(i+10) with a fixed destination 192.0.2.20. At size >=16 the source .20 equals the destination, which DET-001 intentionally excludes. The benchmark incorrectly expects a detection/unique relation for every endpoint. This explains the expected-count failure without requiring any production policy relaxation; the initial generic exception alone did not identify the exact workload. Correction: shared partitioned fixture using .100 through .227, all distinct and non-self endpoints; exact reference count check separate from indexed equality check; new regression across all four actual benchmark sizes. Original production Recon-Web and DET-001 code unchanged. New CI pending. The initial failure and prior results are preserved, not relabeled as success.
+
+## Corrected CI and paired performance — #153
+
+Exact corrected head `f402f9f82ea32e0097c4e72c81ee2259a191f57a`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46014241409), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46014241713) completed/success. 605 unit tests, both paired benchmarks and remaining Backend/contract checks passed. PERF_RECON_WEB job 140557172997, Linux x86_64 Python 3.11.18, 2 logical CPUs, three samples, one warmup. Medians ms:
+
+| Candidates each | Workload | Reference | Indexed | Reduction % | Emitted |
+| ---: | --- | ---: | ---: | ---: | ---: |
+|1|dense competing|0.231244|0.250884|-8.49|1|
+|1|partitioned unique|0.217434|0.215490|0.89|1|
+|16|dense competing|2.027347|1.823714|10.04|0|
+|16|partitioned unique|1.899496|1.913567|-0.74|16|
+|64|dense competing|10.043236|6.776474|32.53|0|
+|64|partitioned unique|7.204812|7.129610|1.04|64|
+|128|dense competing|27.157173|13.591766|49.95|0|
+|128|partitioned unique|14.892552|14.063107|5.57|128|
+
+At 128 x 128 dense candidates, 1.998x speedup with exact output equality. Small cases may be slower; no tail latency, actual Lab or memory measurements. Pair count is a fixture property, not observed attacks. #153 fixed fixture correction now verified. DET-001 paired remeasurement also confirms positive workload overhead; see [lazy bound follow-up](scenario-b-det001-lazy-bound.md).

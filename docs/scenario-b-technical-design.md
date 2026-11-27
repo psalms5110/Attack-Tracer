@@ -363,3 +363,7 @@ $$
 ### 후속 Recon-Web 최적화 (Phase 07-F2)
 
 #152 DET-001 [paired 실측](progress/2026-11-27/scenario-b-det001-window-optimization.md): 2048 밀집 단일 포트 336.006→17.877ms, 4포트 반복 39.936→46.111ms. 새 [indexed Recon-Web](progress/2026-11-27/scenario-b-recon-web-index-optimization.md)은 endpoint 그룹·시간 binary search·range prefix degree로 기존 양방향 유일성 의미를 유지한다. 매칭 단계의 O(rw) 조합 저장 제거, 원래 검증 및 detector replay는 유지. 신규 CI 대기, 운영 처리량 미검증.
+
+### DET-001 lazy bound 및 Recon-Web 측정 후속 (Phase 07-F3)
+
+[Recon-Web corrected paired 결과](progress/2026-11-27/scenario-b-recon-web-index-optimization.md) 128×128 경쟁 27.157→13.592ms, 작은 입력 일부 저하. [Lazy bound 설계](progress/2026-11-27/scenario-b-det001-lazy-bound.md)는 기존 greedy 실패 이후에만 suffix bound를 한 번 구성해 양성 입력의 불필요한 사전 검사 비용을 줄이려는 후속 후보. 3자 비교 및 신규 CI 대기. 기존 기준 #149와 실제 검증/운영 한계 유지.
