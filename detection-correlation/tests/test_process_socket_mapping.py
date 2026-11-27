@@ -128,6 +128,15 @@ class ProcessSocketMappingTests(unittest.TestCase):
             data = ("\n".join(lines)+"\n").encode()
             self.assertEqual(self.compare(self.make_evidence(data), data)["candidates"], [])
 
+    def test_incomplete_raw_rejected_even_with_rebound_digest(self):
+        # The strict parser must reject a missing partner before a caller can
+        # silently omit it from the supplied supported witness membership.
+        failed = CONNECT.replace(":11)", ":12)").replace("exit=-115", "exit=-9")
+        data = self.data + (failed+"\n").encode()
+        evidence = dict(self.evidence, audit_sha256=hashlib.sha256(data).hexdigest())
+        with self.assertRaises(ValueError):
+            self.compare(evidence, data)
+
     def test_independent_socket_cookie_competitor(self):
         other = call(12, 41, result=5, args=" a0=2 a1=801 a2=6").replace("pid=123 ", "pid=124 ")
         data = self.data + (other+"\n").encode()

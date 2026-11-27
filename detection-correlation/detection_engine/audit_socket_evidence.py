@@ -95,11 +95,13 @@ def _sockaddr(value):
     return str(ipaddress.IPv4Address(data[4:8])), port
 
 
-def read_audit_observations(data, *, source_id, host):
-    """Group native records inside one caller-scoped export, fail on malformed input.
+def classify_audit_observations(data, *, source_id, host):
+    """Diagnostic classification only: incomplete groups are never observations.
 
-    Private output contains identities and locators, never argv or enriched text.
-    No assertion about boot identity, lifetime, FD ownership or completeness.
+    Corrupt fields/conflicting records still raise. Missing partners are
+    counted without assuming why they are absent. The strict mapping entry
+    point below rejects all incomplete groups. Private observations contain
+    identities and locators; never argv or enriched text.
     """
     if (not isinstance(data, bytes) or not 0 < len(data) <= LIMIT
             or any(not isinstance(v, str) or not v.strip() or v != v.strip()
@@ -128,9 +130,13 @@ def read_audit_observations(data, *, source_id, host):
         group[kind] = (_fields(header["body"] or ""), line_number, raw)
     observations = []
     outside = ignored
+    incomplete = Counter()
     for serial, group in sorted(groups.items()):
         if "SYSCALL" not in group:
-            _fail("Orphan audit sockaddr")
+            # Validate the available address even when its syscall is absent.
+            _sockaddr(group["SOCKADDR"][0].get("saddr"))
+            incomplete["orphan_sockaddr"] += 1
+            continue
         fields, line, raw = group["SYSCALL"]
         arch = fields.get("arch")
         if arch not in _EXEC:
@@ -175,7 +181,17 @@ def read_audit_observations(data, *, source_id, host):
             item.update(protocol="TCP", fd=result if success == "yes" else None)
         else:
             if "SOCKADDR" not in group:
-                _fail("Missing connect sockaddr")
+                # Failed calls can have invalid FD/address arguments; do not
+                # infer a destination, protocol, or cause of the missing row.
+                fd, _, _length = (_hex(fields.get(k)) for k in ("a0", "a1", "a2"))
+                if (success == "yes" and result != 0
+                        or (success == "yes" or result == -115) and fd > 2**31 - 1):
+                    _fail("Invalid connect return or descriptor")
+                if success == "no" and result != -115:
+                    incomplete["failed_connect_without_sockaddr"] += 1
+                else:
+                    incomplete["success_or_pending_connect_without_sockaddr"] += 1
+                continue
             address, addr_line, _ = group["SOCKADDR"]
             target = _sockaddr(address.get("saddr"))
             if target is None:
@@ -191,7 +207,17 @@ def read_audit_observations(data, *, source_id, host):
                         "in_progress" if result == -115 else "returned_error")
             item["record_lines"].append(addr_line)
         observations.append(item)
-    return {"observations": observations, "outside_projection": outside}
+    return {"observations": observations, "outside_projection": outside,
+            "incomplete_groups": dict(sorted(incomplete.items()))}
+
+
+def read_audit_observations(data, *, source_id, host):
+    """Strict mapping entry point: reject incomplete groups, as before."""
+    classified = classify_audit_observations(data, source_id=source_id, host=host)
+    if classified["incomplete_groups"]:
+        _fail("Incomplete audit socket evidence")
+    return {"observations": classified["observations"],
+            "outside_projection": classified["outside_projection"]}
 
 
 def tentative_socket_pairs(observations):
@@ -203,12 +229,15 @@ def tentative_socket_pairs(observations):
     # Count every competing socket/connect, including outside the time window.
     socket_counts = Counter(identity(o) for o in sockets)
     connect_counts = Counter(identity(o) for o in connects)
+    connect_index = {identity(o): o for o in connects}
     pairs = []
     for socket in sockets:
         key = identity(socket)
         if socket_counts[key] != 1 or connect_counts[key] != 1:
             continue
-        connect = next(o for o in connects if identity(o) == key)
+        connect = connect_index[key]
+        if connect["outcome"] not in ("returned_success", "in_progress"):
+            continue
         gap = (datetime.fromisoformat(connect["timestamp"].replace("Z", "+00:00")) -
                datetime.fromisoformat(socket["timestamp"].replace("Z", "+00:00"))).total_seconds()
         if socket["serial"] < connect["serial"] and 0 <= gap <= 60:
@@ -223,18 +252,24 @@ def inspect_preserved_probes(directory, *, host):
     _, snapshots, manifest = _read_inputs(directory)
     output = {}
     for key in ("audit_host", "audit_outbound"):
-        report = read_audit_observations(snapshots[key], source_id="probe-" + key, host=host)
+        report = classify_audit_observations(snapshots[key], source_id="probe-" + key, host=host)
         observations = report["observations"]
         output[key] = {
             "observations": dict(Counter(o["kind"] for o in observations)),
             "connect_outcomes": dict(Counter(o["outcome"] for o in observations if o["kind"] == "connect")),
             "outside_projection": report["outside_projection"],
-            "tentative_socket_pairs": len(tentative_socket_pairs(observations)),
+            "incomplete_groups": report["incomplete_groups"],
+            # Never hide a potential competitor by omitting an incomplete group.
+            "tentative_socket_pairs": 0 if report["incomplete_groups"] else
+                len(tentative_socket_pairs(observations)),
         }
     _, after, after_manifest = _read_inputs(directory)
     if snapshots != after or manifest != after_manifest:
         _fail("Probe input changed")
-    return {"schema_version": "1.0", "files": output, "checksum_files_verified": 5,
+    attention = any(value["incomplete_groups"] for value in output.values())
+    return {"schema_version": "1.1",
+            "status": "needs_attention" if attention else "inspection_completed",
+            "files": output, "checksum_files_verified": 5,
             "process_lifetime_verified": False, "socket_ownership_verified": False,
             "nat_mapping_verified": False, "flow_mapping_verified": False,
             "review_created": False, "database_written": False}
@@ -246,9 +281,9 @@ def main(argv=None):
     parser.add_argument("--auditd-host", required=True)
     args = parser.parse_args(argv)
     try:
-        print(json.dumps(inspect_preserved_probes(args.evidence_dir, host=args.auditd_host),
-                         indent=2, sort_keys=True))
-        return 0
+        result = inspect_preserved_probes(args.evidence_dir, host=args.auditd_host)
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 3 if result["status"] == "needs_attention" else 0
     except (OSError, ValueError, TypeError, KeyError):
         print("Audit evidence inspection failed: invalid or unreadable input.", file=sys.stderr)
         return 2

@@ -86,3 +86,5 @@ Phase 6a [collector capability inventory](../progress/2026-11-26/scenario-b-witn
 2026-11-27 [Mapping-aware persistence](../progress/2026-11-27/scenario-b-mapping-persistence.md) adds opt-in pre-insert/readback original evidence replay. Mapping wrapper is retained externally; no mapping-specific DB provenance or global enforcement of the new path.
 
 2026-11-27 [Clock consistency](../progress/2026-11-27/scenario-b-clock-consistency.md) withholds mapping candidates when supplied same-boot UTC/monotonic elapsed-time envelopes disagree. Provisional tolerance, no clock calibration or authentication claim; independent cross-sensor alignment remains required.
+
+2026-11-27 [Audit socket evidence classification](../progress/2026-11-27/scenario-b-audit-parser-stabilization.md) adds aggregate incomplete-group diagnosis while retaining strict rejection by all mapping paths. Failed connects with complete evidence compete but cannot generate a tentative pair. No inferred destination or capture completeness assertion.

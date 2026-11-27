@@ -1,9 +1,13 @@
 """Synthetic private observations; no real audit IDs or ownership proof."""
+import contextlib
+import io
 import json
 import unittest
 
 from app.parsers.auditd import AuditdParseError
-from detection_engine.audit_socket_evidence import read_audit_observations, tentative_socket_pairs
+from detection_engine.audit_socket_evidence import (
+    classify_audit_observations, read_audit_observations, tentative_socket_pairs, main,
+)
 import test_scenario_b_probe_validation as probe_fixture
 from detection_engine.audit_socket_evidence import inspect_preserved_probes
 
@@ -21,6 +25,11 @@ EXEC = call(9, 59, exe="/usr/bin/dash")
 def read(*lines, source="synthetic-export"):
     return read_audit_observations(("\n".join(lines) + "\n").encode(),
                                    source_id=source, host="synthetic-host")
+
+
+def classify(*lines):
+    return classify_audit_observations(("\n".join(lines)+"\n").encode(),
+                                       source_id="synthetic-export", host="synthetic-host")
 
 
 class AuditSocketEvidenceTests(unittest.TestCase):
@@ -60,6 +69,47 @@ class AuditSocketEvidenceTests(unittest.TestCase):
                 with self.assertRaises(AuditdParseError):
                     read(*lines)
 
+    def test_missing_address_classification_never_infers_destination(self):
+        failed = CONNECT.replace(":11)", ":12)").replace("exit=-115", "exit=-9")
+        # Invalid descriptor can be the reason a syscall failed.
+        failed = failed.replace("a0=4", "a0=ffffffffffffffff")
+        successful = CONNECT.replace(":11)", ":13)").replace("success=no exit=-115", "success=yes exit=0")
+        report = classify(EXEC, SOCKET, CONNECT, failed, successful, address(14))
+        self.assertEqual([o["kind"] for o in report["observations"]], ["execve", "socket"])
+        self.assertEqual(report["incomplete_groups"], {
+            "failed_connect_without_sockaddr": 1,
+            "orphan_sockaddr": 1,
+            "success_or_pending_connect_without_sockaddr": 2,
+        })
+        self.assertEqual(report["outside_projection"], 0)
+        with self.assertRaises(AuditdParseError):
+            read(EXEC, SOCKET, CONNECT, failed, successful, address(14))
+
+    def test_missing_partner_does_not_mask_malformed_evidence(self):
+        for rows in ((CONNECT.replace("a2=10", "a2=garbage"),),
+                     (CONNECT.replace("a0=4", "a0=ffffffffffffffff"),),
+                     (CONNECT.replace("success=no exit=-115", "success=yes exit=2"),),
+                     (address(11, "nothex"),), (CONNECT, address(12), address(12))):
+            with self.subTest(rows=len(rows)):
+                with self.assertRaises(AuditdParseError):
+                    classify(*rows)
+
+    def test_failed_connect_not_candidate_but_still_competes(self):
+        failed = CONNECT.replace("exit=-115", "exit=-111")
+        observations = read(SOCKET, failed, address(11))["observations"]
+        self.assertEqual(tentative_socket_pairs(observations), [])
+        failed2 = failed.replace(":11)", ":12)")
+        observations = read(SOCKET, CONNECT, address(11), failed2, address(12))["observations"]
+        self.assertEqual(tentative_socket_pairs(observations), [])
+
+    def test_classification_conserves_nonblank_records(self):
+        rows = (EXEC, SOCKET, CONNECT, address(11), address(12),
+                'type=PROCTITLE msg=audit(1795500000.123:11): proctitle=PRIVATE')
+        report = classify(*rows)
+        self.assertEqual(len(rows), report["outside_projection"]
+                         + sum(report["incomplete_groups"].values())
+                         + sum(len(o["record_lines"]) for o in report["observations"]))
+
     def test_competing_reuse_and_cross_export_block_pair(self):
         obs = read(SOCKET, CONNECT, address(11))["observations"]
         s, c = obs
@@ -80,6 +130,25 @@ class PrivateAuditProbeTests(unittest.TestCase):
     setUp = probe_fixture.ProbeValidationTests.setUp
     write = probe_fixture.ProbeValidationTests.write
     manifest = probe_fixture.ProbeValidationTests.manifest
+
+    def test_incomplete_partition_cli_attention_and_no_pairs(self):
+        self.write("audit_host", EXEC + "\n")
+        failed = CONNECT.replace(":11)", ":12)").replace("exit=-115", "exit=-9")
+        self.write("audit_outbound", "\n".join((SOCKET, CONNECT, address(11), failed))+"\n")
+        self.manifest()
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = main(["--evidence-dir", str(self.root), "--auditd-host", self.args["host"]])
+        self.assertEqual(rc, 3)
+        report = json.loads(out.getvalue())
+        self.assertEqual(report["status"], "needs_attention")
+        self.assertEqual(report["schema_version"], "1.1")
+        self.assertEqual(report["files"]["audit_outbound"]["incomplete_groups"],
+                         {"failed_connect_without_sockaddr": 1})
+        self.assertEqual(report["files"]["audit_outbound"]["tentative_socket_pairs"], 0)
+        self.assertEqual(err.getvalue(), "")
+        for marker in (str(self.root), self.args["host"], "192.0.2.1", "/usr/bin/curl"):
+            self.assertNotIn(marker, out.getvalue())
 
     def test_private_inspection_counts_only(self):
         self.write("audit_host", EXEC + "\n")
