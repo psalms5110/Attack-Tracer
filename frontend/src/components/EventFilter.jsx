@@ -14,8 +14,9 @@ function Label({ children }) {
   return <span className="mb-1 block text-[10px] uppercase tracking-wider text-slate-500">{children}</span>;
 }
 
-export default function EventFilter({ onApply, onReset }) {
-  const [form, setForm] = useState(EMPTY);
+export default function EventFilter({ onApply, onReset, initialSourceType = '' }) {
+  // Initial value only (e.g. from a Dashboard chart link); the user can still change it.
+  const [form, setForm] = useState({ ...EMPTY, source_type: initialSourceType });
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
   const submit = (e) => {

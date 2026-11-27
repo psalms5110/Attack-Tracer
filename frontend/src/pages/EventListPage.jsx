@@ -6,12 +6,18 @@ import { buildEventsQuery } from '../utils/buildEventsQuery';
 import { withEventsOffset } from '../utils/eventsPagination';
 import { eventsResponse } from '../mocks/events';
 import { useDataMode } from '../hooks/useDataMode';
+import { useSearchParams } from 'react-router-dom';
+import { isLogSourceType } from '../utils/logSource';
 import { LOCAL } from '../utils/dataMode';
 
-export default function EventListPage() {
+function EventListContent() {
   const mode = useDataMode();
   const local = mode === LOCAL;
-  const [query, setQuery] = useState(buildEventsQuery({}));
+  // A valid ?source_type= (from the Dashboard chart) pre-fills the filter.
+  const [searchParams] = useSearchParams();
+  const requestedSource = searchParams.get('source_type');
+  const initialSource = isLogSourceType(requestedSource) ? requestedSource : '';
+  const [query, setQuery] = useState(buildEventsQuery({ source_type: initialSource }));
 
   return (
     <div className="space-y-6 p-2 text-left text-slate-100">
@@ -23,6 +29,7 @@ export default function EventListPage() {
 
       <div className="glass-card p-6">
         <EventFilter
+          initialSourceType={initialSource}
           onApply={(filters) => setQuery(buildEventsQuery(filters))}
           onReset={() => setQuery(buildEventsQuery({}))}
         />
@@ -47,4 +54,12 @@ export default function EventListPage() {
       </div>
     </div>
   );
+}
+
+// Remount when the data mode or the requested source changes, so a new
+// ?source_type= link always starts from a fresh filter and first page.
+export default function EventListPage() {
+  const mode = useDataMode();
+  const [searchParams] = useSearchParams();
+  return <EventListContent key={`${mode}:${searchParams.get('source_type') ?? ''}`} />;
 }

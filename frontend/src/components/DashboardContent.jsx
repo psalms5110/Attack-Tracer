@@ -14,6 +14,8 @@ import { detections } from '../mocks/detections';
 import { eventsResponse } from '../mocks/events';
 import { attackPath } from '../mocks/attackPath';
 import LocalDashboard from './LocalDashboard';
+import LogSourceChart from './LogSourceChart';
+import { sampleSourceCounts } from '../utils/logSource';
 import { useDataMode } from '../hooks/useDataMode';
 import { LOCAL } from '../utils/dataMode';
 
@@ -163,6 +165,20 @@ function SampleDashboard() {
             </ul>
           )}
         </div>
+      </div>
+
+      {/* Log Source distribution from the sample Event list only */}
+      <div className="glass-card p-6">
+        <div className="mb-3 flex items-center gap-3">
+          <h3 className="text-base font-semibold text-white">Log Source Distribution</h3>
+          <span className="rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-xs text-slate-400">Panel sample</span>
+        </div>
+        <LogSourceChart
+          total={eventsResponse.items.length}
+          counts={sampleSourceCounts(eventsResponse.items)}
+          mode="sample"
+          scopeNote="Counted from the sample Event list only."
+        />
       </div>
 
       {/* Explicit, isolated live Detection / Incident / Timeline preview */}

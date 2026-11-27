@@ -8,7 +8,9 @@ import SeverityBadge from './SeverityBadge';
 import StatusBadge from './StatusBadge';
 import Timestamp from './Timestamp';
 import { useLocalRequest } from '../hooks/useLocalRequest';
-import { fetchCollectionTotal, fetchDetectionsPage, fetchIncidentsPage } from '../utils/resultsApi';
+import { fetchCollectionTotal, fetchDetectionsPage, fetchIncidentsPage, fetchSourceDistribution } from '../utils/resultsApi';
+import LogSourceChart from './LogSourceChart';
+import LocalPathPreview from './LocalPathPreview';
 import { formatLabel } from '../utils/formatLabel';
 import { getSeverityBar, getSeverityRow } from '../utils/severity';
 import { LOCAL } from '../utils/dataMode';
@@ -79,6 +81,7 @@ const rowClass = (severity) =>
 export default function LocalDashboard() {
   const incidents = useLocalRequest(fetchIncidentsPage, { limit: RECENT, offset: 0 });
   const detections = useLocalRequest(fetchDetectionsPage, { limit: RECENT, offset: 0 });
+  const sources = useLocalRequest(fetchSourceDistribution, {});
 
   return (
     <div className="space-y-6 p-2 text-left text-slate-100" data-testid="local-dashboard">
@@ -153,6 +156,30 @@ export default function LocalDashboard() {
             </li>
           ))}
         </RecentPanel>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="glass-card p-6" data-testid="local-log-source-chart">
+          <h3 className="mb-3 text-base font-semibold text-white">Log Source Distribution</h3>
+          {sources.status === 'error' ? (
+            <ErrorState message="Log source counts are unavailable. No sample data substituted." onRetry={sources.retry} />
+          ) : sources.status !== 'success' ? (
+            <LoadingState message="Loading log source counts..." />
+          ) : (
+            <LogSourceChart
+              total={sources.data.total}
+              counts={sources.data.counts}
+              mode={LOCAL}
+              scopeNote="Counts are each source's Events API total; ratios use the overall Events total."
+            />
+          )}
+        </div>
+
+        <div className="glass-card p-6" data-testid="local-path-preview">
+          <h3 className="mb-1 text-base font-semibold text-white">Attack Path Preview</h3>
+          <p className="mb-4 text-[11px] text-slate-500">Stored relationships for one recent incident.</p>
+          <LocalPathPreview incidents={incidents} />
+        </div>
       </div>
     </div>
   );

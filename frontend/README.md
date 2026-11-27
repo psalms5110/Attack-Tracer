@@ -51,7 +51,7 @@ npm run build
 |---|---|---|
 | 경로 | Sample (기본) | Local API (`?source=local`) |
 |---|---|---|
-| `/` | 요약 카드, Recent 목록, Local API Preview, Relationships (Mock) | 카드 3개 = 목록 API `total` (오류 시 `Unavailable`), Recent Incidents / Detections 각 5건 |
+| `/` | 요약 카드, Recent 목록, Log Source 분포(Sample 목록 기준), Local API Preview, Relationships (Mock) | 카드 3개 = 목록 API `total` (오류 시 `Unavailable`), Recent 5건, Log Source 분포(소스별 `total`, 클릭 시 필터된 Events), Attack Path 미리보기 |
 | `/events` | EventFilter, Event 표 (Sample / Load local API 선택) | API 조회로 시작, 필터·페이지 동일 |
 | `/events/:eventId` | 관련 Detection, Event 필드 + Evidence (Mock) | Event 요약 + `Load evidence metadata` |
 | `/detections` | Detection 표 (Mock) | Detection 표 + Previous / Next |
@@ -194,7 +194,8 @@ frontend/
 | 8 | Reconstructed Attack Path (SVG 그래프, Node / Edge 선택, 별칭 라벨) | 완료 |
 | 9 | Evidence Review (Sample Evidence Panel, Local Evidence Metadata) | 완료 (전체 Evidence 열람은 권한 계약 후) |
 | 10 | Backend API 연동 (데이터 모드, Dashboard·목록·상세·Timeline·Attack Path·Evidence Metadata) | 1차 완료 (Local 실데이터 화면·E2E 확인 필요) |
-| - | Dashboard 차트 (Log Source / Rule / Severity), Attack Path 미리보기 | 예정 (Rule·Severity는 집계 API 협의 필요) |
+| - | Dashboard Log Source 분포 차트, Attack Path 미리보기 | 완료 |
+| - | Dashboard Rule / Severity 차트 | 예정 (집계 API 협의 필요) |
 
 ## 알려진 제한
 
@@ -211,10 +212,11 @@ frontend/
 Frontend / Dashboard 기능 개선 요청서(2026-11-25)의 개발 순서 1~3을 통합 후보 #106 위에서 반영했다. 아래 Draft 섹션의 Local 상세·Attack Path·Evidence Metadata 검증 로직(`resultsApi.js`, `eventsApi.js`)은 그대로 사용한다.
 
 - Header 데이터 모드 전환, 모든 링크·탭의 모드 유지 (`src/utils/dataMode.js`, `src/hooks/useDataMode.js`)
+- Dashboard Log Source 분포(`fetchSourceDistribution`: 전체·소스별 `total`, 비율은 합계가 맞을 때만) → `/events?source_type=…` 필터 연결, Attack Path 미리보기(Incident 선택 시에만 요청)
 - Local Dashboard: 카드 = `GET /api/v1/{events|detections|incidents}?limit=1&offset=0`의 `total`, Recent 5건
 - Local 목록·상세: `fetchIncidentsPage`, `fetchDetectionsPage`(요청한 limit / offset과 응답 일치 검증), `fetchLocalDetectionDetail`(ID 일치 검증). 기존 안전 projection 유지, `detection_type`·`rule_version`은 코드 형식만 허용
 - Incident 상세의 Detection / Event / Reason Event 참조를 Local 상세 링크로 연결, Timeline 세로 표시, Attack Path 그래프 추가 (기존 관계 목록·E2E가 확인하는 화면 구조 유지)
-- 테스트: `dataMode.test.js`, `localPagesApi.test.js`, `incidentViews.test.js`
+- 테스트: `dataMode.test.js`, `localPagesApi.test.js`, `incidentViews.test.js`, `logSource.test.js`
 
 ## Local API 상세·Attack Path·Evidence 변경안 (Draft, 2026-11-25)
 

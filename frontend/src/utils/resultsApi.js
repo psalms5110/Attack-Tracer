@@ -351,3 +351,20 @@ export async function fetchCollectionTotal({
   }
   return body.total;
 }
+
+/** Event counts per Log Source plus the overall total, read in one step (요청서 1.2). */
+export async function fetchSourceDistribution({ signal, fetchImpl = globalThis.fetch } = {}) {
+  const sources = ['suricata', 'nginx', 'auditd'];
+  const [total, ...parts] = await Promise.all([
+    fetchCollectionTotal({ collection: 'events', signal, fetchImpl }),
+    ...sources.map((sourceType) => fetchCollectionTotal({ collection: 'events', sourceType, signal, fetchImpl })),
+  ]);
+  return { total, counts: Object.fromEntries(sources.map((s, i) => [s, parts[i]])) };
+}
+
+/** Incident detail + its stored Attack Path, for the Dashboard preview (요청서 1.6). */
+export async function fetchIncidentPathPreview({ incidentId, signal, fetchImpl = globalThis.fetch } = {}) {
+  const incident = await fetchLocalIncidentDetail({ incidentId, signal, fetchImpl });
+  const graph = await fetchLocalAttackPath({ incident, signal, fetchImpl });
+  return { incident, graph };
+}

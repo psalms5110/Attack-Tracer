@@ -162,6 +162,7 @@ src/
 ├─ components/
 │  ├─ Layout, Header(모드 전환), Sidebar(모드 유지), PageHeader(모드 배지)
 │  ├─ DashboardContent (Sample) / LocalDashboard (카드 total, Recent 5건)
+│  ├─ LogSourceChart (두 모드), LocalPathPreview      Dashboard 소스 분포 차트, Attack Path 미리보기
 │  ├─ LocalIncidentList, LocalDetectionList, Pager       Local 목록 + 페이지
 │  ├─ LocalIncidentDetail, LocalDetectionDetail, LocalEventDetail   Local 상세
 │  ├─ AttackTimeline                                     Timeline (두 모드 공용)
@@ -176,13 +177,14 @@ src/
    ├─ dataMode, routes, lookup                           모드·경로·ID 참조
    ├─ resultsApi, eventsApi                              Local API 읽기 + 안전한 projection
    ├─ timeline, attackPath, evidenceKind                 Timeline·Attack Path 표시 데이터
+   ├─ logSource                                         Log Source 분포 (비율·불일치 처리)
    ├─ evidenceView, maskSensitive, severity, formatLabel, formatTime
    └─ buildEventsQuery, eventsPagination
 ```
 
 ### 8.2 다음에 추가할 것
 
-- Dashboard Log Source 차트(요청서 1.2), Rule / Severity 차트(1.3, 1.4: 집계 API 협의 후), Attack Path 미리보기(1.6)
+- Rule / Severity 차트(요청서 1.3, 1.4): 집계 API 협의 후
 - 표시 계약 합의 후: Reason 설명, Detection 근거, Event 상세 필드, Node 라벨
 
 ## 9. Mock Data

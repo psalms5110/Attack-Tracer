@@ -212,6 +212,8 @@ Metadata가 있다는 것은 원본 로그의 진위 인증이나 열람 가능 
 | 모드 전환 | 상세 화면에서 전환하면 해당 목록으로 이동 (Sample과 Local은 ID가 다름) |
 | 실패 | Local 오류 시 Mock으로 대체하지 않고 Error State + `Try again` |
 | 건수 | Dashboard 카드는 목록 API의 `total`. 오류는 `Unavailable` (0으로 표시하지 않음). Incident는 `Incident Records` (공격 건수 아님) |
+| Log Source 차트 | Suricata(Network) / Nginx(Web) / auditd(Host) 건수와 비율. 전체 0건이면 비율 `N/A`, 합계가 전체와 다르면 비율 생략. 0건을 센서 장애로 표시하지 않음 |
+| Attack Path 미리보기 | Incident를 고르기 전에는 요청하지 않음. `No incidents found.` / `No Attack Path stored for this incident.` / Error State를 구분 |
 | 자유 텍스트 | Local에서 `title`, `reason`, `matched_fields`, Reason `description`, Timeline `label`, Node `label`, Edge `relation`은 표시 계약 전까지 표시하지 않음 |
 
 ## 13. 변경 이력

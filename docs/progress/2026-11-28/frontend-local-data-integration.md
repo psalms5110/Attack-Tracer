@@ -51,11 +51,17 @@
 - `LocalAttackPathPanel`: 기존 검증(`fetchLocalAttackPath`)과 관계 목록을 유지하고 그래프를 추가.
 - 기존 버그 수정: `RelationshipList`가 알 수 없는 `evidence_kind`를 초록 실선(Observed)으로 그리던 문제, `EvidenceKindBadge`의 상속 키(`constructor` 등) 처리.
 
+### 3.5 Dashboard 차트 (요청서 1.2, 1.6)
+
+- Log Source 분포: Suricata(Network) / Nginx(Web) / auditd(Host)별 Events API `total`을 가로 막대로 표시. 비율은 같은 조회의 전체 `total` 기준이며, 전체 0건이면 N/A, 합계가 맞지 않으면 생략. 막대 선택 시 `/events?source_type=…`로 이동해 필터가 채워진 상태로 조회. Sample 모드는 Sample 목록 기준으로 따로 계산.
+- Attack Path 미리보기: Local Dashboard에서 최근 Incident를 선택했을 때만 상세·Attack Path를 조회해 그래프로 표시. Incident 없음 / 저장된 Path 없음 / API 오류를 구분하고 `View Incident`, `View Attack Path`로 이동.
+- 요청서 1.3 Rule 차트, 1.4 Severity 차트는 전체 집계 API가 없어 구현하지 않았다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
 | --- | --- | --- |
-| 단위 테스트 | `npm test` (데이터 모드 4, Local 페이지 API 7, Timeline·Attack Path 11 테스트 추가, 기존 테스트 포함) | Passed (89 / 89) |
+| 단위 테스트 | `npm test` (데이터 모드 4, Local 페이지 API 7, Timeline·Attack Path 11, Log Source 5 테스트 추가, 기존 테스트 포함) | Passed (94 / 94, 로컬 확인 필요) |
 | Lint | `npm run lint` | Passed (0 errors, 기존 경고 3건) |
 | Build | `npm run build` | Passed |
 | Sample 화면 | 브라우저: Dashboard, Incident 상세 Timeline·Attack Path 탭, Node / Edge 선택, Event 링크 | Passed |
@@ -66,10 +72,10 @@
 
 ## 5. Deliverables
 
-- 코드: `frontend/src/utils/{dataMode,routes,resultsApi,timeline,attackPath,evidenceKind}.js`, `frontend/src/hooks/{useDataMode,useLocalRequest}.js`, `frontend/src/components/{Header,Sidebar,PageHeader,Pager,LocalDashboard,DashboardContent,LocalIncidentList,LocalDetectionList,LocalDetectionDetail,LocalIncidentDetail,LocalEventDetail,LocalAttackPathPanel,AttackTimeline,AttackPathGraph,EvidenceKindBadge,RelationshipList,EventsApiPreview}.jsx`, `frontend/src/pages/*`, `frontend/src/mocks/{sampleData.js,mockTimeline.json}`
-- 테스트: `frontend/src/utils/{dataMode,localPagesApi,incidentViews}.test.js`
+- 코드: `frontend/src/utils/{dataMode,routes,resultsApi,timeline,attackPath,evidenceKind,logSource}.js`, `frontend/src/components/{LogSourceChart,LocalPathPreview}.jsx`, `frontend/src/hooks/{useDataMode,useLocalRequest}.js`, `frontend/src/components/{Header,Sidebar,PageHeader,Pager,LocalDashboard,DashboardContent,LocalIncidentList,LocalDetectionList,LocalDetectionDetail,LocalIncidentDetail,LocalEventDetail,LocalAttackPathPanel,AttackTimeline,AttackPathGraph,EvidenceKindBadge,RelationshipList,EventsApiPreview}.jsx`, `frontend/src/pages/*`, `frontend/src/mocks/{sampleData.js,mockTimeline.json}`
+- 테스트: `frontend/src/utils/{dataMode,localPagesApi,incidentViews,logSource}.test.js`
 - 문서: `docs/frontend/ui-naming.md`(12.1 데이터 모드, 6장·6.1·11장), `docs/frontend/screen-flow.md`, `docs/frontend/wireframes.md`
-- 커밋 4건 (데이터 모드 / Dashboard·목록·상세 / Timeline·Attack Path / 문서), PR 미생성
+- 커밋: 데이터 모드 / Dashboard·목록·상세 / Timeline·Attack Path / 문서 / Dashboard 차트, PR 미생성
 
 ## 6. Issues & Limitations
 
@@ -82,7 +88,7 @@
 
 ## 7. Next Steps & Dependencies
 
-- 다음 작업: 요청서 1.2 Log Source 분포 차트(현재 API로 가능), 1.6 Dashboard Attack Path 미리보기, frontend README 갱신
+- 다음 작업: Local 실데이터로 화면 확인(Phase 11), 표시 계약 합의 후 숨긴 필드 표시, Rule / Severity 차트(집계 API 협의 후)
 - 다른 담당 영역 전달 사항:
   - 팀장: 작업 기준(#106)과 PR 대상(A: #106 브랜치 / B: #106 머지 후 main) 확인 요청
   - Backend / Detection: 표시 허용 범위 협의 (Incident `title`, Reason `description`, Detection `reason`·`matched_fields`, Event 상세 필드, Timeline `label`, Node `label`, Edge `relation`)

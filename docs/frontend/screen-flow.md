@@ -45,7 +45,7 @@ Detection Detail ──→ Event Detail ──→ Evidence Panel
 
 > **현재 구현 상태 (2026-11-28):** `react-router-dom`으로 위 경로가 구현되어 있다.
 > - **데이터 모드:** 모든 경로는 Sample(기본)과 Local API(`?source=local`) 두 모드로 동작한다. Header에서 전환하며, 메뉴·목록·상세·탭 링크가 모드를 유지한다. 상세에서 모드를 바꾸면 해당 목록으로 이동한다.
-> - **Local:** Dashboard 카드(`total`)·Recent 5건, Incident/Detection/Event 목록(페이지)·상세, Incident Timeline·Attack Path(그래프 + 목록), Event Evidence Metadata를 실제 API로 조회한다. 오류 시 Mock으로 대체하지 않는다.
+> - **Local:** Dashboard 카드(`total`)·Recent 5건·Log Source 분포(클릭 시 `/events?source_type=…` 필터)·Attack Path 미리보기(Incident 선택 시에만 요청), Incident/Detection/Event 목록(페이지)·상세, Incident Timeline·Attack Path(그래프 + 목록), Event Evidence Metadata를 실제 API로 조회한다. 오류 시 Mock으로 대체하지 않는다.
 > - **Sample:** 기존 Mock 화면 유지. Timeline·Attack Path 탭도 Mock으로 표시한다.
 > - Incident 상세 탭은 `?tab=timeline`, `?tab=path`로 URL에 유지된다. 예: `/incidents/:id?tab=path&source=local`
 
