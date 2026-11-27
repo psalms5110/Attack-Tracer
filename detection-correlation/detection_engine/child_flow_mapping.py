@@ -5,7 +5,9 @@ from collections import Counter
 import hashlib
 
 from .audit_socket_evidence import read_audit_observations
-from .process_socket_mapping import _process_key, _text, _uint, _time
+from .process_socket_mapping import (
+    _process_key, _text, _uint, _time, _clock_span_consistent, WITNESS_CLOCK_SPREAD_NS,
+)
 from .socket_flow_mapping import compare_socket_flow, _object_digest
 
 _SCOPE = {"schema_version", "run_id", "audit_sha256", "process_evidence_sha256",
@@ -81,8 +83,15 @@ def compare_child_flow(audit_data, flow_data, *, source_id, host, process_eviden
     for serial, w in witnesses.items():
         groups.setdefault(_process_key(w), []).append(audit[serial])
     blocked = Counter(mapping["blockers"])
+    # Birth witnesses must share the same wall/monotonic offset envelope
+    # as every supplied operation witness, not just their selected parent.
+    clock_ok = _clock_span_consistent(
+        ((_time(w["observed_at"]), w["monotonic_ns"])
+         for w in [*witnesses.values(), *births]), WITNESS_CLOCK_SPREAD_NS)
+    if not clock_ok:
+        blocked["clock_elapsed_mismatch"] = 1
     results = []
-    for m in mapping["candidates"]:
+    for m in mapping["candidates"] if clock_ok else ():
         cs = m["exec_serial"]
         b = by_child.get(cs)
         if b is None:

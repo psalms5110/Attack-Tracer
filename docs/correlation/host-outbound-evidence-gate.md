@@ -84,3 +84,5 @@ Phase 5 [direct-child witness comparison](../progress/2026-11-26/scenario-b-chil
 Phase 6a [collector capability inventory](../progress/2026-11-26/scenario-b-witness-collector-preflight.md) provides unprivileged read-only feasibility checks and a proposed bounded collection plan. It does not attach instrumentation or generate any witness.
 
 2026-11-27 [Mapping-aware persistence](../progress/2026-11-27/scenario-b-mapping-persistence.md) adds opt-in pre-insert/readback original evidence replay. Mapping wrapper is retained externally; no mapping-specific DB provenance or global enforcement of the new path.
+
+2026-11-27 [Clock consistency](../progress/2026-11-27/scenario-b-clock-consistency.md) withholds mapping candidates when supplied same-boot UTC/monotonic elapsed-time envelopes disagree. Provisional tolerance, no clock calibration or authentication claim; independent cross-sensor alignment remains required.

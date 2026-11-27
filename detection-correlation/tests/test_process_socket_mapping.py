@@ -1,9 +1,10 @@
 """Synthetic external witnesses, never actual kernel evidence."""
 import copy
 import hashlib
+from datetime import datetime, timedelta
 import unittest
 
-from detection_engine.process_socket_mapping import compare_process_socket
+from detection_engine.process_socket_mapping import compare_process_socket, _clock_span_consistent, _time, _wall_ns
 from detection_engine.audit_socket_evidence import read_audit_observations
 from test_audit_socket_evidence import call, address, SOCKET, CONNECT
 
@@ -20,13 +21,15 @@ class ProcessSocketMappingTests(unittest.TestCase):
     def make_evidence(self, data):
         observations = read_audit_observations(data, source_id=SOURCE, host=HOST)["observations"]
         rows = []
+        origin = min((_wall_ns(_time(o["timestamp"])) for o in observations), default=0)
         for i, o in enumerate(observations):
             rows.append(dict(serial=o["serial"], kind=o["kind"], pid=o["pid"],
                              ppid=o["ppid"], euid=o["euid"], exe=o["exe"], fd=o.get("fd"),
                              boot_id="00000000-0000-4000-8000-000000000001",
                              pid_namespace=101, network_namespace=202, start_ticks=100,
                              socket_cookie=333 if o.get("fd") is not None else None,
-                             observed_at=o["timestamp"], monotonic_ns=1000+i,
+                             observed_at=o["timestamp"],
+                             monotonic_ns=1_000_000_000 + _wall_ns(_time(o["timestamp"])) - origin + i,
                              evidence_ref="synthetic-ref-" + str(i)))
         return dict(schema_version="1.0", run_id="synthetic-run", source_id=SOURCE,
                     host=HOST, audit_sha256=hashlib.sha256(data).hexdigest(), witnesses=rows)
@@ -87,6 +90,34 @@ class ProcessSocketMappingTests(unittest.TestCase):
             evidence = copy.deepcopy(self.evidence)
             evidence["witnesses"][2]["monotonic_ns"] = value
             self.assertEqual(self.compare(evidence)["candidates"], [])
+
+    def test_monotonic_elapsed_mismatch_with_valid_order(self):
+        evidence = copy.deepcopy(self.evidence)
+        evidence["witnesses"][2]["monotonic_ns"] += 500_000_000
+        report = self.compare(evidence)
+        self.assertEqual(report["candidates"], [])
+        self.assertEqual(report["blockers"], {"clock_elapsed_mismatch": 1})
+
+    def test_audit_elapsed_mismatch_despite_consistent_witness_clocks(self):
+        evidence = copy.deepcopy(self.evidence)
+        w = evidence["witnesses"][2]
+        w["observed_at"] = (_time(w["observed_at"]) + timedelta(milliseconds=400)).isoformat().replace("+00:00", "Z")
+        w["monotonic_ns"] += 400_000_000
+        self.assertEqual(self.compare(evidence)["blockers"], {"clock_elapsed_mismatch": 1})
+
+    def test_other_process_clock_mismatch_blocks_whole_run(self):
+        other = call(12, 59).replace("pid=123 ", "pid=125 ")
+        data = self.data + (other+"\n").encode()
+        evidence = self.make_evidence(data)
+        evidence["witnesses"][-1]["monotonic_ns"] += 300_000_000
+        self.assertEqual(self.compare(evidence, data)["blockers"], {"clock_elapsed_mismatch": 1})
+
+    def test_clock_spread_inclusive_boundary_and_constant_offset(self):
+        t = _time("2026-11-24T06:00:00.123Z")
+        self.assertTrue(_clock_span_consistent([(t, 1), (t, 100_000_001)], 100_000_000))
+        self.assertFalse(_clock_span_consistent([(t, 1), (t, 100_000_002)], 100_000_000))
+        self.assertTrue(_clock_span_consistent(
+            [(t, 987654321), (t+timedelta(seconds=5), 5987654321)], 0))
 
     def test_competing_exec_socket_and_failed_connect(self):
         for lines in ((EXEC, call(8, 59), SOCKET, CONNECT, address(11)),

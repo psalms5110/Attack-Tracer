@@ -6,7 +6,7 @@ module. Matching input is not authentication or proof of capture completeness.
 from __future__ import annotations
 
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timezone
 import hashlib
 import re
 
@@ -37,6 +37,30 @@ def _time(value):
         return datetime.fromisoformat(value[:-1] + "+00:00")
     except ValueError as exc:
         raise ValueError("Invalid witness timestamp") from exc
+
+
+# Provisional conservative limits for a short reviewed Run; not measured
+# clock accuracy. Do not automatically widen based on observed input.
+WITNESS_CLOCK_SPREAD_NS = 100_000_000
+AUDIT_CLOCK_SPREAD_NS = 250_000_000
+_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+
+def _wall_ns(stamp):
+    """Integer UTC nanoseconds at the timestamp's available microsecond precision."""
+    delta = stamp - _EPOCH
+    return ((delta.days * 86400 + delta.seconds) * 1_000_000
+            + delta.microseconds) * 1000
+
+
+def _clock_span_consistent(pairs, tolerance_ns):
+    """Bound the spread of wall-minus-monotonic offsets in one boot domain.
+
+    Checking extremes covers all pairwise elapsed differences in linear time.
+    Absolute clock origin is deliberately not interpreted as a calibration.
+    """
+    offsets = [_wall_ns(wall) - mono for wall, mono in pairs]
+    return not offsets or max(offsets) - min(offsets) <= tolerance_ns
 
 
 def _process_key(w):
@@ -108,6 +132,14 @@ def compare_process_socket(data, *, source_id, host, evidence):
     # Do not silently combine boot epochs in one export.
     if len({w["boot_id"] for w in witnesses.values()}) > 1:
         raise ValueError("Mixed boot identities")
+    clock_ok = (
+        _clock_span_consistent(
+            ((_time(w["observed_at"]), w["monotonic_ns"]) for w in witnesses.values()),
+            WITNESS_CLOCK_SPREAD_NS)
+        and _clock_span_consistent(
+            ((_time(audit[serial]["timestamp"]), w["monotonic_ns"])
+             for serial, w in witnesses.items()), AUDIT_CLOCK_SPREAD_NS)
+    )
     groups = {}
     cookie_counts = Counter()
     for serial, w in witnesses.items():
@@ -116,7 +148,9 @@ def compare_process_socket(data, *, source_id, host, evidence):
             cookie_counts[_socket_key(w)] += 1
     candidates = []
     blocked = Counter()
-    for group in groups.values():
+    if not clock_ok:
+        blocked["clock_elapsed_mismatch"] += 1
+    for group in groups.values() if clock_ok else ():
         execs = [(o, w) for o, w in group if o["kind"] in ("execve", "execveat")]
         sockets = [(o, w) for o, w in group if o["kind"] == "socket"]
         connects = [(o, w) for o, w in group if o["kind"] == "connect"]

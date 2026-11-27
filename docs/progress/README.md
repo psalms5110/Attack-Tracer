@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-27 | Detection / Correlation | 안정화 Phase 04: witness clock consistency | L_kkkxn | #140 CI 2종/#141 Detection 성공; 신규 CI 대기 | [View log](2026-11-27/scenario-b-clock-consistency.md) |
 | 2026-11-27 | Detection / Lab | 안정화 Phase 03: Flow interval and report capture scope | L_kkkxn | #140 Detection CI 성공; 신규 CI 대기 | [View log](2026-11-27/scenario-b-flow-intake-window.md) |
 | 2026-11-27 | Detection / Backend | 안정화 Phase 02: mapping-aware persistence replay | L_kkkxn | #139 CI 3종 성공; 신규 CI 대기 | [View log](2026-11-27/scenario-b-mapping-persistence.md) |
 | 2026-11-27 | Shared Integration / Detection | v0.5 통합 안정화 Phase 01: main + #137 | L_kkkxn | merge snapshot 검증; 신규 CI/팀 승인 대기 | [View log](2026-11-27/scenario-b-v05-stabilization-integration.md) |

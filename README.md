@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-27, KST)
 
+- 안정화 Phase 04: #140 CI 2종 성공, #141 Detection CI 성공(통합 CI 최초 조회 진행 중). 전체 동일 boot witness의 UTC/monotonic 경과 편차(100ms), audit/monotonic 경과 편차(250ms), birth witness 일관성을 검사하고 불일치 시 후보를 보류한다. 허용치는 잠정 정책이며 실측 clock calibration·신규 CI 미검증. [개발 기록](docs/progress/2026-11-27/scenario-b-clock-consistency.md).
+
 - 안정화 Phase 03: #140 Detection CI 성공(통합 CI 최초 조회 진행 중). Lab Intake v1.1에서 실제 Flow interval과 명시적 report capture 종료 시각을 분리하고 지연·범위 초과·잘못된 interval을 집계한다. 기존 Event/Reason/Timeline 계약 유지. 신규 CI 및 실제 Run 적용 미검증. [개발 기록](docs/progress/2026-11-27/scenario-b-flow-intake-window.md).
 
 - 안정화 Phase 02: #139 통합 CI 3종 성공. 원본 RAW·mapping witness·독립 검토·전체 wrapper를 저장 직전에 재실행/대조하는 opt-in plan/insert/verify Python API 추가. 완전 후보와 무차단 mapping만 허용. 기존 DB schema/legacy 경로 유지, 매핑 증거 자체는 DB 미저장. 신규 CI 및 mapping 전용 PostgreSQL 실측/통합은 별도. [개발 기록](docs/progress/2026-11-27/scenario-b-mapping-persistence.md).

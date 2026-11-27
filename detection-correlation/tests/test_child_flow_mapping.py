@@ -2,7 +2,7 @@
 import copy
 import hashlib
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from detection_engine.child_flow_mapping import compare_child_flow
 from detection_engine.mapping_review_bridge import prepare_mapping_review, analyze_mapping_reviewed_run
@@ -33,7 +33,6 @@ class ChildFlowTests(unittest.TestCase):
         self.data = ("\n".join(rows)+"\n").encode()
         self.process = self.make_evidence(self.data)
         for w in self.process["witnesses"]:
-            w["monotonic_ns"] *= 10
             if w["pid"] == 124:
                 w["start_ticks"] = 101
         self.scope.update(audit_sha256=hashlib.sha256(self.data).hexdigest(),
@@ -42,7 +41,9 @@ class ChildFlowTests(unittest.TestCase):
         self.birth = dict(parent_exec_serial=8, child_exec_serial=9, boot_id=p["boot_id"],
                           pid_namespace=p["pid_namespace"], network_namespace=p["network_namespace"],
                           parent_pid=123, parent_start_ticks=100, child_pid=124, child_start_ticks=101,
-                          observed_at=p["observed_at"], monotonic_ns=p["monotonic_ns"]+5,
+                          observed_at=(datetime.fromisoformat(p["observed_at"].replace("Z", "+00:00"))
+                                       + timedelta(milliseconds=500)).isoformat().replace("+00:00", "Z"),
+                          monotonic_ns=p["monotonic_ns"]+500_000_000,
                           evidence_ref="synthetic-birth")
         self.lineage = dict(schema_version="1.0", run_id=self.scope["run_id"],
                             audit_sha256=self.scope["audit_sha256"],
@@ -116,7 +117,6 @@ class ChildFlowTests(unittest.TestCase):
         self.data += (row+"\n").encode()
         self.process = self.make_evidence(self.data)
         for w in self.process["witnesses"]:
-            w["monotonic_ns"] *= 10
             if w["pid"] == 124:
                 w["start_ticks"] = 101
         self.scope.update(audit_sha256=hashlib.sha256(self.data).hexdigest(),
@@ -125,6 +125,13 @@ class ChildFlowTests(unittest.TestCase):
                             process_evidence_sha256=_object_digest(self.process),
                             flow_evidence_sha256=_object_digest(self.scope))
         self.assertEqual(self.compare()["blockers"], {"competing_parent_or_child": 1})
+
+    def test_birth_clock_mismatch_with_valid_creation_order(self):
+        lineage = copy.deepcopy(self.lineage)
+        lineage["births"][0]["observed_at"] = self.process["witnesses"][0]["observed_at"]
+        result = self.compare(lineage)
+        self.assertEqual(result["candidates"], [])
+        self.assertEqual(result["blockers"], {"clock_elapsed_mismatch": 1})
 
     def test_changed_birth_after_review_rejected(self):
         preview = self.preview_child()
