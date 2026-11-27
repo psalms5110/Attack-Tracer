@@ -32,6 +32,14 @@ def fixture(recon, requests):
     return events,detections,manifest
 
 
+def partitioned_fixture(size):
+    """128 distinct source endpoints, none equal to the fixed destination .20."""
+    if type(size) is not int or not 1 <= size <= 128:
+        raise ValueError("invalid partitioned fixture size")
+    return fixture([(0, i+100) for i in range(size)],
+                   [(1, i+100, "suricata") for i in range(size)])
+
+
 class ReconWebIndexTests(unittest.TestCase):
     def compare(self, data, window=1800):
         events, detections, manifest = data
@@ -78,6 +86,16 @@ class ReconWebIndexTests(unittest.TestCase):
                 manifest["event_ids"] = manifest["event_ids"][:-1]
             with self.subTest(trial=trial):
                 self.compare((events,dets,manifest),rng.choice([0.0000009,1,5,60,1800,3600]))
+
+    def test_partitioned_benchmark_sizes(self):
+        # Includes the old failing size 16 and the actual benchmark maximum.
+        for size in (1, 16, 64, 128):
+            with self.subTest(size=size):
+                events, dets, manifest = partitioned_fixture(size)
+                self.assertTrue(all(e["src_ip"] != e["dst_ip"] for e in events))
+                self.assertEqual(sum(d["rule_id"] == "DET-001" for d in dets), size)
+                self.assertEqual(sum(d["rule_id"] == "DET-002" for d in dets), size)
+                self.assertEqual(len(self.compare((events, dets, manifest))), size)
 
     def test_invalid_input_before_indexing(self):
         events,dets,manifest=fixture([(0,10)],[(1,11,"suricata")])

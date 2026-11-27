@@ -9,7 +9,7 @@ from statistics import median
 from time import perf_counter_ns
 
 from benchmark_scenario_b_stages import correlation_workload
-from test_recon_web_index import fixture
+from test_recon_web_index import partitioned_fixture
 from detection_engine.recon_web import correlate_recon_web
 from reference_recon_web import reference_correlate_recon_web
 
@@ -25,14 +25,17 @@ def benchmark(sizes,repeats=3):
             if kind=="dense_competing":
                 events,dets,manifest=correlation_workload(n)
             else:
-                events,dets,manifest=fixture([(0,i+10) for i in range(n)],
-                                             [(1,i+10,"suricata") for i in range(n)])
+                events,dets,manifest=partitioned_fixture(n)
             ops={"reference":reference_correlate_recon_web,"indexed":correlate_recon_web}
             def call(name):
                 return ops[name](events,dets,verified_run=manifest)
             expected=call("reference")
-            if call("indexed")!=expected or len(expected)!=(n if kind=="partitioned_unique" else int(n==1)):
-                raise ValueError("unexpected result")
+            expected_count = n if kind == "partitioned_unique" else int(n == 1)
+            if len(expected) != expected_count:
+                raise ValueError(f"unexpected reference count: {kind}, size={n}, "
+                                 f"expected={expected_count}, actual={len(expected)}")
+            if call("indexed") != expected:
+                raise ValueError(f"indexed/reference output differs: {kind}, size={n}")
             samples={name:[] for name in ops}
             for i in range(repeats):
                 for name in (("reference","indexed") if i%2==0 else ("indexed","reference")):

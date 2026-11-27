@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-27, KST)
 
+- #153 최초 CI: PG/API/Chromium 및 604개 단위 테스트 성공, Recon-Web paired benchmark 실패. 합성 source/destination 동일 IP 생성 오류를 확인해 fixture 수정 및 1/16/64/128 전체 규모 회귀 추가. 탐지·상관 정책 유지, 수정 head CI/성능 결과 대기. [실패 원인 및 수정 기록](docs/progress/2026-11-27/scenario-b-recon-web-index-optimization.md#initial-ci-failure-and-correction--153).
+
 - 안정화 Phase 07-F2: #152 CI 2종 성공, DET-001 2048 밀집 합성 336.006→17.877ms(94.68% 감소), 4포트 반복 15.46% 시간 증가도 기록. Recon-Web endpoint/time index 및 range degree로 기존 1:1 후보 정책 보존, 300 seeded differential/paired benchmark 추가. 신규 CI 대기. [상관분석 최적화](docs/progress/2026-11-27/scenario-b-recon-web-index-optimization.md).
 
 - 안정화 Phase 07-F: #151 CI 2종 성공, 밀집 2048 TCP baseline 332.606ms(합성 중앙값). DET-001 필수 cardinality bound로 불가능한 시작점만 건너뛰고 기존 greedy 결과 보존. 600 seeded differential 및 동일 runner paired benchmark 추가. 신규 CI/개선율 대기. [최적화 설계·실측 기준](docs/progress/2026-11-27/scenario-b-det001-window-optimization.md).

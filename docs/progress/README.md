@@ -8,7 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-27 | Detection / Correlation / Performance | 안정화 Phase 07-F2: indexed Recon-Web | L_kkkxn | #152 CI/paired 성공; 신규 CI 대기 | [View log](2026-11-27/scenario-b-recon-web-index-optimization.md) |
+| 2026-11-27 | Detection / Correlation / Performance | 안정화 Phase 07-F2: indexed Recon-Web | L_kkkxn | #153 최초 benchmark 실패; fixture 수정 CI 대기 | [View log](2026-11-27/scenario-b-recon-web-index-optimization.md) |
 | 2026-11-27 | Detection / Performance | 안정화 Phase 07-F: DET-001 window bound | L_kkkxn | #152 CI 2종 및 paired 측정 성공 | [View log](2026-11-27/scenario-b-det001-window-optimization.md) |
 | 2026-11-27 | Detection / Performance | 안정화 Phase 07-E: synthetic stage/density baseline | L_kkkxn | #151 CI 2종 및 측정 성공 | [View log](2026-11-27/scenario-b-stage-performance-baseline.md) |
 | 2026-11-27 | Shared Integration / Documentation | 안정화 Phase 07-D: 종합 기술 설계서 | L_kkkxn | #149 CI 3종 성공; 문서 검토 대기 | [View log](2026-11-27/scenario-b-technical-design.md) |
