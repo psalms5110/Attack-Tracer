@@ -4,6 +4,8 @@ import ErrorState from './ErrorState';
 import LoadingState from './LoadingState';
 import Timestamp from './Timestamp';
 import { fetchLocalEventDetail, fetchLocalEvidenceMetadata } from '../utils/eventsApi';
+import { LOCAL } from '../utils/dataMode';
+import { listLink } from '../utils/routes';
 
 function EvidenceMetadata({ event }) {
   const [attempt, setAttempt] = useState(0);
@@ -92,7 +94,7 @@ export default function LocalEventDetail({ eventId }) {
   return (
     <div data-testid="local-event-detail" className="space-y-6 p-2 text-left text-slate-100">
       <div className="border-b border-white/10 pb-4">
-        <Link to="/events" className="mb-2 inline-block text-xs text-slate-400 hover:text-white">
+        <Link to={listLink('/events', LOCAL)} className="mb-2 inline-block text-xs text-slate-400 hover:text-white">
           ← Events
         </Link>
         <div className="flex flex-wrap items-center gap-3">

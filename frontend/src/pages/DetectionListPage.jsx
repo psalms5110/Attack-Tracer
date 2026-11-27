@@ -8,8 +8,11 @@ import Timestamp from '../components/Timestamp';
 import { formatLabel } from '../utils/formatLabel';
 import { detectionPath } from '../utils/routes';
 import { sampleDetections } from '../mocks/sampleData';
+import LocalDetectionList from '../components/LocalDetectionList';
+import { useDataMode } from '../hooks/useDataMode';
+import { LOCAL } from '../utils/dataMode';
 
-export default function DetectionListPage() {
+function SampleDetectionList() {
   const navigate = useNavigate();
 
   return (
@@ -84,5 +87,23 @@ export default function DetectionListPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function DetectionListPage() {
+  const local = useDataMode() === LOCAL;
+  return local ? (
+    <div className="space-y-6 p-2 text-left text-slate-100">
+      <PageHeader
+        title="Detections"
+        mode={LOCAL}
+        description="Rule-based findings from the local API. Each detection shows the rule that produced it."
+      />
+      <div className="glass-card p-6">
+        <LocalDetectionList />
+      </div>
+    </div>
+  ) : (
+    <SampleDetectionList />
   );
 }

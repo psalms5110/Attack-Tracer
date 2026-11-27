@@ -13,6 +13,9 @@ import { incidents } from '../mocks/incidents';
 import { detections } from '../mocks/detections';
 import { eventsResponse } from '../mocks/events';
 import { attackPath } from '../mocks/attackPath';
+import LocalDashboard from './LocalDashboard';
+import { useDataMode } from '../hooks/useDataMode';
+import { LOCAL } from '../utils/dataMode';
 
 /* ---------- Summary numbers (계약 응답에서 가져온 값만 사용) ---------- */
 const stats = [
@@ -22,7 +25,13 @@ const stats = [
 ];
 
 /* ---------- Page ---------- */
+// Sample mode keeps the existing mock Dashboard (and the isolated Local preview
+// used by the browser regression tests). Local mode shows API data only.
 export default function DashboardContent() {
+  return useDataMode() === LOCAL ? <LocalDashboard /> : <SampleDashboard />;
+}
+
+function SampleDashboard() {
   return (
     <div className="space-y-6 p-2 text-left text-slate-100">
       {/* Title */}

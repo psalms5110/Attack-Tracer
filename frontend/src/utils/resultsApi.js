@@ -262,3 +262,92 @@ export async function fetchLocalAttackPath({
   });
   return { status: 'available', nodes, edges };
 }
+
+/* ------------------------------------------------------------------
+ * Page-level reads for the Dashboard and list/detail pages (요청서 1, 2, 3).
+ * Same projections as above plus two code-like fields (detection_type,
+ * rule_version) validated as plain identifiers. No free text is forwarded.
+ * ------------------------------------------------------------------ */
+
+const codeLike = (value) => typeof value === 'string' && /^[a-z0-9_]{1,64}$/.test(value);
+const versionLike = (value) => typeof value === 'string' && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(value);
+
+function readDetectionSummary(value) {
+  const base = readDetection(value);
+  if (!codeLike(value.detection_type)
+    || !(value.rule_version === null || value.rule_version === undefined || versionLike(value.rule_version))) {
+    throw new Error('Invalid Detection API response');
+  }
+  return {
+    ...base,
+    detection_type: value.detection_type,
+    rule_version: value.rule_version ?? null,
+  };
+}
+
+function checkPaging(limit, offset) {
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100
+    || !Number.isSafeInteger(offset) || offset < 0) {
+    throw new Error('Invalid page request');
+  }
+}
+
+function readRequestedPage(value, projection, limit, offset) {
+  if (!isObject(value) || !Array.isArray(value.items)
+    || !Number.isSafeInteger(value.total) || value.total < 0
+    || value.limit !== limit || value.offset !== offset
+    || value.items.length > limit
+    || (offset >= value.total && value.items.length !== 0)
+    || value.total < offset + value.items.length) {
+    throw new Error('Invalid Results API page');
+  }
+  return { total: value.total, limit, offset, items: value.items.map(projection) };
+}
+
+export async function fetchDetectionsPage({
+  limit = 20, offset = 0, signal, fetchImpl = globalThis.fetch,
+} = {}) {
+  checkPaging(limit, offset);
+  const body = await fetchJson(`/api/v1/detections?limit=${limit}&offset=${offset}`, { signal, fetchImpl });
+  return readRequestedPage(body, readDetectionSummary, limit, offset);
+}
+
+export async function fetchIncidentsPage({
+  limit = 20, offset = 0, signal, fetchImpl = globalThis.fetch,
+} = {}) {
+  checkPaging(limit, offset);
+  const body = await fetchJson(`/api/v1/incidents?limit=${limit}&offset=${offset}`, { signal, fetchImpl });
+  return readRequestedPage(body, readIncident, limit, offset);
+}
+
+/** Read one Detection. reason / matched_fields are not forwarded (display contract pending). */
+export async function fetchLocalDetectionDetail({
+  detectionId, signal, fetchImpl = globalThis.fetch,
+} = {}) {
+  if (!nonEmpty(detectionId)) throw new Error('Invalid Detection ID');
+  const body = await fetchJson('/api/v1/detections/' + encodeURIComponent(detectionId), { signal, fetchImpl });
+  if (!isObject(body) || body.detection_id !== detectionId) {
+    throw new Error('Detection ID does not match request');
+  }
+  return readDetectionSummary(body);
+}
+
+/** Collection size from the list endpoint's `total` (limit=1). Items are not read. */
+const COLLECTIONS = new Set(['events', 'detections', 'incidents']);
+export async function fetchCollectionTotal({
+  collection, sourceType = null, signal, fetchImpl = globalThis.fetch,
+} = {}) {
+  if (!COLLECTIONS.has(collection)) throw new Error('Unknown collection');
+  if (sourceType !== null && !(collection === 'events' && ['nginx', 'suricata', 'auditd'].includes(sourceType))) {
+    throw new Error('Invalid source type filter');
+  }
+  const filter = sourceType ? `&source_type=${sourceType}` : '';
+  const body = await fetchJson(`/api/v1/${collection}?limit=1&offset=0${filter}`, { signal, fetchImpl });
+  if (!isObject(body) || !Array.isArray(body.items)
+    || !Number.isSafeInteger(body.total) || body.total < 0
+    || body.limit !== 1 || body.offset !== 0
+    || body.items.length > 1 || body.total < body.items.length) {
+    throw new Error('Invalid Results API page');
+  }
+  return body.total;
+}

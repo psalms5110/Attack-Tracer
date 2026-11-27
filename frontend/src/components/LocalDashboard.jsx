@@ -1,0 +1,159 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import Confidence from './Confidence';
+import EmptyState from './EmptyState';
+import ErrorState from './ErrorState';
+import LoadingState from './LoadingState';
+import SeverityBadge from './SeverityBadge';
+import StatusBadge from './StatusBadge';
+import Timestamp from './Timestamp';
+import { useLocalRequest } from '../hooks/useLocalRequest';
+import { fetchCollectionTotal, fetchDetectionsPage, fetchIncidentsPage } from '../utils/resultsApi';
+import { formatLabel } from '../utils/formatLabel';
+import { getSeverityBar, getSeverityRow } from '../utils/severity';
+import { LOCAL } from '../utils/dataMode';
+import { detectionLink, incidentLink, listLink } from '../utils/routes';
+
+const RECENT = 5;
+
+const CARDS = [
+  { collection: 'events', label: 'Events', note: 'Stored events', to: '/events' },
+  { collection: 'detections', label: 'Detections', note: 'Rule-based findings', to: '/detections' },
+  // Total stored Incident records (candidates may share Events), not attack count.
+  { collection: 'incidents', label: 'Incident Records', note: 'Stored correlation records', to: '/incidents' },
+];
+
+function TotalCard({ card }) {
+  const total = useLocalRequest(fetchCollectionTotal, { collection: card.collection });
+  return (
+    <div className="glass-card p-5" data-testid={`local-total-${card.collection}`}>
+      <Link to={listLink(card.to, LOCAL)} className="block transition hover:opacity-90">
+        <div className="text-xs font-medium uppercase tracking-wider text-slate-400">{card.label}</div>
+        <div className="mt-2 text-3xl font-bold tabular-nums text-white">
+          {total.status === 'success' ? total.data : total.status === 'error' ? (
+            <span className="text-base font-medium text-red-300">Unavailable</span>
+          ) : (
+            <span className="text-base font-normal text-slate-500">Loading…</span>
+          )}
+        </div>
+        <div className="mt-2 text-xs text-slate-500">{card.note}</div>
+      </Link>
+      {total.status === 'error' && (
+        <button
+          type="button"
+          onClick={total.retry}
+          className="mt-2 rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-200 hover:bg-white/10"
+        >
+          Try again
+        </button>
+      )}
+    </div>
+  );
+}
+
+function RecentPanel({ title, to, request, empty, children }) {
+  return (
+    <div className="glass-card p-6">
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="text-base font-semibold text-white">{title}</h3>
+        <Link to={listLink(to, LOCAL)} className="text-xs text-slate-400 hover:text-white">
+          View all →
+        </Link>
+      </div>
+      {request.status === 'error' ? (
+        <ErrorState message={`${title} are unavailable. No sample data substituted.`} onRetry={request.retry} />
+      ) : request.status !== 'success' ? (
+        <LoadingState message={`Loading ${title.toLowerCase()}...`} />
+      ) : request.data.items.length === 0 ? (
+        <EmptyState message={empty} />
+      ) : (
+        <ul className="space-y-2.5 text-sm">{children(request.data.items)}</ul>
+      )}
+    </div>
+  );
+}
+
+const rowClass = (severity) =>
+  `relative flex items-center justify-between gap-4 overflow-hidden rounded-lg border p-3 pl-5 transition hover:bg-white/[0.06] ${getSeverityRow(severity)}`;
+
+export default function LocalDashboard() {
+  const incidents = useLocalRequest(fetchIncidentsPage, { limit: RECENT, offset: 0 });
+  const detections = useLocalRequest(fetchDetectionsPage, { limit: RECENT, offset: 0 });
+
+  return (
+    <div className="space-y-6 p-2 text-left text-slate-100" data-testid="local-dashboard">
+      <div className="border-b border-white/10 pb-4">
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-bold tracking-tight text-white">Dashboard</h1>
+          <span className="rounded-md border border-sky-400/40 bg-sky-400/10 px-2 py-0.5 text-xs text-sky-300">
+            Local API · Read-only
+          </span>
+        </div>
+        <p className="mt-1 text-sm text-slate-400">
+          Snapshot of stored analysis results. Not live monitoring.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {CARDS.map((card) => <TotalCard key={card.collection} card={card} />)}
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <RecentPanel title="Recent Incidents" to="/incidents" request={incidents} empty="No incidents found.">
+          {(items) => items.map((i) => (
+            <li key={i.incident_id}>
+              <Link to={incidentLink(i.incident_id, LOCAL)} className={rowClass(i.severity)}>
+                <span className={`absolute inset-y-0 left-0 w-1 ${getSeverityBar(i.severity)}`} />
+                <div className="min-w-0">
+                  <div className="truncate font-mono text-xs text-slate-200">{i.incident_id}</div>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <StatusBadge status={i.status} />
+                    <Timestamp value={i.start_time} />
+                    <span>–</span>
+                    <Timestamp value={i.end_time} />
+                  </div>
+                  <div className="mt-1 text-xs text-slate-500">
+                    {i.event_ids.length} events · {i.detection_ids.length} detections · {i.reason_count} reasons
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-4">
+                  <div className="text-right">
+                    <div className="text-[10px] uppercase tracking-wider text-slate-500">Confidence</div>
+                    <Confidence value={i.confidence} />
+                  </div>
+                  <SeverityBadge level={i.severity} />
+                </div>
+              </Link>
+            </li>
+          ))}
+        </RecentPanel>
+
+        <RecentPanel title="Recent Detections" to="/detections" request={detections} empty="No detections found.">
+          {(items) => items.map((d) => (
+            <li key={d.detection_id}>
+              <Link to={detectionLink(d.detection_id, LOCAL)} className={rowClass(d.severity)}>
+                <span className={`absolute inset-y-0 left-0 w-1 ${getSeverityBar(d.severity)}`} />
+                <div className="min-w-0">
+                  <div className="font-medium text-slate-200">{formatLabel(d.detection_type) ?? 'Unknown type'}</div>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <span className="font-mono">{d.rule_id}</span>
+                    <span>·</span>
+                    <Timestamp value={d.detected_at} />
+                    <span>·</span>
+                    <span>{d.event_ids.length} events</span>
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1.5">
+                  <SeverityBadge level={d.severity} />
+                  <span className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-400">
+                    {formatLabel(d.assessment)}
+                  </span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </RecentPanel>
+      </div>
+    </div>
+  );
+}
