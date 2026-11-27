@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-27 | Detection / Backend / Frontend | 안정화 Phase 07-A: direct-child mapping integration | L_kkkxn | 신규 CI 대기; 현장 검증 보류 | [View log](2026-11-27/scenario-b-direct-child-integration.md) |
 | 2026-11-27 | Detection / Lab | 안정화 Phase 08: witness field verification gates | L_kkkxn | metadata 확인; 실제 smoke 대기 | [View log](2026-11-27/scenario-b-witness-field-gates.md) |
 | 2026-11-27 | Detection / Backend / Frontend | 안정화 Phase 07: mapping CLI PostgreSQL/browser security regression | L_kkkxn | #145 CI 3종 및 신규 DB/Chromium 단계 성공 | [View log](2026-11-27/scenario-b-mapping-integration-regression.md) |
 | 2026-11-27 | Detection / Backend | 안정화 Phase 06: private Mapping Workflow CLI | L_kkkxn | #143 CI 2종 성공; 신규 CI 대기 | [View log](2026-11-27/scenario-b-mapping-workflow-cli.md) |

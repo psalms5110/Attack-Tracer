@@ -157,6 +157,11 @@ jobs:
       - name: Verify the same mapping-derived candidate in Chromium
         working-directory: frontend
         run: node e2e/ci-raw-workflow.mjs mapping
+      - name: Append direct-child mapping candidate and test lineage rejection and rollback
+        run: python backend/tests/seed_ci_mapping_workflow.py direct-child
+      - name: Verify the same direct-child candidate in Chromium
+        working-directory: frontend
+        run: node e2e/ci-raw-workflow.mjs direct-child
       - name: Print bounded local service logs on failure
         if: failure()
         run: |

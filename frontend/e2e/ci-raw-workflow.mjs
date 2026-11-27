@@ -4,13 +4,16 @@ import { readFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 
-const mappingMode = process.argv[2] === 'mapping';
-if (process.argv.length > (mappingMode ? 3 : 2)) throw new Error('Unexpected browser fixture mode');
+const mode = process.argv[2] ?? 'raw';
+if (!['raw', 'mapping', 'direct-child'].includes(mode) || process.argv.length > 3)
+  throw new Error('Unexpected browser fixture mode');
+const mappingMode = mode !== 'raw';
 const privateMappingFields = ['mapping_preview_sha256', 'approval_sha256', 'process_evidence_sha256',
   'flow_evidence_sha256', 'lineage_evidence_sha256', 'socket_cookie', 'monotonic_ns',
   'start_ticks', 'network_namespace', 'pid_namespace', 'boot_id', 'witness_refs',
   'socket_ref', 'nat_ref', 'creation_ref', 'synthetic-independent-approval',
-  'synthetic-ref-', 'tuple-ref', 'nat-ref'];
+  'synthetic-ref-', 'tuple-ref', 'nat-ref', 'synthetic-birth',
+  'connector_exec_serial', 'parent_exec_serial', 'child_exec_serial', 'parent_start_ticks', 'child_start_ticks'];
 
 function sorted(values) { return [...values].sort(); }
 function reasonProjection(reasons) {
@@ -30,7 +33,8 @@ async function run() {
     || !process.env.RUNNER_TEMP) {
     throw new Error('Refusing RAW browser test outside disposable CI');
   }
-  const file = join(process.env.RUNNER_TEMP, mappingMode
+  const file = join(process.env.RUNNER_TEMP, mode === 'direct-child'
+    ? 'capstone-ci-child-mapping-expectation.json' : mappingMode
     ? 'capstone-ci-mapping-workflow-expectation.json'
     : 'capstone-ci-raw-workflow-expectation.json');
   const expected = JSON.parse(await readFile(file, 'utf8'));
@@ -138,7 +142,7 @@ async function run() {
     }
     const visible = await detail.innerText();
     for (const marker of ['PRIVATE-', 'synthetic-host', '192.0.2.', '198.51.100.20',
-      '/usr/bin/dash', 'raw_event', 'record_locator', 'candidate_web_precedes_host',
+      '/usr/bin/dash', ...(mode === 'direct-child' ? ['/usr/bin/curl'] : []), 'raw_event', 'record_locator', 'candidate_web_precedes_host',
       'candidate_host_precedes_outbound', 'Outbound flow observation (DET-004)',
       ...(mappingMode ? privateMappingFields : [])]) {
       assert.ok(!visible.includes(marker), 'Unexpected sensitive/free-text UI value');
@@ -147,7 +151,7 @@ async function run() {
     assert.ok(requests.every((r) => r.method() === 'GET'));
     assert.ok(requests.every((r) => !r.url().endsWith('/evidence')));
     assert.deepEqual(errors, []);
-    console.log('PASS: same synthetic ' + (mappingMode ? 'mapping' : 'RAW') +
+    console.log('PASS: same synthetic ' + mode +
       '-derived Incident, exact Timeline and Attack Path in Chromium');
   } finally {
     await browser.close();

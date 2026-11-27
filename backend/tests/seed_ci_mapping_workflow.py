@@ -9,6 +9,7 @@ from collections import Counter
 from datetime import datetime
 import json
 import os
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -31,7 +32,7 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
-def _guard():
+def _guard(output=OUTPUT):
     required = {
         "GITHUB_ACTIONS": "true", "RUN_EPHEMERAL_PG_API_TESTS": "1",
         "DB_HOST": "127.0.0.1", "DB_PORT": "5432",
@@ -39,7 +40,7 @@ def _guard():
     }
     require(all(os.getenv(k) == v for k, v in required.items()),
             "Refusing mapping integration outside disposable CI")
-    destination = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) / OUTPUT
+    destination = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True) / output
     require(not destination.exists() and not destination.is_symlink()
             and URL_ENV not in os.environ, "Unexpected existing CI state")
     return destination
@@ -62,17 +63,20 @@ def _call(fixture, mode, *args, code=0, status=None):
     return result
 
 
-def seed():
-    destination = _guard()
+def seed(*, child=False):
+    output = "capstone-ci-child-mapping-expectation.json" if child else OUTPUT
+    destination = _guard(output)
+    prefix = "ci-child-mapping" if child else "ci-mapping"
     engine = create_database_engine()
     full, partial = MappingWorkflowCLITests(), MappingWorkflowCLITests()
     try:
         baseline = _counts(engine)
-        require(tuple(baseline[k] for k in ("events", "detections", "incidents")) == (41, 12, 4),
+        expected_baseline = (49, 16, 5) if child else (41, 12, 4)
+        require(tuple(baseline[k] for k in ("events", "detections", "incidents")) == expected_baseline,
                 "Previous browser fixtures missing")
         before = _snapshot(engine)
-        full.setup_workspace(source_prefix="ci-mapping-full")
-        partial.setup_workspace(source_prefix="ci-mapping-partial")
+        full.setup_workspace(child=child, source_prefix=prefix+"-full")
+        partial.setup_workspace(child=child, source_prefix=prefix+"-partial")
         stamp = ["--detected-at", "2026-11-26T00:00:00Z"]
         _call(full, "analyze", *stamp, status="candidate_preview")
         _call(full, "replay", status="candidate_preview")
@@ -85,10 +89,30 @@ def seed():
         eids = [e["event_id"] for e in events]
         dids = [d["detection_id"] for d in report["detections"]]
         require((len(events), len(dids), len(incident["event_ids"]),
-                 len(incident["detection_ids"]), len(incident["correlation_reasons"])) == (8, 4, 7, 4, 3),
+                 len(incident["detection_ids"]), len(incident["correlation_reasons"])) == (9 if child else 8, 4, 7, 4, 3),
                 "Unexpected complete mapping candidate shape")
         require(not full.preview["blockers"] and len(full.preview["pairs"]) == 1,
                 "Expected single unblocked mapping pair")
+        if child:
+            pair, = full.preview["pairs"]
+            audit = {e["source_fields"]["audit_serial"]: e["event_id"]
+                     for e in events if e["source_type"] == "auditd"}
+            require(set(audit) == {8, 9}, "Unexpected parent/child normalized membership")
+            mapping = pair["mapping"]
+            require(full.preview["mapping_mode"] == "direct_child"
+                    and mapping["lineage_type"] == "direct_child"
+                    and (mapping["exec_serial"], mapping["connector_exec_serial"],
+                         mapping["connect_serial"]) == (8, 9, 11)
+                    and pair["host_event_id"] == audit[8]
+                    and audit[8] in incident["event_ids"]
+                    and audit[9] not in incident["event_ids"],
+                    "Child mapping must anchor the parent, not the connector exec")
+            reason, = wrapper["host_outbound_reasons"]
+            require(reason["event_ids"] == [audit[8], pair["outbound_event_id"]],
+                    "Host outbound reason does not bind parent and flow")
+            host_detection, = [d for d in report["detections"] if d["rule_id"] == "DET-003"]
+            require(host_detection["event_ids"] == [audit[8]],
+                    "Unexpected host detection anchor")
         with engine.connect() as conn:
             for col, ids in ((events_table.c.event_id, eids), (detections_table.c.detection_id, dids),
                              (incidents_table.c.incident_id, [incident["incident_id"]])):
@@ -130,6 +154,32 @@ def seed():
                 _call(full, "insert", *insert, code=2)
             finally:
                 file.write_bytes(original)
+        if child:
+            lineage = full.root / "reviewed/lineage-evidence.json"
+            original_lineage = lineage.read_bytes()
+            changed = full.read("reviewed/lineage-evidence.json")
+            changed["births"][0]["evidence_ref"] = "changed-birth"
+            full.write("reviewed/lineage-evidence.json", changed)
+            try:
+                _call(full, "insert", *insert, code=2)
+            finally:
+                lineage.write_bytes(original_lineage)
+            config_path = full.root / "reviewed/mapping-config.json"
+            original_config = config_path.read_bytes()
+            lineage.unlink()
+            try:
+                _call(full, "insert", *insert, code=2)
+                config = full.read("reviewed/mapping-config.json")
+                config["mapping_mode"] = "same_process"
+                full.write("reviewed/mapping-config.json", config)
+                # Even removing lineage AND changing mode cannot reuse the
+                # already approved child preview/wrapper as a legacy result.
+                _call(full, "replay", code=2)
+                _call(full, "insert", *insert, code=2)
+            finally:
+                full.write("reviewed/lineage-evidence.json", json.loads(original_lineage))
+                lineage.write_bytes(original_lineage)
+                config_path.write_bytes(original_config)
         raw = full.root / "raw/nginx.log"
         original = raw.read_bytes()
         try:
@@ -183,7 +233,8 @@ def seed():
         _publish({"incident": incident, "graph": graph, "timeline": timeline,
                   "detection_ids": dids, "total_detections": after["detections"],
                   "total_incidents": after["incidents"]}, destination)
-        print("PASS: mapping CLI, evidence tamper, partial rejection, real late SQL rollback, commit and readback")
+        print("PASS: " + ("direct-child" if child else "same-process") +
+              " mapping CLI, evidence tamper, partial rejection, real late SQL rollback, commit and readback")
     finally:
         os.environ.pop(URL_ENV, None)
         full.doCleanups()
@@ -192,4 +243,6 @@ def seed():
 
 
 if __name__ == "__main__":
-    seed()
+    if sys.argv[1:] not in ([], ["direct-child"]):
+        raise SystemExit("Unexpected synthetic mapping mode")
+    seed(child=sys.argv[1:] == ["direct-child"])
