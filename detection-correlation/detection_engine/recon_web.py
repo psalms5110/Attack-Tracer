@@ -6,7 +6,8 @@ input, not something this code can prove merely by reading flags.
 """
 from __future__ import annotations
 
-from collections import Counter
+from bisect import bisect_left, bisect_right
+from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from datetime import datetime
 import hashlib
@@ -230,48 +231,70 @@ def correlate_recon_web(
             if w is not None:
                 web.append((det["detection_id"], w))
 
-    matches = []
-    for rid, r in recon:
-        if r is None:
-            continue
-        r_ids, r_end, r_src, r_dst = r
-        if not set(r_ids).issubset(approved_ids):
-            continue
-        for wid, w in web:
-            if w is None:
-                continue
+    # Partition only after all original validation/replay has completed.
+    # Eligibility depends on canonical directed endpoints, not source_id.
+    web_groups = defaultdict(list)
+    for wid, w in web:
+        if w is not None and w[0] in approved_ids:
             w_event, w_time, w_src, w_dst = w
-            if w_event not in approved_ids or r_src != w_src or r_dst != w_dst:
-                continue
-            delta = (w_time - r_end).total_seconds()
-            if 0 <= delta <= window_seconds:
-                matches.append((rid, wid, r_ids, w_event, round(delta, 6)))
+            web_groups[(w_src, w_dst)].append((w_time, wid, w_event))
+    recon_groups = defaultdict(list)
+    for rid, r in recon:
+        if r is not None and set(r[0]).issubset(approved_ids):
+            r_ids, r_end, r_src, r_dst = r
+            recon_groups[(r_src, r_dst)].append((rid, r_ids, r_end))
 
-    count_r = Counter(rid for rid, *_ in matches)
-    count_w = Counter(wid for _, wid, *_ in matches)
     result = []
-    for rid, wid, r_ids, w_event, delta in matches:
-        if count_r[rid] != 1 or count_w[wid] != 1:
-            continue  # fail closed on ambiguous one-to-many matching
-        reason_key = json.dumps([VERSION, RELATION, run_id, rid, wid], separators=(",", ":"))
-        result.append({
-            "reason_id": "corr_" + hashlib.sha256(reason_key.encode("utf-8")).hexdigest(),
-            "reason_version": VERSION,
-            "relation_type": RELATION,
-            "evidence_kind": "inferred",
-            "event_ids": [*r_ids, w_event],
-            "detection_ids": [rid, wid],
-            "description": "검증된 단일 실행 범위에서 동일 출발지/목적지의 TCP 포트 다중 관측 후 Web 의심 요청이 관측됨. 연관 후보일 뿐 인과관계나 공격 성공은 미확정.",
-            "matching_criteria": {
-                "observed_gap_seconds": delta,
-                "window_seconds": window_seconds,
-                "verified_run_scope": True,
-                "network_endpoints_equal": True,
-            },
-            "limitations": [
-                "The verified-run manifest is an external review assertion, not cryptographic proof.",
-                "Suricata flow timestamps may reflect reporting time, not scan start.",
-                "Observed ordering and network endpoints do not prove attack causality.",
-            ],
-        })
+    for key, group in recon_groups.items():
+        ordered = sorted(web_groups.get(key, ()))
+        if not ordered:
+            continue
+        times = [row[0] for row in ordered]
+        # Each recon has an inclusive contiguous interval of eligible web
+        # times. Accumulate web degrees by range additions, not pair lists.
+        differences = [0] * (len(ordered) + 1)
+        singletons = []
+        for rid, r_ids, r_end in group:
+            lo = bisect_left(times, r_end)
+            # Compare the same float total_seconds() as the legacy loop.
+            # Avoid timedelta rounding/overflow when building an end time.
+            hi = bisect_right(times, window_seconds, lo=lo,
+                              key=lambda stamp: (stamp - r_end).total_seconds())
+            if hi == lo:
+                continue
+            differences[lo] += 1
+            differences[hi] -= 1
+            if hi - lo == 1:
+                singletons.append((lo, rid, r_ids, r_end))
+        degree = 0
+        unique_web = bytearray(len(ordered))
+        for i in range(len(ordered)):
+            degree += differences[i]
+            unique_web[i] = degree == 1
+        for i, rid, r_ids, r_end in singletons:
+            if not unique_web[i]:
+                continue
+            w_time, wid, w_event = ordered[i]
+            delta = round((w_time - r_end).total_seconds(), 6)
+            reason_key = json.dumps([VERSION, RELATION, run_id, rid, wid], separators=(",", ":"))
+            result.append({
+                "reason_id": "corr_" + hashlib.sha256(reason_key.encode("utf-8")).hexdigest(),
+                "reason_version": VERSION,
+                "relation_type": RELATION,
+                "evidence_kind": "inferred",
+                "event_ids": [*r_ids, w_event],
+                "detection_ids": [rid, wid],
+                "description": "검증된 단일 실행 범위에서 동일 출발지/목적지의 TCP 포트 다중 관측 후 Web 의심 요청이 관측됨. 연관 후보일 뿐 인과관계나 공격 성공은 미확정.",
+                "matching_criteria": {
+                    "observed_gap_seconds": delta,
+                    "window_seconds": window_seconds,
+                    "verified_run_scope": True,
+                    "network_endpoints_equal": True,
+                },
+                "limitations": [
+                    "The verified-run manifest is an external review assertion, not cryptographic proof.",
+                    "Suricata flow timestamps may reflect reporting time, not scan start.",
+                    "Observed ordering and network endpoints do not prove attack causality.",
+                ],
+            })
     return sorted(result, key=lambda item: item["reason_id"])

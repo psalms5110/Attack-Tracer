@@ -57,6 +57,10 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/detection-correlation
         run: python detection-correlation/tests/benchmark_det001_window_bound.py --sizes 128 512 2048 --repeats 3
+      - name: Paired Recon-Web reference versus indexed comparison
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/detection-correlation
+        run: python detection-correlation/tests/benchmark_recon_web_index.py --sizes 1 16 64 128 --repeats 3
       - name: Backend Incident validation tests
         env:
           PYTHONPATH: ${{ github.workspace }}/backend

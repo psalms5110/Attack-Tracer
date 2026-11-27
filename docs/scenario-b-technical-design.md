@@ -359,3 +359,7 @@ $$
 ### 후속 DET-001 최적화 (Phase 07-F, 기준 #149 이후)
 
 [필수 Window cardinality bound](progress/2026-11-27/scenario-b-det001-window-optimization.md)는 #151 실제 합성 baseline에서 확인한 밀집 입력 병목을 대상으로 한다. 기존 설계서의 #149 알고리즘을 기준으로 불가능한 시작점만 제거하며 전체 최악 O(n²)는 유지될 수 있다. 신규 differential/paired CI 결과 대기.
+
+### 후속 Recon-Web 최적화 (Phase 07-F2)
+
+#152 DET-001 [paired 실측](progress/2026-11-27/scenario-b-det001-window-optimization.md): 2048 밀집 단일 포트 336.006→17.877ms, 4포트 반복 39.936→46.111ms. 새 [indexed Recon-Web](progress/2026-11-27/scenario-b-recon-web-index-optimization.md)은 endpoint 그룹·시간 binary search·range prefix degree로 기존 양방향 유일성 의미를 유지한다. 매칭 단계의 O(rw) 조합 저장 제거, 원래 검증 및 detector replay는 유지. 신규 CI 대기, 운영 처리량 미검증.
