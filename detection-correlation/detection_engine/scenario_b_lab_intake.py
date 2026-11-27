@@ -15,6 +15,7 @@ import stat
 import sys
 
 from .recon_web import _utc
+from .host_outbound import _flow_interval
 from .scenario_b_raw_workflow import SOURCES, prepare_raw_exports
 
 FILENAMES = {"nginx": "nginx.log", "suricata": "eve.json", "auditd": "audit.log"}
@@ -34,15 +35,51 @@ def _private(path, *, directory):
         raise ValueError("private owned directory or regular export required")
 
 
-def inspect_intake(run_dir, source_ids, *, auditd_host, start, end):
+def _window_counts(events, lo, hi, capture_end):
+    """Count scope violations; do not select or modify Events."""
+    counts = dict(outside_declared_utc_window=0, invalid_flow_interval=0,
+                  outside_report_capture_window=0, flow_interval_checked=0,
+                  flow_report_only=0, delayed_flow_reports_within_capture=0)
+    for event in events:
+        report = _utc(event["timestamp"])
+        interval = None
+        if event["source_type"] == "suricata" and event["event_action"] == "flow":
+            try:
+                interval = _flow_interval(event)
+            except (ValueError, OverflowError):
+                counts["invalid_flow_interval"] += 1
+                continue
+            if interval is None:
+                counts["flow_report_only"] += 1
+            else:
+                counts["flow_interval_checked"] += 1
+        if interval is None:
+            if not lo <= report <= hi:
+                counts["outside_declared_utc_window"] += 1
+            continue
+        begin, end, report = interval
+        in_run = lo <= begin <= end <= hi
+        if not in_run:
+            counts["outside_declared_utc_window"] += 1
+        if report > capture_end:
+            counts["outside_report_capture_window"] += 1
+        elif in_run and report > hi:
+            counts["delayed_flow_reports_within_capture"] += 1
+    return counts
+
+
+def inspect_intake(run_dir, source_ids, *, auditd_host, start, end, capture_end=None):
     """Check prepared input eligibility without deciding if an attack occurred.
 
-    Inclusive UTC window applies to normalized timestamps, not all RAW records.
+    Inclusive Run window applies to complete validated Flow intervals, or
+    normalized report timestamps when interval metadata is absent. Explicit
+    capture_end permits only delayed reports of fully in-Run intervals.
     Missing/empty sources and ingestion errors are attention conditions, not
     negative evidence. All files must be immutable and scoped by the Lab owner.
     """
     lo, hi = _utc(start), _utc(end)
-    if lo >= hi:
+    report_hi = hi if capture_end is None else _utc(capture_end)
+    if lo >= hi or report_hi < hi:
         raise ValueError("invalid UTC scope")
     if set(source_ids) != set(SOURCES):
         raise ValueError("explicit three source identifiers required")
@@ -79,15 +116,18 @@ def inspect_intake(run_dir, source_ids, *, auditd_host, start, end):
         counts = {}
         for source in SOURCES:
             events = [e for e in prepared["events"] if e["source_type"] == source]
-            outside = sum(not lo <= _utc(e["timestamp"]) <= hi for e in events)
-            counts[source] = dict(prepared["source_counts"][source],
-                                  outside_declared_utc_window=outside)
+            window = _window_counts(events, lo, hi, report_hi)
+            counts[source] = dict(prepared["source_counts"][source], **window)
             if counts[source]["errors"]:
                 blockers.append({"check": "ingestion_errors", "source": source})
             if not events:
                 blockers.append({"check": "no_normalized_observations", "source": source})
-            if outside:
+            if window["outside_declared_utc_window"]:
                 blockers.append({"check": "normalized_events_outside_window", "source": source})
+            if window["invalid_flow_interval"]:
+                blockers.append({"check": "invalid_flow_interval", "source": source})
+            if window["outside_report_capture_window"]:
+                blockers.append({"check": "flow_report_outside_capture_window", "source": source})
         observations = Counter((e["source_type"], e["event_action"]) for e in prepared["events"])
         coverage = {
             "nginx_http": observations["nginx", "http_request"],
@@ -101,7 +141,7 @@ def inspect_intake(run_dir, source_ids, *, auditd_host, start, end):
     else:
         coverage = None
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "status": "needs_attention" if blockers else "ready_for_independent_review",
         "source_counts": counts,
         "observation_shape_counts": coverage,
@@ -121,12 +161,14 @@ def main(argv=None):
         parser.add_argument("--" + source + "-source-id", required=True)
     parser.add_argument("--auditd-host", required=True)
     parser.add_argument("--start", required=True, help="Declared inclusive UTC start, Z")
-    parser.add_argument("--end", required=True, help="Declared inclusive UTC end, Z")
+    parser.add_argument("--end", required=True, help="Declared inclusive Run UTC end, Z")
+    parser.add_argument("--capture-end", help="Explicit approved report capture end, UTC Z; defaults to Run end")
     args = parser.parse_args(argv)
     try:
         result = inspect_intake(
             args.run_dir, {s: getattr(args, s + "_source_id") for s in SOURCES},
-            auditd_host=args.auditd_host, start=args.start, end=args.end)
+            auditd_host=args.auditd_host, start=args.start, end=args.end,
+            capture_end=args.capture_end)
         print(json.dumps(result, sort_keys=True, allow_nan=False))
         return 0 if result["status"] == "ready_for_independent_review" else 3
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):

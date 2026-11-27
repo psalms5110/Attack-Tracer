@@ -79,6 +79,69 @@ class LabIntakeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.inspect(start="2026-10-14T00:00:00")
 
+    def set_flow_interval(self, start, end, report):
+        rows = [json.loads(line) for line in self.files["suricata"].read_text().splitlines()]
+        rows[-1].update(timestamp=report, flow={"start": start, "end": end})
+        self.files["suricata"].write_text("".join(json.dumps(row) + "\n" for row in rows))
+
+    def test_delayed_flow_requires_explicit_capture_end(self):
+        self.set_flow_interval("2026-10-14T12:49:30.293091+0000",
+                               "2026-10-14T12:49:30.313763+0000",
+                               "2026-10-14T12:50:36.113798+0000")
+        end = "2026-10-14T12:49:31Z"
+        blocked = self.inspect(end=end)
+        self.assertEqual(blocked["status"], "needs_attention")
+        self.assertEqual(blocked["source_counts"]["suricata"]["outside_declared_utc_window"], 0)
+        self.assertEqual(blocked["source_counts"]["suricata"]["outside_report_capture_window"], 1)
+        ready = self.inspect(end=end, capture_end="2026-10-14T12:50:36.113798Z")
+        self.assertEqual(ready["schema_version"], "1.1")
+        self.assertEqual(ready["status"], "ready_for_independent_review")
+        counts = ready["source_counts"]["suricata"]
+        self.assertEqual(counts["flow_interval_checked"], 1)
+        self.assertEqual(counts["flow_report_only"], 4)
+        self.assertEqual(counts["delayed_flow_reports_within_capture"], 1)
+
+    def test_capture_grace_does_not_extend_run_membership(self):
+        self.set_flow_interval("2026-10-14T12:49:30Z",
+                               "2026-10-14T12:49:32Z",
+                               "2026-10-14T12:50:36Z")
+        opts = dict(end="2026-10-14T12:49:31Z", capture_end="2026-10-14T12:51:00Z")
+        report = self.inspect(**opts)
+        self.assertEqual(report["source_counts"]["suricata"]["outside_declared_utc_window"], 1)
+        self.assertEqual(report["source_counts"]["suricata"]["delayed_flow_reports_within_capture"], 0)
+        self.assertEqual(report["status"], "needs_attention")
+        # Remove interval: an old report-only Flow cannot claim grace.
+        rows = [json.loads(line) for line in self.files["suricata"].read_text().splitlines()]
+        rows[-1].pop("flow")
+        self.files["suricata"].write_text("".join(json.dumps(row) + "\n" for row in rows))
+        report = self.inspect(**opts)
+        self.assertEqual(report["source_counts"]["suricata"]["outside_declared_utc_window"], 1)
+        self.assertEqual(report["source_counts"]["suricata"]["flow_report_only"], 5)
+        self.assertEqual(report["status"], "needs_attention")
+
+    def test_invalid_flow_interval_never_falls_back_to_report(self):
+        for start, end, report in (
+            ("2026-10-14T12:49:31Z", "2026-10-14T12:49:30Z", "2026-10-14T12:50:00Z"),
+            ("2026-10-14T12:49:30Z", "2026-10-14T12:50:01Z", "2026-10-14T12:50:00Z"),
+            ("2026-10-14T12:49:30", "2026-10-14T12:49:31Z", "2026-10-14T12:50:00Z"),
+            ("2026-10-14T12:49:30Z", None, "2026-10-14T12:50:00Z"),
+        ):
+            self.set_flow_interval(start, end, report)
+            result = self.inspect()
+            self.assertEqual(result["status"], "needs_attention")
+            self.assertEqual(result["source_counts"]["suricata"]["invalid_flow_interval"], 1)
+            self.assertIn({"check": "invalid_flow_interval", "source": "suricata"}, result["blockers"])
+
+    def test_invalid_capture_scope_and_nonflow_grace(self):
+        with self.assertRaises(ValueError):
+            self.inspect(capture_end="2026-10-14T12:00:00Z")
+        rows = [json.loads(line) for line in self.files["suricata"].read_text().splitlines()]
+        rows[-2]["timestamp"] = "2026-10-14T12:51:00Z"
+        self.files["suricata"].write_text("".join(json.dumps(row) + "\n" for row in rows))
+        result = self.inspect(end="2026-10-14T12:50:00Z", capture_end="2026-10-14T12:52:00Z")
+        self.assertEqual(result["status"], "needs_attention")
+        self.assertEqual(result["source_counts"]["suricata"]["outside_declared_utc_window"], 1)
+
     def test_ingestion_error_and_empty_projection_are_not_negative_evidence(self):
         with self.files["nginx"].open("a", encoding="utf-8") as out:
             out.write("PRIVATE-INVALID\n")

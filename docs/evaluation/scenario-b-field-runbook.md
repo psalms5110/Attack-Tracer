@@ -111,3 +111,7 @@ PYTHONPATH=backend:detection-correlation python -m detection_engine.scenario_b_l
 ## 6. Independent witness collection feasibility (추가, 미실행)
 
 [Phase 6a 읽기 전용 사전 점검 및 수집 계획](../progress/2026-11-26/scenario-b-witness-collector-preflight.md)을 먼저 실행한다. 기존 승인 계정만 사용한다. 실제 커널 추적·NAT 수집은 점검 결과와 Lab 담당자 별도 승인 이후 검토한다. 사전 점검 성공을 수집 성공으로 간주하지 않는다.
+
+### 2026-11-27 — Flow interval and report capture scope
+
+[Phase 03](../progress/2026-11-27/scenario-b-flow-intake-window.md) separates Run start/end from optional approved `--capture-end`. Preserve delayed reports for fully in-Run intervals; do not extend Run membership to other Events. Record both approved windows and actual capture boundary independently. Common Event timestamp/Timeline remain report time; review actual Flow interval separately.

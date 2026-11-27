@@ -74,17 +74,18 @@ def _flow_stamp(value):
     return stamp
 
 
-def _outbound_time(event):
-    """Use reviewed raw Flow interval where available; preserve legacy reports."""
+def _flow_interval(event):
+    """Return (start, end, report), or None for legacy report-only Flow."""
+
     report = _utc(event.get("timestamp"))
     raw = event.get("raw_event")
     if not isinstance(raw, Mapping) or "flow" not in raw:
-        return report, None
+        return None
     flow = raw["flow"]
     if not isinstance(flow, Mapping):
         raise ValueError("invalid Suricata Flow metadata")
     if "start" not in flow and "end" not in flow:
-        return report, None
+        return None
     if raw.get("event_type") != "flow":
         raise ValueError("invalid Suricata Flow evidence type")
     if _flow_stamp(raw.get("timestamp")) != report:
@@ -92,6 +93,15 @@ def _outbound_time(event):
     start, end = _flow_stamp(flow.get("start")), _flow_stamp(flow.get("end"))
     if not start <= end <= report:
         raise ValueError("invalid Suricata Flow interval")
+    return start, end, report
+
+
+def _outbound_time(event):
+    """Use reviewed raw Flow interval where available; preserve legacy reports."""
+    interval = _flow_interval(event)
+    if interval is None:
+        return _utc(event.get("timestamp")), None
+    start, end, report = interval
     return start, (report - end).total_seconds()
 
 
