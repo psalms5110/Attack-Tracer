@@ -1,5 +1,7 @@
 # Technical Document Index — 2026-11-25
 
+> 2026-11-28 v0.6: [중간 개발 현황 및 통합 검증 보고서](project-status-2026-11-28.md) · [평가 Case ID 무결성](progress/2026-11-28/evaluation-case-id-integrity.md). #162 CI 2종/4 jobs 성공; 실측 및 팀 인수 별도.
+
 > 2026-11-28 Phase 07-J: [최종 시연 실행서](evaluation/scenario-b-demo-runbook.md) 추가. 기존 기술/검증 문서와 연결하여 사용한다.
 
 > 2026-11-28 후속: [설치·실행 재현 가이드](reproduction-guide.md) · [종합 검증 및 인수](evaluation/scenario-b-consolidated-validation-20261128.md). #159 정확한 head CI 3종 성공; 아래 기존 색인은 당시 기준이다.
