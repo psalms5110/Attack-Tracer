@@ -4,6 +4,11 @@ import ErrorState from './ErrorState';
 import EvidenceKindBadge from './EvidenceKindBadge';
 import LoadingState from './LoadingState';
 import { fetchLocalAttackPath } from '../utils/resultsApi';
+import AttackPathGraph from './AttackPathGraph';
+import { LOCAL } from '../utils/dataMode';
+import { eventLink } from '../utils/routes';
+
+const localEventLink = (id) => eventLink(id, LOCAL);
 
 function Vertex({ node }) {
   return (
@@ -103,7 +108,23 @@ export default function LocalAttackPathPanel({ incident }) {
           ) : active.status === 'missing'
             ? <EmptyState message="No Attack Path has been stored for this Incident." />
             : active.graph
-              ? <PathEdges graph={active.graph} />
+              ? (
+                <>
+                  {/* Graph view of the same validated projection (no labels / relations). */}
+                  <AttackPathGraph
+                    key={incident.incident_id}
+                    path={{ incident_id: incident.incident_id, nodes: active.graph.nodes, edges: active.graph.edges }}
+                    incident={{
+                      incident_id: incident.incident_id,
+                      event_ids: incident.event_ids,
+                      correlation_reasons: incident.reasons,
+                    }}
+                    eventLink={localEventLink}
+                  />
+                  <h3 className="pt-2 text-sm font-semibold text-slate-200">Relationship list</h3>
+                  <PathEdges graph={active.graph} />
+                </>
+              )
               : null}
     </section>
   );

@@ -3,6 +3,15 @@ import EntityLabel from './EntityLabel';
 import EvidenceKindBadge from './EvidenceKindBadge';
 import EmptyState from './EmptyState';
 import { formatLabel } from '../utils/formatLabel';
+import { normalizeEvidenceKind } from '../utils/evidenceKind';
+
+// Line style per evidence_kind. Unknown kinds stay neutral gray and are never
+// drawn like an observed relationship (ui-naming.md 6장).
+const LINE = {
+  observed: { line: 'border-solid border-emerald-400/60', arrow: 'text-emerald-300' },
+  inferred: { line: 'border-dashed border-violet-400/60', arrow: 'text-violet-300' },
+};
+const UNKNOWN_LINE = { line: 'border-dotted border-slate-500/60', arrow: 'text-slate-500' };
 
 function NodeLabel({ node }) {
   if (!node) return <span className="text-xs italic text-slate-500">Unknown node</span>;
@@ -34,7 +43,8 @@ export default function RelationshipList({ nodes = [], edges = [] }) {
       <Legend />
       <ul className="space-y-2.5">
         {edges.map((e) => {
-          const inferred = typeof e.evidence_kind === 'string' && e.evidence_kind.toLowerCase() === 'inferred';
+          const kind = normalizeEvidenceKind(e.evidence_kind);
+          const style = LINE[kind] ?? UNKNOWN_LINE;
           const eventCount = (e.event_ids ?? []).length;
 
           return (
@@ -43,13 +53,9 @@ export default function RelationshipList({ nodes = [], edges = [] }) {
                 <NodeLabel node={nodeMap[e.from_node]} />
 
                 <span className="flex items-center gap-2 text-xs text-slate-400">
-                  <span
-                    className={`h-px w-8 border-t ${
-                      inferred ? 'border-dashed border-violet-400/60' : 'border-solid border-emerald-400/60'
-                    }`}
-                  />
+                  <span className={`h-px w-8 border-t ${style.line}`} />
                   <span>{formatLabel(e.relation) ?? 'Unknown relation'}</span>
-                  <span className={inferred ? 'text-violet-300' : 'text-emerald-300'}>▶</span>
+                  <span className={style.arrow}>▶</span>
                 </span>
 
                 <NodeLabel node={nodeMap[e.to_node]} />
@@ -62,7 +68,7 @@ export default function RelationshipList({ nodes = [], edges = [] }) {
                 </span>
               </div>
 
-              {inferred && !e.reason_id && (
+              {kind === 'inferred' && !e.reason_id && (
                 <p className="mt-2 text-xs text-amber-300/80">
                   Inferred relationship without a linked correlation reason. Treat as unconfirmed.
                 </p>

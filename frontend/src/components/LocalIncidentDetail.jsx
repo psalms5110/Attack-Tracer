@@ -9,6 +9,11 @@ import SeverityBadge from './SeverityBadge';
 import StatusBadge from './StatusBadge';
 import Timestamp from './Timestamp';
 import { fetchIncidentTimeline, fetchLocalIncidentDetail } from '../utils/resultsApi';
+import AttackTimeline from './AttackTimeline';
+import { LOCAL } from '../utils/dataMode';
+import { detectionLink, eventLink, listLink } from '../utils/routes';
+
+const localEventLink = (id) => eventLink(id, LOCAL);
 
 const TABS = ['overview', 'timeline', 'path'];
 
@@ -21,7 +26,9 @@ function Section({ title, children }) {
   );
 }
 
-function ReferenceList({ label, ids }) {
+// Same-mode links to each referenced record. The ID text is the whole link
+// label so it can be matched exactly.
+function ReferenceList({ label, ids, linkFor }) {
   return (
     <Section title={`${label} (${ids.length})`}>
       {ids.length === 0
@@ -29,8 +36,14 @@ function ReferenceList({ label, ids }) {
         : (
           <ul className="space-y-2">
             {ids.map((id) => (
-              <li key={id} className="break-all rounded-md border border-white/10 bg-black/20 p-2 font-mono text-xs text-slate-300">
-                {id}
+              <li key={id}>
+                <Link
+                  to={linkFor(id)}
+                  className="flex items-center justify-between gap-3 rounded-md border border-white/10 bg-black/20 p-2 text-xs transition hover:bg-white/[0.06]"
+                >
+                  <span className="break-all font-mono text-slate-300">{id}</span>
+                  <span aria-hidden="true" className="text-slate-500">→</span>
+                </Link>
               </li>
             ))}
           </ul>
@@ -106,9 +119,14 @@ export default function LocalIncidentDetail({ incidentId }) {
   return (
     <div data-testid="local-incident-detail" className="space-y-6 p-2 text-left text-slate-100">
       <div className="border-b border-white/10 pb-4">
-        <Link to="/" className="mb-2 inline-block text-xs text-slate-400 hover:text-white">
-          ← Dashboard
-        </Link>
+        <div className="mb-2 flex gap-4 text-xs">
+          <Link to="/" className="text-slate-400 hover:text-white">
+            ← Dashboard
+          </Link>
+          <Link to={listLink('/incidents', LOCAL)} className="text-slate-400 hover:text-white">
+            All local incidents
+          </Link>
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-bold text-white">Local Incident Detail</h1>
           <span className="rounded-md border border-sky-400/40 bg-sky-400/10 px-2 py-0.5 text-xs text-sky-300">
@@ -174,16 +192,32 @@ export default function LocalIncidentDetail({ incidentId }) {
                       <li key={reason.reason_id} className="rounded-md border border-white/10 bg-black/20 p-3 text-xs">
                         <p className="break-all font-mono text-slate-200">{reason.reason_id}</p>
                         <p className="mt-1 text-slate-500">{reason.event_ids.length} referenced Event(s)</p>
+                        {/* Each reason's own event_ids. A linked Detection is not claimed as its cause. */}
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {reason.event_ids.map((id) => (
+                            <Link
+                              key={id}
+                              to={localEventLink(id)}
+                              className="rounded border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-slate-300 hover:text-white"
+                            >
+                              ↳ {id}
+                            </Link>
+                          ))}
+                        </div>
                       </li>
                     ))}
                   </ul>
                 )}
               </Section>
-              <ReferenceList label="Detections" ids={incident.detection_ids} />
-              <ReferenceList label="Events" ids={incident.event_ids} />
+              <ReferenceList
+                label="Detections"
+                ids={incident.detection_ids}
+                linkFor={(id) => detectionLink(id, LOCAL)}
+              />
+              <ReferenceList label="Events" ids={incident.event_ids} linkFor={localEventLink} />
               <p className="text-xs text-slate-500">
-                These references are not links to the Mock detail pages. Live Event, Detection, and Evidence
-                drill-down remains a separate integration task.
+                Links open the Local API detail pages. Attackers, affected hosts and compromise are not inferred
+                from IDs.
               </p>
             </div>
           )}
@@ -198,15 +232,12 @@ export default function LocalIncidentDetail({ incidentId }) {
                   onRetry={() => setTimelineAttempt((value) => value + 1)}
                 />
               ) : activeTimeline.timeline ? (
-                <ul data-testid="local-detail-timeline" className="space-y-2">
-                  {activeTimeline.timeline.items.map((item) => (
-                    <li key={item.event_id} className="rounded-md border border-white/10 bg-black/20 p-3 text-xs">
-                      <Timestamp value={item.observed_at} />
-                      <span className="mx-2 text-slate-500">·</span>{item.event_category}
-                      <div className="mt-1 break-all font-mono text-slate-400">{item.event_id}</div>
-                    </li>
-                  ))}
-                </ul>
+                <AttackTimeline
+                  timeline={activeTimeline.timeline}
+                  incident={incident}
+                  eventLink={localEventLink}
+                  testId="local-detail-timeline"
+                />
               ) : null}
               <p className="text-xs text-slate-500">
                 Event references and observed timestamps only. This is not a confirmed attack path.

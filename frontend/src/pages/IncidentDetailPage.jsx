@@ -12,7 +12,18 @@ import { formatLabel } from '../utils/formatLabel';
 import { maskSensitive } from '../utils/maskSensitive';
 import { findById, resolveRefs } from '../utils/lookup';
 import { detectionPath, eventPath } from '../utils/routes';
-import { sampleDetections, sampleEvents, sampleIncidents } from '../mocks/sampleData';
+import AttackTimeline from '../components/AttackTimeline';
+import AttackPathGraph from '../components/AttackPathGraph';
+import {
+  getSampleAttackPath,
+  getSampleTimeline,
+  sampleDetections,
+  sampleEvents,
+  sampleIncidents,
+} from '../mocks/sampleData';
+
+// Sample mode links only to records that exist in the sample data.
+const sampleEventLink = (id) => (findById(sampleEvents, 'event_id', id) ? eventPath(id) : null);
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -214,8 +225,25 @@ export default function IncidentDetailPage() {
       </div>
 
       {tab === 'overview' && <Overview incident={incident} />}
-      {tab === 'timeline' && <EmptyState message="Timeline view is not available yet." />}
-      {tab === 'path' && <EmptyState message="Attack Path view is not available yet." />}
+      {tab === 'timeline' && (
+        <div className="glass-card p-6">
+          <AttackTimeline
+            timeline={getSampleTimeline(incident.incident_id)}
+            incident={incident}
+            eventLink={sampleEventLink}
+          />
+        </div>
+      )}
+      {tab === 'path' && (
+        <div className="glass-card p-6">
+          <AttackPathGraph
+            key={incident.incident_id}
+            path={getSampleAttackPath(incident.incident_id)}
+            incident={incident}
+            eventLink={sampleEventLink}
+          />
+        </div>
+      )}
     </div>
   );
 }
