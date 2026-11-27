@@ -104,11 +104,29 @@ IP, Host, User 등은 **타입 태그 + 값**으로 항상 같은 모양으로 �
 |---|---|---|---|
 | `observed` | Observed | 초록, **실선** 테두리 / 실선 연결 | 실제 로그에 있는 관계 |
 | `inferred` | Inferred | 보라, **점선** 테두리 / 점선 연결 | Correlation으로 재구성한 관계 |
-| 그 외 / 없음 | Unknown | 회색 | 구분 정보 없음 |
+| 그 외 / 없음 | Unknown | 회색, **점(dotted)선** 연결 | 구분 정보 없음. **Observed처럼 그리지 않는다** |
 
 - 화면에서 `evidence_kind` 값을 **임의로 바꾸지 않는다.**
 - `inferred`인데 `reason_id`가 `null`이면 "Inferred relationship without a linked correlation reason. Treat as unconfirmed." 경고를 표시한다.
-- 그래프의 연결선이 **인과관계를 확정하는 것처럼** 보이지 않게 한다.
+- 그래프의 연결선이 **인과관계를 확정하는 것처럼** 보이지 않게 한다. Attack Path 화면에 "Reconstructed attack path. Lines show analysed relationships, not confirmed cause and effect." 안내를 표시한다.
+- `evidence_kind` 판정은 `utils/evidenceKind.js` 한 곳에서만 한다.
+- Attack Path는 API가 준 Node / Edge만 그린다. 없는 Node를 가리키는 Edge는 그리지 않고 경고로 표시한다.
+- Node 이름은 승인된 라벨이 없으면 `Host 1`, `Activity 2`처럼 **타입별 표시용 별칭**을 쓴다. ID를 파싱해 IP·Host 이름을 만들지 않는다. Local 모드는 `label`, `relation`을 표시하지 않는다.
+- Node를 선택하면 연결된 Edge와 그 Edge들이 참조하는 Event를 보여준다. (Node에는 자체 Event 목록이 없음)
+- `reason_id`가 Incident의 `correlation_reasons`에 없으면 "Reason <id> is not included in this incident's correlation reasons." 경고를 표시한다.
+
+### 6.1 Timeline
+
+| 상황 | 표기 |
+|---|---|
+| 정렬 | **서버가 반환한 순서와 정밀도 그대로** (클라이언트에서 다시 정렬하지 않음). 같은 시각이면 `Same time as previous` 표시 |
+| 순서 안내 | "Order alone does not show cause and effect." |
+| `observed_at` 형식 오류 | `Unknown time` (위치는 서버 순서 유지) |
+| `label` | Local 모드에서는 표시하지 않음 (안전한 표시 계약 전). 대신 `<Category> event` 표시. Sample은 마스킹 후 표시 |
+| Incident `event_ids`에 없는 항목 | 숨기지 않고 경고 표시 |
+| 다른 Incident의 Timeline | 표시하지 않고 Error State |
+
+Scenario B 단계를 고정으로 그리지 않는다. 응답에 있는 항목만 그린다.
 
 ## 7. 용어집
 
@@ -118,9 +136,9 @@ IP, Host, User 등은 **타입 태그 + 값**으로 항상 같은 모양으로 �
 | Detection | 규칙(Rule)으로 보안상 의미 있다고 판단한 결과 | Detections 메뉴 |
 | Incident | 관련 Detection / Event를 Correlation으로 묶은 분석 단위 | Incidents 메뉴 |
 | Evidence | 판단을 뒷받침하는 실제 Event / Raw Data | Evidence Panel |
-| Correlation Reason | Event·Detection을 연결한 근거 | Incident 상세 (예정) |
-| Attack Path | 재구성된 Entity 관계 그래프 (**Reconstructed**임을 유지) | Incident 상세 (예정) |
-| Timeline | Incident에 포함된 Event의 시간순 표시 | Incident 상세 (예정) |
+| Correlation Reason | Event·Detection을 연결한 근거 | Incident 상세 Overview 탭 |
+| Attack Path | 재구성된 Entity 관계 그래프 (**Reconstructed**임을 유지) | Incident 상세 Attack Path 탭 |
+| Timeline | Incident에 포함된 Event의 시간순 표시 | Incident 상세 Timeline 탭 |
 
 - `Incident`의 `status: candidate`는 **확정이 아니라 후보**이므로 `Candidate`로 그대로 표시하고, 확정된 사고처럼 보이는 문구를 쓰지 않는다.
 
@@ -129,7 +147,7 @@ IP, Host, User 등은 **타입 태그 + 값**으로 항상 같은 모양으로 �
 | 메뉴 | 화면 | 비고 |
 |---|---|---|
 | Dashboard | 요약 지표 | 지침서 4.3: 요약 수준 |
-| Incidents | Incident 목록 → 상세 | Timeline, Attack Path, Evidence는 상세 안의 탭 (예정) |
+| Incidents | Incident 목록 → 상세 | Overview / Timeline / Attack Path 탭 |
 | Detections | Detection 목록 / 상세 | |
 | Events | Event 목록 / 상세 | |
 
@@ -160,10 +178,14 @@ Mock 데이터는 화면 동작 검증용이며, 실제 수집·탐지·침해 �
 | `raw_ref` 없음 | `Not provided` |
 | Evidence 미조회 | `Evidence not loaded` |
 | `redacted_raw_event`가 `null` | `Raw event is not included in this evidence record.` |
+| Local Evidence | `Load evidence metadata` 버튼을 눌렀을 때만 `/evidence/metadata` 조회. `Raw reference exists` / `Sanitized record available` / `Server redaction applied`를 Yes/No로 표시 |
+| Local 전체 Evidence | 자동 조회하지 않음. 권한·정제 계약 확정 전까지 UI 없음 |
 | Raw 값 표시 | Password / Token / Cookie 등은 `[REDACTED]`로 마스킹해서 표시 |
 | HTTP Status Code | **색을 입히지 않음** (200이 초록이면 공격이 성공한 것처럼 보일 수 있음) |
 
 화면의 마스킹은 표시용 보조 장치이며, Backend의 정제를 대신하지 않는다.
+
+Metadata가 있다는 것은 원본 로그의 진위 인증이나 열람 가능 여부를 뜻하지 않는다. 토큰을 Frontend 번들, URL, 브라우저 저장소에 넣지 않는다.
 
 ## 12. Event 필터 (계약 기준)
 
@@ -180,9 +202,22 @@ Mock 데이터는 화면 동작 검증용이며, 실제 수집·탐지·침해 �
 - 빈 값은 쿼리에 넣지 않는다.
 - 잘못된 조건은 서버가 `422`로 응답하며, 화면은 Error State로 보여준다.
 
+## 12.1 데이터 모드 (Sample / Local API)
+
+| 항목 | 규칙 |
+|---|---|
+| 모드 표시 | Header의 `Data Mode` + `Sample` / `Local API` 전환 버튼. 제목 옆 `Sample Data` 또는 `Local API · Read-only` 배지 |
+| URL | Local은 `?source=local`. 메뉴·목록·상세·탭 링크가 모두 같은 모드를 유지 (새로고침·뒤로가기 포함) |
+| 기본값 | Sample. Local은 명시적으로 선택했을 때만 API 요청 |
+| 모드 전환 | 상세 화면에서 전환하면 해당 목록으로 이동 (Sample과 Local은 ID가 다름) |
+| 실패 | Local 오류 시 Mock으로 대체하지 않고 Error State + `Try again` |
+| 건수 | Dashboard 카드는 목록 API의 `total`. 오류는 `Unavailable` (0으로 표시하지 않음). Incident는 `Incident Records` (공격 건수 아님) |
+| 자유 텍스트 | Local에서 `title`, `reason`, `matched_fields`, Reason `description`, Timeline `label`, Node `label`, Edge `relation`은 표시 계약 전까지 표시하지 않음 |
+
 ## 13. 변경 이력
 
 | 날짜 | 변경 | 작성 |
 |---|---|---|
 | 2026-11-01 | 초안 작성 (Phase 4 공통 UI 기준) | Frontend |
 | 2026-11-20 | 4.3 Severity를 계약 5단계(`critical`, `informational` 추가)로 갱신, 단계 목록·라벨 단일 출처(`utils/severity.js`) 규칙 추가 | Frontend |
+| 2026-11-28 | 6장 Unknown 관계·Attack Path 별칭·Node 선택, 6.1 Timeline(서버 순서), 11장 Local Evidence Metadata, 12.1 데이터 모드 추가 (Dashboard 개선 요청서 반영) | Frontend |
