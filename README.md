@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-27, KST)
 
+- 안정화 Phase 07-D: #149 정확한 head CI 3종 성공. [종합 기술 설계서](docs/scenario-b-technical-design.md) 작성(아키텍처, 탐지·상관분석, 독립 증거, 재현성, ERD, API 보안, 평가 수식 및 검증 한계). 실제 Lab/운영 승인 보류. [개발 기록](docs/progress/2026-11-27/scenario-b-technical-design.md).
+
 - 안정화 Phase 07-C: #148 CI 3종 성공; 최신 main 대비 54 ahead/0 behind, 157 files. 검증 코드 유지 및 단일 RC 문서 정비. 실제 Lab 보류, 팀 승인/공용 DB/운영 배포 미수행. [통합 검토 기록](docs/progress/2026-11-27/scenario-b-stabilized-release-candidate.md).
 
 - 안정화 Phase 07-B: #147 Quality/PG/API/Chromium 및 direct-child 신규 단계 성공. 임시 Evidence Bearer 입력 엄격화(ASCII/중복/길이), Event ID 대조, v1 정상·처리된 오류 no-store, UTC 경계 422, 5개 API 회귀 추가. 운영 인증/RBAC/접근 감사 미완료, 폐쇄형 개발 환경 유지. 신규 CI 대기. [보안 검토·구조도·수식](docs/progress/2026-11-27/scenario-b-api-boundary-hardening.md).

@@ -119,3 +119,9 @@ PY
 ## 2026-11-26 — 실제 개별 센서 관측 검증 후속
 
 [실측 결과](progress/2026-11-26/scenario-b-real-probe-results.md): #128 정확한 head CI 2종 통과 및 실행자 보고 실제 개별 정상 관측 검증 PASS. 전체 Run, 독립 연결·레이블, 실제 Incident/Path, 팀 DB 및 배포는 미완료. 이전 RC의 범위와 실제 Run 승인 절차는 유지한다.
+
+## CI follow-up — #149
+
+Exact RC head `0b4f6701fdafb2b1ff845a5ada7fb5c58389aa7f`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001204445), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001203480), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001203472) all completed/success. Team approval and actual field work remain pending.
+
+[종합 기술 설계서](scenario-b-technical-design.md) (기준 #149, 코드 및 계약 변경 없음).

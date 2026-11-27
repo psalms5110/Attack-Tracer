@@ -79,3 +79,9 @@ flowchart LR
 Public deployment is not authorized; Event/Incident/etc read routes are anonymous and full Evidence has a shared dev token, not user identity. Token grammar 32–512 ASCII; existing nonconforming token requires separately approved rotation. Redaction heuristic, metadata reads full underlying evidence, unhandled errors/proxy policies separate. Actual operational user authentication/authorization/audit/TLS and field evaluation remain distinct requirements. A private synthetic demo must be labeled synthetic and separately approved. No official progress percentage change.
 
 Next offline work: architecture and algorithm documentation (Phase 07-D) tied to validated code/contracts, with diagrams/equations and explicit limits. Field Phase 08/09 resumes only with approved actual capture. No AWS, team DB, main merge, old PR closure or deployment performed.
+
+## CI follow-up — #149
+
+Exact RC head `0b4f6701fdafb2b1ff845a5ada7fb5c58389aa7f`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001204445), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001203480), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001203472) all completed/success. Team approval and actual field work remain pending.
+
+[Technical design](../../scenario-b-technical-design.md) describes this verified baseline.
