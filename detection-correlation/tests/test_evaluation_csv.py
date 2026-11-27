@@ -11,6 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from detection_engine.evaluation import evaluate_binary_cases
 from detection_engine.evaluation_csv import HEADER, report_from_csv
 from detection_engine.evaluation_report import build_report, MAX_BYTES
 
@@ -75,6 +76,42 @@ class EvaluationCsvTests(unittest.TestCase):
                 report_from_csv(raw, dataset_kind="synthetic")
         with self.assertRaises(ValueError):
             report_from_csv(encode(row()), dataset_kind="unknown")
+
+    def test_case_id_integrity_across_input_formats(self):
+        def binary(case_id):
+            return dict(case_id=case_id, actual_positive=True, predicted_positive=True)
+
+        def evaluated(case_id, target="DET-003"):
+            return dict(binary(case_id), target=target, status="evaluated")
+
+        def report(*cases, version="1.1"):
+            return build_report(dict(schema_version=version, dataset_kind="synthetic",
+                                     cases=list(cases)))
+
+        for invalid in ("", " ", " case-1", "case-1 ", "case-1\t", "\u00a0case-1", "case-1\x00"):
+            with self.subTest(invalid=repr(invalid)):
+                with self.assertRaises(ValueError):
+                    evaluate_binary_cases([binary("case-1"), binary(invalid)])
+                for version, target in (("1.0", "DET-001"), ("1.1", "DET-003")):
+                    with self.assertRaises(ValueError):
+                        report(evaluated("case-1", target), evaluated(invalid, target),
+                               version=version)
+                    with self.assertRaises(ValueError):
+                        report(dict(target=target, case_id=invalid, status="excluded",
+                                    reason="missing_evidence"), version=version)
+                with self.assertRaises(ValueError):
+                    report_from_csv(encode(row(), row(case_id=invalid)), dataset_kind="synthetic")
+
+        # Case-sensitive opaque IDs and cross-target reuse remain valid.
+        ids = ("case-1", "Case-1", "case 1")
+        self.assertEqual(evaluate_binary_cases([binary(i) for i in ids])["case_count"], 3)
+        expected = report(*(evaluated(i) for i in ids), evaluated("case-1", "DET-004"))
+        actual = report_from_csv(encode(*(row(case_id=i, predicted_positive="true") for i in ids),
+                                        row(target="DET-004", predicted_positive="true")),
+                                 dataset_kind="synthetic")
+        self.assertEqual(actual, expected)
+        self.assertEqual(actual["evaluated_cases"], 4)
+        self.assertNotIn("case-1", json.dumps(actual))
 
     def test_cli_file_and_stdin_no_private_echo(self):
         args = [sys.executable, "-m", "detection_engine.evaluation_csv"]
