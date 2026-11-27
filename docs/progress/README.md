@@ -8,6 +8,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-27 | Detection / Backend | 안정화 Phase 06: private Mapping Workflow CLI | L_kkkxn | #143 CI 2종 성공; 신규 CI 대기 | [View log](2026-11-27/scenario-b-mapping-workflow-cli.md) |
 | 2026-11-27 | Detection / Lab | 안정화 Phase 05: audit socket classification and strict gate | L_kkkxn | #142 Detection 성공; 신규 CI 대기 | [View log](2026-11-27/scenario-b-audit-parser-stabilization.md) |
 | 2026-11-27 | Detection / Correlation | 안정화 Phase 04: witness clock consistency | L_kkkxn | #140 CI 2종/#141 Detection 성공; 신규 CI 대기 | [View log](2026-11-27/scenario-b-clock-consistency.md) |
 | 2026-11-27 | Detection / Lab | 안정화 Phase 03: Flow interval and report capture scope | L_kkkxn | #140 Detection CI 성공; 신규 CI 대기 | [View log](2026-11-27/scenario-b-flow-intake-window.md) |

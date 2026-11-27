@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-27, KST)
 
+- 안정화 Phase 06: #143 CI 2종 성공. 비공개 단일 Run Mapping CLI prepare/preview/analyze/replay/plan/insert/verify 추가. 고정 owner-only workspace, strict JSON, 결과 덮어쓰기 금지, 독립 검토 입력 및 저장 전 원본 replay, 명시적 DB 승인과 readback. 신규 CI/실제 Mapping DB 통합 미검증. [실행 계약·구조도·수식](docs/progress/2026-11-27/scenario-b-mapping-workflow-cli.md).
+
 - 안정화 Phase 05: #142 Detection CI 성공(통합 CI 최초 조회 진행 중). audit socket 증거 진단에서 실패/성공·진행 중 connect의 주소 누락과 orphan SOCKADDR를 구분하고 손상 입력은 거부한다. Strict mapping은 모든 불완전 그룹 거부 유지. 진단 v1.1/exit 3 추가, 실패 connect 후보 제외 및 경쟁 집계 유지. [개발 기록(수식·흐름도)](docs/progress/2026-11-27/scenario-b-audit-parser-stabilization.md). 신규 CI/실제 수집 미검증.
 
 - 안정화 Phase 04: #140 CI 2종 성공, #141 Detection CI 성공(통합 CI 최초 조회 진행 중). 전체 동일 boot witness의 UTC/monotonic 경과 편차(100ms), audit/monotonic 경과 편차(250ms), birth witness 일관성을 검사하고 불일치 시 후보를 보류한다. 허용치는 잠정 정책이며 실측 clock calibration·신규 CI 미검증. [개발 기록](docs/progress/2026-11-27/scenario-b-clock-consistency.md).

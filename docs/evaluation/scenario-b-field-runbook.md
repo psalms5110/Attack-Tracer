@@ -115,3 +115,7 @@ PYTHONPATH=backend:detection-correlation python -m detection_engine.scenario_b_l
 ### 2026-11-27 — Flow interval and report capture scope
 
 [Phase 03](../progress/2026-11-27/scenario-b-flow-intake-window.md) separates Run start/end from optional approved `--capture-end`. Preserve delayed reports for fully in-Run intervals; do not extend Run membership to other Events. Record both approved windows and actual capture boundary independently. Common Event timestamp/Timeline remain report time; review actual Flow interval separately.
+
+### 2026-11-27 — opt-in Mapping CLI
+
+After actual approved intake and independent external witness acquisition, use [Phase 06 private CLI contract](../progress/2026-11-27/scenario-b-mapping-workflow-cli.md). The CLI does not collect or validate capture completeness. Do not create approval until independent review; preserve the full private wrapper. Only complete unblocked plan may proceed to separately approved isolated DB.
