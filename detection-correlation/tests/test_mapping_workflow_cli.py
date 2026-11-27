@@ -12,6 +12,7 @@ from unittest.mock import patch
 from detection_engine.mapping_workflow_cli import main
 from detection_engine.scenario_b_lab_intake import DIRECTORIES, FILENAMES
 from detection_engine.scenario_b_replay import _digest
+from detection_engine.socket_flow_mapping import _object_digest
 from detection_engine.web_host import event_fingerprint
 import test_mapping_persistence_workflow as fixture
 
@@ -30,8 +31,22 @@ class MappingWorkflowCLITests(unittest.TestCase):
     def setUp(self):
         self.setup_workspace()
 
-    def setup_workspace(self, child=False):
+    def setup_workspace(self, child=False, source_prefix=None):
         fixture.complete_fixture(self, child=child)
+        # Test-only namespace for appending independent synthetic fixtures to
+        # an already populated CI database. Never rewrite actual evidence.
+        if source_prefix is not None:
+            self.ids = {s: source_prefix + "-" + s for s in self.ids}
+            self.identity = dict(self.identity, source_id=self.ids["auditd"])
+            self.endpoint = dict(self.endpoint, source_id=self.ids["suricata"])
+            self.process.update(source_id=self.ids["auditd"], run_id=source_prefix)
+            self.scope.update(audit_source_id=self.ids["auditd"],
+                              flow_source_id=self.ids["suricata"], run_id=source_prefix,
+                              process_evidence_sha256=_object_digest(self.process))
+            if child:
+                self.lineage.update(run_id=source_prefix,
+                                    process_evidence_sha256=_object_digest(self.process),
+                                    flow_evidence_sha256=_object_digest(self.scope))
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()

@@ -4,6 +4,14 @@ import { readFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 
+const mappingMode = process.argv[2] === 'mapping';
+if (process.argv.length > (mappingMode ? 3 : 2)) throw new Error('Unexpected browser fixture mode');
+const privateMappingFields = ['mapping_preview_sha256', 'approval_sha256', 'process_evidence_sha256',
+  'flow_evidence_sha256', 'lineage_evidence_sha256', 'socket_cookie', 'monotonic_ns',
+  'start_ticks', 'network_namespace', 'pid_namespace', 'boot_id', 'witness_refs',
+  'socket_ref', 'nat_ref', 'creation_ref', 'synthetic-independent-approval',
+  'synthetic-ref-', 'tuple-ref', 'nat-ref'];
+
 function sorted(values) { return [...values].sort(); }
 function reasonProjection(reasons) {
   return reasons.map((r) => ({ ...r, event_ids: sorted(r.event_ids) }))
@@ -12,7 +20,7 @@ function reasonProjection(reasons) {
 function noPrivateFields(body) {
   const text = JSON.stringify(body);
   for (const field of ['binding_sha256', 'canonical_stage_records', 'canonical_recon_provenance',
-    'raw_event', 'raw_ref', 'PRIVATE-']) {
+    'raw_event', 'raw_ref', 'PRIVATE-', ...(mappingMode ? privateMappingFields : [])]) {
     assert.ok(!text.includes(field), 'Private field or value in response');
   }
 }
@@ -22,7 +30,9 @@ async function run() {
     || !process.env.RUNNER_TEMP) {
     throw new Error('Refusing RAW browser test outside disposable CI');
   }
-  const file = join(process.env.RUNNER_TEMP, 'capstone-ci-raw-workflow-expectation.json');
+  const file = join(process.env.RUNNER_TEMP, mappingMode
+    ? 'capstone-ci-mapping-workflow-expectation.json'
+    : 'capstone-ci-raw-workflow-expectation.json');
   const expected = JSON.parse(await readFile(file, 'utf8'));
   const iid = expected.incident.incident_id;
   const endpoint = '/api/v1/incidents/' + encodeURIComponent(iid);
@@ -35,7 +45,12 @@ async function run() {
     const responseFor = (path) => page.waitForResponse((res) => new URL(res.url()).pathname === path);
     await page.goto('http://127.0.0.1:5173', { waitUntil: 'networkidle' });
     const overview = page.getByTestId('local-results-preview');
+    const lists = mappingMode ? ['/api/v1/detections', '/api/v1/incidents'].map(responseFor) : [];
     await overview.getByRole('button', { name: 'Load local results' }).click();
+    for (const listResponse of await Promise.all(lists)) {
+      assert.equal(listResponse.status(), 200);
+      noPrivateFields(await listResponse.json());
+    }
     await overview.getByText(`Local API · ${expected.total_detections} Detection findings`).waitFor();
     await overview.getByText(`Local API · ${expected.total_incidents} Incident candidates / records`).waitFor();
     const findings = overview.getByTestId('local-detection-list');
@@ -124,14 +139,16 @@ async function run() {
     const visible = await detail.innerText();
     for (const marker of ['PRIVATE-', 'synthetic-host', '192.0.2.', '198.51.100.20',
       '/usr/bin/dash', 'raw_event', 'record_locator', 'candidate_web_precedes_host',
-      'candidate_host_precedes_outbound', 'Outbound flow observation (DET-004)']) {
+      'candidate_host_precedes_outbound', 'Outbound flow observation (DET-004)',
+      ...(mappingMode ? privateMappingFields : [])]) {
       assert.ok(!visible.includes(marker), 'Unexpected sensitive/free-text UI value');
     }
     assert.ok(requests.length > 0);
     assert.ok(requests.every((r) => r.method() === 'GET'));
     assert.ok(requests.every((r) => !r.url().endsWith('/evidence')));
     assert.deepEqual(errors, []);
-    console.log('PASS: same synthetic RAW-derived Incident, exact Timeline and Attack Path in Chromium');
+    console.log('PASS: same synthetic ' + (mappingMode ? 'mapping' : 'RAW') +
+      '-derived Incident, exact Timeline and Attack Path in Chromium');
   } finally {
     await browser.close();
     await unlink(file);

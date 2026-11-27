@@ -90,3 +90,5 @@ Phase 6a [collector capability inventory](../progress/2026-11-26/scenario-b-witn
 2026-11-27 [Audit socket evidence classification](../progress/2026-11-27/scenario-b-audit-parser-stabilization.md) adds aggregate incomplete-group diagnosis while retaining strict rejection by all mapping paths. Failed connects with complete evidence compete but cannot generate a tentative pair. No inferred destination or capture completeness assertion.
 
 2026-11-27 [Private Mapping Workflow CLI](../progress/2026-11-27/scenario-b-mapping-workflow-cli.md) connects existing strict modules with private fixed outputs and explicit isolated DB handoff. No automatic review or witness generation; no global enforcement.
+
+2026-11-27 [Mapping integration regression](../progress/2026-11-27/scenario-b-mapping-integration-regression.md) adds CI-only synthetic same-process SNAT mapping CLI, actual isolated DB rollback/insert/readback and same browser candidate privacy assertions. Pending new CI, not real capture or global security audit.
