@@ -12,6 +12,12 @@ from typing import Any
 _FIELDS = frozenset({"case_id", "actual_positive", "predicted_positive"})
 
 
+def valid_case_id(value: object) -> bool:
+    """Reject ambiguous boundary whitespace and NUL; keep opaque IDs exact."""
+    return (isinstance(value, str) and bool(value)
+            and value == value.strip() and "\x00" not in value)
+
+
 def evaluate_binary_cases(cases: Sequence[Mapping[str, Any]]) -> dict[str, int | float | None]:
     """Summarize an explicitly labelled set of binary outcomes.
 
@@ -29,7 +35,7 @@ def evaluate_binary_cases(cases: Sequence[Mapping[str, Any]]) -> dict[str, int |
         if not isinstance(case, Mapping) or set(case) != _FIELDS:
             raise ValueError("invalid evaluation case fields")
         case_id = case["case_id"]
-        if not isinstance(case_id, str) or not case_id.strip() or case_id in seen:
+        if not valid_case_id(case_id) or case_id in seen:
             raise ValueError("missing or duplicate evaluation case ID")
         seen.add(case_id)
         actual = case["actual_positive"]
