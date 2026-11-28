@@ -77,6 +77,51 @@ class OutboundDetectionTests(unittest.TestCase):
         value["source_fields"]["flow_id"] = "123"
         self.assertIsNotNone(self.run_rule(value))
 
+    def test_uint64_flow_identity_boundary(self):
+        maximum = 2**64 - 1
+        for fid in (1, maximum, "1", str(maximum), "0001", "000" + str(maximum)):
+            with self.subTest(fid=fid):
+                value = event()
+                value["source_fields"]["flow_id"] = fid
+                before = copy.deepcopy(value)
+                self.assertIsNotNone(self.run_rule(value))
+                self.assertEqual(value, before)
+        for fid in (maximum + 1, str(maximum + 1), "000" + str(maximum + 1),
+                    "9" * 5000, "１２３", "+1", "1\n", "0000"):
+            with self.subTest(kind=type(fid).__name__, length=len(str(fid))):
+                value = event()
+                value["source_fields"]["flow_id"] = fid
+                self.assertIsNone(self.run_rule(value))
+
+    def test_invalid_identity_text_and_evidence_references(self):
+        for bad in ("a\x00b", "a\ud800b", "a\udcffb"):
+            with self.subTest(bad=repr(bad)):
+                with self.assertRaises(ValueError):
+                    ReviewedOutboundEndpoint(bad, "192.0.2.10", "198.51.100.20", "TCP", 443)
+                value = event()
+                value["raw_ref"]["record_locator"] = bad
+                self.assertIsNone(self.run_rule(value))
+                with self.assertRaisesRegex(ValueError, "valid event_id"):
+                    self.run_rule(dict(event(), event_id=bad))
+
+    def test_unicode_references_and_port_boundaries(self):
+        for port in (1, 65535):
+            with self.subTest(port=port):
+                endpoint = ReviewedOutboundEndpoint("합성 구획", "192.0.2.10",
+                                                    "198.51.100.20", "TCP", port)
+                value = dict(event(), event_id="합성 이벤트", src_port=port, dst_port=port)
+                value["raw_ref"] = {"source_id": endpoint.source_id,
+                                    "record_locator": "합성 기록"}
+                finding = self.run_rule(value, endpoint)
+                self.assertEqual(finding["event_ids"], ["합성 이벤트"])
+                self.assertEqual(finding, self.run_rule(value, endpoint))
+        for port in (-1, 0, 65536, 443.0, True):
+            with self.subTest(port=port):
+                self.assertIsNone(self.run_rule(dict(event(), src_port=port)))
+                with self.assertRaises(ValueError):
+                    ReviewedOutboundEndpoint("partition", "192.0.2.10",
+                                             "198.51.100.20", "TCP", port)
+
     def test_protocol_must_match(self):
         for protocol in ("UDP", "tcp", None, [], "ICMP"):
             value = event()

@@ -12,6 +12,7 @@ import hashlib
 import json
 from typing import Any
 
+from .identity_text import valid_identity_text as _text
 from .recon import _event_time
 from .rules import _utc_timestamp
 
@@ -22,20 +23,6 @@ SHELLS = frozenset({
     "/bin/sh", "/bin/bash", "/bin/dash",
     "/usr/bin/sh", "/usr/bin/bash", "/usr/bin/dash",
 })
-
-
-def _text(value):
-    # Identifiers must be usable as UTF-8 text in the downstream contract.
-    # NUL cannot be stored in PostgreSQL text; lone surrogates cannot be
-    # encoded as UTF-8. Never repair or silently replace identity data.
-    if (not isinstance(value, str) or not value.strip()
-            or value != value.strip() or "\x00" in value):
-        return False
-    try:
-        value.encode("utf-8")
-    except UnicodeEncodeError:
-        return False
-    return True
 
 
 def _uid(value):

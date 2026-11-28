@@ -13,6 +13,7 @@ import ipaddress
 import json
 from typing import Any
 
+from .identity_text import valid_identity_text as _text
 from .recon import _event_time
 from .rules import _utc_timestamp
 
@@ -20,8 +21,21 @@ RULE_ID = "DET-004"
 RULE_VERSION = "0.1.0"
 
 
-def _text(value):
-    return isinstance(value, str) and bool(value.strip()) and value == value.strip()
+_MAX_FLOW_ID = 2**64 - 1
+_MAX_FLOW_ID_TEXT = str(_MAX_FLOW_ID)
+
+
+def _valid_flow_id(value):
+    """Accept positive uint64 IDs, including existing decimal string forms."""
+    if type(value) is int:
+        return 0 < value <= _MAX_FLOW_ID
+    if not isinstance(value, str) or not value.isascii() or not value.isdecimal():
+        return False
+    digits = value.lstrip("0")
+    # Compare canonical decimal digits without converting unbounded strings.
+    return bool(digits) and (len(digits) < len(_MAX_FLOW_ID_TEXT)
+                             or (len(digits) == len(_MAX_FLOW_ID_TEXT)
+                                 and digits <= _MAX_FLOW_ID_TEXT))
 
 
 def _address(value):
@@ -93,9 +107,7 @@ def detect_det004(
     if ref.get("source_id") != endpoint.source_id or not _text(ref.get("record_locator")):
         return None
     flow_id = fields.get("flow_id")
-    if not ((type(flow_id) is int and flow_id > 0)
-            or (_text(flow_id) and flow_id.isascii() and flow_id.isdecimal()
-                and flow_id.lstrip("0"))):
+    if not _valid_flow_id(flow_id):
         return None
     src, dst = _address(event.get("src_ip")), _address(event.get("dst_ip"))
     if (src is None or dst is None

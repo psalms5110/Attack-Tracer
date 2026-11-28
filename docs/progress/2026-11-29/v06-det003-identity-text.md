@@ -17,3 +17,7 @@ _text에서 NUL 및 UTF-8 인코딩 불가 문자열을 거부한다. 잘못된 
 합성 테스트 3개: 잘못된 설정 식별자, NUL/고립 surrogate locator 및 Event ID, 정상 유니코드·UID 경계·결정성. 기존 성공/실패 exec, auid/euid 및 원본 비노출 테스트 유지. 새 head CI 및 독립 로컬 실행 미확인.
 
 실제 auditd 관측 범위 및 서비스/컨테이너 identity, Web–Host 인과관계와 Witness 수집은 별도이다. 실제 정확도 개선, AWS/Kali 접근, 공용 DB 변경, 배포, main 병합 및 팀 승인 없음. 기존 PR 유지.
+
+## 후속 CI 확인
+
+#167 `6ed53591b42aa78090bfbf829ed9b1f2104825cc`의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46157836771), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46157836773) completed/success. Detection job 141018291677 로그에서 616 + 11 + 8 tests OK 및 추가한 세 테스트 모두 ok 확인. 별도 Quality 실행은 관측되지 않았다. 실제 현장 검증 및 팀 승인 상태는 변경하지 않는다.
