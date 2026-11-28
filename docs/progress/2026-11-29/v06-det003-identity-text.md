@@ -1,0 +1,19 @@
+# v0.6 Phase 04 — DET-003 식별자 문자열 무결성
+
+2026-11-29 KST · Detection / review candidate
+
+## 기준
+
+#166 `499a5a5ef829bd00ab3a7e1018d18a3072187b59`, main `be537793b1a0eabf87d0d38d667503fb5fb75ff3` 대비 ahead 85 / behind 0. 두 workflow 성공 및 Detection job에서 613 + 11 + 8 tests OK와 신규 DET-002 세 테스트 통과 확인. [Phase 03 기록](../2026-11-28/v06-det002-input-boundary.md).
+
+## 검토 및 변경
+
+DET-003은 검토된 source_id/host/euid 일치, 성공 boolean, 정확한 execve/execveat 및 지정 shell executable을 요구한다. 기존 정책의 변경 근거가 없어 유지한다. 기존 _text는 비어 있지 않고 경계 공백이 없는 문자열만 검사하여 내부 NUL 및 고립 surrogate를 수용했다. NUL이 포함된 Event ID는 Detection의 참조 목록으로 전달될 수 있고, 고립 surrogate가 포함된 matching Event ID는 UTF-8 digest 생성에서 인코딩 오류가 발생할 수 있다. 이러한 데이터는 PostgreSQL text 또는 UTF-8 계약에서 사용할 수 없다. 실제 원본 데이터 오염이나 저장 실패가 관측됐다는 주장은 아니다.
+
+_text에서 NUL 및 UTF-8 인코딩 불가 문자열을 거부한다. 잘못된 ServiceIdentity 및 matching Event ID는 기존 ValueError 경로, locator는 기존 no-match 경로를 따른다. 정상 유니코드, 내부 공백, UID 1~4294967294, 탐지 ID/버전 및 출력 계약 유지. 다른 탐지 규칙의 공통 검증으로 확대하지 않는다. 기존에 허용된 비정상 입력의 동작만 변경한다.
+
+## 회귀 검증
+
+합성 테스트 3개: 잘못된 설정 식별자, NUL/고립 surrogate locator 및 Event ID, 정상 유니코드·UID 경계·결정성. 기존 성공/실패 exec, auid/euid 및 원본 비노출 테스트 유지. 새 head CI 및 독립 로컬 실행 미확인.
+
+실제 auditd 관측 범위 및 서비스/컨테이너 identity, Web–Host 인과관계와 Witness 수집은 별도이다. 실제 정확도 개선, AWS/Kali 접근, 공용 DB 변경, 배포, main 병합 및 팀 승인 없음. 기존 PR 유지.

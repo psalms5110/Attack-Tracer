@@ -110,7 +110,9 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ## Current Progress
 
-### 최신 검증 요약 (2026-11-28, KST)
+### 최신 검증 요약 (2026-11-29, KST)
+
+- v0.6 Phase 04: #166 exact head CI 2종 성공 및 DET-002 회귀 3개 통과(613 + 11 + 8 tests OK). DET-003 식별자 및 원본 참조의 NUL/고립 surrogate 검증 강화와 합성 회귀 3개 추가. 신규 head CI 대기. [개발 기록](docs/progress/2026-11-29/v06-det003-identity-text.md).
 
 - v0.6 Phase 03: #165 정확한 head 3개 CI 성공 및 DET-001 신규 회귀 통과 확인(610 + 11 + 8 tests OK). DET-002의 비문자열 source_type과 요청 대상 원문 ASCII 제어문자/공백 처리 보완, 합성 회귀 3개 추가. 신규 head CI 대기. [개발 기록](docs/progress/2026-11-28/v06-det002-input-boundary.md).
 

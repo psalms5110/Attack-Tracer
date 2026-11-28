@@ -114,6 +114,39 @@ class HostDetectionTests(unittest.TestCase):
             projected = dict(result, detection_id="")
             self.assertNotIn(marker, json.dumps(projected))
 
+    def test_invalid_identity_text_rejected(self):
+        for bad in ("a\x00b", "a\ud800b", "a\udcffb", "", " host", "host "):
+            with self.subTest(bad=repr(bad)):
+                with self.assertRaises(ValueError):
+                    ServiceIdentity(bad, self.identity.host, self.identity.euid)
+                with self.assertRaises(ValueError):
+                    ServiceIdentity(self.identity.source_id, bad, self.identity.euid)
+
+    def test_invalid_locator_and_event_id_have_defined_behavior(self):
+        for bad in ("a\x00b", "a\ud800b", "a\udcffb"):
+            with self.subTest(bad=repr(bad)):
+                value = event()
+                value["raw_ref"]["record_locator"] = bad
+                self.assertIsNone(self.run_rule(value))
+                with self.assertRaisesRegex(ValueError, "valid event_id"):
+                    self.run_rule(dict(event(), event_id=bad))
+
+    def test_valid_unicode_identity_and_uid_boundaries(self):
+        for uid in (1, 4294967294):
+            with self.subTest(uid=uid):
+                identity = ServiceIdentity("synthetic-구획", "synthetic-호스트", uid)
+                value = event()
+                value.update(event_id="합성 이벤트", host=identity.host)
+                value["source_fields"]["euid"] = uid
+                value["raw_ref"] = {"source_id": identity.source_id,
+                                    "record_locator": "합성 기록"}
+                result = detect_det003(value, identity=identity, detected_at=NOW)
+                self.assertEqual(result["event_ids"], ["합성 이벤트"])
+                self.assertEqual(result, detect_det003(value, identity=identity, detected_at=NOW))
+        for uid in (4294967295, 4294967296):
+            with self.assertRaises(ValueError):
+                ServiceIdentity("partition", "host", uid)
+
     def test_matching_event_requires_id_and_utc(self):
         for key, value in (("event_id", ""), ("timestamp", "2026-11-24T00:00:00"),
                            ("timestamp", "not-a-time"), ("schema_version", "2.0")):

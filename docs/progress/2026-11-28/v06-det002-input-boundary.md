@@ -18,3 +18,7 @@
 3개 신규 합성 메서드: 비문자열 source_type 7가지와 다음 정상 Event 처리, ASCII 제어문자/공백 7종 × 3 위치, 퍼센트 인코딩된 공백 보존 및 출력 비노출. 실제 실행 결과가 아니라 신규 CI에 제출할 검증 조건이다. 기존 정상·음성·BASE-001·통합 테스트도 유지한다. 새로운 정확한 head의 CI 및 독립 로컬 실행은 미확인.
 
 실제 공격 판정/정확도 개선, Witness 수집, AWS/Kali 접근, 공용 DB, main 병합 및 팀 승인 없음. 기존 PR은 변경하지 않는다.
+
+## 2026-11-29 후속 CI 확인
+
+#166 `499a5a5ef829bd00ab3a7e1018d18a3072187b59`의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46156365526) 및 [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46156365554) completed/success. Detection job 141013792022 로그에서 613 + 11 + 8 tests OK 및 추가한 3개 테스트 모두 ok 확인. 별도 Quality 실행은 관측되지 않았다. 실제 평가 및 팀 승인 상태는 변경하지 않는다.
