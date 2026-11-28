@@ -27,8 +27,6 @@ DET-004가 후속 Socket–Flow 검증에서 사용할 수 없는 Flow ID를 인
 
 양의 uint64 범위를 정수 및 ASCII 십진 문자열에 적용한다. 선행 0은 비교에만 제거하고 무제한 정수 변환을 피한다. DET-003의 문자열 검증을 공통 모듈로 추출해 NUL과 고립 surrogate를 거부한다.
 
-2026-11-29 KST · Detection / review candidate
-
 ### 검토 및 변경
 
 - DET-004의 Flow ID는 기존에 양의 int 또는 ASCII 십진 문자열이면 상한 없이 수용했다. 독립 Socket–Flow 검증은 process_socket_mapping._uint의 양의 uint64 범위를 요구한다. 탐지 단계에서도 1~2^64-1을 요구한다. int 및 기존 십진 문자열(선행 0 포함)은 유지한다. 문자열은 선행 0을 제거한 임시 비교값의 길이/사전순으로 범위를 검사하여 큰 문자열의 int 변환을 피한다. Event 원본을 변경하지 않는다.
@@ -47,7 +45,7 @@ Detection job [141033138220](https://github.com/psalms5110/2026-fall-semester-ca
 
 ### 회귀 및 제한
 
-신규 합성 메서드 3개: uint64 최솟값/최댓값 및 초과·긴 십진 문자열·선행 0·비ASCII, 잘못된 문자열 설정/참조, 정상 Unicode 및 포트 경계. 기존 DET-003 테스트와 Host–Outbound 중복 Flow 테스트 유지. 새 정확한 head CI와 독립 로컬 실행 미확인. DET-001의 Flow ID 정책 통일은 별도 계약/기존 차등 fixture 검토 대상으로 남긴다. 실제 정확도 개선이나 데이터 오염을 관측했다는 주장은 아니다.
+신규 합성 메서드 3개: uint64 최솟값/최댓값 및 초과·긴 십진 문자열·선행 0·비ASCII, 잘못된 문자열 설정/참조, 정상 Unicode 및 포트 경계. 기존 DET-003 테스트와 Host–Outbound 중복 Flow 테스트 유지. 해당 head CI는 4절에서 성공을 확인했으며 독립 로컬 실행은 별도로 수행하지 않았다. DET-001의 Flow ID 정책 통일은 별도 계약/기존 차등 fixture 검토 대상으로 남긴다. 실제 정확도 개선이나 데이터 오염을 관측했다는 주장은 아니다.
 
 Kali/AWS 접근, 실제 Run, 공용 DB, 배포, main 병합, 기존 PR 변경 없음.
 
@@ -82,4 +80,3 @@ DET-001/002와 입력 계약을 대조하고 기존 Host–Outbound의 중복 Fl
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-29/v06-det004-flow-boundary.md)
 - [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
-

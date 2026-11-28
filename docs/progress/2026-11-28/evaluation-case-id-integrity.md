@@ -47,8 +47,6 @@ Exact head `db45d8253b642659a64cc814459719d74cec15db`: [Detection](https://githu
 
 Detection job 140639401734: 609 + 11 + 8 tests OK; Case ID 회귀 통과.
 
-### Verification
-
 Added synthetic cross-format regression cases covering boundary whitespace, tabs, NBSP, NUL, excluded rows, both JSON schema versions, direct evaluator, CSV, case-sensitive IDs, internal spaces, cross-target reuse and aggregate equality. These tests are not real Lab labels or measured accuracy. Exact candidate CI and independent execution are pending at commit time.
 
 Base: #161 `9c9fb353aba9e9759d75293f1bd6d9433ee86bad`; comparison with main `75a3382ca7e3db9b0001625a2a921ff3a826447d` showed ahead 69 / behind 0. No DB, Lab, Frontend, deployment, workflow, existing PR or main changes. No actual Ground Truth or team approval claim.
@@ -84,4 +82,3 @@ PYTHONPATH=backend:detection-correlation python -m unittest discover -s detectio
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/db45d8253b642659a64cc814459719d74cec15db)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-28/evaluation-case-id-integrity.md)
 - [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
-

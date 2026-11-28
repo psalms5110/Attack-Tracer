@@ -19,23 +19,13 @@
 
 개별 구현 PR을 최신 main 기반의 검토 가능한 단일 Scenario B 통합 후보로 구성한다.
 
-### Objective
-
 기존 개별 기능 Draft를 최신 main의 코드 및 팀원 Evidence 접근 정책과 충돌하지 않도록 통합하고 한 개의 검증 가능한 release candidate를 구성한다. 실제 Lab/DB 접근 및 기능 main 병합은 별도다.
 
 ## 3. Work Performed
 
 Evidence 접근 경계와 최신 팀원 변경을 보존하고 기존 Detection/Correlation 및 저장·API·UI 검증 흐름의 계약을 조정했다. 누적 구현을 포함하되 이전 PR을 독립 병합하지 않는다.
 
-| Field | Value |
-| --- | --- |
-| Date | 2026-11-25 (KST) |
-| Work Area | Shared Integration · Detection / Correlation |
-| Status | Integration Draft; 기능 main 병합 및 실측 대기 |
-| Base | `cc14cb1d657b768939e2d1ecb0c446b23a00fadb` |
-| Related PR / Head | [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) · `a6c968a68ef0e20d8947d1fa9558fd0658157135` |
-
-### Work Performed
+통합 당시 기준 main: `cc14cb1d657b768939e2d1ecb0c446b23a00fadb`.
 
 | 원본 | 반영 내용 |
 | --- | --- |
@@ -57,15 +47,7 @@ Evidence 접근 경계와 최신 팀원 변경을 보존하고 기존 Detection/
 | Ephemeral PostgreSQL to FastAPI Integration | [Run 45588490315](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490315) | Passed |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 신규 연속 Run 및 승인된 원본 증거 필요 | Not Tested |
 
-### Verification & Results
-
-53개 코드/테스트/워크플로 파일 변경 (+5,645/-42), 기존 파일 삭제 없음. 원격 tree 비교 및 PR mergeability 확인. 아래 CI 조회 시점의 상태이며 이후 결과를 확인해야 한다.
-
-| Workflow | Run | Status |
-| --- | --- | --- |
-| Detection Correlation Unit and Contract Tests | [CI 45588490368](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490368) | success |
-| Ephemeral PostgreSQL to FastAPI Integration | [CI 45588490315](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490315) | in_progress |
-| Frontend and Backend API Quality Checks | [CI 45588490359](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490359) | success |
+53개 코드/테스트/워크플로 파일 변경 (+5,645/-42), 기존 파일 삭제 없음. 원격 tree 비교 및 PR mergeability 확인. 최초 조회 이후 정확한 head의 CI 3종 성공을 위 표에서 확인했다.
 
 이전 Draft CI 성공 및 main의 로컬 테스트는 이번 통합 head 성공을 대신하지 않는다. 신규 CI를 수동 실행하지 않았다.
 
@@ -84,8 +66,6 @@ PG/API Workflow에서 두 job 모두 성공했고, 기존 Events 필터/페이�
 
 정확한 통합 head의 CI는 기존 PR 성공과 별개이며 실제 현장·공용 DB·팀 승인은 미완료다.
 
-### Issues & Limitations
-
 - RAW auditd → 전체 파이프라인 CLI 연동과 실측 단일 Run은 아직 미검증이다. 평가 CLI의 원래 지원 대상도 확장하지 않았다.
 - Evidence Gate는 임시 개발 접근 제어이며 사용자별 인가/감사/HTTPS는 미완료다.
 - Provenance binding 영속화, Incident+Path 결합 트랜잭션, 후보 중복/승격 정책은 별도다.
@@ -96,9 +76,7 @@ PG/API Workflow에서 두 job 모두 성공했고, 기존 Events 필터/페이�
 
 RAW auditd ingest 및 offline runner를 통합 후보에서 이어서 개발한다.
 
-### Next Steps
-
-#99 정확한 head의 세 CI를 확인하고 실패 시 수정한다. 팀 리뷰 및 기능 병합 후 중복 PR을 정리한다. 실제 RAW/서비스 계정·요청/프로세스/소켓 증거를 확보하고 실측 평가를 진행한다.
+#99 정확한 head의 CI 3종은 통과했다. 후속 #100 및 최신 누적 후보를 기준으로 팀 리뷰 후 병합과 중복 PR 정리를 결정한다. 실제 RAW/서비스 계정·요청/프로세스/소켓 증거를 확보하고 실측 평가를 진행한다.
 
 ## 8. References
 
@@ -106,4 +84,3 @@ RAW auditd ingest 및 offline runner를 통합 후보에서 이어서 개발한�
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/a6c968a68ef0e20d8947d1fa9558fd0658157135)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/team-scenario-b-release-candidate.md)
 - [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
-

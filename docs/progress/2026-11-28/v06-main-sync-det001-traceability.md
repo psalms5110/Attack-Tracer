@@ -87,4 +87,3 @@ PYTHONPATH=backend:detection-correlation python -m unittest discover -s detectio
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/1b9366cc1eae9717deb5a7196544e08263818034)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-28/v06-main-sync-det001-traceability.md)
 - [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
-

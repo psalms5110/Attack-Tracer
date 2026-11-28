@@ -27,8 +27,6 @@ auditd 서비스 계정·원본 참조·Event ID를 저장 및 UTF-8 처리 가�
 
 기존 성공한 execve/execveat, exact shell, non-root EUID 정책을 유지하고 NUL/고립 surrogate를 거부한다. 잘못된 설정·ID는 ValueError, locator는 no-match로 처리한다.
 
-2026-11-29 KST · Detection / review candidate
-
 ### 검토 및 변경
 
 DET-003은 검토된 source_id/host/euid 일치, 성공 boolean, 정확한 execve/execveat 및 지정 shell executable을 요구한다. 기존 정책의 변경 근거가 없어 유지한다. 기존 _text는 비어 있지 않고 경계 공백이 없는 문자열만 검사하여 내부 NUL 및 고립 surrogate를 수용했다. NUL이 포함된 Event ID는 Detection의 참조 목록으로 전달될 수 있고, 고립 surrogate가 포함된 matching Event ID는 UTF-8 digest 생성에서 인코딩 오류가 발생할 수 있다. 이러한 데이터는 PostgreSQL text 또는 UTF-8 계약에서 사용할 수 없다. 실제 원본 데이터 오염이나 저장 실패가 관측됐다는 주장은 아니다.
@@ -47,7 +45,7 @@ Detection job 141018291677: 616 + 11 + 8 tests OK; 신규 3개 통과.
 
 ### 회귀 검증
 
-합성 테스트 3개: 잘못된 설정 식별자, NUL/고립 surrogate locator 및 Event ID, 정상 유니코드·UID 경계·결정성. 기존 성공/실패 exec, auid/euid 및 원본 비노출 테스트 유지. 새 head CI 및 독립 로컬 실행 미확인.
+합성 테스트 3개: 잘못된 설정 식별자, NUL/고립 surrogate locator 및 Event ID, 정상 유니코드·UID 경계·결정성. 기존 성공/실패 exec, auid/euid 및 원본 비노출 테스트 유지. 해당 head CI는 4절에서 성공을 확인했으며 독립 로컬 실행은 별도로 수행하지 않았다.
 
 실제 auditd 관측 범위 및 서비스/컨테이너 identity, Web–Host 인과관계와 Witness 수집은 별도이다. 실제 정확도 개선, AWS/Kali 접근, 공용 DB 변경, 배포, main 병합 및 팀 승인 없음. 기존 PR 유지.
 
@@ -84,4 +82,3 @@ DET-004 식별자 경계를 검토하고 실제 Witness 확보를 진행한다.
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/6ed53591b42aa78090bfbf829ed9b1f2104825cc)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-29/v06-det003-identity-text.md)
 - [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
-
