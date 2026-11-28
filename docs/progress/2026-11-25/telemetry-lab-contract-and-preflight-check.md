@@ -66,3 +66,7 @@ Incident v0.1.0 계약 기준에 맞춘 `incident_contract_mapper.py` 매핑 로
 - `docs/specs/scripts/validate_contracts.py`
 - `docs/progress/README.md`
 - `docs/progress/TEMPLATE.md`
+
+### 후속 확인 (2026-11-28, 별도 작업)
+
+[Lab 준비 및 인수 기록](../2026-11-27/telemetry-lab-readiness-and-handoff.md)과 [PR #164](https://github.com/psalms5110/2026-fall-semester-capstone/pull/164)에서 기준 `75a3382`의 mapper 전용 테스트 6건, RAW→Incident 6건, Preflight 43건 및 계약 검증 재실행 결과를 확인할 수 있다. 이는 11월 25일 당시 미실행 항목의 후속 검증이며 당시 결과나 실제 전체 Run의 검증 상태를 소급 변경하지 않는다.
