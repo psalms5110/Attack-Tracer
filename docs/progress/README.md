@@ -8,7 +8,8 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-28 | Detection / Shared Integration | v0.6 Phase 02: main 동기화 및 DET-001 추적 가능성 | L_kkkxn | merge 및 회귀 작성; CI 대기 | [View log](2026-11-28/v06-main-sync-det001-traceability.md) |
+| 2026-11-28 | Detection | v0.6 Phase 03: DET-002 입력 경계 안정화 | L_kkkxn | 구현·합성 회귀 작성; CI 대기 | [View log](2026-11-28/v06-det002-input-boundary.md) |
+| 2026-11-28 | Detection / Shared Integration | v0.6 Phase 02: main 동기화 및 DET-001 추적 가능성 | L_kkkxn | merge 및 회귀 작성; #165 CI 3종 성공 | [View log](2026-11-28/v06-main-sync-det001-traceability.md) |
 | 2026-11-28 | Shared Integration / Documentation | v0.6 중간 개발 현황 및 검증 스냅샷 | L_kkkxn | #162 CI 성공 확인; 팀 검토 대기 | [View report](../project-status-2026-11-28.md) |
 | 2026-11-28 | Detection / Evaluation | v0.6 Phase 01: 평가 Case ID 무결성 | L_kkkxn | 수정 및 합성 회귀 추가; #162 CI 2종/4 jobs 성공 | [View log](2026-11-28/evaluation-case-id-integrity.md) |
 | 2026-11-28 | Shared Integration / Documentation | 안정화 Phase 07-J: 최종 시연 실행서 | L_kkkxn | 문서 작성; 리허설/실측/승인 대기 | [View log](2026-11-28/scenario-b-demo-preparation.md) |

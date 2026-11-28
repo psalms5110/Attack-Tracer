@@ -102,6 +102,36 @@ class TestDet002(unittest.TestCase):
                 event["http"]["url_path"] = "/vulnerabilities/sqli/" + query
                 self.assertIsNotNone(detect_det002(event))
 
+    def test_malformed_source_type_does_not_abort_batch(self):
+        valid = sample_event()
+        for source in ([], {}, ["nginx"], {"source": "nginx"}, None, True, 7):
+            with self.subTest(source=source):
+                malformed = dict(valid, source_type=source)
+                self.assertIsNone(detect_det002(malformed, detected_at=UTC_TEST_TIME))
+                self.assertEqual(
+                    detect_events([malformed, valid], detected_at=UTC_TEST_TIME),
+                    [detect_det002(valid, detected_at=UTC_TEST_TIME)],
+                )
+
+    def test_literal_ascii_controls_and_spaces_cannot_rewrite_request_target(self):
+        original = sample_event()
+        route = original["http"]["url_path"]
+        for char in ("\t", "\n", "\r", "\x00", "\x1f", "\x7f", " "):
+            for position in (0, 4, len(route)):
+                with self.subTest(char=repr(char), position=position):
+                    event = sample_event()
+                    event["http"]["url_path"] = route[:position] + char + route[position:]
+                    self.assertIsNone(detect_det002(event, detected_at=UTC_TEST_TIME))
+        self.assertIsNotNone(detect_det002(original, detected_at=UTC_TEST_TIME))
+
+    def test_percent_encoded_space_remains_query_data(self):
+        event = sample_event()
+        event["http"]["url_path"] = "/vulnerabilities/sqli/?id=O%20Reilly%27"
+        result = detect_det002(event, detected_at=UTC_TEST_TIME)
+        self.assertIsNotNone(result)
+        self.assertEqual(result["assessment"], "suspicious_activity")
+        self.assertNotIn("Reilly", json.dumps(result))
+
     def test_parameter_name_is_case_sensitive(self):
         event = sample_event()
         event["http"]["url_path"] = "/vulnerabilities/sqli/?ID=1%27"

@@ -19,3 +19,7 @@ record_locator가 누락·null·비문자열·빈 문자열·공백 문자열인
 합성 회귀 1개 메서드에서 네 잘못된 locator 값 및 키 누락으로 4번째 포트가 집계되지 않음을 확인하도록 작성했다. 정상 locator의 대체 Flow가 추가되면 정확한 Event membership을 가진 후보가 생성되어야 한다. 기존 단위/차등/계약 및 PostgreSQL/API/Chromium 통합 CI를 신규 정확한 head에서 확인해야 한다. 이 변경 시점의 로컬 Python 실행 및 새 CI 결과는 미확인이다.
 
 이 작업은 제한된 DET-001 입력 검토이며 DET-002~004 전수 감사가 아니다. Kali/AWS 접근, 실제 공격 실행, 팀 DB 쓰기, 배포, 기존 PR 변경 및 main 병합 없음. 팀 승인 전 이전 누적 PR을 개별 병합/종료하지 않는다.
+
+## 4. #165 CI 후속 확인
+
+정확한 head `1b9366cc1eae9717deb5a7196544e08263818034`의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46155939948), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46155939954), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46155939963) 모두 completed/success. Detection job 141012490696의 로그에서 610 + 11 + 8 tests OK 및 `test_untraceable_flow_cannot_supply_fourth_port ... ok` 확인. 실제 Lab·독립 평가·팀 승인 상태는 변경되지 않는다.
