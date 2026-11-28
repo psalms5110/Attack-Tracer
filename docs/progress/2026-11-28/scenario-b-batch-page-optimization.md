@@ -1,8 +1,31 @@
-# Phase 07-G3 — Detection/Incident batch page loading
+# Development Log — 2026-11-28 안정화 Phase 07-G3: batch result pages
+
+## 1. General Information
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-28 (KST) |
+| Author | L_kkkxn |
+| Work Area | Backend / Shared Integration / Performance |
+| Task | 안정화 Phase 07-G3: batch result pages |
+| Status | Completed (해당 head CI 3종 Passed; main 미병합) |
+| Related Issue | N/A |
+| Related PR / Commit | [PR #157](https://github.com/psalms5110/2026-fall-semester-capstone/pull/157) · [`00ccfd3`](https://github.com/psalms5110/2026-fall-semester-capstone/commit/00ccfd3394ca0c8863eb04000144376b17ce59f3) |
+| Base | `test/scenario-b-db-api-performance-20261128` |
+
+> 2026-11-29 이력 정리. 아래 4절의 head별 CI는 재조회 결과이며, 다른 head의 성공이나 실제 실측·팀 승인을 뜻하지 않는다. 기존 상세 기록의 작성 당시 상태와 구분한다.
+
+## 2. Objective
+
+Detection/Incident 페이지의 관계 조회 N+1 비용을 줄이고 응답 동등성을 확인한다.
+
+## 3. Work Performed
+
+관계 참조를 batch 처리하고 동일 PostgreSQL에서 기존/신규 SQL 실행 수, 응답 및 paired P50/P95를 비교했다.
 
 2026-11-28 KST. Backend owner review candidate, based on #156 corrected performance job success. Existing detail methods retained as comparison oracle; Timeline, Path, Evidence, Event pages, persistence, schema and public API contracts unchanged.
 
-## Design
+### Design
 
 Fetch count and ordered parent page in the repository (timestamp DESC, ID ASC as before), then fetch child memberships by page IDs with separate IN queries. Preserve DB ordering of child IDs and reasons, UTC serialization, numeric confidence conversion and existing route sanitizer/response schema. No fallback, no skipped parent rows, no Cartesian product join. Empty page returns total and no child queries. Explicit limit 1–100 and nonnegative offset. Reason IDs may exceed a bounded page size; chunk at 1000 to bound SQL bind parameters. No change to detail queries. Existing READ COMMITTED semantics are not snapshot isolation; concurrent mutation consistency not established.
 
@@ -22,11 +45,20 @@ flowchart TD
 
 For nonempty Detection page p: original 2+2p, batch 3. Incident page with R total reasons: original 2+4p+R, batch 5+ceil(R/1000); empty pages both 2. Counts refer to SQLAlchemy cursor execution events (not transaction control, driver ping, SQL wall time). At #156 fixture scale, expected 202→3 and 226→6; not measured yet on this head. Child result size remains unbounded by parent limit; memory/large-child latency are separate review topics.
 
-## Verification
+## 4. Verification & Results
+
+| Check | Method / Evidence | Result |
+| --- | --- | --- |
+| Frontend and Backend API Quality Checks | [Run 46023983107](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46023983107) | Passed |
+| Detection Correlation Unit and Contract Tests | [Run 46023982932](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46023982932) | Passed |
+| Ephemeral PostgreSQL to FastAPI Integration | [Run 46023982935](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46023982935) | Passed |
+| 실제 전체 Scenario B 및 독립 Ground Truth | 신규 연속 실측 및 승인된 원본 증거 필요 | Not Tested |
+
+### Verification
 
 Retain old detail methods and a test-only reference page loader using #156 count/ID/per-detail SQL. Compare exact repository output and HTTP response bytes with unchanged sanitizer and response model on the same disposable PostgreSQL, at populations 1/8/32. Page limits 1/20/100, offset3 limit7 and offset=total empty page. Assert exact cursor counts, no-store, private response guard, full ten-table snapshot unchanged. Main page20/100: 20 measured paired samples, alternate order, warmup each, P95 descriptive only. Boundary probes one sample, no P95. Existing unit and Chromium integration retained. Fake repos updated to new list_page interface, with pagination and invalid limit/offset tests. New CI and paired results pending; no concurrency, network, large-scale, migration, production or independent Lab validation. No main/shared DB/AWS changes. Backend owner approval required.
 
-## Verified paired results — #157
+### Verified paired results — #157
 
 Exact head `00ccfd3394ca0c8863eb04000144376b17ce59f3`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46023982932), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46023983107), [PG/API/Chromium and benchmark](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46023982935) success. [Performance job](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46023982935/job/140590505829), PostgreSQL 16.16, Python 3.11.18, Linux x86_64, 2 logical CPUs. Exact paired output and SQL counts passed. All 30 comparison cases (ms; boundary probes one sample and no P95):
 
@@ -64,3 +96,24 @@ Exact head `00ccfd3394ca0c8863eb04000144376b17ce59f3`: [Detection](https://githu
 | 32 | incidents_limit7_offset3 | 7 | 28.818 | 10.202 | — | — | 51→6 | 64.60 |
 
 At 32 Incidents, Detection100 129.859→16.580ms, 202→3; Incident32 106.073→19.169ms, 226→6. Empty cases can regress; one-sample boundary times are not stable estimates. No cross-run improvement arithmetic, production SLA or concurrent load claim. Owner approval pending. Follow-up [detail and timeline batch](scenario-b-batch-detail-optimization.md).
+
+## 5. Deliverables
+
+- [PR #157 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/157/files) — 구현·테스트·문서 변경 범위.
+- [Development Log Index](../README.md).
+
+## 6. Issues & Limitations
+
+측정은 일회용 CI DB이며 실제 서비스 지연·동시 변경은 미검증이다.
+
+## 7. Next Steps & Dependencies
+
+상세 Reason·Timeline 쿼리를 개선하고 담당자 검토를 진행한다.
+
+## 8. References
+
+- [PR #157 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/157)
+- [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/00ccfd3394ca0c8863eb04000144376b17ce59f3)
+- [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-28/scenario-b-batch-page-optimization.md)
+- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+
