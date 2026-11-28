@@ -112,6 +112,8 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-28, KST)
 
+- v0.6 Phase 02: #164 Lab 재점검 기록이 반영된 main `be53779`를 #163 후속 후보에 실제 두 부모 merge로 통합. DET-001의 누락/공백/비문자열 record_locator Flow 제외 및 회귀 추가. 신규 정확한 head CI 대기, 실제 Witness/Run·Ground Truth·팀 인수 미완료. [통합·규칙 안정화 기록](docs/progress/2026-11-28/v06-main-sync-det001-traceability.md).
+
 - [v0.6 중간 개발 현황 및 통합 검증 보고서](docs/project-status-2026-11-28.md): #162 exact head CI 2종/4 jobs 성공, 신규 회귀 통과 확인. 구현·검증·실측·인수 상태 및 잔여 우선순위 정리. 공식 진행률과 main 병합 상태는 변경하지 않음.
 
 - v0.6 Phase 01: 평가 Case ID 검증을 직접 평가기·JSON v1.0/v1.1·CSV에 통일. 경계 공백/NUL을 거부하여 모호한 중복 집계를 방지; 기존 유효 입력의 지표 및 출력 계약 유지. 합성 회귀 및 #162 CI 성공; 실제 Ground Truth 검증 별도. [개발 기록](docs/progress/2026-11-28/evaluation-case-id-integrity.md).

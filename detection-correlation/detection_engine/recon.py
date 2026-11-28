@@ -67,6 +67,9 @@ def _flow_record(event: dict[str, Any]) -> tuple | None:
     source_id = ref.get("source_id")
     if not isinstance(source_id, str) or not source_id.strip():
         return None
+    locator = ref.get("record_locator")
+    if not isinstance(locator, str) or not locator.strip():
+        return None
     src = _ip(event.get("src_ip"))
     dst = _ip(event.get("dst_ip"))
     port = event.get("dst_port")

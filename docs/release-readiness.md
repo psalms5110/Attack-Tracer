@@ -4,6 +4,10 @@
 지시나 승인 기록이 아니다. 초기 기준선은 `main` 4b2ff58 및 Draft PR 25건이었다.
 [검증 기준선](project-status-2026-11-25.md)을 먼저 확인한다.
 
+## 2026-11-28 — v0.6 main 동기화 후보 (팀 검토 전)
+
+#163 `3e3086c`와 #164 병합 main `be53779`의 두 부모 merge `2dd9543`를 검증했다. #163 대비 Lab 기록 하나만 변경되고 main 대비 behind 0, Lab blob 동일. 후속 DET-001 추적 가능성 수정과 회귀 및 문서 추가를 포함하는 [신규 통합 후보 기록](progress/2026-11-28/v06-main-sync-det001-traceability.md). 신규 head CI 및 팀 승인 전 병합/배포 금지. #159 이전 검토 후보와 누적 PR은 보존하며 실제 단일 Run·Witness·DB 인수는 미완료.
+
 ## 2026-11-28 — v0.6 후속 개발 검증 (팀 검토 전)
 
 [#162](https://github.com/psalms5110/2026-fall-semester-capstone/pull/162) `db45d8253b642659a64cc814459719d74cec15db`는 #161 후속 평가 입력 무결성 수정이다. main 대비 ahead 76 / behind 0, [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46038349886) 및 [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46038349857) 2 workflows / 4 jobs success. [중간 개발 현황](project-status-2026-11-28.md)에서 각 head 검증 및 남은 Gate를 구분한다. #159의 main 대상 검토 후보 지위를 자동 변경하지 않으며, 실제 현장·DB·팀 승인 및 병합은 미완료이다.
