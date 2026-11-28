@@ -1,8 +1,31 @@
-# Stabilization Phase 07-C — single team-review Release Candidate
+# Development Log — 2026-11-27 안정화 Phase 07-C: consolidated Release Candidate
+
+## 1. General Information
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-27 (KST) |
+| Author | L_kkkxn |
+| Work Area | Shared Integration / Detection |
+| Task | 안정화 Phase 07-C: consolidated Release Candidate |
+| Status | Completed (해당 head CI 3종 Passed; main 미병합) |
+| Related Issue | N/A |
+| Related PR / Commit | [PR #149](https://github.com/psalms5110/2026-fall-semester-capstone/pull/149) · [`0b4f670`](https://github.com/psalms5110/2026-fall-semester-capstone/commit/0b4f6701fdafb2b1ff845a5ada7fb5c58389aa7f) |
+| Base | `main` |
+
+> 2026-11-29 이력 정리. 4절의 head별 CI는 재조회 결과다. 기존 상세 기록의 당시 상태 및 과거 head 검증과 구분한다.
+
+## 2. Objective
+
+#148까지 검증한 안정화 기능을 하나의 main 대상 검토 후보로 구성한다.
+
+## 3. Work Performed
+
+누적 #139~148의 기능을 보존하고 현장 수집, 담당자 승인, 공용 DB 및 공개 인증 한계를 명시한다. 독립 초기 Lab PR 충돌은 별도 검토 대상으로 둔다.
 
 2026-11-27 KST. Team review proposal, not merge/deploy permission. Actual field work paused while operator cannot use Kali.
 
-## 1. Exact baseline
+### Exact baseline
 
 | Item | Value |
 | --- | --- |
@@ -15,7 +38,7 @@
 
 The new RC is a direct descendant of #148 with Markdown-only changes; no new functional merge, code change, SQL migration or workflow edit. Preserve all validated functional blobs. Exact RC CI is separate from parent verification. A later main change requires recompare before merge.
 
-## 2. Cumulative review chain
+### Cumulative review chain
 
 ```mermaid
 flowchart TD
@@ -46,13 +69,13 @@ flowchart TD
 
 All ten PRs #139–148 directly inspected: open, draft, unmerged, mergeable at inspection, stacked base sequence as above (#139 base main). Do not individually merge or close before team agreement. Independently inspected #13, #14, #20, #21: open draft, mergeable false against main, respectively noise generator/handoff, Nginx parser, BASE consistency, WEB sample export. No independent merge or closure; owners must reconcile current equivalents and remaining delta. This is a targeted PR review, not an exhaustive inventory of all repository PRs.
 
-## 3. Team evidence and boundaries
+### Team evidence and boundaries
 
 Preserve main's Lab record [2026-11-27 Telemetry readiness](telemetry-lab-readiness-and-handoff.md) unchanged (blob `dd4680670bb0a6fc33a0a3ae214c0c33cf61d6c0`). Owner-reported UTC/NTP, service/rule status and contract checks (5 examples, 6 mapper tests, 6 RAW tests, 43 preflight tests on `c8d956c`), actual UTC Run/RAW/review/labels pending. Existing NOISE IDs, non-RAW audit sample and step/case label limitations remain. Prior separate benign observations cannot be fused into one attack chain.
 
 Both synthetic same-process and direct-child use exact CLI evidence replay, complete candidate, real disposable PostgreSQL transaction/rollback/readback and same live API/Chromium candidate. Selected privacy assertions passed, not full security audit. Independent witness/approval not stored in database; preserve full private wrapper outside Git. Existing generic persistence remains compatible, not globally forced through mapping route.
 
-## 4. Approval matrix (all pending)
+### Approval matrix (all pending)
 
 | Owner | Required before approval |
 | --- | --- |
@@ -62,7 +85,7 @@ Both synthetic same-process and direct-child use exact CLI evidence replay, comp
 | Frontend / Visualization | same-process/direct-child local API result and mock distinction, observed/inferred, metadata-only Evidence, sensitive display review |
 | Entire team | exact head CI, current main, independent PR disposition, intended merge/deploy scope, separate approval |
 
-## 5. Remaining gates
+### Remaining gates
 
 ```mermaid
 flowchart LR
@@ -80,8 +103,38 @@ Public deployment is not authorized; Event/Incident/etc read routes are anonymou
 
 Next offline work: architecture and algorithm documentation (Phase 07-D) tied to validated code/contracts, with diagrams/equations and explicit limits. Field Phase 08/09 resumes only with approved actual capture. No AWS, team DB, main merge, old PR closure or deployment performed.
 
-## CI follow-up — #149
+### CI follow-up — #149
 
 Exact RC head `0b4f6701fdafb2b1ff845a5ada7fb5c58389aa7f`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001204445), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001203480), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001203472) all completed/success. Team approval and actual field work remain pending.
 
 [Technical design](../../scenario-b-technical-design.md) describes this verified baseline.
+
+## 4. Verification & Results
+
+| Check | Method / Evidence | Result |
+| --- | --- | --- |
+| Detection Correlation Unit and Contract Tests | [Run 46001204445](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001204445) | Passed |
+| Frontend and Backend API Quality Checks | [Run 46001203480](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001203480) | Passed |
+| Ephemeral PostgreSQL to FastAPI Integration | [Run 46001203472](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001203472) | Passed |
+| 실제 전체 Scenario B 및 독립 Ground Truth | 신규 연속 Run 및 승인된 원본 증거 필요 | Not Tested |
+
+## 5. Deliverables
+
+- [PR #149 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/149/files) — 실제 구현·회귀·문서의 변경 범위.
+- [Development Log Index](../README.md).
+
+## 6. Issues & Limitations
+
+기존 후보와 후속 #159/#165를 구분한다. 실제 실측 및 기능 병합은 미승인이다.
+
+## 7. Next Steps & Dependencies
+
+정확한 후보 CI 및 팀 승인 후 최신 통합 기준을 선택한다.
+
+## 8. References
+
+- [PR #149 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/149)
+- [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/0b4f6701fdafb2b1ff845a5ada7fb5c58389aa7f)
+- [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-27/scenario-b-stabilized-release-candidate.md)
+- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+

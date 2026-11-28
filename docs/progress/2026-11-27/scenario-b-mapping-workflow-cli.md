@@ -1,8 +1,31 @@
-# Stabilization Phase 06 — Private Mapping Workflow CLI
+# Development Log — 2026-11-27 안정화 Phase 06: private Mapping Workflow CLI
+
+## 1. General Information
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-27 (KST) |
+| Author | L_kkkxn |
+| Work Area | Detection / Correlation / Backend |
+| Task | 안정화 Phase 06: private Mapping Workflow CLI |
+| Status | Completed (해당 head CI 2종 Passed; main 미병합) |
+| Related Issue | N/A |
+| Related PR / Commit | [PR #144](https://github.com/psalms5110/2026-fall-semester-capstone/pull/144) · [`5e40f6a`](https://github.com/psalms5110/2026-fall-semester-capstone/commit/5e40f6aa6a0866891730bf030873f411b86e2775) |
+| Base | `fix/scenario-b-audit-classification-20261127` |
+
+> 2026-11-29 이력 정리. 4절의 head별 CI는 재조회 결과다. 기존 상세 기록의 당시 상태 및 과거 head 검증과 구분한다.
+
+## 2. Objective
+
+기존 RAW/mapping/replay/persistence 기능을 안전한 비공개 단일 Run CLI로 연결한다.
+
+## 3. Work Performed
+
+7개 실행 모드, 고정 private workspace, 엄격한 bounded JSON, owner-only/no-overwrite 산출물, 명시적 lineage 및 별도 승인, offline plan 이후 격리 DB insert와 별도 verify를 연결했다.
 
 2026-11-27 KST. #143 exact head `6826f9d`: [Detection CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45993368280) and [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45993368341) completed/success.
 
-## 1. Architecture
+### Architecture
 
 ```mermaid
 flowchart TD
@@ -23,7 +46,7 @@ flowchart TD
 
 No automatic review, label, witness creation, sensor commands, migrations, or retry. Existing modules and public schemas remain unchanged. The CLI is optional, not globally enforced.
 
-## 2. Fixed private workspace
+### Fixed private workspace
 
 Use the existing POSIX intake layout, outside Git, absolute canonical root, owner-only 0700 directories and regular 0600/0400 single-link files. Existing intake first checks the actual approved Run/Capture window; the CLI does not replace that step or establish membership in an actual experiment. Trusted immutable files only: metadata checks do not guarantee protection against hostile races, ACLs or ancestor permission changes.
 
@@ -44,7 +67,7 @@ private-run/
 
 Mapping config exact fields: schema_version "1.0", source_ids (nginx/suricata/auditd), auditd_host, identity, endpoint, mapping_mode ("same_process" or "direct_child"). Identity/endpoint use the existing reviewed service and endpoint contracts. No fabricated example evidence; see preceding mapping documents for required fields. A stray lineage file in same-process mode is rejected. All JSON objects strict duplicate/nonfinite rejection, bounded 32 MiB; RAW files bounded 1 MiB each. Outputs published owner-only without overwrite via existing atomic link publisher. Keep the original files, including private review and mapping result, independently preserved. No secrets, IDs, hashes, or raw rows in normal aggregate stdout; generic runtime errors. Do not put private values in arbitrary CLI arguments.
 
-## 3. Invocation
+### Invocation
 
 From approved repository checkout with existing dependencies, after intake and private workspace configuration:
 
@@ -87,3 +110,32 @@ Existing destination checks require postgresql+psycopg, 127.0.0.1, explicit port
 | 5 | valid preparation errors or withheld preview/partial or blocked analysis/replay; inspect private output, no DB access |
 
 Seven synthetic test methods cover complete chain, owner-only non-overwrite, partial replay, private/duplicate input, tamper before DB access, explicit mode/commit boundary, direct child and workspace rules. Actual PostgreSQL boundary mocked in these tests; existing integration CI remains separate. New CI pending; actual collection and mapping-specific PostgreSQL integration remain pending. No main merge, server or team DB changes.
+
+## 4. Verification & Results
+
+| Check | Method / Evidence | Result |
+| --- | --- | --- |
+| Detection Correlation Unit and Contract Tests | [Run 45994229965](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45994229965) | Passed |
+| Ephemeral PostgreSQL to FastAPI Integration | [Run 45994229998](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45994229998) | Passed |
+| 실제 전체 Scenario B 및 독립 Ground Truth | 신규 연속 Run 및 승인된 원본 증거 필요 | Not Tested |
+
+## 5. Deliverables
+
+- [PR #144 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/144/files) — 실제 구현·회귀·문서의 변경 범위.
+- [Development Log Index](../README.md).
+
+## 6. Issues & Limitations
+
+mock DB 회귀는 실제 DB 원자성의 증거가 아니며 자동 승인이나 재시도를 수행하지 않는다.
+
+## 7. Next Steps & Dependencies
+
+일회용 DB/Chromium 연속 회귀를 추가한다.
+
+## 8. References
+
+- [PR #144 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/144)
+- [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/5e40f6aa6a0866891730bf030873f411b86e2775)
+- [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-27/scenario-b-mapping-workflow-cli.md)
+- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+
