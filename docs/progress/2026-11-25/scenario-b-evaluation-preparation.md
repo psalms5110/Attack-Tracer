@@ -17,20 +17,21 @@
 
 ## 2. Objective
 
-전체 Scenario B의 탐지 및 관계·사건 단위 평가 대상을 명시적으로 관리한다.
+초기 평가기에서 지원하던 제한된 대상을 전체 Scenario B의 단계별 평가 계약으로 확장한다. 실제 평가 데이터가 없어도 평가 형식과 계산기를 합성 입력으로 검증할 수 있도록 하되, 실측 정확도와 분리한다.
 
 ## 3. Work Performed
 
-기존 평가 대상과 호환되는 versioned full Scenario B 평가 계약 및 실제 인수 절차를 정리했다. 판정 불가능한 기회와 정상/비정상 label을 구분한다.
+평가 report schema 1.1에 아래 여덟 target을 등록한다.
 
-2026-11-25 KST / Detection & Correlation / [PR #107](https://github.com/psalms5110/2026-fall-semester-capstone/pull/107)
+| 범위 | 평가 대상 |
+| --- | --- |
+| Detection | DET-001, DET-002, DET-003, DET-004 |
+| Correlation | CORR-RECON-WEB, CORR-WEB-HOST, CORR-HOST-OUTBOUND |
+| Incident | SCENARIO-B-COMPLETE |
 
-[PR #107](https://github.com/psalms5110/2026-fall-semester-capstone/pull/107) (`09911f4`, #106 기반)에서 평가 JSON schema 1.1을 추가해 DET-001–004, CORR-RECON-WEB, CORR-WEB-HOST, CORR-HOST-OUTBOUND, SCENARIO-B-COMPLETE를 각각 집계한다. 1.0 계약은 그대로 유지. 신규 CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619705124): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619705074): success. #106 PG/Chromium 조회: Disposable PostgreSQL, Repository and FastAPI: success; Chromium browser + Vite + FastAPI + disposable PostgreSQL: success. 독립 Ground Truth와 판정 기회 목록이 필요하며 실측·정확도 수치·공용 DB 변경 없음.
+각 target은 별도의 confusion matrix와 판정 기회를 가진다. 동일 case ID는 서로 다른 target에서 사용할 수 있으나 같은 target 내 중복은 허용하지 않는다. 검토 제외 항목은 TP/FP/FN/TN 및 지표 분모에서 제외한다. 1.0 보고서의 지원 대상·출력·검증 정책은 그대로 보존한다.
 
-- Added schema 1.1 evaluation targets, preserving schema 1.0 exact target set and report version.
-- Added synthetic regression checks for all eight targets, compatibility, FP/FN/TN, exclusions, malformed version and CLI.
-- Prepared actual Lab handoff and private label/command templates in [Scenario B Lab Handoff](../../evaluation/scenario-b-lab-handoff.md).
-- No real evidence or labels obtained, no actual performance values or DB writes. New CI must pass before declaring implementation verified.
+테스트는 1.0 호환성, 여덟 대상, FP/FN/TN, 제외 항목, 잘못된 version, 민감한 입력 비노출 및 CLI를 다룬다. 정상 label이나 예측을 자동으로 생성하지 않으며 Detection/DB/API/UI는 변경하지 않았다.
 
 ## 4. Verification & Results
 
@@ -40,18 +41,22 @@
 | Ephemeral PostgreSQL to FastAPI Integration | [Run 45619705124](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619705124) | Passed |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 신규 연속 Run 및 승인된 원본 증거 필요 | Not Tested |
 
+위 CI는 해당 PR의 정확한 head에 대한 결과이다. 실제 Lab 또는 팀 공용 DB에서 재실행한 결과가 아니다.
+
 ## 5. Deliverables
 
-- [PR #107 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/107/files) — 실제 구현·회귀·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [`detection-correlation/detection_engine/evaluation_report.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/09911f46b7ce867048fea41f14908e46e0661068/detection-correlation/detection_engine/evaluation_report.py) (modified)
+- [`detection-correlation/tests/test_evaluation_report.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/09911f46b7ce867048fea41f14908e46e0661068/detection-correlation/tests/test_evaluation_report.py) (modified)
+- [PR #107 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/107/files)
+- [Development Log Index](../README.md)
 
 ## 6. Issues & Limitations
 
-정답 데이터가 확보되기 전까지 Precision/Recall/F1 등 실제 정확도는 확정하지 않는다.
+실제 독립 label 및 관측 기회의 완전성은 아직 검증하지 않았다. 합성 테스트 통과를 실제 Precision/Recall/F1 또는 침해 성공 판단으로 확대하지 않는다.
 
 ## 7. Next Steps & Dependencies
 
-검토 CSV 및 실제 판정 기회 입력을 지원한다.
+검토자에게 실제 Case ID·target·판정 근거 및 제외 사유를 인수받고 CSV 입력을 기존 계산기에 연결한다.
 
 ## 8. References
 
@@ -59,4 +64,6 @@
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/09911f46b7ce867048fea41f14908e46e0661068)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-evaluation-preparation.md)
 - [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+
+- [관련 기술 계약: scenario-b-lab-handoff.md](../../evaluation/scenario-b-lab-handoff.md)
 

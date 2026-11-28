@@ -17,17 +17,20 @@
 
 ## 2. Objective
 
-독립 검토자가 정의한 판정 기회와 엔진 예측을 정확히 대조한다.
+독립 검토자가 정의한 실제 관측 기회와 엔진의 replay 검증된 출력을 여덟 평가 대상별로 정확히 대조한다.
 
 ## 3. Work Performed
 
-Run 및 target별 정확한 기회 참조, 재실행 검증 및 중복·누락·불일치 입력 거부로 예측을 매핑한다. 정답은 엔진 출력에서 자동 생성하지 않는다.
+label은 하나의 reviewed Run 및 Event digest에 결합하며 별도 보존 receipt, 정확한 Event membership, 관련 source/category/action 조건을 요구한다. Correlation 기회는 관계 방향과 Event 순서를 보존한다. 완전 Scenario B 후보가 없어도 세 개 관계 gate를 독립적으로 재실행하여 해당 target의 예측을 검증한다.
 
-2026-11-25 KST / Detection & Correlation / [PR #111](https://github.com/psalms5110/2026-fall-semester-capstone/pull/111)
+| 검증 조건 | 처리 |
+| --- | --- |
+| 독립 case와 실제 출력이 정확하게 대응 | 해당 target의 confusion count에 반영 |
+| 중복 기회·Run 밖 참조·임의 삽입 예측 | 입력 거부 |
+| 출력이 존재하지만 대응 기회 없음 | unmatched coverage 집계 및 해당 target 지표 보류 |
+| 독립 검토에서 제외 | excluded 집계; 분모에 포함하지 않음 |
 
-#110 Detection 및 PostgreSQL/API/Chromium 최종 CI 성공. [PR #111](https://github.com/psalms5110/2026-fall-semester-capstone/pull/111) (`4c74f7f`, #110 기반)에 독립 레이블과 재실행 검증된 Event 기회별 예측을 정확히 대조하는 8개 대상 평가 기능을 추가했다. 미대응 출력이 있는 대상의 metrics는 보류한다. 신규 CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45624151515): queued; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45624151548): success. 실제 Ground Truth·실측·정확도는 미확보.
-
-Added exact observed-event opportunity matching, per-target prediction coverage and metric withholding. Reuses replay verification and existing evaluation 1.1. Independent labels remain externally reviewed. [Technical contract](../../evaluation/scenario-b-prediction-matching.md). No real data, measured performance, DB/API/UI changes or main feature merge.
+보고서는 emitted/unmatched/excluded prediction coverage를 함께 제공한다. 누락된 실제 관측을 정상 기회로 생성하지 않고, 동일 요청의 Nginx/Suricata 관측을 자동 병합하지 않는다. 합성 회귀는 여덟 대상, 부분 결과, coverage, label 검증, private CLI를 검사한다.
 
 ## 4. Verification & Results
 
@@ -37,18 +40,22 @@ Added exact observed-event opportunity matching, per-target prediction coverage 
 | Ephemeral PostgreSQL to FastAPI Integration | [Run 45624151515](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45624151515) | Passed |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 신규 연속 Run 및 승인된 원본 증거 필요 | Not Tested |
 
+위 CI는 해당 PR의 정확한 head에 대한 결과이다. 실제 Lab 또는 팀 공용 DB에서 재실행한 결과가 아니다.
+
 ## 5. Deliverables
 
-- [PR #111 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/111/files) — 실제 구현·회귀·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [`detection-correlation/detection_engine/scenario_b_prediction.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/4c74f7f1d22f07eb8ac508167c4896aa01ff8976/detection-correlation/detection_engine/scenario_b_prediction.py) (added)
+- [`detection-correlation/tests/test_scenario_b_prediction.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/4c74f7f1d22f07eb8ac508167c4896aa01ff8976/detection-correlation/tests/test_scenario_b_prediction.py) (added)
+- [PR #111 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/111/files)
+- [Development Log Index](../README.md)
 
 ## 6. Issues & Limitations
 
-실제 독립 Ground Truth가 없는 경우 정확도는 확정할 수 없다.
+지원하는 정확한 observed Event 기회만 평가한다. 미수집 단계나 arbitrary missing stage, 요청 단위 deduplication, 실제 negative opportunity 완전성 및 review 인증은 지원하지 않는다.
 
 ## 7. Next Steps & Dependencies
 
-검증된 서로 다른 Run을 합산하는 평가 경로를 추가한다.
+독립 Run을 별도로 검증한 후 confusion count 합산을 구성한다.
 
 ## 8. References
 
@@ -56,4 +63,6 @@ Added exact observed-event opportunity matching, per-target prediction coverage 
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/4c74f7f1d22f07eb8ac508167c4896aa01ff8976)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-prediction-matching.md)
 - [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+
+- [관련 기술 계약: scenario-b-prediction-matching.md](../../evaluation/scenario-b-prediction-matching.md)
 

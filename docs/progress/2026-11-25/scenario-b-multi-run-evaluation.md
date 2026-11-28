@@ -17,17 +17,15 @@
 
 ## 2. Objective
 
-서로 독립적인 Run의 평가 결과를 재실행 검증 후 합산하되 원본과 평가 기회가 섞이지 않게 한다.
+서로 독립적으로 보존된 Run의 평가 결과를 합산하되 원본 참조와 기회 집합이 중복되거나 혼합되지 않게 한다.
 
 ## 3. Work Performed
 
-Run별 분석·예측·labels의 정확한 대응과 중복/충돌 경계를 검증하고 합산 가능한 평가 집계를 구성한다. 독립 Run을 하나의 사건으로 결합하지 않는다.
+2~100개 명시적 private Run bundle을 #111 방식으로 각각 재실행·평가한다. 중복 Run ID, 겹치는 Event ID/raw_ref snapshot 및 synthetic/lab_reviewed dataset 혼합은 거부한다.
 
-2026-11-25 KST / Detection & Correlation / [PR #113](https://github.com/psalms5110/2026-fall-semester-capstone/pull/113)
+합산은 비율의 산술 평균이 아니라 target별 count 합을 사용한다. 예를 들어 pooled precision = ΣTP / (ΣTP + ΣFP)이다. Recall·F1 등의 지표도 합산 count에서 계산하며, 제외 항목을 분모에 추가하지 않는다. 어느 한 Run에 대응되지 않은 출력이 있으면 해당 target의 pooled metrics를 보류한다. Run별 집계 보고서는 입력 순서로 식별하고 비공개 identity는 노출하지 않는다.
 
-#111 Detection 및 PostgreSQL/API/Chromium 최종 CI 성공. [PR #113](https://github.com/psalms5110/2026-fall-semester-capstone/pull/113) (`fcbc8c7`, #111 기반)에 2–100개 독립 Run의 재실행 기반 평가와 대상별 혼동행렬 합산을 추가했다. 중복 Run/Event/raw_ref 및 합성·실측 자료 혼합을 거부하고 미대응 예측이 있는 Run이 포함되면 해당 대상의 합산 metrics를 보류한다. 신규 CI: [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45628273832): success; [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45628273949): in_progress. 실제 Lab 자료·정답·실측 성능 미확보.
-
-Added per-Run independent replay and pooled per-target metrics, conservative duplicate checks, coverage withholding and private file bundle CLI. Shared count-based metrics calculation retains the old single-case contract. [Technical contract](../../evaluation/scenario-b-multi-run-evaluation.md). Main #112 mapper files unchanged. Actual Lab experiment, ground truth, feature merge and DB application not performed.
+기존 binary evaluator와 검증된 count 기반 산식을 공유하되 기존 보고서 형식을 보존한다. 합성 회귀는 불균등 표본 크기, coverage 보류, 제외, 중복/혼합 입력, receipt mismatch 및 CLI를 검사한다.
 
 ## 4. Verification & Results
 
@@ -37,18 +35,23 @@ Added per-Run independent replay and pooled per-target metrics, conservative dup
 | Ephemeral PostgreSQL to FastAPI Integration | [Run 45628273949](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45628273949) | Passed |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 신규 연속 Run 및 승인된 원본 증거 필요 | Not Tested |
 
+위 CI는 해당 PR의 정확한 head에 대한 결과이다. 실제 Lab 또는 팀 공용 DB에서 재실행한 결과가 아니다.
+
 ## 5. Deliverables
 
-- [PR #113 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/113/files) — 실제 구현·회귀·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [`detection-correlation/detection_engine/evaluation.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/fcbc8c73df60603602f3cc200cabdbdfc2501c72/detection-correlation/detection_engine/evaluation.py) (modified)
+- [`detection-correlation/detection_engine/scenario_b_multi_run.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/fcbc8c73df60603602f3cc200cabdbdfc2501c72/detection-correlation/detection_engine/scenario_b_multi_run.py) (added)
+- [`detection-correlation/tests/test_scenario_b_multi_run.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/fcbc8c73df60603602f3cc200cabdbdfc2501c72/detection-correlation/tests/test_scenario_b_multi_run.py) (added)
+- [PR #113 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/113/files)
+- [Development Log Index](../README.md)
 
 ## 6. Issues & Limitations
 
-합산된 합성 평가 결과는 실제 성능 수치가 아니며 기존 서로 다른 실측 자료를 임의 연결하지 않는다.
+서로 다른 Run을 합산한다고 하나의 사건으로 연결하지 않는다. 입력의 실제 독립성·판정 정책 동등성·Ground Truth 진위는 별도의 외부 검토가 필요하다.
 
 ## 7. Next Steps & Dependencies
 
-최신 main 기반 통합 후보에 평가 도구를 반영하고 실제 판정 기회를 확보한다.
+실제 독립 Run과 판정 기회 확보 후 별도 평가하고 최신 통합 후보와 연결한다.
 
 ## 8. References
 
@@ -56,4 +59,6 @@ Added per-Run independent replay and pooled per-target metrics, conservative dup
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/fcbc8c73df60603602f3cc200cabdbdfc2501c72)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-multi-run-evaluation.md)
 - [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+
+- [관련 기술 계약: scenario-b-multi-run-evaluation.md](../../evaluation/scenario-b-multi-run-evaluation.md)
 

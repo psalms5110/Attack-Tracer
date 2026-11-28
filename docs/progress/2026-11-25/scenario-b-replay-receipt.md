@@ -17,17 +17,15 @@
 
 ## 2. Objective
 
-저장된 offline 분석 보고서가 실제 지정 입력으로 재현되는지 검증할 수 있게 한다.
+저장된 offline 분석 보고서가 정확한 reviewed Event 입력과 review, 기록된 detected_at으로 재생성되는지 검증한다.
 
 ## 3. Work Performed
 
-입력 snapshot receipt와 기존 detector/correlation/incident/path 재실행을 비교해 변경·누락·변조된 결과를 거부한다. 저장 보고서만으로 증거를 신뢰하지 않는다.
+원래 detector와 correlation/incident/path 구현을 다시 실행하여 canonical JSON을 비교한다. Python의 느슨한 값 비교 대신 canonical 표현을 사용하며 입력 순서 차이에 대해 정규화된 snapshot 기준을 유지한다.
 
-2026-11-25 KST / Detection & Correlation / [PR #110](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110)
+private aggregate receipt에는 source/rule별 집계, 후보 membership·그래프 규모 또는 null, 정렬된 Event snapshot·review·report의 SHA-256이 포함된다. 별도로 보존한 expected receipt를 제공하면 이후 변경을 검출할 수 있다. 완전 후보가 없는 no_complete_candidate도 검증 가능한 결과이며 benign 판정을 의미하지 않는다.
 
-#108 Detection 및 PostgreSQL/API/Chromium 최종 CI 성공. [PR #110](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110) (`b6a680b`, #108 기반)에 저장된 분석 결과 전체의 재실행 비교와 비공개 snapshot receipt 기능을 추가했다. 새 CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45623357370): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45623357270): in_progress. 원본 로그 진위·외부 검토 인증·실측·공용 DB 적용은 별도이며 수행하지 않았다.
-
-Added offline report replay and aggregate private snapshot receipt; optional comparison with separately preserved expected receipt. No changes to original runner, rules, Frontend or database. [Contract and execution](../../evaluation/scenario-b-replay-receipt.md). Main includes team Lab document PR #109 and its progress entry; neither was replaced. No actual Lab input or measured result obtained.
+회귀는 완전/불완전 preview, 순서 불변성, 변조 및 membership 불일치 거부, CLI 및 오류 메시지의 비공개 정보 보호를 다룬다. DB/API/UI는 변경하지 않았다.
 
 ## 4. Verification & Results
 
@@ -37,18 +35,22 @@ Added offline report replay and aggregate private snapshot receipt; optional com
 | Detection Correlation Unit and Contract Tests | [Run 45623357270](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45623357270) | Passed |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 신규 연속 Run 및 승인된 원본 증거 필요 | Not Tested |
 
+위 CI는 해당 PR의 정확한 head에 대한 결과이다. 실제 Lab 또는 팀 공용 DB에서 재실행한 결과가 아니다.
+
 ## 5. Deliverables
 
-- [PR #110 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110/files) — 실제 구현·회귀·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [`detection-correlation/detection_engine/scenario_b_replay.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/b6a680be611828beda2c21a29c2fd2b8da1ebd5e/detection-correlation/detection_engine/scenario_b_replay.py) (added)
+- [`detection-correlation/tests/test_scenario_b_replay.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/b6a680be611828beda2c21a29c2fd2b8da1ebd5e/detection-correlation/tests/test_scenario_b_replay.py) (added)
+- [PR #110 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110/files)
+- [Development Log Index](../README.md)
 
 ## 6. Issues & Limitations
 
-snapshot digest는 원본의 진위나 수집 완전성을 독립적으로 인증하지 않는다.
+receipt는 지정된 snapshot의 재현 일치 여부를 확인하는 도구이며 원본 인증, 과거에 실제로 실행되었다는 증명, 완전한 수집 또는 review 진위의 증명이 아니다.
 
 ## 7. Next Steps & Dependencies
 
-검토된 판정 기회와 재생성된 예측의 정확한 대조를 구현한다.
+독립 label을 한 Run의 replay 검증된 예측과 정확히 대응시킨다.
 
 ## 8. References
 
@@ -56,4 +58,6 @@ snapshot digest는 원본의 진위나 수집 완전성을 독립적으로 인�
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/b6a680be611828beda2c21a29c2fd2b8da1ebd5e)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-replay-receipt.md)
 - [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+
+- [관련 기술 계약: scenario-b-replay-receipt.md](../../evaluation/scenario-b-replay-receipt.md)
 

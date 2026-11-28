@@ -17,11 +17,17 @@
 
 ## 2. Objective
 
-Incident 계약 매퍼가 불완전하거나 범위 밖인 Event·Detection·Reason 참조를 저장 가능한 결과로 만들지 않도록 한다.
+Incident v0.1.0 매퍼가 불완전한 membership 및 비계약 필드를 저장 가능한 후보로 변환하지 않도록 한다.
 
 ## 3. Work Performed
 
-빈 Event 집합, UTC 계약 위반, 중복 정규화 Reason ID, 잘못된 상태·심각도, Incident 범위 밖 Detection 참조를 거부한다. 기존 선택적 Detection 입력과 canonical/storage 동일성을 유지하는 회귀를 작성했다.
+빈 implicit Event 집합, 계약에 맞지 않는 UTC timestamp, 정규화 후 중복 Reason ID, 잘못된 Reason container·status·severity 및 Incident 범위 밖 Detection 참조를 거부한다.
+
+Detection 레코드의 선택적 미제공 정책은 보존한다. 제공된 경우에는 참조가 Incident membership을 벗어나지 않아야 한다. 기존 Scenario B producer, storage mapper와 replay ID 알고리즘을 변경하지 않는다.
+
+회귀는 explicit ID를 가진 canonical/storage Incident의 정확한 동등성, optional HTTP pair, JSON Schema, DB에 접속하지 않는 Backend prepare 및 잘못된 membership을 검사한다.
+
+### 세부 구현 및 입력 계약 (당시 기록)
 
 2026-11-25 KST / Detection & Correlation, with Telemetry / Lab review
 
@@ -47,18 +53,24 @@ Code and tests prepared for a stacked Draft PR against #114, not merged into mai
 | Ephemeral PostgreSQL to FastAPI Integration | [Run 45637642690](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45637642690) | Passed |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 신규 연속 Run 및 승인된 원본 증거 필요 | Not Tested |
 
+위 CI는 해당 PR의 정확한 head에 대한 결과이다. 실제 Lab 또는 팀 공용 DB에서 재실행한 결과가 아니다.
+
 ## 5. Deliverables
 
-- [PR #115 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/115/files) — 실제 구현·회귀·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [`README.md`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/eb5fb5a78b758322d97b864098bb7162eb1937e0/README.md) (modified)
+- [`detection-correlation/detection_engine/incident_contract_mapper.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/eb5fb5a78b758322d97b864098bb7162eb1937e0/detection-correlation/detection_engine/incident_contract_mapper.py) (modified)
+- [`detection-correlation/tests/test_incident_contract_mapper.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/eb5fb5a78b758322d97b864098bb7162eb1937e0/detection-correlation/tests/test_incident_contract_mapper.py) (modified)
+- [`detection-correlation/tests/test_scenario_b_mapper_compatibility.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/eb5fb5a78b758322d97b864098bb7162eb1937e0/detection-correlation/tests/test_scenario_b_mapper_compatibility.py) (added)
+- [PR #115 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/115/files)
+- [Development Log Index](../README.md)
 
 ## 6. Issues & Limitations
 
-일반 label 기반 Reason ID 정책은 별도이며 실제 DB와 실제 증거 검증은 미완료다.
+일반 label 기반 chain Reason ID 정책은 변경하지 않았고 실제 DB 저장과 실제 원본 근거 검토는 별도다.
 
 ## 7. Next Steps & Dependencies
 
-Scenario B 구성 실패 진단과 분석/평가 통합을 진행한다.
+전체 후보 구성 실패의 집계 진단과 분석·평가 Workflow를 연결한다.
 
 ## 8. References
 

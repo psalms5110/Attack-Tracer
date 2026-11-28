@@ -17,15 +17,17 @@
 
 ## 2. Objective
 
-분석·진단·평가를 개별 도구에서 실행하는 대신 동일 검토 입력으로 일관된 private Workflow를 구성한다.
-
-### Baseline and objective
-
-#116 [Detection CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45640859249) and [PG/API/Chromium CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45640859293) completed successfully. The individual analysis, replay, diagnostic and exact opportunity evaluation modules require separate invocations and file management. Add an orchestration CLI without changing their contracts or enabling persistence.
+기존 offline 분석, replay receipt, 구성 진단 및 독립 기회 평가를 하나의 재현 가능한 Workflow로 연결한다.
 
 ## 3. Work Performed
 
-기존 offline 분석과 composition diagnostics, 독립 기회 평가 및 replay 검증을 하나의 실행 흐름으로 연결했다. 원본 review 및 labels를 자동 생성하지 않고 결과의 참조와 재현성 경계를 유지한다.
+단일 offline CLI가 분석·receipt·aggregate diagnostics·optional exact-opportunity evaluation을 구성하고 비공개 JSON package를 기존 파일 덮어쓰기 없이 원자적으로 발행한다.
+
+신규 생성 receipt와 별도로 보존된 prior baseline을 구분한다. 평가는 이전 package 및 독립 labels가 있어야 하며 diagnostics/evaluation도 재계산한다. nested contract 및 detected_at을 유지하고 변경된 입력·baseline을 거부한다. 새 label을 자동 생성하지 않는다.
+
+여섯 합성 회귀 메서드에서 CLI, 비공개 출력, 부분 후보 및 metrics 보류를 검사한다. 자동 DB 저장은 포함하지 않는다.
+
+### 세부 구현 및 입력 계약 (당시 기록)
 
 2026-11-25 KST (development series date) / Detection & Correlation / based on #116 `c223e7c`.
 
@@ -72,22 +74,23 @@ Repeat --events for actual approved inputs only. --detected-at may be supplied f
 | Detection Correlation Unit and Contract Tests | [Run 45643815308](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45643815308) | Passed |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 신규 연속 Run 및 승인된 원본 증거 필요 | Not Tested |
 
-### Verification and limits
-
-Six new synthetic test methods cover exact existing output preservation, verified baseline evaluation, partial candidates/withheld metrics, mismatches and timestamp rejection, untrusted previous diagnostic sections, and CLI privacy/no overwrite/failed output. New CI pending. No actual Lab evaluation, team DB changes, progress percentage change, or main merge. Repeated replay costs are not optimized; prioritize correctness and existing contract compatibility.
+위 CI는 해당 PR의 정확한 head에 대한 결과이다. 실제 Lab 또는 팀 공용 DB에서 재실행한 결과가 아니다.
 
 ## 5. Deliverables
 
-- [PR #117 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/117/files) — 실제 구현·회귀·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [`README.md`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/6bce759fe83ae24a392c711d670a71dee929631f/README.md) (modified)
+- [`detection-correlation/detection_engine/scenario_b_workflow.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/6bce759fe83ae24a392c711d670a71dee929631f/detection-correlation/detection_engine/scenario_b_workflow.py) (added)
+- [`detection-correlation/tests/test_scenario_b_workflow.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/6bce759fe83ae24a392c711d670a71dee929631f/detection-correlation/tests/test_scenario_b_workflow.py) (added)
+- [PR #117 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/117/files)
+- [Development Log Index](../README.md)
 
 ## 6. Issues & Limitations
 
-실측 Ground Truth와 실제 전체 Run, 자동 저장·배포 및 팀 승인과 구분한다.
+실제 Ground Truth, 원본 증거, 팀 승인 및 공용 DB는 별도이며 생성된 package 자체가 실제 공격 성공이나 수집 완전성을 보증하지 않는다.
 
 ## 7. Next Steps & Dependencies
 
-RAW prepare/analyze 경로를 연결하고 검토된 결과의 저장을 별도로 진행한다.
+RAW export의 prepare/analyze 경계를 연결하고 저장 및 readback을 별도 검증한다.
 
 ## 8. References
 

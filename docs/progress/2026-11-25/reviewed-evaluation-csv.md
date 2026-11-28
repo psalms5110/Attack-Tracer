@@ -17,17 +17,15 @@
 
 ## 2. Objective
 
-검토된 private CSV 레이블을 기존 평가 계산기로 연결하고 평가 자료 재사용 경계를 정한다.
+기존 13열 검토 case worksheet를 JSON으로 수동 변환하지 않고 평가할 수 있게 하고, 실제 레이블과 과거 step 기반 자료의 차이를 명확히 한다.
 
 ## 3. Work Performed
 
-엄격한 CSV 입력 검증, case/target별 평가 구조 및 제외 처리, 기존 지표 함수 재사용을 제공한다. 기존 과거 step 단위 자료와 case 단위 평가를 구분한다.
+표준 라이브러리 CSV adapter가 UTF-8/BOM, 정확한 header·row 폭, true/false label, dataset kind, review metadata와 exclusion 조건을 검사한다. 기존 schema 1.1 집계 함수를 재사용하고 입력 크기 제한을 적용한다.
 
-2026-11-25 KST / Detection & Correlation / [PR #108](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108)
+기존 expected_label의 임의 변환이나 예측 자동 생성은 지원하지 않는다. CLI는 비공개 파일 또는 stdin을 받으며 오류는 일반화하고 결과에 case ID 및 비공개 문맥을 출력하지 않는다.
 
-#107 최종 CI 통과. #108에 reviewed CSV 직접 집계 CLI와 회귀 테스트를 추가했다. 기존 1.1 JSON 평가 계산을 재사용하고 리뷰 문맥은 출력하지 않는다. 새 CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45622076539): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45622076718): success.
-
-[실측 자료 재사용 검토](../../evaluation/lab-dataset-reuse-review.md), [빈 CSV 양식](../../evaluation/reviewed-evaluation-template.csv) 및 실행법을 main 문서로 추가했다. 기존 Lab 자료의 형식과 한계를 확인했으며 실제 원본 검토·측정·DB 적용은 수행하지 않았다. 신규 기능은 Draft, 팀 승인 전 병합하지 않는다.
+회귀는 JSON 보고서와의 정확한 동등성, 잘못된/중복/legacy/미검토 입력 거부, BOM/CRLF 및 비노출을 검사한다. 원본 CSV의 데이터 자체를 변경하지 않는다.
 
 ## 4. Verification & Results
 
@@ -37,18 +35,22 @@
 | Ephemeral PostgreSQL to FastAPI Integration | [Run 45622076539](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45622076539) | Passed |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 신규 연속 Run 및 승인된 원본 증거 필요 | Not Tested |
 
+위 CI는 해당 PR의 정확한 head에 대한 결과이다. 실제 Lab 또는 팀 공용 DB에서 재실행한 결과가 아니다.
+
 ## 5. Deliverables
 
-- [PR #108 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108/files) — 실제 구현·회귀·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [`detection-correlation/detection_engine/evaluation_csv.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/ebeff7900c2a95c188b2cd9ce4dc1b3c2937b7c5/detection-correlation/detection_engine/evaluation_csv.py) (added)
+- [`detection-correlation/tests/test_evaluation_csv.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/ebeff7900c2a95c188b2cd9ce4dc1b3c2937b7c5/detection-correlation/tests/test_evaluation_csv.py) (added)
+- [PR #108 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108/files)
+- [Development Log Index](../README.md)
 
 ## 6. Issues & Limitations
 
-과거 보고서 수치를 현행 규칙 정확도로 사용하지 않는다. 실제 독립 정답과 판정 기회가 필요하다.
+review metadata의 존재는 원본 근거의 진위나 독립 검토를 인증하지 않는다. 실제 reviewed labels가 없으므로 실제 정확도는 N/A이다.
 
 ## 7. Next Steps & Dependencies
 
-분석 replay와 snapshot receipt를 검증하고 예측 대조로 연결한다.
+저장된 분석 결과의 정확한 replay와 receipt 검증을 선행한 뒤 실제 독립 case를 engine prediction과 연결한다.
 
 ## 8. References
 
@@ -56,4 +58,7 @@
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/ebeff7900c2a95c188b2cd9ce4dc1b3c2937b7c5)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/reviewed-evaluation-csv.md)
 - [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+
+- [관련 기술 계약: lab-dataset-reuse-review.md](../../evaluation/lab-dataset-reuse-review.md)
+- [관련 기술 계약: reviewed-evaluation-template.csv](../../evaluation/reviewed-evaluation-template.csv)
 
