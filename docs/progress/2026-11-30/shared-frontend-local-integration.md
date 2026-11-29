@@ -120,6 +120,12 @@
 - 검증 후보 #181 20ae3d4의 Compose 계약상 API healthcheck는 내부 통계 응답 total=5를 요구하고 web healthcheck는 Nginx를 통한 통계 API 조회를 요구한다. 따라서 초기 합성 DB 및 API 연동 기동의 간접 근거를 확보했다. 호스트에서 직접 조회한 각 목록·상세·Timeline·Path 값 및 브라우저 화면은 아직 미확인이다.
 - 별도 팀 DB 또는 AWS 데이터를 사용하지 않는 합성 Demo다. 실제 RAW 수집, 독립 Witness, 실측 정확도, 운영 인가 및 타 OS 실행은 검증하지 않았다. Docker Compose ps 출력의 범위에서만 기록하며 직접 컨테이너 로그나 브라우저를 열람하지 않았다.
 
+### 3.18. v0.7 Kali 웹 플랫폼 수동 화면 검증
+
+- 작업자 체크리스트 회신: Dashboard Event/Detection/Incident 집계, Detection 목록·상세, Incident 상세, Timeline 시간순 표시, Attack Path 노드·관계, Evidence Metadata 조회의 6개 항목 확인. Rule/Severity 분포 차트와 Correlation Reasons는 미확인(실패로 판정하지 않음).
+- #181 exact head의 LocalDashboard 및 DetectionStatisticsCharts 구현에서 두 분포 차트는 Recent Incidents/Detections 다음, Log Source Distribution 앞에 배치된다. LocalIncidentDetail의 Overview 탭에는 Correlation Reasons와 각 Event 참조, 별도 display API의 통제된 설명이 표시되도록 구현되어 있다. 코드 확인은 실제 화면 표시 성공을 의미하지 않는다.
+- API 수치 원본 출력, 화면 캡처 및 Sample/Local 모드의 독립 확인은 미제공이다. 따라서 6/8은 작업자 확인 항목 수이며 전체 기능 성공률이나 탐지 정확도가 아니다. 두 미확인 UI와 정량 API 계약 확인 후 합성 로컬 검증을 마무리한다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -144,7 +150,7 @@
 | eBPF benign child | 작업자 보고 예상 출력과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
 | Local Demo 사전 점검 | Compose config exit 0; 이전 18080 리스닝 없음; 동일 프로젝트 컨테이너 없음; 로컬 Docker endpoint 확인 | Passed (실행 준비) |
 | Kali Local Demo 실제 기동 | 작업자 Compose ps: db/api/web 3/3 healthy; web loopback 게시 | Passed (기동 및 healthcheck) |
-| Kali Local Demo 기능 검증 | 호스트 API 목록·상세·그래프 및 실제 브라우저 확인 필요 | Not Tested |
+| Kali Local Demo 기능 검증 | 작업자 브라우저 체크리스트 6/8 확인; Rule/Severity 차트와 Correlation Reasons 미확인; 정량 API 출력 미제공 | In Progress |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
