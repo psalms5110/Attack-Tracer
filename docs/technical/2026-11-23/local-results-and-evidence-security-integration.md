@@ -38,7 +38,7 @@ Mock 화면과 실제 로컬 조회를 구별하며 Incident/Timeline/Attack Pat
 
 ## 5. Deliverables
 
-- [docs/progress/2026-11-23/merge-review-and-demo-checklist.md](https://github.com/psalms5110/2026-fall-semester-capstone/blob/c6f4c81c5e25accd94e4cbc8d416033d7f197b18/docs/progress/2026-11-23/merge-review-and-demo-checklist.md)
+- [docs/technical/2026-11-23/merge-review-and-demo-checklist.md](https://github.com/psalms5110/2026-fall-semester-capstone/blob/c6f4c81c5e25accd94e4cbc8d416033d7f197b18/docs/progress/2026-11-23/merge-review-and-demo-checklist.md)
 - [PR #82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82)의 변경 파일 및 API 계약
 
 ## 6. Issues & Limitations

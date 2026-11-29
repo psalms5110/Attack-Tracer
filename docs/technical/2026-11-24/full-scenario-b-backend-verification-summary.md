@@ -32,7 +32,7 @@
 
 ## 5. Deliverables
 
-- [docs/progress/2026-11-24/scenario-b-postgres-api-roundtrip.md](https://github.com/psalms5110/2026-fall-semester-capstone/blob/bbf53f77e177250e23fa26cc6d64b526b830c183/docs/progress/2026-11-24/scenario-b-postgres-api-roundtrip.md) (기존 구현 브랜치의 상세 개발 기록)
+- [docs/technical/2026-11-24/scenario-b-postgres-api-roundtrip.md](https://github.com/psalms5110/2026-fall-semester-capstone/blob/bbf53f77e177250e23fa26cc6d64b526b830c183/docs/progress/2026-11-24/scenario-b-postgres-api-roundtrip.md) (기존 구현 브랜치의 상세 개발 기록)
 
 ## 6. Issues & Limitations
 

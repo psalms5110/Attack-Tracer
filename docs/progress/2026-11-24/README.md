@@ -22,14 +22,14 @@ Recon-Web에서 Host·Outbound까지 분석 범위를 확장하고 Incident와 A
 
 ### 3.1. 탐지 및 상관분석
 
-- DET-003 Host 실행 및 DET-004 Outbound 탐지 (#87, #88; [상세 기록](detection-host-and-outbound-rules.md))
-- Web-Host 및 Host-Outbound 증거 기반 상관분석 (#89, #90; [상세 기록](web-host-outbound-correlation-gates.md))
+- DET-003 Host 실행 및 DET-004 Outbound 탐지 (#87, #88; [상세 기록](../../technical/2026-11-24/detection-host-and-outbound-rules.md))
+- Web-Host 및 Host-Outbound 증거 기반 상관분석 (#89, #90; [상세 기록](../../technical/2026-11-24/web-host-outbound-correlation-gates.md))
 
 ### 3.2. Incident·Attack Path 및 저장
 
-- Recon-Web Attack Path 생성 및 저장·브라우저 검증 (#84, #85, #86; [상세 기록](recon-web-attack-path-integration.md))
-- Full Scenario B 사건 재구성·Attack Path·저장 인계 (#91, #92, #93; [상세 기록](scenario-b-reconstruction-path-and-storage-handoff.md))
-- Scenario B PostgreSQL·FastAPI 통합 및 UTC 오류 수정 (#94; [상세 기록](full-scenario-b-backend-verification-summary.md))
+- Recon-Web Attack Path 생성 및 저장·브라우저 검증 (#84, #85, #86; [상세 기록](../../technical/2026-11-24/recon-web-attack-path-integration.md))
+- Full Scenario B 사건 재구성·Attack Path·저장 인계 (#91, #92, #93; [상세 기록](../../technical/2026-11-24/scenario-b-reconstruction-path-and-storage-handoff.md))
+- Scenario B PostgreSQL·FastAPI 통합 및 UTC 오류 수정 (#94; [상세 기록](../../technical/2026-11-24/full-scenario-b-backend-verification-summary.md))
 
 ## 4. Verification & Results
 
@@ -48,7 +48,7 @@ Recon-Web에서 Host·Outbound까지 분석 범위를 확장하고 Incident와 A
 
 구현 파일·재현 명령과 정확한 변경 범위는 3절의 상세 기록 및 1절의 PR을 참조한다.
 
-추가 기술 상세: [scenario-b-postgres-api-roundtrip.md](scenario-b-postgres-api-roundtrip.md) · [attack-path-reason-event-integrity.md](attack-path-reason-event-integrity.md) · [attack-path-postgres-api-roundtrip.md](attack-path-postgres-api-roundtrip.md)
+추가 기술 상세: [scenario-b-postgres-api-roundtrip.md](../../technical/2026-11-24/scenario-b-postgres-api-roundtrip.md) · [attack-path-reason-event-integrity.md](../../technical/2026-11-24/attack-path-reason-event-integrity.md) · [attack-path-postgres-api-roundtrip.md](../../technical/2026-11-24/attack-path-postgres-api-roundtrip.md)
 
 ## 6. Issues & Limitations
 

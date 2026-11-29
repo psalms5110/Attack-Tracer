@@ -36,7 +36,7 @@
 
 - [detection-correlation/tests/test_recon_web_backend_contract.py](https://github.com/psalms5110/2026-fall-semester-capstone/blob/ff4b09eca89a379e6b64478523d488e8af300242/detection-correlation/tests/test_recon_web_backend_contract.py)
 - [docs/evaluation/detection-correlation-evaluation.md](https://github.com/psalms5110/2026-fall-semester-capstone/blob/e42c0d753f9afd4341e599b0a93a1626dcb17b22/docs/evaluation/detection-correlation-evaluation.md)
-- [docs/progress/2026-11-23/recon-web-synthetic-postgres-api-roundtrip.md](https://github.com/psalms5110/2026-fall-semester-capstone/blob/d2477fef5a0ba649b5221f8916d1f2be59083410/docs/progress/2026-11-23/recon-web-synthetic-postgres-api-roundtrip.md)
+- [docs/technical/2026-11-23/recon-web-synthetic-postgres-api-roundtrip.md](https://github.com/psalms5110/2026-fall-semester-capstone/blob/d2477fef5a0ba649b5221f8916d1f2be59083410/docs/progress/2026-11-23/recon-web-synthetic-postgres-api-roundtrip.md)
 
 ## 6. Issues & Limitations
 

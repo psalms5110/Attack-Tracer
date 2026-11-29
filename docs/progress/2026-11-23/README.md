@@ -22,11 +22,11 @@ Recon-Web 분석 결과를 저장·평가 계약과 연결하고 Local API 상�
 
 ### 3.1. 저장·평가 계약
 
-- Recon-Web 저장 계약 및 평가 기반 구축 (#75, #77, #78; [상세 기록](detection-backend-contract-and-evaluation.md))
+- Recon-Web 저장 계약 및 평가 기반 구축 (#75, #77, #78; [상세 기록](../../technical/2026-11-23/detection-backend-contract-and-evaluation.md))
 
 ### 3.2. Local 결과·Evidence 보안
 
-- Local Incident·Event 상세 및 Evidence 보안 경계 (#76, #79, #80, #81, #82; [상세 기록](local-results-and-evidence-security-integration.md))
+- Local Incident·Event 상세 및 Evidence 보안 경계 (#76, #79, #80, #81, #82; [상세 기록](../../technical/2026-11-23/local-results-and-evidence-security-integration.md))
 
 ## 4. Verification & Results
 
@@ -45,7 +45,7 @@ Recon-Web 분석 결과를 저장·평가 계약과 연결하고 Local API 상�
 
 구현 파일·재현 명령과 정확한 변경 범위는 3절의 상세 기록 및 1절의 PR을 참조한다.
 
-추가 기술 상세: [merge-review-and-demo-checklist.md](merge-review-and-demo-checklist.md) · [recon-web-synthetic-postgres-api-roundtrip.md](recon-web-synthetic-postgres-api-roundtrip.md)
+추가 기술 상세: [merge-review-and-demo-checklist.md](../../technical/2026-11-23/merge-review-and-demo-checklist.md) · [recon-web-synthetic-postgres-api-roundtrip.md](../../technical/2026-11-23/recon-web-synthetic-postgres-api-roundtrip.md)
 
 ## 6. Issues & Limitations
 

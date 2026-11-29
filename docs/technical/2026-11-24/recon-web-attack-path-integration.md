@@ -35,7 +35,7 @@
 ## 5. Deliverables
 
 - [docs/correlation/attack-path-builder.md](https://github.com/psalms5110/2026-fall-semester-capstone/blob/6463d76d5bc50824dc588d0a18b3dcc505b49fd6/docs/correlation/attack-path-builder.md)
-- [docs/progress/2026-11-24/attack-path-postgres-api-roundtrip.md](https://github.com/psalms5110/2026-fall-semester-capstone/blob/5c3b4309f06196b4b9081271a15aae20b568637c/docs/progress/2026-11-24/attack-path-postgres-api-roundtrip.md)
+- [docs/technical/2026-11-24/attack-path-postgres-api-roundtrip.md](https://github.com/psalms5110/2026-fall-semester-capstone/blob/5c3b4309f06196b4b9081271a15aae20b568637c/docs/progress/2026-11-24/attack-path-postgres-api-roundtrip.md)
 
 ## 6. Issues & Limitations
 
