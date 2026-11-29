@@ -69,6 +69,12 @@
 - [실측 Run 및 독립 평가 인수 체크시트](../../evaluation/scenario-b-field-evaluation-checksheet.md)를 추가하고 현장 실행서에 연결했다. 사전 기회 정의, 독립 정답 고정, 실제 Witness·원본 인수, 대상별 미대응 예측 및 제외 사유 기록을 분리한다. 빈 양식으로 실제 승인이나 검증을 대신하지 않는다.
 - 기존 Field Gate 및 평가 계약을 유지한다. AWS attach 결과가 없으므로 수집기 구현·실행은 보류한다.
 
+### 3.10. v0.7 API 상세 참조 무결성 안정화
+
+- 일부 상세 route가 repository에서 반환한 레코드의 식별자를 요청 경로와 비교하지 않는 점을 확인했다. 실제 DB 오조회가 발생했다는 뜻은 아니다.
+- Event/Detection/Incident 상세와 Detection/Incident display, Timeline/Attack Path의 Incident 및 Path 식별자를 조회 직후 검사한다. 기존 Event display/Evidence 검사를 공통 helper로 통일하고 기존 오류 문구를 보존한다. 불일치 시 고정 500 오류와 기존 no-store 정책을 사용하며 관련 조회·원문 반환을 차단한다.
+- 가짜 repository의 잘못된 레코드를 이용한 회귀 테스트 3개(9개 요청 경로/상황)를 추가했다. 실제 CI 결과는 신규 head에서 확인한다. 인증·인가, 목록의 의미적 검증, 일반 서버 예외, 실제 DB 무결성 전수 검증은 별개다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -84,9 +90,12 @@
 | 문서 이동·Index | 79개 원본 경로→새 경로 존재 확인, 기존 215개 Markdown의 일반 링크 대조, Index 51/51 유효 경로 및 상태·단일 링크 확인 | Passed |
 | 통합 기록 템플릿·핵심 링크 | 11-23~30 8개 통합 기록 모두 8절; 핵심 12개 문서의 상대 링크 대상 455건 확인 | Passed |
 | #178 최신 통합 후보 | exact head 591d52a: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140647), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140674), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140644), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140700); 4 workflows / 7 jobs | Passed |
+| API 상세 참조 검사 회귀 | backend/tests/test_api.py 신규 테스트 3개; 신규 head 실행 대기 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
 ## 5. Deliverables
+
+- [API route 참조 검사](../../../backend/app/api/routes.py) · [회귀 테스트](../../../backend/tests/test_api.py).
 
 - [실측 Run 및 독립 평가 인수 체크시트](../../evaluation/scenario-b-field-evaluation-checksheet.md) · [현장 실행서](../../evaluation/scenario-b-field-runbook.md).
 
