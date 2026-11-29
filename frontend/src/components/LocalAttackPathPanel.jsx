@@ -5,6 +5,7 @@ import ErrorState from './ErrorState';
 import EvidenceKindBadge from './EvidenceKindBadge';
 import LoadingState from './LoadingState';
 import { fetchLocalAttackPath } from '../utils/resultsApi';
+import { localEventPath } from '../utils/routes';
 
 function Vertex({ node }) {
   return (
@@ -23,7 +24,7 @@ function PathEdges({ graph }) {
         {graph.nodes.length} referenced entities · {graph.edges.length} recorded relationships.
         An arrow represents a stored relationship, not a confirmed attack sequence.
       </p>
-      <AttackPathGraph graph={graph} />
+      <AttackPathGraph graph={graph} eventLink={localEventPath} />
       {graph.edges.length === 0
         ? <EmptyState message="No relationships recorded for this path." />
         : (

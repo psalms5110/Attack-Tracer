@@ -124,6 +124,9 @@ async function run() {
     // Both candidates remain accessible. Verify navigation back to the
     // existing partial record, not a stale full graph or sample detail.
     await detail.getByRole('link', { name: /Dashboard/ }).click();
+    await page.getByTestId('local-dashboard').waitFor();
+    assert.match(page.url(), /source=local/);
+    await page.getByRole('group', { name: 'Data mode' }).getByRole('button', { name: 'Sample', exact: true }).click();
     await overview.getByRole('button', { name: 'Load local results' }).click();
     await overview.getByText('Local API · 3 Incident candidates / records').waitFor();
     await partial.getByRole('link', { name: 'View local detail' }).click();

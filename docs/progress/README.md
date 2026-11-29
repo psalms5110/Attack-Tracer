@@ -10,7 +10,9 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-30 | Shared | 최신 개발 후보와 Frontend Local 화면 통합 | L_kkkxn | In Progress | [View log](2026-11-30/shared-frontend-local-integration.md) |
 | 2026-11-29 | Shared | DET-003/004 식별자 및 Flow ID 입력 경계 안정화 | L_kkkxn | Completed | [View log](2026-11-29/README.md) |
+| 2026-11-28 | Frontend / Visualization | Sample/Local 데이터 모드, Dashboard·목록·상세·Timeline·Attack Path·Log Source 연동 | nagyeong-lee | In Progress | [View log](2026-11-28/frontend-local-data-integration.md) |
 | 2026-11-28 | Shared | DB/API 성능·릴리스 준비 및 v0.6 입력 계약 안정화 | L_kkkxn | Completed | [View log](2026-11-28/README.md) |
 | 2026-11-27 | Shared | Witness·Mapping 안정화, 보안 및 합성 성능·화면 검증 | L_kkkxn | Completed | [View log](2026-11-27/README.md) |
 | 2026-11-27 | Telemetry / Lab | EC2 텔레메트리·시간 동기화·로그 상태, 계약/Preflight 재검증 및 Scenario B 인수 준비 (EC2·계약 검증; 실측 인수 대기) | kimmi | In Progress | [View log](2026-11-27/telemetry-lab-readiness-and-handoff.md) |
@@ -97,8 +99,9 @@ docs/progress/
 ├── 2026-11-25/ (26 Markdown records)
 ├── 2026-11-26/ (19 Markdown records)
 ├── 2026-11-27/ (19 Markdown records)
-├── 2026-11-28/ (11 Markdown records)
-└── 2026-11-29/ (3 Markdown records)
+├── 2026-11-28/ (12 Markdown records)
+├── 2026-11-29/ (3 Markdown records)
+└── 2026-11-30/ (1 Markdown record)
 ```
 
 날짜별 폴더에는 상세 보조 기록도 포함된다. Index의 한 작업이 여러 기록을 연결할 수 있으므로 폴더의 파일 수와 Index 행 수는 같지 않을 수 있다.

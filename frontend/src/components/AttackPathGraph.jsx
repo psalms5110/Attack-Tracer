@@ -1,4 +1,5 @@
 import React, { useId, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { layoutAttackPath } from '../utils/attackPathLayout.js';
 
 const colors = { observed: '#6ee7b7', inferred: '#c4b5fd' };
@@ -10,7 +11,7 @@ const activate = (event, fn) => {
   }
 };
 
-export default function AttackPathGraph({ graph }) {
+export default function AttackPathGraph({ graph, eventLink }) {
   const prefix = useId();
   const layout = useMemo(() => layoutAttackPath(graph), [graph]);
   const [zoom, setZoom] = useState(2);
@@ -118,7 +119,9 @@ export default function AttackPathGraph({ graph }) {
             <div>Relationship reference: <span className="font-mono">{selectedEdge.edge_id}</span></div>
             <div>Direction: {selectedEdge.from_node} → {selectedEdge.to_node}</div>
             <div>Evidence kind: {selectedEdge.evidence_kind}</div>
-            <div>Event references: {selectedEdge.event_ids.join(', ')}</div>
+            <div>Event references: {eventLink ? selectedEdge.event_ids.map((id, index) => (
+              <React.Fragment key={id}>{index > 0 ? ', ' : ''}<Link to={eventLink(id)} className="underline">{id}</Link></React.Fragment>
+            )) : selectedEdge.event_ids.join(', ')}</div>
             {selectedEdge.reason_id !== null && <div>Correlation Reason: {selectedEdge.reason_id}</div>}
           </>
         ) : <p>Select an entity or relationship to inspect stored references.</p>}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { normalizeEvidenceKind } from '../utils/evidenceKind';
 
 const kinds = {
   observed: {
@@ -20,7 +21,9 @@ const unknown = {
 };
 
 export default function EvidenceKindBadge({ kind }) {
-  const meta = (typeof kind === 'string' && kinds[kind.toLowerCase()]) || unknown;
+  // normalizeEvidenceKind only returns contract values, so inherited keys
+  // such as "constructor" can never select a style.
+  const meta = kinds[normalizeEvidenceKind(kind)] ?? unknown;
   return (
     <span title={meta.title} className={`rounded-md border px-2 py-0.5 text-xs font-medium ${meta.style}`}>
       {meta.label}

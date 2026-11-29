@@ -13,6 +13,11 @@ import { incidents } from '../mocks/incidents';
 import { detections } from '../mocks/detections';
 import { eventsResponse } from '../mocks/events';
 import { attackPath } from '../mocks/attackPath';
+import LocalDashboard from './LocalDashboard';
+import LogSourceChart from './LogSourceChart';
+import { sampleSourceCounts } from '../utils/logSource';
+import { useDataMode } from '../hooks/useDataMode';
+import { LOCAL } from '../utils/dataMode';
 
 /* ---------- Summary numbers (계약 응답에서 가져온 값만 사용) ---------- */
 const stats = [
@@ -22,7 +27,13 @@ const stats = [
 ];
 
 /* ---------- Page ---------- */
+// Sample mode keeps the existing mock Dashboard (and the isolated Local preview
+// used by the browser regression tests). Local mode shows API data only.
 export default function DashboardContent() {
+  return useDataMode() === LOCAL ? <LocalDashboard /> : <SampleDashboard />;
+}
+
+function SampleDashboard() {
   return (
     <div className="space-y-6 p-2 text-left text-slate-100">
       {/* Title */}
@@ -154,6 +165,20 @@ export default function DashboardContent() {
             </ul>
           )}
         </div>
+      </div>
+
+      {/* Log Source distribution from the sample Event list only */}
+      <div className="glass-card p-6">
+        <div className="mb-3 flex items-center gap-3">
+          <h3 className="text-base font-semibold text-white">Log Source Distribution</h3>
+          <span className="rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-xs text-slate-400">Panel sample</span>
+        </div>
+        <LogSourceChart
+          total={eventsResponse.items.length}
+          counts={sampleSourceCounts(eventsResponse.items)}
+          mode="sample"
+          scopeNote="Counted from the sample Event list only."
+        />
       </div>
 
       {/* Explicit, isolated live Detection / Incident / Timeline preview */}

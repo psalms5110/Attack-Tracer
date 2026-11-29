@@ -43,10 +43,11 @@ Detection Detail ──→ Event Detail ──→ Evidence Panel
 | └ Attack Path 탭 | `/incidents/:incidentId?tab=path` | Entity 관계 그래프 (Observed / Inferred) | `GET /incidents/{id}/attack-path` | 8 |
 | Evidence Panel | Event Detail 내부 패널 | 정제된 원본 근거 확인 | `GET /events/{id}/evidence` | 9 |
 
-> **현재 구현 상태 (2026-11-20):** `react-router-dom`으로 위 경로가 구현되어 있다. (Phase 5~6)
-> - 상세 화면은 API 연동(Phase 10) 전까지 **샘플 데이터에서만** ID를 찾는다. 없으면 `Resource not found`.
-> - Incident 상세 탭은 `?tab=timeline`, `?tab=path`로 URL에 유지된다. Timeline / Attack Path 탭 내용은 Phase 7·8에서 구현한다.
-> - Evidence Panel은 Event 상세와 Detection 상세(첫 번째 관련 Event 기준)에 바로 표시된다.
+> **현재 구현 상태 (2026-11-28):** `react-router-dom`으로 위 경로가 구현되어 있다.
+> - **데이터 모드:** 모든 경로는 Sample(기본)과 Local API(`?source=local`) 두 모드로 동작한다. Header에서 전환하며, 메뉴·목록·상세·탭 링크가 모드를 유지한다. 상세에서 모드를 바꾸면 해당 목록으로 이동한다.
+> - **Local:** Dashboard 카드(`total`)·Recent 5건·Log Source 분포(클릭 시 `/events?source_type=…` 필터)·Attack Path 미리보기(Incident 선택 시에만 요청), Incident/Detection/Event 목록(페이지)·상세, Incident Timeline·Attack Path(그래프 + 목록), Event Evidence Metadata를 실제 API로 조회한다. 오류 시 Mock으로 대체하지 않는다.
+> - **Sample:** 기존 Mock 화면 유지. Timeline·Attack Path 탭도 Mock으로 표시한다.
+> - Incident 상세 탭은 `?tab=timeline`, `?tab=path`로 URL에 유지된다. 예: `/incidents/:id?tab=path&source=local`
 
 ## 4. 화면별 데이터 요구사항
 
@@ -110,7 +111,8 @@ Detection Detail ──→ Event Detail ──→ Evidence Panel
 | Timeline | 항목 | Event Detail |
 | Attack Path | Edge | Edge 상세(Reason, `event_ids`) → Event Detail |
 | Detection Detail | Related Event | Event Detail |
-| Event Detail | (상세에 바로 표시) | Evidence Panel |
+| Event Detail (Local) | `Load evidence metadata` | Evidence Metadata |
+| Header | `Sample` / `Local API` | 같은 화면(상세는 목록)의 다른 모드 |
 
 - 링크 대상 ID가 응답에 없으면 링크를 만들지 않는다. 근거가 있는 것처럼 보이게 하지 않는다.
 - 대상이 `404`면 Error State(`Resource not found`)를 보여준다.
@@ -137,6 +139,7 @@ Detection Detail ──→ Event Detail ──→ Evidence Panel
 |---|---|---|
 | 2026-11-20 | 초안 작성 (Phase 1 산출물) | Frontend |
 | 2026-11-20 | Phase 5~6 구현 반영 (라우팅 구현, 샘플 기반 상세, 탭 URL, Evidence 표시 위치) | Frontend |
+| 2026-11-28 | 데이터 모드(Sample/Local) 통합, Local 목록·상세·Timeline·Attack Path·Evidence Metadata 연결 (Dashboard 개선 요청서 반영) | Frontend |
 
 ## Local API 상세 화면 및 Evidence 변경안 — Draft
 
