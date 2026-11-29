@@ -1,0 +1,134 @@
+# Development Log — 2026-11-30
+
+## 1. General Information
+
+| Field | Value |
+| --- | --- |
+| Date | 2026-11-30 (KST) |
+| Author | L_kkkxn |
+| Work Area | Shared |
+| Task | Frontend Local 통합, 독립 시연 환경, 문서 구조 정리 및 v0.7 API 안정화 |
+| Status | In Progress |
+| Related Issue | N/A |
+| Related PR / Commit | [#170](https://github.com/psalms5110/2026-fall-semester-capstone/pull/170) · [#171](https://github.com/psalms5110/2026-fall-semester-capstone/pull/171) · [#172](https://github.com/psalms5110/2026-fall-semester-capstone/pull/172) · [Frontend 7bd45f0](https://github.com/psalms5110/2026-fall-semester-capstone/commit/7bd45f098b6a7065251de8993135199a5f866501) |
+
+## 2. Objective
+
+팀원의 6개 커밋을 최신 검증 후보에 반영하고 이전 합성 DB/API/Chromium 계약을 보존한다.
+
+## 3. Work Performed
+
+- 두 부모를 갖는 통합 커밋으로 #170과 #106 기반 Frontend 브랜치를 연결한다. 46개 팀원 변경 파일 중 공통 변경 4개를 검토하고 나머지는 해당 팀원의 blob을 보존하되 호출부·회귀에 필요한 일부를 조정했다.
+- Sample SVG는 별도 컴포넌트로 유지한다. Local 상세와 Dashboard 미리보기는 동일한 엄격한 API projection 및 기존 #155 그래프(60 nodes/120 edges 제한, 방향·선택·zoom·참조 목록)를 사용한다. 선택한 Edge의 Event는 Local 상세로 연결한다.
+- Local Incident에서 Dashboard로 돌아갈 때 source=local 유지. 기존 E2E의 Sample Preview 재방문은 Header에서 명시적으로 전환하도록 조정했다.
+- 목록에서 total 감소로 offset이 범위 밖이 된 경우 빈 페이지를 허용하되 잘못된 비어 있지 않은 페이지는 거부한다. 회귀 추가.
+- 팀원 원본 개발 일지와 Index 단일 View log 구조 유지. 기존 팀원 브랜치와 main은 변경하지 않는다.
+
+### 3.2. Rule / Severity 집계 API (후속 작업)
+
+- `GET /api/v1/statistics/detections`: 전체 Detection 건수를 단일 DB statement로 계산한다. DET-001~004 + other, 5단계 Severity + unknown의 고정 버킷으로 0값 및 합계 일치 계약을 제공한다. 새로운 원문이나 임의 Rule ID를 반환하지 않는다.
+- Pydantic 응답 계약, SQLite 최소 테이블을 이용한 API/aggregate 회귀 2개와 기존 격리 PostgreSQL CI에 실제 그룹 집계 비교 1개를 추가했다. 해당 #172 head CI 결과는 4절에 반영했다.
+- [API 계약 및 표시 정책 제안](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/specs/api-contract.md) 갱신. UI 차트는 3.3절의 후속 작업으로 연결하며, Event/Incident 집계 및 목록 필터는 별도다.
+
+### 3.3. Dashboard Detection 분포 차트
+
+- Local 화면에서 통계 API를 단일 GET으로 호출하고 같은 응답에서 Rule/Severity 차트를 그린다. Sample은 합성 배열로만 계산한다. 고정 버킷·안전 정수·합계·순서를 검증하며 자유 텍스트·추가 필드를 거부한다. 오류는 Retry, 빈 결과는 0과 N/A로 표시한다.
+- Node 회귀 5개 추가 및 기존 합성 Scenario B Chromium에 Local Dashboard 집계와 별도 전체 Detection 목록의 일치, Sample의 비조회 검증을 추가한다. 신규 CI 확인 전에는 완료된 실측으로 기록하지 않는다.
+
+### 3.4. Local 결과 목록 필터 및 차트 연결
+
+- Detection Rule/Severity, Incident Severity/Status를 SQL WHERE 조건으로 적용하여 count와 page에 같은 조건을 사용한다. Rule other는 등록 외 ID, Incident unknown은 NULL이며 Detection unknown에는 링크를 제공하지 않는다.
+- Local 필터 URL·첫 페이지 초기화·응답 행 검증·오류 처리와 Dashboard 링크를 연결한다. Sample은 변경하지 않는다.
+- API 인자 전달/검증, 격리 PostgreSQL 필터/페이지/참조, Node 필터 응답 및 Chromium 이동·새로고침·초기화 회귀를 추가한다.
+
+### 3.5. 안전한 분석 설명 표시
+
+- 현재 탐지기와 Incident 생성기의 고정 표현을 기준으로 별도 display API를 추가한다. Rule/indicator/version 및 제한된 DET-001 수치, 정확한 제목·Reason 템플릿만 코드로 변환한다. 임의 원문은 새 응답에 전달하지 않는다.
+- Local 상세에서 고정 코드와 동일 ID/Reason 집합을 확인하고 통제된 문장을 표시한다. 미분류 및 오류는 별도로 표시하며 기존 참조·Evidence 계약은 유지한다.
+- API/모델 2개 및 Node 3개 테스트와 합성 Chromium 상세 표시 회귀를 추가한다. 저장 결과 표시이지 독립 provenance 증명은 아니다.
+
+### 3.6. Event 상세 및 Timeline / Attack Path 표시 보강
+
+- 별도 Event display API와 엄격한 UI 검증을 추가하고 Local Event 상세에서 사용한다. 등록된 관측 유형 및 제한된 HTTP method/status만 제공한다. 원본 주소·경로·계정 등은 표시하지 않는다.
+- Timeline action 및 Attack Path relation을 고정 문구로 표시하며 미분류·방향·참조·관측/추론 구분을 유지한다.
+- API 2개, Node 3개 및 기존 Chromium 회귀를 확장한다. 기존 목록·Timeline·Path HTTP 계약은 유지하므로 전체 API 정제나 인가 완료를 의미하지 않는다.
+
+### 3.7. 독립 로컬 시연 환경
+
+- CI 전용 seed는 유지하고, 별도 Compose 전용 합성 fixture로 기존 ScenarioBRunnerTests와 실제 분석/원자적 저장/재조회 검증을 재사용한다. 빈 전용 DB 및 identity guard를 적용한다.
+- PostgreSQL tmpfs / FastAPI / build된 React+Nginx를 별도 네트워크에 구성한다. 웹만 127.0.0.1:18080, 공유 DB 설정·host mount·실제 로그 없음. 기존 main/AWS/팀 DB 변경 없음.
+- [실행 가이드](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/demo/README.md) 및 별도 Compose CI를 추가한다. 기존 CI 결과는 Compose 자체의 실행 결과가 아니다.
+
+### 3.8. 개발 기록 및 상세 기술 자료 분리
+
+- #170의 날짜별 통합 기록을 유지하면서 11-23~29의 비색인 상세 Markdown 79개를 `docs/technical/`로 이동하고 기존 Markdown 상대 링크와 경로 표기를 갱신했다. 11-25 상위 폴더의 Markdown은 26개에서 6개로 줄였다. 원래 기록과 과거 검증 범위는 보존한다. [Technical Record Archive](../../technical/README.md) 참조.
+
+### 3.9. v0.7 현장 인수 및 독립 평가 준비
+
+- #178 기준 main 대비 127 ahead / 0 behind, 팀 Frontend 7bd45f0 포함을 확인했다. #177→#178 변경 112개는 모두 Markdown이다.
+- [실측 Run 및 독립 평가 인수 체크시트](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-field-evaluation-checksheet.md)를 추가하고 현장 실행서에 연결했다. 사전 기회 정의, 독립 정답 고정, 실제 Witness·원본 인수, 대상별 미대응 예측 및 제외 사유 기록을 분리한다. 빈 양식으로 실제 승인이나 검증을 대신하지 않는다.
+- 기존 Field Gate 및 평가 계약을 유지한다. AWS attach 결과가 없으므로 수집기 구현·실행은 보류한다.
+
+### 3.10. v0.7 API 상세 참조 무결성 안정화
+
+- 일부 상세 route가 repository에서 반환한 레코드의 식별자를 요청 경로와 비교하지 않는 점을 확인했다. 실제 DB 오조회가 발생했다는 뜻은 아니다.
+- Event/Detection/Incident 상세와 Detection/Incident display, Timeline/Attack Path의 Incident 및 Path 식별자를 조회 직후 검사한다. 기존 Event display/Evidence 검사를 공통 helper로 통일하고 기존 오류 문구를 보존한다. 불일치 시 고정 500 오류와 기존 no-store 정책을 사용하며 관련 조회·원문 반환을 차단한다.
+- 가짜 repository의 잘못된 레코드를 이용한 회귀 테스트 3개(9개 요청 경로/상황)를 추가했다. 실제 CI 결과는 신규 head에서 확인한다. 인증·인가, 목록의 의미적 검증, 일반 서버 예외, 실제 DB 무결성 전수 검증은 별개다.
+
+### 3.11. v0.7 API 입력 및 예외 처리 안정화
+
+- Event/Detection/Incident 목록의 offset에 공통 상한(2,147,483,647)을 적용한다. 음수·상한 초과 요청은 목록 Repository 메서드 실행 전에 422로 거부하며 정상 요청 계약을 유지한다.
+- 응답 시작 전 예상하지 못한 v1 API 내부 오류와 응답 모델 검증 실패에 일반화한 JSON 500 및 no-store 헤더를 제공한다. 기존 HTTPException 및 요청 검증 오류 처리는 유지한다. 내부 예외는 서버 진단용으로 재전파된다.
+- 주입 Repository를 이용한 offset 경계/호출 여부, 내부 예외, 응답 모델 오류 회귀 테스트 3개를 추가하고 API 계약 문서를 갱신한다. 실제 DB 부하 제한, 서버 로그 정제, 인증 및 reverse proxy 검증은 별개다.
+
+## 4. Verification & Results
+
+| Check | Method / Evidence | Result |
+| --- | --- | --- |
+| 이전 Frontend 검증 | 담당자 보고 npm test 94건, lint/build 및 Sample·Local 오류 화면 | Passed (보고 범위) |
+| #171 통합 후보 검증 | exact head 1aeee85: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284666221), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284666217), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284666235) | Passed |
+| #172 집계 API | exact head 6389e81: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910517), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910561), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910541) | Passed |
+| #173 Dashboard 차트 | exact head c477758: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46285633490), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46285633717), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46285633443) | Passed |
+| #174 목록 필터 | exact head 0fe2c67: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46288175982), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46288175943), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46288175908) | Passed |
+| #175 분석 표시 | exact head 425457b: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290503537), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290503601), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290503505) | Passed |
+| #176 Event/Path 표시 | exact head e89ce16: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290921592), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290921619), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290921589) | Passed |
+| #177 독립 Compose | exact head ddded3e: [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46292775757), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46292775669), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46292775698) | Passed |
+| 문서 이동·Index | 79개 원본 경로→새 경로 존재 확인, 기존 215개 Markdown의 일반 링크 대조, Index 51/51 유효 경로 및 상태·단일 링크 확인 | Passed |
+| 통합 기록 템플릿·핵심 링크 | 11-23~30 8개 통합 기록 모두 8절; 핵심 12개 문서의 상대 링크 대상 455건 확인 | Passed |
+| #178 최신 통합 후보 | exact head 591d52a: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140647), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140674), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140644), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140700); 4 workflows / 7 jobs | Passed |
+| #180 API 상세 참조 검사 회귀 | exact head 02d8cda: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214196), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214175), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214273) | Passed |
+| #181 API 입력 및 예외 경계 회귀 | exact head 20ae3d4: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206236), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206263), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206228), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206331) | Passed |
+| 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
+
+## 5. Deliverables
+
+- [API route 참조 검사](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/backend/app/api/routes.py) · [회귀 테스트](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/backend/tests/test_api.py).
+
+- [실측 Run 및 독립 평가 인수 체크시트](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-field-evaluation-checksheet.md) · [현장 실행서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-field-runbook.md).
+
+- [Technical Record Archive](../../technical/README.md) · [Development Log Index](../README.md)
+
+- [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/demo/README.md) · [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/demo/compose.yaml) · [Compose CI](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/.github/workflows/local-demo.yml)
+
+- [표시 projection](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/backend/app/api/result_display.py) · [Frontend 코드 검증](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/frontend/src/utils/resultDisplay.js)
+
+- [차트](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/frontend/src/components/DetectionStatisticsCharts.jsx) · [응답 검증 및 Sample 집계](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/frontend/src/utils/detectionStatistics.js)
+
+- [집계 API 구현](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/backend/app/api/routes.py) · [Repository](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/backend/app/repositories/result_repository.py) · [응답 모델](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/backend/app/api/schemas.py)
+
+- [Frontend](https://github.com/psalms5110/2026-fall-semester-capstone/tree/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/frontend) · [팀원 개발 기록](../2026-11-28/frontend-local-data-integration.md)
+- [API 계약](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/specs/api-contract.md) · [재현 가이드](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/reproduction-guide.md)
+
+## 6. Issues & Limitations
+
+두 그래프의 구현은 당장 하나의 컴포넌트로 재작성하지 않는다. Local 자유 텍스트·원문 Evidence 표시 허용 범위는 확대하지 않는다. #171~177의 CI 결과는 각 exact head의 검증이다. 문서 이동에서는 기능·설정 파일의 blob 변경이 없음을 확인했고 신규 기능 테스트를 재실행하지 않았다. 일반 Markdown 링크의 파일/디렉터리 대상을 대조했으며 기존부터 해석되지 않은 10개 후보 링크는 이 범위에서 자동 교정하지 않았다. 외부 URL·fragment anchor 및 비-Markdown 내부 참조까지 전수 확인한 것은 아니다. 기존 CI 결과는 실제 현장 검증이나 운영 인가를 대체하지 않는다.
+
+## 7. Next Steps & Dependencies
+
+개인 PC 리허설, Lab 담당자 승인 후 bounded attach 및 benign child 관측, 독립 Witness와 Ground Truth 확보, 최종 통합 및 팀 검토. 실제 전체 Scenario B 검증은 별도. 실제 Lab과 팀 DB는 변경하지 않는다.
+
+## 8. References
+
+- [Frontend 브랜치 작업 기준 #106](https://github.com/psalms5110/2026-fall-semester-capstone/pull/106)
+- [기존 Local 그래프 #155](https://github.com/psalms5110/2026-fall-semester-capstone/pull/155)
+- [Development Log Index](../README.md)
