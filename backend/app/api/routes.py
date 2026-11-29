@@ -30,6 +30,9 @@ from app.repositories.event_repository import EventFilters
 
 router = APIRouter(prefix="/api/v1")
 
+# Explicit signed 32-bit bound; keep client and SQL parameter ranges portable.
+MAX_PAGE_OFFSET = 2_147_483_647
+
 
 # ---------------------------------------------------------------------
 # Common Error Responses
@@ -125,7 +128,7 @@ def list_events(
     to: str | None = None,
     src_ip: str | None = None,
     limit: int = Query(default=20, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
+    offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
     repos: ApiRepositories = Depends(get_repositories),
 ):
     timestamp_from = _parse_time(from_, "from")
@@ -213,7 +216,7 @@ def list_detections(
     rule_id: Literal["DET-001", "DET-002", "DET-003", "DET-004", "other"] | None = None,
     severity: Literal["informational", "low", "medium", "high", "critical"] | None = None,
     limit: int = Query(default=20, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
+    offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
     repos: ApiRepositories = Depends(get_repositories),
 ):
     filters = {key: value for key, value in {"rule_id": rule_id, "severity": severity}.items()
@@ -307,7 +310,7 @@ def list_incidents(
     severity: Literal["informational", "low", "medium", "high", "critical", "unknown"] | None = None,
     status: Literal["candidate", "under_review", "closed"] | None = None,
     limit: int = Query(default=20, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
+    offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
     repos: ApiRepositories = Depends(get_repositories),
 ):
     filters = {key: value for key, value in {"severity": severity, "status": status}.items()
