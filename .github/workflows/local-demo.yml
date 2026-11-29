@@ -1,0 +1,60 @@
+name: Disposable Local Demo
+on:
+  pull_request:
+    paths:
+      - "demo/**"
+      - ".github/workflows/local-demo.yml"
+      - "backend/**"
+      - "detection-correlation/**"
+      - "frontend/**"
+      - "docs/specs/schemas/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: local-demo-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compose-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate dedicated Compose configuration
+        run: docker compose -f demo/compose.yaml config --quiet
+      - name: Build and run disposable synthetic stack
+        run: docker compose -f demo/compose.yaml up --build -d --wait --wait-timeout 180
+      - name: Verify loopback exposure and no database or API host ports
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          base = ["docker", "compose", "-f", "demo/compose.yaml"]
+          for service in ("db", "api", "web"):
+              ident = subprocess.check_output(base + ["ps", "-q", service], text=True).strip()
+              data = json.loads(subprocess.check_output(["docker", "inspect", ident]))[0]
+              bindings = data["HostConfig"]["PortBindings"] or {}
+              if service == "web":
+                  assert bindings == {"8080/tcp": [{"HostIp": "127.0.0.1", "HostPort": "18080"}]}
+              else:
+                  assert not bindings
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install CI-only Chromium driver
+        working-directory: frontend
+        run: |
+          npm ci
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify standalone built UI against real disposable API
+        working-directory: frontend
+        run: node e2e/ci-local-demo.mjs
+      - name: Print bounded synthetic stack logs on failure
+        if: failure()
+        run: docker compose -f demo/compose.yaml logs --tail 35
+      - name: Stop and remove only demo containers and networks
+        if: always()
+        run: docker compose -f demo/compose.yaml down

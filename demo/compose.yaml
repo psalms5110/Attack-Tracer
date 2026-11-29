@@ -1,0 +1,69 @@
+# Synthetic-only, disposable local demonstration. No shared DB settings.
+name: capstone-local-demo
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: capstone_demo_disposable
+      POSTGRES_USER: capstone_demo
+      POSTGRES_PASSWORD: capstone_demo_fixture_only
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "capstone_demo", "-d", "capstone_demo_disposable", "-h", "127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: ..
+      dockerfile: demo/backend.Dockerfile
+    environment:
+      CAPSTONE_LOCAL_DEMO: "1"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: capstone_demo_disposable
+      DB_USER: capstone_demo
+      DB_PASSWORD: capstone_demo_fixture_only
+      EVIDENCE_READ_TOKEN: ""
+      PYTHONPATH: /workspace/backend:/workspace/detection-correlation:/workspace/detection-correlation/tests
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - data
+      - web
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json, urllib.request; r=json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/v1/statistics/detections', timeout=3)); assert r['total']==5"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  web:
+    build:
+      context: ..
+      dockerfile: demo/frontend.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18080:8080"
+    networks:
+      - web
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/statistics/detections"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+networks:
+  data:
+    internal: true
+  web:
+    driver: bridge

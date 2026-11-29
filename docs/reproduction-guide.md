@@ -4,6 +4,8 @@
 
 검증된 기준: [PR #159](https://github.com/psalms5110/2026-fall-semester-capstone/pull/159), `113b4389719fd15e7976d8b82191d0123e8fe7bd`. main에 아직 병합하지 않았다. 정확한 head의 CI 3종 / 6 jobs 성공: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194739) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194901) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194915). 이 문서는 최신 통합 후보의 사용법을 우선하며 각 모듈 README의 날짜가 표시된 이전 기록을 대체하거나 삭제하지 않는다. 새 가이드 작성자가 로컬/Codespaces/Windows에서 명령을 재실행한 결과는 아니다.
 
+> 2026-11-30 후속 후보: #176까지의 통합 CI 3종 성공. 독립 합성 DB/API/Frontend 실행은 신규 [Local Demo](../demo/README.md) 가이드를 사용한다. 아래 #159 실행 기준은 역사적 검증 기록이며, 기존 CI seed guard는 변경하지 않는다. 신규 Compose CI 및 개인 PC 결과는 별도 확인한다.
+
 ## 1. 실행 목적에 따른 선택
 
 | 목적 | 필요 환경 | DB / AWS | 검증 범위 |

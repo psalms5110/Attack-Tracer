@@ -6,6 +6,16 @@
 > 현재 단계(2026-11-28 KST): #158 기능 기준 CI 3종/6개 Job 성공, 최신 단일 Release Candidate 팀 검토 준비. 합성 RAW/Mapping→DB/API→Chromium, Attack Path 그래프 및 성능 비교 검증 완료. 실제 Witness 수집·전체 Scenario B·독립 Ground Truth, 운영 인증, 팀 DB 적용 및 main 기능 병합 미완료. [종합 검증 보고서](docs/evaluation/scenario-b-consolidated-validation-20261128.md).  
 > 공식 진행률 스냅샷 기준일: 2026-11-15 (KST). 최신 검증과 별도 잠정 판단은 [Project Status](docs/project-status-2026-11-25.md) 참조.
 
+## Local Demo (검토 후보)
+
+AWS나 공유 DB 없이 개인 PC에서 전체 합성 시연을 실행할 수 있는 [Docker Compose 가이드](demo/README.md)를 추가했다. 현재 통합 후보의 실제 DB/API/Frontend를 사용하되 데이터와 검토 근거는 합성이다. 신규 Compose CI 및 개인 PC 검증은 별도이며 main 병합 전이다.
+
+```bash
+docker compose -f demo/compose.yaml up --build -d --wait --wait-timeout 180
+```
+
+준비 후 http://127.0.0.1:18080/?source=local 에 접속한다. 종료 시 합성 DB가 사라진다. 실행 전 가이드에서 로컬 Docker context 및 격리 조건을 확인한다.
+
 ## Overview
 
 실제 침해사고의 흔적은 하나의 로그에 모두 기록되지 않는다. 네트워크 정찰은 IDS 로그에, 웹 공격 시도는 웹 서버 로그에, 프로세스 실행은 호스트 로그에 각각 남을 수 있다. 개별 로그만 조회하면 서로 연관된 행동을 하나의 공격 흐름으로 파악하기 어렵다.
