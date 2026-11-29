@@ -63,6 +63,12 @@
 
 - #170의 날짜별 통합 기록을 유지하면서 11-23~29의 비색인 상세 Markdown 79개를 `docs/technical/`로 이동하고 기존 Markdown 상대 링크와 경로 표기를 갱신했다. 11-25 상위 폴더의 Markdown은 26개에서 6개로 줄였다. 원래 기록과 과거 검증 범위는 보존한다. [Technical Record Archive](../../technical/README.md) 참조.
 
+### 3.9. v0.7 현장 인수 및 독립 평가 준비
+
+- #178 기준 main 대비 127 ahead / 0 behind, 팀 Frontend 7bd45f0 포함을 확인했다. #177→#178 변경 112개는 모두 Markdown이다.
+- [실측 Run 및 독립 평가 인수 체크시트](../../evaluation/scenario-b-field-evaluation-checksheet.md)를 추가하고 현장 실행서에 연결했다. 사전 기회 정의, 독립 정답 고정, 실제 Witness·원본 인수, 대상별 미대응 예측 및 제외 사유 기록을 분리한다. 빈 양식으로 실제 승인이나 검증을 대신하지 않는다.
+- 기존 Field Gate 및 평가 계약을 유지한다. AWS attach 결과가 없으므로 수집기 구현·실행은 보류한다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -77,9 +83,12 @@
 | #177 독립 Compose | exact head ddded3e: [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46292775757), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46292775669), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46292775698) | Passed |
 | 문서 이동·Index | 79개 원본 경로→새 경로 존재 확인, 기존 215개 Markdown의 일반 링크 대조, Index 51/51 유효 경로 및 상태·단일 링크 확인 | Passed |
 | 통합 기록 템플릿·핵심 링크 | 11-23~30 8개 통합 기록 모두 8절; 핵심 12개 문서의 상대 링크 대상 455건 확인 | Passed |
+| #178 최신 통합 후보 | exact head 591d52a: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140647), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140674), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140644), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140700); 4 workflows / 7 jobs | Passed |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
 ## 5. Deliverables
+
+- [실측 Run 및 독립 평가 인수 체크시트](../../evaluation/scenario-b-field-evaluation-checksheet.md) · [현장 실행서](../../evaluation/scenario-b-field-runbook.md).
 
 - [Technical Record Archive](../../technical/README.md) · [Development Log Index](../README.md)
 
@@ -100,7 +109,7 @@
 
 ## 7. Next Steps & Dependencies
 
-개인 PC 리허설, 최종 통합 및 팀 검토. 실제 전체 Scenario B 검증은 별도. 실제 Lab과 팀 DB는 변경하지 않는다.
+개인 PC 리허설, Lab 담당자 승인 후 bounded attach 및 benign child 관측, 독립 Witness와 Ground Truth 확보, 최종 통합 및 팀 검토. 실제 전체 Scenario B 검증은 별도. 실제 Lab과 팀 DB는 변경하지 않는다.
 
 ## 8. References
 
