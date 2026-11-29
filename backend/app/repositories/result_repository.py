@@ -297,6 +297,47 @@ class PostgresDetectionRepository:
         return items, total
 
 
+    def statistics(self) -> dict:
+        """Count stored Detection records in one statement and one DB snapshot.
+
+        Keep chart labels fixed to the current rule catalog. Other rule IDs
+        are counted without returning potentially sensitive arbitrary strings.
+        No Event/Incident joins, pagination, or record content is read.
+        """
+        rules = ("DET-001", "DET-002", "DET-003", "DET-004")
+        severities = ("informational", "low", "medium", "high", "critical")
+        columns = [
+            *(func.count().filter(detections_table.c.rule_id == rule)
+              for rule in rules),
+            *(func.count().filter(detections_table.c.severity == severity)
+              for severity in severities),
+        ]
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                select(func.count(), *columns).select_from(detections_table)
+            ).one()
+        total = row[0]
+        rule_counts = list(row[1:1 + len(rules)])
+        severity_counts = list(row[1 + len(rules):])
+        return {
+            "total": total,
+            "by_rule": [
+                {"rule_id": key, "count": count}
+                for key, count in zip(
+                    (*rules, "other"),
+                    (*rule_counts, total - sum(rule_counts)),
+                )
+            ],
+            "by_severity": [
+                {"severity": key, "count": count}
+                for key, count in zip(
+                    (*severities, "unknown"),
+                    (*severity_counts, total - sum(severity_counts)),
+                )
+            ],
+        }
+
+
 class PostgresIncidentRepository(PostgresDetectionRepository):
     """Store and query Incident records and their relationships."""
 

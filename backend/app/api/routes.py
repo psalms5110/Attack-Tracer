@@ -12,6 +12,7 @@ from app.api.evidence_access import require_evidence_access
 from app.api.schemas import (
     AttackPathView,
     DetectionView,
+    DetectionStatistics,
     ErrorResponse,
     EventView,
     EvidenceView,
@@ -215,6 +216,20 @@ def get_detection(
         raise _not_found()
 
     return sanitize_data(record)
+
+
+# ---------------------------------------------------------------------
+# Aggregate APIs (read-only stored record counts)
+# ---------------------------------------------------------------------
+
+@router.get(
+    "/statistics/detections",
+    response_model=DetectionStatistics,
+)
+def get_detection_statistics(
+    repos: ApiRepositories = Depends(get_repositories),
+):
+    return repos.detections.statistics()
 
 
 # ---------------------------------------------------------------------

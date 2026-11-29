@@ -480,6 +480,34 @@ def test_real_pg_detection_list_and_detail(api):
     assert detail.json()["confidence"] == 0.85
 
 
+def test_real_pg_detection_statistics(api):
+    from sqlalchemy import func
+    from app.repositories.postgres import detections_table
+
+    # Check against an independent grouped query, never the list-page size.
+    engine = api.app.state.repositories.engine
+    with engine.connect() as connection:
+        rows = connection.execute(
+            select(detections_table.c.rule_id, detections_table.c.severity, func.count())
+            .group_by(detections_table.c.rule_id, detections_table.c.severity)
+        ).all()
+    rules = dict.fromkeys(("DET-001", "DET-002", "DET-003", "DET-004", "other"), 0)
+    severities = dict.fromkeys(("informational", "low", "medium", "high", "critical", "unknown"), 0)
+    for rule, severity, count in rows:
+        rules[rule if rule in rules else "other"] += count
+        severities[severity if severity in severities else "unknown"] += count
+    response = api.get("/api/v1/statistics/detections")
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    body = response.json()
+    assert body["total"] == sum(rules.values())
+    assert body["total"] > 0
+    assert {x["rule_id"]: x["count"] for x in body["by_rule"]} == rules
+    assert {x["severity"]: x["count"] for x in body["by_severity"]} == severities
+    assert set(body) == {"total", "by_rule", "by_severity"}
+    assert "ci_test_rule" not in response.text
+
+
 def test_real_pg_incident_list_and_detail(api):
     listing = api.get("/api/v1/incidents?limit=20&offset=0")
     assert listing.status_code == 200

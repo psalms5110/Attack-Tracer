@@ -740,3 +740,83 @@ def test_timeline_batch_order_is_not_output_order(monkeypatch):
     assert calls == [ids]
     assert response.status_code == 200
     assert [item["event_id"] for item in response.json()["items"]] == ["evt-a", "evt-b"]
+
+
+def test_detection_statistics_route_and_fixed_response():
+    from sqlalchemy import create_engine
+    from sqlalchemy.pool import StaticPool
+    from app.repositories.result_repository import PostgresDetectionRepository
+
+    # Private in-memory table with only the columns the aggregate may read.
+    # PostgreSQL dialect and stored fixture behavior are checked separately.
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    try:
+        with engine.begin() as conn:
+            conn.exec_driver_sql("CREATE TABLE detections (rule_id TEXT, severity TEXT)")
+        repos = SimpleNamespace(
+            events=FakeEvents(), detections=PostgresDetectionRepository(engine),
+            incidents=FakeIncidents(), attack_paths=FakePaths(), engine=engine,
+        )
+        with TestClient(create_app(repositories=repos)) as c:
+            url = "/api/v1/statistics/detections"
+            empty = c.get(url)
+            assert empty.status_code == 200
+            assert empty.headers["cache-control"] == "no-store"
+            assert empty.json() == {
+                "total": 0,
+                "by_rule": [{"rule_id": k, "count": 0} for k in
+                            ("DET-001", "DET-002", "DET-003", "DET-004", "other")],
+                "by_severity": [{"severity": k, "count": 0} for k in
+                                ("informational", "low", "medium", "high", "critical", "unknown")],
+            }
+            with engine.begin() as conn:
+                conn.exec_driver_sql(
+                    "INSERT INTO detections VALUES (?, ?)",
+                    [("DET-001", "low"), ("DET-001", "high"),
+                     ("DET-002", "critical"), ("DET-003", "informational"),
+                     ("DET-004", "medium"), ("unregistered-private-rule", "low"),
+                     ("unregistered-private-rule", None)],
+                )
+            response = c.get(url)
+            assert response.status_code == 200
+            body = response.json()
+            assert body["total"] == 7
+            assert {x["rule_id"]: x["count"] for x in body["by_rule"]} == {
+                "DET-001": 2, "DET-002": 1, "DET-003": 1, "DET-004": 1, "other": 2,
+            }
+            assert {x["severity"]: x["count"] for x in body["by_severity"]} == {
+                "informational": 1, "low": 2, "medium": 1, "high": 1,
+                "critical": 1, "unknown": 1,
+            }
+            assert "unregistered-private-rule" not in response.text
+            assert url in c.get("/openapi.json").json()["paths"]
+    finally:
+        engine.dispose()
+
+
+def test_detection_statistics_rejects_inconsistent_projection():
+    from pydantic import ValidationError
+    import pytest
+    from app.api.schemas import DetectionStatistics
+
+    valid = {
+        "total": 0,
+        "by_rule": [{"rule_id": k, "count": 0} for k in
+                    ("DET-001", "DET-002", "DET-003", "DET-004", "other")],
+        "by_severity": [{"severity": k, "count": 0} for k in
+                        ("informational", "low", "medium", "high", "critical", "unknown")],
+    }
+    DetectionStatistics.model_validate(valid)
+    for invalid in (
+        {**valid, "total": 1},
+        {**valid, "by_rule": valid["by_rule"][:-1]},
+        {**valid, "by_severity": list(reversed(valid["by_severity"]))},
+        {**valid, "total": True},
+        {**valid, "reason": "not a count"},
+    ):
+        with pytest.raises(ValidationError):
+            DetectionStatistics.model_validate(invalid)

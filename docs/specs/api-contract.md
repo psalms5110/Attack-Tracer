@@ -99,3 +99,45 @@
 ### 2026-11-27 — API boundary hardening (검토 후보)
 
 기존 공유 토큰의 임시 개발 게이트는 유지한다. 설정 및 요청 토큰은 32~512자의 ASCII `A-Za-z0-9._~+/-`와 선택적 끝 padding `=` 최대 2개만 허용한다. 단일 Authorization 헤더와 기존 `Bearer ` 접두어를 요구하며, 잘못된 설정은 503, 누락/중복/문법 불일치/값 불일치는 401 (Bearer challenge)이다. 두 토큰을 ASCII 검증 후 바이트 단위 compare_digest로 비교한다. Evidence ID가 요청과 불일치하면 일반화한 500 오류이며 증거를 반환하지 않는다. `/api/v1`의 정상 및 처리된 오류 응답에는 `Cache-Control: no-store` 적용. 처리되지 않은 서버 오류와 reverse proxy 캐시 정책은 별도 확인한다. 잘못된 UTC 변환 범위는 422. JSON 응답 Schema 및 정상 조회 계약 유지. 공유 토큰 길이는 엔트로피 보장이 아니며 전체 조회 API는 아직 인증되지 않음. 외부 공개 금지; 사용자 인증/RBAC/접근 감사/TLS/프록시 정책은 팀 설계 승인 후 구현. [보안 검토 기록](../progress/2026-11-27/scenario-b-api-boundary-hardening.md).
+
+
+## 2026-11-30 — Detection 통계 API (통합 검토 후보)
+
+`GET /api/v1/statistics/detections`는 전체 저장된 Detection 레코드의 건수와 Rule/Severity별 분포를 읽기 전용으로 반환한다. 목록 pagination, Event/Incident 관계 수, 고유 공격 수, 실시간 트래픽 또는 공격 성공 건수가 아니다. 추가 필터 및 시간 구간은 이번 범위에서 지원하지 않는다.
+
+```json
+{
+  "total": 3,
+  "by_rule": [
+    {"rule_id": "DET-001", "count": 1},
+    {"rule_id": "DET-002", "count": 2},
+    {"rule_id": "DET-003", "count": 0},
+    {"rule_id": "DET-004", "count": 0},
+    {"rule_id": "other", "count": 0}
+  ],
+  "by_severity": [
+    {"severity": "informational", "count": 0},
+    {"severity": "low", "count": 1},
+    {"severity": "medium", "count": 2},
+    {"severity": "high", "count": 0},
+    {"severity": "critical", "count": 0},
+    {"severity": "unknown", "count": 0}
+  ]
+}
+```
+
+예시는 합성이다. 각 분포는 같은 SQL statement로 집계한 전체 `total`과 합계가 일치한다. 정해진 순서·모든 항목을 항상 반환하고 0건은 빈 배열이 아니라 0값이다. 등록된 DET-001~004 외 Rule은 `other`, 알려진 5단계 외 값은 `unknown`에 합산하며 원래 값은 반환하지 않는다. 비율은 total이 양수일 때만 계산한다. API 오류는 0건 또는 Sample으로 바꾸지 않는다. Rule ID가 늘어나면 명시적으로 버킷 계약을 변경한다. 응답에는 원문, ID별 기록, 설명, IP, 자격증명 등이 없다. 일반 조회 API와 동일하게 폐쇄형 개발 환경에서만 사용하며 운영 인증/인가를 대체하지 않는다. Event/Incident 통계와 목록 필터 추가는 별도 협의 대상이다.
+
+## 2026-11-30 — Local 화면 표시 정책 (팀 검토 제안)
+
+기존 안전 projection은 우선 유지한다. 새로운 자유 텍스트 노출은 API에 존재한다는 이유만으로 허용하지 않는다. Backend의 필드별 allowlist, 정제/가명처리, 신뢰 경계 및 실제 비밀값 비노출 회귀가 마련된 뒤 Frontend 표시를 확장한다.
+
+| 항목 | 현재 후보의 표시 정책 | 확장 조건 |
+| --- | --- | --- |
+| Incident / Reason | ID, 상태, 시각, 심각도, confidence, 참조 ID | 제목·설명은 통제된 템플릿 또는 검토된 정제 필드 |
+| Detection | ID, 규칙, 코드형 type/version, severity, assessment, confidence, Event 참조 | reason 및 matched_fields는 허용된 구조·필드만 |
+| Event | 기존 Local 요약 및 metadata | HTTP method/status, 정제된 path; 주소·host/user/process는 승인된 가명/마스킹 |
+| Timeline / Attack Path | UTC, category, 참조 ID, 저장 방향, observed/inferred, 그래프 별칭 | label/relation은 검증된 코드 또는 안전 템플릿 |
+| Evidence | metadata-only; 명시적 조회 | raw_ref/원문은 별도 승인된 권한 정책 없이는 UI 미표시 |
+
+토큰·쿠키·비밀번호·세션·원본 경로 및 자격증명은 화면뿐 아니라 새 응답에도 포함하지 않는다. 기존 응답의 모든 필드가 이 정책을 만족하는지 아직 별도 감사가 필요하다. 현재 API는 운영 RBAC가 없으므로 공개하지 않는다.

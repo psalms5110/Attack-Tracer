@@ -223,3 +223,34 @@ class EvidenceMetadataView(StrictModel):
     has_raw_reference: bool
     has_redacted_record: bool
     redacted: bool
+
+
+class DetectionRuleCount(StrictModel):
+    rule_id: Literal["DET-001", "DET-002", "DET-003", "DET-004", "other"]
+    count: int = Field(ge=0, strict=True)
+
+
+class DetectionSeverityCount(StrictModel):
+    severity: Literal["informational", "low", "medium", "high", "critical", "unknown"]
+    count: int = Field(ge=0, strict=True)
+
+
+class DetectionStatistics(StrictModel):
+    total: int = Field(ge=0, strict=True)
+    by_rule: list[DetectionRuleCount]
+    by_severity: list[DetectionSeverityCount]
+
+    @model_validator(mode="after")
+    def validate_distribution(self):
+        if [item.rule_id for item in self.by_rule] != [
+            "DET-001", "DET-002", "DET-003", "DET-004", "other",
+        ]:
+            raise ValueError("Invalid Rule distribution")
+        if [item.severity for item in self.by_severity] != [
+            "informational", "low", "medium", "high", "critical", "unknown",
+        ]:
+            raise ValueError("Invalid Severity distribution")
+        if (sum(item.count for item in self.by_rule) != self.total
+                or sum(item.count for item in self.by_severity) != self.total):
+            raise ValueError("Detection statistics do not match total")
+        return self
