@@ -7,7 +7,7 @@
 | Date | 2026-11-30 (KST) |
 | Author | L_kkkxn |
 | Work Area | Shared |
-| Task | Frontend Local 통합, Detection 집계·차트 및 목록 필터 |
+| Task | Frontend Local 통합, 집계·필터 및 분석 설명 표시 |
 | Status | In Progress |
 | Related Issue | N/A |
 | Related PR / Commit | [#170](https://github.com/psalms5110/2026-fall-semester-capstone/pull/170) · [#171](https://github.com/psalms5110/2026-fall-semester-capstone/pull/171) · [#172](https://github.com/psalms5110/2026-fall-semester-capstone/pull/172) · [Frontend 7bd45f0](https://github.com/psalms5110/2026-fall-semester-capstone/commit/7bd45f098b6a7065251de8993135199a5f866501) |
@@ -41,6 +41,12 @@
 - Local 필터 URL·첫 페이지 초기화·응답 행 검증·오류 처리와 Dashboard 링크를 연결한다. Sample은 변경하지 않는다.
 - API 인자 전달/검증, 격리 PostgreSQL 필터/페이지/참조, Node 필터 응답 및 Chromium 이동·새로고침·초기화 회귀를 추가한다.
 
+### 3.5. 안전한 분석 설명 표시
+
+- 현재 탐지기와 Incident 생성기의 고정 표현을 기준으로 별도 display API를 추가한다. Rule/indicator/version 및 제한된 DET-001 수치, 정확한 제목·Reason 템플릿만 코드로 변환한다. 임의 원문은 새 응답에 전달하지 않는다.
+- Local 상세에서 고정 코드와 동일 ID/Reason 집합을 확인하고 통제된 문장을 표시한다. 미분류 및 오류는 별도로 표시하며 기존 참조·Evidence 계약은 유지한다.
+- API/모델 2개 및 Node 3개 테스트와 합성 Chromium 상세 표시 회귀를 추가한다. 저장 결과 표시이지 독립 provenance 증명은 아니다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -49,10 +55,13 @@
 | #171 통합 후보 검증 | exact head 1aeee85: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284666221), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284666217), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284666235) | Passed |
 | #172 집계 API | exact head 6389e81: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910517), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910561), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910541) | Passed |
 | #173 Dashboard 차트 | exact head c477758: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46285633490), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46285633717), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46285633443) | Passed |
-| 신규 목록 필터 | API·PG·Node·Chromium 회귀 작성; exact-head CI 대기 | Not Tested |
+| #174 목록 필터 | exact head 0fe2c67: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46288175982), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46288175943), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46288175908) | Passed |
+| 신규 분석 표시 | API·Node·Chromium 회귀 작성; exact-head CI 대기 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
 ## 5. Deliverables
+
+- [표시 projection](../../../backend/app/api/result_display.py) · [Frontend 코드 검증](../../../frontend/src/utils/resultDisplay.js)
 
 - [차트](../../../frontend/src/components/DetectionStatisticsCharts.jsx) · [응답 검증 및 Sample 집계](../../../frontend/src/utils/detectionStatistics.js)
 
@@ -67,7 +76,7 @@
 
 ## 7. Next Steps & Dependencies
 
-신규 목록 필터 CI 확인, 안전한 표시 계약 합의 및 별도 로컬 시연 환경. 실제 Lab과 팀 DB는 변경하지 않는다.
+신규 분석 표시 CI 확인, Event 표시 계약과 로컬 시연 환경 검토. 실제 Lab과 팀 DB는 변경하지 않는다.
 
 ## 8. References
 

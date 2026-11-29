@@ -860,3 +860,61 @@ def test_result_filter_api_validation_and_forwarding(monkeypatch):
     ):
         assert c.get(url).status_code == 422
     assert len(calls) == 4
+
+
+def test_controlled_display_routes_do_not_forward_free_text(monkeypatch):
+    detection = deepcopy(DETECTION)
+    detection.update(rule_id="DET-003", rule_version="0.1.0",
+                     detection_type="suspicious_host_activity",
+                     reason="arbitrary-private-text",
+                     matched_fields={"indicator": "reviewed_service_shell_execution",
+                                     "successful_exec": True, "service_identity_matched": True,
+                                     "private": "do-not-display"})
+    incident = deepcopy(INCIDENT)
+    incident["title"] = "Review candidate: Recon, Web, Host and Outbound observations"
+    incident["correlation_reasons"][0]["description"] = "unclassified-private-description"
+    monkeypatch.setattr(FakeDetections, "get_by_id", lambda self, identity: detection if identity == "det-1" else None)
+    monkeypatch.setattr(FakeIncidents, "get_by_id", lambda self, identity: incident if identity == "inc-1" else None)
+    c = client()
+    d = c.get("/api/v1/detections/det-1/display")
+    assert d.status_code == 200
+    assert d.json() == {"detection_id": "det-1", "basis_code": "host",
+                        "unique_dst_port_count": None, "observed_span_seconds": None,
+                        "time_window_seconds": None}
+    i = c.get("/api/v1/incidents/inc-1/display")
+    assert i.status_code == 200
+    assert i.json() == {"incident_id": "inc-1", "title_code": "full_scenario",
+                        "reasons": [{"reason_id": "reason-1", "reason_code": None}]}
+    assert "private" not in d.text and "private" not in i.text
+    assert d.headers["cache-control"] == "no-store"
+    assert c.get("/api/v1/detections/missing/display").status_code == 404
+    assert c.get("/api/v1/incidents/missing/display").status_code == 404
+    detection["matched_fields"]["successful_exec"] = 1
+    assert c.get("/api/v1/detections/det-1/display").json()["basis_code"] is None
+    incident["title"] += " private"
+    assert c.get("/api/v1/incidents/inc-1/display").json()["title_code"] is None
+
+
+def test_controlled_recon_metrics_and_reason_exact_match():
+    from app.api.result_display import detection_display, incident_display
+    from app.api.schemas import DetectionDisplay, IncidentDisplay
+
+    d = dict(DETECTION, rule_id="DET-001", rule_version="0.1.0",
+             detection_type="network_recon", event_ids=["a", "b", "c", "d"],
+             matched_fields={"indicator": "distinct_tcp_destination_port_fanout",
+                             "unique_dst_port_count": 4, "observed_span_seconds": 5.0,
+                             "time_window_seconds": 10.0})
+    assert DetectionDisplay.model_validate(detection_display(d)).basis_code == "recon"
+    for value in (True, -1, float("nan"), float("inf"), 11, 10**1000):
+        changed = deepcopy(d)
+        changed["matched_fields"]["observed_span_seconds"] = value
+        assert detection_display(changed)["basis_code"] is None
+    i = deepcopy(INCIDENT)
+    i["correlation_reasons"][0]["description"] = (
+        "[inferred] 검토된 단일 Run의 요청-프로세스 연결 근거와 탐지 결과를 "
+        "재검사하여 Web 이후 Host 관측 연관 후보를 구성함. "
+        "공격 인과관계와 침해 성공은 확정하지 않음."
+    )
+    assert IncidentDisplay.model_validate(incident_display(i)).reasons[0].reason_code == "web_host"
+    i["correlation_reasons"][0]["description"] += " extra"
+    assert incident_display(i)["reasons"][0]["reason_code"] is None

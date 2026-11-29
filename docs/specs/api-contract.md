@@ -159,3 +159,8 @@ Local Dashboard는 하나의 aggregate 응답에서 두 차트를 생성한다. 
 | GET /api/v1/incidents | status | candidate, under_review, closed |
 
 정확한 값만 허용하며 잘못된 알려진 필터 값은 422. Detection의 unknown은 기존 스키마에 유효한 값이 아니므로 통계상 방어용 버킷으로 유지하며 링크를 제공하지 않는다. 예: `/api/v1/detections?rule_id=DET-002&severity=medium&limit=20&offset=0`. Local UI는 URL 필터를 유지하고 변경/초기화 시 첫 페이지로 돌아간다. 중복 또는 잘못된 UI 필터는 전체 조회로 대체하지 않는다. Sample 차트는 별도 데이터로 유지하고 이번 필터 링크는 Local에만 적용한다. 이전 #173의 필터 링크 미구현 설명은 해당 시점 기록이다. 신규 후보의 CI는 별도다.
+
+
+## 2026-11-30 — Controlled analysis display (검토 후보)
+
+`GET /api/v1/detections/{id}/display`는 detection_id, basis_code(recon/web/host/outbound/null), unique_dst_port_count, observed_span_seconds, time_window_seconds만 반환한다. 수치는 DET-001 v0.1.0의 범위 및 Event 참조 수에 맞는 경우에만 제공한다. 나머지 규칙은 고정 indicator/type/version/assessment 및 해당 근거 조건을 확인한다. `GET /api/v1/incidents/{id}/display`는 incident_id, title_code, reasons[{reason_id,reason_code}]만 반환한다. 알려진 저장 제목과 이유 템플릿의 정확한 일치만 코드로 변환한다. 미분류는 null이며 임의 문자열을 반환하지 않는다. 이 분류는 저장된 결과의 표시를 위한 것이며 독립 검증, detector 재실행, 원본 provenance 검증이 아니다. ID는 기존 참조 계약과 동일하게 취급한다. Frontend는 코드 허용 목록·응답 필드·ID·Reason 집합을 검증하고 자체 고정 문장으로 표시한다. 기존 API/DB 계약은 변경하지 않으며 기존 API 응답 전체의 비밀값 비노출은 보장하지 않는다. 폐쇄형 환경 전용; Event 세부 및 원본 Evidence는 기존 제한을 유지한다.

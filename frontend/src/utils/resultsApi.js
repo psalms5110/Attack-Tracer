@@ -1,3 +1,4 @@
+import { readDetectionDisplay, readIncidentDisplay } from './resultDisplay.js';
 import { resultQuery, matchesResultFilters } from './resultFilters.js';
 import { readDetectionStatistics } from './detectionStatistics.js';
 
@@ -389,4 +390,14 @@ export async function fetchDetectionStatistics({
 } = {}) {
   const body = await fetchJson('/api/v1/statistics/detections', { signal, fetchImpl });
   return readDetectionStatistics(body);
+}
+
+
+export async function fetchDetectionDisplay({ detectionId, signal, fetchImpl = globalThis.fetch } = {}) {
+  if (!nonEmpty(detectionId)) throw new Error('Invalid Detection ID');
+  return readDetectionDisplay(await fetchJson('/api/v1/detections/' + encodeURIComponent(detectionId) + '/display', { signal, fetchImpl }), detectionId);
+}
+export async function fetchIncidentDisplay({ incidentId, reasonIds, signal, fetchImpl = globalThis.fetch } = {}) {
+  if (!nonEmpty(incidentId) || !ids(reasonIds, { empty: true })) throw new Error('Invalid Incident display request');
+  return readIncidentDisplay(await fetchJson('/api/v1/incidents/' + encodeURIComponent(incidentId) + '/display', { signal, fetchImpl }), incidentId, reasonIds);
 }

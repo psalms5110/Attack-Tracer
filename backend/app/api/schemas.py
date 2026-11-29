@@ -254,3 +254,37 @@ class DetectionStatistics(StrictModel):
                 or sum(item.count for item in self.by_severity) != self.total):
             raise ValueError("Detection statistics do not match total")
         return self
+
+
+class DetectionDisplay(StrictModel):
+    detection_id: NonEmpty
+    basis_code: Literal["recon", "web", "host", "outbound"] | None
+    unique_dst_port_count: int | None = Field(ge=2, le=65536, strict=True)
+    observed_span_seconds: float | None = Field(ge=0, le=600)
+    time_window_seconds: float | None = Field(gt=0, le=600)
+
+    @model_validator(mode="after")
+    def validate_metrics(self):
+        metrics = (self.unique_dst_port_count, self.observed_span_seconds, self.time_window_seconds)
+        if self.basis_code == "recon":
+            if any(value is None for value in metrics) or self.observed_span_seconds > self.time_window_seconds:
+                raise ValueError("Invalid recon display metrics")
+        elif any(value is not None for value in metrics):
+            raise ValueError("Unexpected display metrics")
+        return self
+
+
+class ReasonDisplay(StrictModel):
+    reason_id: NonEmpty
+    reason_code: Literal["http_pair", "recon_web", "web_host", "host_outbound", "host_outbound_flow_start"] | None
+
+
+class IncidentDisplay(StrictModel):
+    incident_id: NonEmpty
+    title_code: Literal["http_pair", "recon_web", "full_scenario"] | None
+    reasons: list[ReasonDisplay]
+
+    @model_validator(mode="after")
+    def validate_reasons(self):
+        reject_duplicate_ids([reason.reason_id for reason in self.reasons], "reason_id")
+        return self

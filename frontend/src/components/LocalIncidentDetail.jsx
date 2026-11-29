@@ -8,7 +8,9 @@ import LoadingState from './LoadingState';
 import SeverityBadge from './SeverityBadge';
 import StatusBadge from './StatusBadge';
 import Timestamp from './Timestamp';
-import { fetchIncidentTimeline, fetchLocalIncidentDetail } from '../utils/resultsApi';
+import { fetchIncidentTimeline, fetchLocalIncidentDetail, fetchIncidentDisplay } from '../utils/resultsApi';
+import { useLocalRequest } from '../hooks/useLocalRequest';
+import { titleLabels, reasonLabels } from '../utils/resultDisplay';
 import AttackTimeline from './AttackTimeline';
 import { LOCAL } from '../utils/dataMode';
 import { detectionLink, eventLink, listLink } from '../utils/routes';
@@ -85,6 +87,8 @@ export default function LocalIncidentDetail({ incidentId }) {
   const current = detailRequest.key === detailKey
     ? detailRequest : { status: 'loading', incident: null };
   const incident = current.status === 'success' ? current.incident : null;
+  const display = useLocalRequest(fetchIncidentDisplay, { incidentId, reasonIds: incident?.reasons.map(r => r.reason_id) ?? [] }, incident !== null);
+  const displayData = display.status === 'success' ? display.data : null;
 
   const [timelineAttempt, setTimelineAttempt] = useState(0);
   const [timelineRequest, setTimelineRequest] = useState({
@@ -148,6 +152,9 @@ export default function LocalIncidentDetail({ incidentId }) {
       ) : incident ? (
         <>
           <Section title="Incident Summary">
+            {display.status === 'error' ? <ErrorState message="Controlled incident explanation unavailable." onRetry={display.retry} />
+              : displayData ? <p data-testid="controlled-incident-title" className="text-sm text-slate-200">{titleLabels[displayData.title_code] ?? 'Stored Incident record (no recognized display title)'}</p>
+              : <LoadingState message="Loading incident explanation..." />}
             <dl className="grid gap-3 text-xs sm:grid-cols-2">
               <div><dt className="text-slate-500">Incident ID</dt><dd className="break-all font-mono">{incident.incident_id}</dd></div>
               <div><dt className="text-slate-500">Status</dt><dd><StatusBadge status={incident.status} /></dd></div>
@@ -158,7 +165,7 @@ export default function LocalIncidentDetail({ incidentId }) {
             </dl>
             <p className="text-xs text-slate-500">
               A Candidate is a correlation hypothesis, not a confirmed compromise.
-              Free-text titles, reasons, raw evidence, and arbitrary response fields are not displayed.
+              Controlled summaries describe stored analysis; they do not independently verify it. Original free text and raw evidence remain hidden.
             </p>
           </Section>
 
@@ -192,6 +199,9 @@ export default function LocalIncidentDetail({ incidentId }) {
                       <li key={reason.reason_id} className="rounded-md border border-white/10 bg-black/20 p-3 text-xs">
                         <p className="break-all font-mono text-slate-200">{reason.reason_id}</p>
                         <p className="mt-1 text-slate-500">{reason.event_ids.length} referenced Event(s)</p>
+                        {displayData && <p data-testid="controlled-correlation-reason" className="mt-1 text-slate-300">
+                          {reasonLabels[displayData.reasons.find(r => r.reason_id === reason.reason_id)?.reason_code] ?? 'No recognized display explanation for this stored reason.'}
+                        </p>}
                         {/* Each reason's own event_ids. A linked Detection is not claimed as its cause. */}
                         <div className="mt-2 flex flex-wrap gap-2">
                           {reason.event_ids.map((id) => (

@@ -9,9 +9,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from app.api.dependencies import ApiRepositories, get_repositories
 from app.api.evidence_access import require_evidence_access
+from app.api.result_display import detection_display, incident_display
 from app.api.schemas import (
     AttackPathView,
     DetectionView,
+    DetectionDisplay,
+    IncidentDisplay,
     DetectionStatistics,
     ErrorResponse,
     EventView,
@@ -220,6 +223,32 @@ def get_detection(
         raise _not_found()
 
     return sanitize_data(record)
+
+
+# ---------------------------------------------------------------------
+# Controlled display projections (no arbitrary stored text)
+# ---------------------------------------------------------------------
+
+@router.get("/detections/{detection_id}/display", response_model=DetectionDisplay)
+def get_detection_display(
+    detection_id: str,
+    repos: ApiRepositories = Depends(get_repositories),
+):
+    record = repos.detections.get_by_id(detection_id)
+    if record is None:
+        raise _not_found()
+    return detection_display(record)
+
+
+@router.get("/incidents/{incident_id}/display", response_model=IncidentDisplay)
+def get_incident_display(
+    incident_id: str,
+    repos: ApiRepositories = Depends(get_repositories),
+):
+    record = repos.incidents.get_by_id(incident_id)
+    if record is None:
+        raise _not_found()
+    return incident_display(record)
 
 
 # ---------------------------------------------------------------------

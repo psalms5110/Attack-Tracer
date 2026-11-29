@@ -6,7 +6,8 @@ import LoadingState from './LoadingState';
 import SeverityBadge from './SeverityBadge';
 import Timestamp from './Timestamp';
 import { useLocalRequest } from '../hooks/useLocalRequest';
-import { fetchLocalDetectionDetail } from '../utils/resultsApi';
+import { fetchLocalDetectionDetail, fetchDetectionDisplay } from '../utils/resultsApi';
+import { basisLabels } from '../utils/resultDisplay';
 import { formatLabel } from '../utils/formatLabel';
 import { LOCAL } from '../utils/dataMode';
 import { eventLink, listLink } from '../utils/routes';
@@ -25,6 +26,7 @@ function Field({ label, children }) {
 export default function LocalDetectionDetail({ detectionId }) {
   const request = useLocalRequest(fetchLocalDetectionDetail, { detectionId });
   const d = request.status === 'success' ? request.data : null;
+  const display = useLocalRequest(fetchDetectionDisplay, { detectionId }, d !== null);
 
   return (
     <div data-testid="local-detection-detail" className="space-y-6 p-2 text-left text-slate-100">
@@ -88,10 +90,13 @@ export default function LocalDetectionDetail({ detectionId }) {
 
           <section className="glass-card p-6">
             <h3 className="mb-2 text-base font-semibold text-white">Detection Basis</h3>
-            <p className="text-xs text-slate-400">
-              Reason and matched fields are not displayed in Local mode until the sanitizing policy and display
-              contract are agreed with the Backend / Detection owners.
-            </p>
+            {display.status === 'error' ? <ErrorState message="Controlled detection basis unavailable." onRetry={display.retry} />
+              : display.status !== 'success' ? <LoadingState message="Loading detection basis..." />
+              : <div data-testid="controlled-detection-basis" className="space-y-2 text-xs text-slate-300">
+                  <p>{basisLabels[display.data.basis_code] ?? 'No recognized display basis for this stored finding.'}</p>
+                  {display.data.basis_code === 'recon' && <p>Distinct ports: {display.data.unique_dst_port_count} · Observed span: {display.data.observed_span_seconds}s · Window: {display.data.time_window_seconds}s</p>}
+                  <p className="text-slate-500">Controlled summary of stored results; not independent verification. Original free text and matched values remain hidden.</p>
+                </div>}
           </section>
         </>
       )}

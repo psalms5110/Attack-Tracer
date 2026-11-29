@@ -62,6 +62,10 @@ async function run() {
     for (const reason of incident.correlation_reasons) {
       await detail.getByText(reason.reason_id, { exact: true }).waitFor();
     }
+    await detail.getByTestId('controlled-incident-title').getByText('Review candidate: Recon, Web, Host and Outbound observations', { exact: true }).waitFor();
+    const explanations = detail.getByTestId('controlled-correlation-reason');
+    assert.equal(await explanations.count(), 4);
+    for (const text of await explanations.allTextContents()) assert.match(text, /Stored rationale:/);
     assert.equal(requests.filter((r) => r.url().includes('/attack-path')).length, 0);
 
     const timelineResponse = page.waitForResponse((r) =>
@@ -175,6 +179,12 @@ async function run() {
     await page.getByRole('button', { name: 'Clear filters' }).click();
     await filtered.locator('tbody tr').first().waitFor();
     assert.equal(await filtered.locator('tbody tr').count(), list.total);
+    const recon = list.items.find(x => x.rule_id === 'DET-001');
+    assert.ok(recon);
+    await page.goto(origin + '/detections/' + encodeURIComponent(recon.detection_id) + '?source=local');
+    const basis = page.getByTestId('controlled-detection-basis');
+    await basis.waitFor();
+    assert.match(await basis.innerText(), /Distinct ports:/);
     await page.goto(origin + '/incidents?source=local&severity=unknown&status=candidate');
     const incidentTable = page.getByTestId('local-incident-table');
     await incidentTable.locator('tbody tr').first().waitFor();
