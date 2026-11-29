@@ -88,6 +88,14 @@
 - UTC 출력은 Kali 2026-11-29 23:22:37Z, AWS 23:22:59Z로 순차 실행된 값이다. 두 출력의 차이는 시계 오차 측정값이 아니다. 실제 clock alignment, auditd 손실 및 센서 원본 수집 상태, eBPF attach는 별도 확인한다.
 - Kali 시스템 Python은 기존 CI의 Python 3.11 계열과 다르므로 무단 시스템 변경 없이 격리 실행 환경을 검토한다. 현재 AWS의 제한된 메모리를 고려하여 빌드 및 분석은 Kali에서 수행하는 방향으로 검토한다. 실제 패키지 설치, 서버 설정 변경, 수집기 실행, 실험 트래픽 발생 또는 DB 쓰기는 아직 하지 않았다.
 
+### 3.13. v0.7 AWS 센서 및 eBPF 기본 Attach 검증
+
+- 2026-11-30 KST 08:31경 작업자 터미널 출력 확인. auditd enabled=1, failure=1, backlog_limit=8192, lost=0, backlog=0. 기존 승인 계정의 sudo 조회는 인증 재시도 후 성공했다. 수치는 조회 시점 기준이며 전체 Run 손실을 보장하지 않는다.
+- Nginx Access Log 136 bytes (마지막 수정 2026-11-29 09:31:24Z), Suricata EVE JSON 89,247,642 bytes (23:31:12Z), auditd RAW Log 7,851,149 bytes (23:31:18Z). 세 파일의 존재·메타데이터 확인. Nginx의 최근 요청 대응 및 회전 상태, 실제 HTTP/Flow/Host 레코드 대응은 미확인.
+- 기존 제한적 bpftrace 0.25 dry-run 계획(sched_process_exec, pid == 0, 집계만, 20초 timeout)을 작업자가 실행했다. 제공된 출력은 Exit code 0이며 경고는 보고되지 않았다. 기본 Load/Attach 사전 검증 통과 범위로 기록한다. 실제 benign child exec count, operation-time identity, socket cookie/FD, tuple/NAT 및 clock alignment는 미검증. 별도 승인 기록 자체는 이 출력으로 인증할 수 없다.
+- Kali 기존 저장소 디렉터리 발견. Docker context default, 일반 사용자 Docker daemon socket 접근 permission denied. 기존 작업 트리의 브랜치/HEAD 및 Docker daemon 자체 상태는 미확인. 그룹·소켓 권한 변경, 패키지 설치, 서비스 재시작은 수행하지 않았다.
+- 후속 작업: 기존 승인 범위 내 고정 benign child exec 집계 확인, Kali 작업 트리 조회 및 Docker 권한 원인 확인. 오류 또는 경고 발생 시 다음 관측으로 진행하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -106,8 +114,10 @@
 | #180 API 상세 참조 검사 회귀 | exact head 02d8cda: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214196), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214175), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214273) | Passed |
 | #181 API 입력 및 예외 경계 회귀 | exact head 20ae3d4: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206236), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206263), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206228), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206331) | Passed |
 | Kali/AWS 기본 환경 | 11-30 작업자 실제 터미널 출력; AWS 서비스 5/5 active, NTP yes, 도구 설치 확인 | Passed (기본 환경 범위) |
-| 로컬 작업 트리 및 센서 상태 | Git 저장소 경로, Docker daemon, auditd loss 및 원본 수집 확인 필요 | Not Tested |
-| eBPF attach 및 독립 Witness | 별도 승인 및 제한적 관측 필요 | Not Tested |
+| Kali 작업 환경 | 저장소 경로 확인; Docker context default, socket permission denied; 브랜치/HEAD 및 daemon 상태 미확인 | Blocked (일반 사용자 Docker 접근) |
+| AWS auditd 및 원본 파일 | enabled=1, lost=0, backlog=0; Nginx/EVE/auditd 파일 3/3 확인 | Passed (조회 시점·메타데이터 범위) |
+| eBPF 기본 dry-run | 작업자 출력 Exit code 0, 경고 미보고 | Passed (기본 Load/Attach 범위) |
+| eBPF benign child 및 독립 Witness | 실제 exec 집계와 후속 identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
 ## 5. Deliverables
