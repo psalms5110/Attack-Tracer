@@ -53,7 +53,7 @@ This is targeted source and evidence review, not exhaustive manual code/security
 ## 5. Deliverables
 
 - [PR #159 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/159/files) — 구현·테스트·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -68,5 +68,5 @@ This is targeted source and evidence review, not exhaustive manual code/security
 - [PR #159 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/159)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/113b4389719fd15e7976d8b82191d0123e8fe7bd)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-28/scenario-b-final-integration-candidate.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

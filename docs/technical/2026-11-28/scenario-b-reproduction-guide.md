@@ -47,7 +47,7 @@
 ## 5. Deliverables
 
 - [PR #160 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/160/files) — 구현·테스트·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -62,5 +62,5 @@
 - [PR #160 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/160)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/92fad5d97d446f6f21718ebee9500b2558e7295c)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-28/scenario-b-reproduction-guide.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

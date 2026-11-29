@@ -69,7 +69,7 @@ PYTHONPATH=backend:detection-correlation python -m unittest discover -s detectio
 - [`detection-correlation/detection_engine/rules.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/499a5a5ef829bd00ab3a7e1018d18a3072187b59/detection-correlation/detection_engine/rules.py)
 - [`detection-correlation/tests/test_det002.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/499a5a5ef829bd00ab3a7e1018d18a3072187b59/detection-correlation/tests/test_det002.py)
 - [PR #166 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/166/files) — 구현·테스트·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -84,4 +84,4 @@ PYTHONPATH=backend:detection-correlation python -m unittest discover -s detectio
 - [PR #166 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/166)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/499a5a5ef829bd00ab3a7e1018d18a3072187b59)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-28/v06-det002-input-boundary.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)

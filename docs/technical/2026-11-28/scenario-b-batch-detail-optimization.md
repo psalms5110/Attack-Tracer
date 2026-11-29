@@ -86,7 +86,7 @@ At 32 Incidents, Timeline 10.452→5.561ms (14→6 cursor executions). The actua
 ## 5. Deliverables
 
 - [PR #158 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/158/files) — 구현·테스트·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -101,5 +101,5 @@ Backend 리뷰와 추가 부하 조건을 별도로 검증한다.
 - [PR #158 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/158)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/de23033532d7cc07fbfc69c6f267936d110c4190)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-28/scenario-b-batch-detail-optimization.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

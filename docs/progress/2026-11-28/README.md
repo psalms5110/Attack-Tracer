@@ -22,22 +22,22 @@
 
 ### 3.1. DB/API 성능 및 회귀
 
-- 안정화 Phase 07-G2 — 일회용 PostgreSQL 저장·FastAPI 조회 paired 성능 측정 및 무결성 검증 (#156; [상세 기록](scenario-b-db-api-performance.md))
-- 안정화 Phase 07-G3 — Detection·Incident 목록 관계 일괄 조회 및 API 응답·SQL 실행 수 비교 (#157; [상세 기록](scenario-b-batch-page-optimization.md))
-- 안정화 Phase 07-G4 — Incident Reason 링크 일괄 조회, Timeline 4열 projection 및 paired 회귀 (#158; [상세 기록](scenario-b-batch-detail-optimization.md))
+- 안정화 Phase 07-G2 — 일회용 PostgreSQL 저장·FastAPI 조회 paired 성능 측정 및 무결성 검증 (#156; [상세 기록](../../technical/2026-11-28/scenario-b-db-api-performance.md))
+- 안정화 Phase 07-G3 — Detection·Incident 목록 관계 일괄 조회 및 API 응답·SQL 실행 수 비교 (#157; [상세 기록](../../technical/2026-11-28/scenario-b-batch-page-optimization.md))
+- 안정화 Phase 07-G4 — Incident Reason 링크 일괄 조회, Timeline 4열 projection 및 paired 회귀 (#158; [상세 기록](../../technical/2026-11-28/scenario-b-batch-detail-optimization.md))
 
 ### 3.2. 통합 후보·재현·시연 문서
 
-- 안정화 Phase 07-H — #158 기능 기준 보존, 종합 검증·성능·릴리스 승인 게이트 통합 (#159; [상세 기록](scenario-b-final-integration-candidate.md))
-- 안정화 Phase 07-I — 설치·실행 재현 가이드, 개발 의존성 및 격리 검증 기준 (#160; [상세 기록](scenario-b-reproduction-guide.md))
-- 안정화 Phase 07-J — 최종 시연 실행서, 격리 환경·리허설·대체 시연 및 증거 경계 (#161; [상세 기록](scenario-b-demo-preparation.md))
-- v0.6 중간 개발 현황 — 영역별 구현·정확한 CI·부분 실측·성능·팀 인수 조건 정리 (#163; [상세 기록](v06-interim-development-checkpoint.md))
+- 안정화 Phase 07-H — #158 기능 기준 보존, 종합 검증·성능·릴리스 승인 게이트 통합 (#159; [상세 기록](../../technical/2026-11-28/scenario-b-final-integration-candidate.md))
+- 안정화 Phase 07-I — 설치·실행 재현 가이드, 개발 의존성 및 격리 검증 기준 (#160; [상세 기록](../../technical/2026-11-28/scenario-b-reproduction-guide.md))
+- 안정화 Phase 07-J — 최종 시연 실행서, 격리 환경·리허설·대체 시연 및 증거 경계 (#161; [상세 기록](../../technical/2026-11-28/scenario-b-demo-preparation.md))
+- v0.6 중간 개발 현황 — 영역별 구현·정확한 CI·부분 실측·성능·팀 인수 조건 정리 (#163; [상세 기록](../../technical/2026-11-28/v06-interim-development-checkpoint.md))
 
 ### 3.3. 평가·DET-001·DET-002 입력 경계
 
-- v0.6 Phase 01 — 직접 평가·JSON v1.0/1.1·CSV Case ID 계약 통일 및 중복 위험 회귀 (#162; [상세 기록](evaluation-case-id-integrity.md))
-- v0.6 Phase 02 — #164 Lab 기록 반영 merge, DET-001 원본 locator 검증 및 참여 Event 회귀 (#165; [상세 기록](v06-main-sync-det001-traceability.md))
-- v0.6 Phase 03 — DET-002 비정상 source_type·URL 원문 제어문자 처리 및 인코딩 회귀 3개 (#166; [상세 기록](v06-det002-input-boundary.md))
+- v0.6 Phase 01 — 직접 평가·JSON v1.0/1.1·CSV Case ID 계약 통일 및 중복 위험 회귀 (#162; [상세 기록](../../technical/2026-11-28/evaluation-case-id-integrity.md))
+- v0.6 Phase 02 — #164 Lab 기록 반영 merge, DET-001 원본 locator 검증 및 참여 Event 회귀 (#165; [상세 기록](../../technical/2026-11-28/v06-main-sync-det001-traceability.md))
+- v0.6 Phase 03 — DET-002 비정상 source_type·URL 원문 제어문자 처리 및 인코딩 회귀 3개 (#166; [상세 기록](../../technical/2026-11-28/v06-det002-input-boundary.md))
 
 ## 4. Verification & Results
 
