@@ -75,6 +75,12 @@
 - Event/Detection/Incident 상세와 Detection/Incident display, Timeline/Attack Path의 Incident 및 Path 식별자를 조회 직후 검사한다. 기존 Event display/Evidence 검사를 공통 helper로 통일하고 기존 오류 문구를 보존한다. 불일치 시 고정 500 오류와 기존 no-store 정책을 사용하며 관련 조회·원문 반환을 차단한다.
 - 가짜 repository의 잘못된 레코드를 이용한 회귀 테스트 3개(9개 요청 경로/상황)를 추가했다. 실제 CI 결과는 신규 head에서 확인한다. 인증·인가, 목록의 의미적 검증, 일반 서버 예외, 실제 DB 무결성 전수 검증은 별개다.
 
+### 3.11. v0.7 API 입력 및 예외 처리 안정화
+
+- Event/Detection/Incident 목록의 offset에 공통 상한(2,147,483,647)을 적용한다. 음수·상한 초과 요청은 목록 Repository 메서드 실행 전에 422로 거부하며 정상 요청 계약을 유지한다.
+- 응답 시작 전 예상하지 못한 v1 API 내부 오류와 응답 모델 검증 실패에 일반화한 JSON 500 및 no-store 헤더를 제공한다. 기존 HTTPException 및 요청 검증 오류 처리는 유지한다. 내부 예외는 서버 진단용으로 재전파된다.
+- 주입 Repository를 이용한 offset 경계/호출 여부, 내부 예외, 응답 모델 오류 회귀 테스트 3개를 추가하고 API 계약 문서를 갱신한다. 실제 DB 부하 제한, 서버 로그 정제, 인증 및 reverse proxy 검증은 별개다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -90,7 +96,8 @@
 | 문서 이동·Index | 79개 원본 경로→새 경로 존재 확인, 기존 215개 Markdown의 일반 링크 대조, Index 51/51 유효 경로 및 상태·단일 링크 확인 | Passed |
 | 통합 기록 템플릿·핵심 링크 | 11-23~30 8개 통합 기록 모두 8절; 핵심 12개 문서의 상대 링크 대상 455건 확인 | Passed |
 | #178 최신 통합 후보 | exact head 591d52a: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140647), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140674), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140644), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140700); 4 workflows / 7 jobs | Passed |
-| API 상세 참조 검사 회귀 | backend/tests/test_api.py 신규 테스트 3개; 신규 head 실행 대기 | Not Tested |
+| #180 API 상세 참조 검사 회귀 | exact head 02d8cda: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214196), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214175), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214273) | Passed |
+| API 입력 및 예외 경계 회귀 | backend/tests/test_api.py 신규 테스트 3개; 신규 head 실행 대기 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
 ## 5. Deliverables
