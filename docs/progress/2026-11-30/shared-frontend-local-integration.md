@@ -7,7 +7,7 @@
 | Date | 2026-11-30 (KST) |
 | Author | L_kkkxn |
 | Work Area | Shared |
-| Task | Frontend Local 통합, 상세 표시 및 독립 시연 환경 |
+| Task | Frontend Local 통합, 독립 시연 환경 및 문서 구조 정리 |
 | Status | In Progress |
 | Related Issue | N/A |
 | Related PR / Commit | [#170](https://github.com/psalms5110/2026-fall-semester-capstone/pull/170) · [#171](https://github.com/psalms5110/2026-fall-semester-capstone/pull/171) · [#172](https://github.com/psalms5110/2026-fall-semester-capstone/pull/172) · [Frontend 7bd45f0](https://github.com/psalms5110/2026-fall-semester-capstone/commit/7bd45f098b6a7065251de8993135199a5f866501) |
@@ -59,6 +59,10 @@
 - PostgreSQL tmpfs / FastAPI / build된 React+Nginx를 별도 네트워크에 구성한다. 웹만 127.0.0.1:18080, 공유 DB 설정·host mount·실제 로그 없음. 기존 main/AWS/팀 DB 변경 없음.
 - [실행 가이드](../../../demo/README.md) 및 별도 Compose CI를 추가한다. 기존 CI 결과는 Compose 자체의 실행 결과가 아니다.
 
+### 3.8. 개발 기록 및 상세 기술 자료 분리
+
+- #170의 날짜별 통합 기록을 유지하면서 11-23~29의 비색인 상세 Markdown 79개를 `docs/technical/`로 이동하고 기존 Markdown 상대 링크와 경로 표기를 갱신했다. 11-25 상위 폴더의 Markdown은 26개에서 6개로 줄였다. 원래 기록과 과거 검증 범위는 보존한다. [Technical Record Archive](../../technical/README.md) 참조.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -70,7 +74,7 @@
 | #174 목록 필터 | exact head 0fe2c67: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46288175982), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46288175943), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46288175908) | Passed |
 | #175 분석 표시 | exact head 425457b: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290503537), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290503601), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290503505) | Passed |
 | #176 Event/Path 표시 | exact head e89ce16: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290921592), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290921619), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290921589) | Passed |
-| 신규 독립 Compose | 빌드·port·DB/API/Chromium 검증 workflow 추가; 실행 미확인 | Not Tested |
+| #177 독립 Compose | exact head ddded3e: [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46292775757), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46292775669), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46292775698) | Passed |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
 ## 5. Deliverables
@@ -92,7 +96,7 @@
 
 ## 7. Next Steps & Dependencies
 
-신규 Compose CI 확인, 개인 PC 리허설, 최종 통합 및 팀 검토. 실제 Lab과 팀 DB는 변경하지 않는다.
+개인 PC 리허설, 최종 통합 및 팀 검토. 실제 전체 Scenario B 검증은 별도. 실제 Lab과 팀 DB는 변경하지 않는다.
 
 ## 8. References
 

@@ -10,7 +10,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-30 | Shared | Frontend Local 통합, 상세 표시 및 독립 시연 환경 | L_kkkxn | In Progress | [View log](2026-11-30/shared-frontend-local-integration.md) |
+| 2026-11-30 | Shared | Frontend Local 통합, 독립 시연 환경 및 문서 구조 정리 | L_kkkxn | In Progress | [View log](2026-11-30/shared-frontend-local-integration.md) |
 | 2026-11-29 | Shared | DET-003/004 식별자 및 Flow ID 입력 경계 안정화 | L_kkkxn | Completed | [View log](2026-11-29/README.md) |
 | 2026-11-28 | Frontend / Visualization | Sample/Local 데이터 모드, Dashboard·목록·상세·Timeline·Attack Path·Log Source 연동 | nagyeong-lee | In Progress | [View log](2026-11-28/frontend-local-data-integration.md) |
 | 2026-11-28 | Shared | DB/API 성능·릴리스 준비 및 v0.6 입력 계약 안정화 | L_kkkxn | Completed | [View log](2026-11-28/README.md) |
@@ -22,26 +22,26 @@
 | 2026-11-25 | Backend / Data | Evidence API 임시 접근 게이트 및 메타데이터 API 구현·로컬 테스트 (임시 접근 경계; 운영 인증·인가 및 실제 Scenario B 미완료) | somm3122 | Completed | [View log](2026-11-25/backend-data-evidence-access-boundary.md) |
 | 2026-11-25 | Shared Integration · Backend / Frontend | Ephemeral PostgreSQL → FastAPI → Chromium E2E CI 재검증 (Run #54) (CI 통합 검증; 합성 데이터) | somm3122 | Completed | [View log](2026-11-25/ephemeral-postgres-api-ci-verification.md) |
 | 2026-11-25 | Shared Documentation | 이전 Draft 기술 문서·상세 검증 기록 통합 (문서 작성 범위; 기능 미병합) | 미기재 | Completed | [View log](2026-11-25/team-technical-document-reconciliation.md) |
-| 2026-11-25 | Shared Documentation / Detection | 최신 검증 기준선, PR 통합 및 실측 평가·Demo 계획 문서화 (#97) | Documentation draft (team review pending) | Completed | [View log](2026-11-25/team-documentation-release-readiness.md) |
+| 2026-11-25 | Shared Documentation / Detection | 최신 검증 기준선, PR 통합 및 실측 평가·Demo 계획 문서화 (#97) | 미기재 | Completed | [View log](2026-11-25/team-documentation-release-readiness.md) |
 | 2026-11-24 | Shared | Scenario B 탐지·상관분석·Attack Path 및 DB/API 통합 | L_kkkxn | Completed | [View log](2026-11-24/README.md) |
 | 2026-11-24 | Backend / Data | Phase 11 — 파이프라인 통합 Backend 독립 검증 및 Common Event 정규화 계약 테스트 보강 (Backend 독립 검증 완료; 실제 Scenario B 원본 로그 및 Frontend 연동 미완료) | somm3122 | In Progress | [View log](2026-11-20/backend-data-phase11-integration.md) |
 | 2026-11-24 | Backend / Data | Backend API 오류 응답 및 Event Repository 페이지네이션 경계 테스트 보강 | somm3122 | Completed | [View log](2026-11-24/backend-data-api-repository-test-hardening.md) |
 | 2026-11-24 | Backend / Data | Phase 12 데이터 품질 및 성능 검증 | somm3122 | Completed | [View log](2026-11-24/backend-data-phase12-data-quality-performance.md) |
 | 2026-11-23 | Shared | Recon-Web 저장·평가 기반 및 Local 결과·Evidence 보안 통합 | L_kkkxn | Completed | [View log](2026-11-23/README.md) |
-| 2026-11-20 | Frontend / Visualization | Phase 4 리뷰 피드백 반영(screen-flow·wireframes 문서, Severity 배지 라벨·5단계 문서화, Evidence 일괄 마스킹) 및 Phase 5~6 라우팅 기반 Event·Detection·Incident 목록/상세 화면 구현 | nagyeong-lee | Completed (Mock 데이터 기준; 로컬 test·lint·build 통과; GitHub Actions spending limit으로 CI 미실행; Timeline·Attack Path·API 연동 미완료) | [View log](2026-11-20/frontend-phase4-6-review-fixes.md) |
-| 2026-11-19 | Detection / Correlation · Telemetry / Lab | 단일 RECON-WEB 실측 Run: 원본/Binding 7건·Event 7건·DET-001 1건·DET-002 2건·`inferred` Correlation 후보 1건 검증 | L_kkkxn | Completed (Recon→Web 후보; Incident/DB/API/UI 및 Scenario B 미검증) | [View log](2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md) |
-| 2026-11-18 | Detection / Correlation | RECON-001 원본 증거 6/6·Common Event 6건·DET-001 실측 후보 1건 보존 및 재현 검증 | L_kkkxn | Completed (RECON-001 단독; DB/API 및 Recon→Web 미검증) | [View log](2026-11-18/detection-correlation-recon001-real-evidence-validation.md) |
-| 2026-11-17 | Shared — Frontend · Backend Integration | Local Detection·Incident·Timeline 선택적 API Preview 구현 및 합성 브라우저 통합 검증 | L_kkkxn | Completed (WEB-001 Incident·Timeline 실측 UI 확인; 전체 Scenario B 미완료) | [View log](2026-11-17/team-frontend-local-results-api-preview.md) |
-| 2026-11-17 | Detection / Correlation · Shared Backend Integration | WEB-001 Detection 2건·Incident 후보 1건의 PostgreSQL 저장/조회 및 FastAPI Detection·Incident·Timeline 실측 검증 | L_kkkxn | Completed (실측 HTTP 단일 요청 후보 통합; 전체 Scenario B 미완료) | [View log](2026-11-17/detection-correlation-web001-result-api-integration.md) |
-| 2026-11-16 | Shared — Detection / Correlation · Backend Evidence | WEB-001 원본 참조 불일치 원인 분석·복구 및 Archive→Common Event→PostgreSQL→FastAPI 검증 경로 문서화 | L_kkkxn | Completed (문제 분석·실측 참조 검증; 전체 Scenario B 미완료) | [View log](2026-11-16/shared-web001-evidence-provenance-recovery.md) |
-| 2026-11-16 | Detection / Correlation · Evidence | WEB-001 원본 Archive·정제 Event·임시 PostgreSQL·FastAPI Evidence 참조 6/6 통합 검증 | L_kkkxn | Completed (실측 Event 참조 검증 범위; 전체 Scenario B 미완료) | [View log](2026-11-16/web001-raw-origin-audit.md) |
-| 2026-11-15 | Team Integration / Frontend·Backend | Chromium·Vite·FastAPI·일회용 PostgreSQL 브라우저 E2E 검증 (PR #53) | L_kkkxn | Completed (CI browser E2E) | [View log](2026-11-15/team-browser-e2e-postgres-api.md) |
-| 2026-11-15 | Team Integration / Backend API | 임시 PostgreSQL→Repository→FastAPI 실제 쿼리 통합 테스트 6건·CI 추가 (PR #52) | L_kkkxn | Completed (ephemeral CI) | [View log](2026-11-15/team-backend-postgres-api-ci-integration.md) |
-| 2026-11-15 | Team Integration / Frontend | 기존 EventFilter의 Local API 적용·Previous/Next 페이지 및 Query 경합 보호 (PR #50) | L_kkkxn | Completed (unit/contract CI) | [View log](2026-11-15/team-frontend-events-api-filter-pagination.md) |
-| 2026-11-15 | Team Integration / Frontend | 기존 Mock 유지하는 로컬 Events API 선택적 연결 및 응답 계약 테스트 (PR #49) | L_kkkxn | Completed (contract tests) | [View log](2026-11-15/team-frontend-events-api-preview.md) |
-| 2026-11-15 | Frontend / Team QA | Evidence 민감값 표시 마스킹 보완 및 합성 테스트 5개 (PR #48) | L_kkkxn | Completed (CI only) | [View log](2026-11-15/team-frontend-evidence-masking.md) |
-| 2026-11-15 | Team Integration / Frontend / Backend | 심각도 5단계 수정 및 Frontend·Backend API 자동 CI 검증 (PR #47) | L_kkkxn | Completed (CI only) | [View log](2026-11-15/team-frontend-backend-qa.md) |
-| 2026-11-15 | Detection / Correlation | 단일 Run 증거 범위 사전검사 CLI·합성 테스트 및 Lab 인계 계약 (PR #46) | L_kkkxn | Completed (synthetic) | [View log](2026-11-15/detection-run-evidence-preflight.md) |
+| 2026-11-20 | Frontend / Visualization | Phase 4 리뷰 피드백 반영(screen-flow·wireframes 문서, Severity 배지 라벨·5단계 문서화, Evidence 일괄 마스킹) 및 Phase 5~6 라우팅 기반 Event·Detection·Incident 목록/상세 화면 구현 (Mock 데이터 기준; 로컬 test·lint·build 통과; GitHub Actions spending limit으로 CI 미실행; Timeline·Attack Path·API 연동 미완료) | nagyeong-lee | Completed | [View log](2026-11-20/frontend-phase4-6-review-fixes.md) |
+| 2026-11-19 | Detection / Correlation · Telemetry / Lab | 단일 RECON-WEB 실측 Run: 원본/Binding 7건·Event 7건·DET-001 1건·DET-002 2건·`inferred` Correlation 후보 1건 검증 (Recon→Web 후보; Incident/DB/API/UI 및 Scenario B 미검증) | L_kkkxn | Completed | [View log](2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md) |
+| 2026-11-18 | Detection / Correlation | RECON-001 원본 증거 6/6·Common Event 6건·DET-001 실측 후보 1건 보존 및 재현 검증 (RECON-001 단독; DB/API 및 Recon→Web 미검증) | L_kkkxn | Completed | [View log](2026-11-18/detection-correlation-recon001-real-evidence-validation.md) |
+| 2026-11-17 | Shared — Frontend · Backend Integration | Local Detection·Incident·Timeline 선택적 API Preview 구현 및 합성 브라우저 통합 검증 (WEB-001 Incident·Timeline 실측 UI 확인; 전체 Scenario B 미완료) | L_kkkxn | Completed | [View log](2026-11-17/team-frontend-local-results-api-preview.md) |
+| 2026-11-17 | Detection / Correlation · Shared Backend Integration | WEB-001 Detection 2건·Incident 후보 1건의 PostgreSQL 저장/조회 및 FastAPI Detection·Incident·Timeline 실측 검증 (실측 HTTP 단일 요청 후보 통합; 전체 Scenario B 미완료) | L_kkkxn | Completed | [View log](2026-11-17/detection-correlation-web001-result-api-integration.md) |
+| 2026-11-16 | Shared — Detection / Correlation · Backend Evidence | WEB-001 원본 참조 불일치 원인 분석·복구 및 Archive→Common Event→PostgreSQL→FastAPI 검증 경로 문서화 (문제 분석·실측 참조 검증; 전체 Scenario B 미완료) | L_kkkxn | Completed | [View log](2026-11-16/shared-web001-evidence-provenance-recovery.md) |
+| 2026-11-16 | Detection / Correlation · Evidence | WEB-001 원본 Archive·정제 Event·임시 PostgreSQL·FastAPI Evidence 참조 6/6 통합 검증 (실측 Event 참조 검증 범위; 전체 Scenario B 미완료) | L_kkkxn | Completed | [View log](2026-11-16/web001-raw-origin-audit.md) |
+| 2026-11-15 | Team Integration / Frontend·Backend | Chromium·Vite·FastAPI·일회용 PostgreSQL 브라우저 E2E 검증 (PR #53) (CI browser E2E) | L_kkkxn | Completed | [View log](2026-11-15/team-browser-e2e-postgres-api.md) |
+| 2026-11-15 | Team Integration / Backend API | 임시 PostgreSQL→Repository→FastAPI 실제 쿼리 통합 테스트 6건·CI 추가 (PR #52) (ephemeral CI) | L_kkkxn | Completed | [View log](2026-11-15/team-backend-postgres-api-ci-integration.md) |
+| 2026-11-15 | Team Integration / Frontend | 기존 EventFilter의 Local API 적용·Previous/Next 페이지 및 Query 경합 보호 (PR #50) (unit/contract CI) | L_kkkxn | Completed | [View log](2026-11-15/team-frontend-events-api-filter-pagination.md) |
+| 2026-11-15 | Team Integration / Frontend | 기존 Mock 유지하는 로컬 Events API 선택적 연결 및 응답 계약 테스트 (PR #49) (contract tests) | L_kkkxn | Completed | [View log](2026-11-15/team-frontend-events-api-preview.md) |
+| 2026-11-15 | Frontend / Team QA | Evidence 민감값 표시 마스킹 보완 및 합성 테스트 5개 (PR #48) (CI only) | L_kkkxn | Completed | [View log](2026-11-15/team-frontend-evidence-masking.md) |
+| 2026-11-15 | Team Integration / Frontend / Backend | 심각도 5단계 수정 및 Frontend·Backend API 자동 CI 검증 (PR #47) (CI only) | L_kkkxn | Completed | [View log](2026-11-15/team-frontend-backend-qa.md) |
+| 2026-11-15 | Detection / Correlation | 단일 Run 증거 범위 사전검사 CLI·합성 테스트 및 Lab 인계 계약 (PR #46) (synthetic) | L_kkkxn | Completed | [View log](2026-11-15/detection-run-evidence-preflight.md) |
 | 2026-11-14 | Detection / Correlation | PR 자동 회귀 및 Incident 계약 CI 구성 | L_kkkxn | Completed | [View log](2026-11-14/detection-correlation-ci-contract-validation.md) |
 | 2026-11-14 | Detection / Correlation | Phase 7 — HTTP 관측·Recon-Web Incident 후보 통합 Preview | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-incident-path-integration.md) |
 | 2026-11-14 | Detection / Correlation | Phase 5/7 — Correlation Model 및 Reason Provenance 보존 프로토타입 | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-reason-provenance-prototype.md) |
@@ -51,8 +51,8 @@
 | 2026-11-12 | Detection / Correlation | DET-001 Suricata Recon 후보 구현 (Phase 3~4, Phase 5~6 선행) | L_kkkxn | In Progress | [View log](2026-11-12/detection-correlation-det001-recon-initial.md) |
 | 2026-11-10 | Backend / Data | Phase 9 — Evidence Traceability 개선 및 검증 | somm3122 | In Progress | [View log](2026-11-10/backend-data-phase9-evidence-traceability.md) |
 | 2026-11-09 | Backend / Data | Phase 8 — FastAPI Read-only API 구현 및 검증 | somm3122 | In Progress | [View log](2026-11-09/backend-data-phase8-fastapi-api.md) |
-| 2026-11-05 | Backend / Data | Phase 7 — Result Repository 구현 및 검증 | somm3122 | Completed |[View log](2026-11-05/backend-data-phase7-result-repository.md) |
-| 2026-11-04 | Detection / Correlation | DET-002 및 WEB-001 실제 로그 Correlation 검증 | L_kkkxn | Completed (MVP) | [View log](2026-11-04/detection-correlation-det002-web001-validation.md) |
+| 2026-11-05 | Backend / Data | Phase 7 — Result Repository 구현 및 검증 | somm3122 | Completed | [View log](2026-11-05/backend-data-phase7-result-repository.md) |
+| 2026-11-04 | Detection / Correlation | DET-002 및 WEB-001 실제 로그 Correlation 검증 (MVP) | L_kkkxn | Completed | [View log](2026-11-04/detection-correlation-det002-web001-validation.md) |
 | 2026-11-04 | Backend / Data | Phase 6 — PostgreSQL Repository | somm3122 | Completed | [View log](2026-11-04/backend-data-phase6-postgres-repository.md) |
 | 2026-11-02 | Backend / Data | Phase 4 — Common Event Normalization | somm3122 | Completed | [View log](2026-11-02/backend-data-phase4-normalization.md) |
 | 2026-11-02 | Telemetry / Lab | Phase 7 — auditd 최소 감사 규칙 설계 및 Host Telemetry 검증 | kimmi | Completed | [View log](2026-11-02/telemetry-lab-auditd-validation.md) |
@@ -73,38 +73,42 @@
 ## Directory Structure
 
 ```text
-docs/progress/
-├── README.md
-├── TEMPLATE.md
-├── 2026-10-14/ (1 Markdown records)
-├── 2026-10-25/ (2 Markdown records)
-├── 2026-10-31/ (1 Markdown records)
-├── 2026-11-01/ (1 Markdown records)
-├── 2026-11-02/ (2 Markdown records)
-├── 2026-11-04/ (2 Markdown records)
-├── 2026-11-05/ (1 Markdown records)
-├── 2026-11-09/ (1 Markdown records)
-├── 2026-11-10/ (1 Markdown records)
-├── 2026-11-11/ (1 Markdown records)
-├── 2026-11-12/ (2 Markdown records)
-├── 2026-11-14/ (5 Markdown records)
-├── 2026-11-15/ (8 Markdown records)
-├── 2026-11-16/ (2 Markdown records)
-├── 2026-11-17/ (2 Markdown records)
-├── 2026-11-18/ (1 Markdown records)
-├── 2026-11-19/ (1 Markdown records)
-├── 2026-11-20/ (2 Markdown records)
-├── 2026-11-23/ (5 Markdown records)
-├── 2026-11-24/ (11 Markdown records)
-├── 2026-11-25/ (26 Markdown records)
-├── 2026-11-26/ (19 Markdown records)
-├── 2026-11-27/ (19 Markdown records)
-├── 2026-11-28/ (12 Markdown records)
-├── 2026-11-29/ (3 Markdown records)
-└── 2026-11-30/ (1 Markdown record)
+docs/
+├── progress/
+│   ├── README.md
+│   ├── TEMPLATE.md
+│   ├── 2026-10-14/ (1 Markdown records)
+│   ├── 2026-10-25/ (2 Markdown records)
+│   ├── 2026-10-31/ (1 Markdown records)
+│   ├── 2026-11-01/ (1 Markdown records)
+│   ├── 2026-11-02/ (2 Markdown records)
+│   ├── 2026-11-04/ (2 Markdown records)
+│   ├── 2026-11-05/ (1 Markdown records)
+│   ├── 2026-11-09/ (1 Markdown records)
+│   ├── 2026-11-10/ (1 Markdown records)
+│   ├── 2026-11-11/ (1 Markdown records)
+│   ├── 2026-11-12/ (2 Markdown records)
+│   ├── 2026-11-14/ (5 Markdown records)
+│   ├── 2026-11-15/ (8 Markdown records)
+│   ├── 2026-11-16/ (2 Markdown records)
+│   ├── 2026-11-17/ (2 Markdown records)
+│   ├── 2026-11-18/ (1 Markdown records)
+│   ├── 2026-11-19/ (1 Markdown records)
+│   ├── 2026-11-20/ (2 Markdown records)
+│   ├── 2026-11-23/ (1 Markdown records)
+│   ├── 2026-11-24/ (3 Markdown records)
+│   ├── 2026-11-25/ (6 Markdown records)
+│   ├── 2026-11-26/ (1 Markdown records)
+│   ├── 2026-11-27/ (2 Markdown records)
+│   ├── 2026-11-28/ (2 Markdown records)
+│   ├── 2026-11-29/ (1 Markdown records)
+│   └── 2026-11-30/ (1 Markdown records)
+└── technical/
+    ├── README.md
+    └── YYYY-MM-DD/ (historical technical details)
 ```
 
-날짜별 폴더에는 상세 보조 기록도 포함된다. Index의 한 작업이 여러 기록을 연결할 수 있으므로 폴더의 파일 수와 Index 행 수는 같지 않을 수 있다.
+2026-11-23~29의 세부 기술 기록 79개는 [Technical Record Archive](../technical/README.md)로 분리했다. progress에는 날짜별 통합 개발 기록과 팀원별 기록을 유지한다. 이전 날짜의 독립 작업과 별도 과거 기록은 그대로 보존한다.
 
 기존 인덱스에 별도 연결되지 않은 과거 기록: [11-11 Host–Network 교차 검증](2026-11-11/scenari-b-telemetry-correlatrion.md) · [Phase 9~10 탐지 검증 및 정적 텔레메트리 시뮬레이션](2026-11-15/scenario-b-detection-validation.md). 후자는 본문 날짜(2026-10-15)와 폴더 날짜(2026-11-15)가 다르므로 임의 수정하지 않았다. 두 기록은 기존 작성자 보고 및 과거 실험 범위로 유지하며 현행 전체 Scenario B의 독립 실측이나 정확도 근거로 전용하지 않는다.
 
@@ -124,7 +128,7 @@ docs/progress/YYYY-MM-DD/<work-area>-<task>.md
 | Frontend / Visualization | `frontend-visualization` | `frontend-visualization-timeline.md` |
 | 공통 작업 | `shared` | `shared-event-schema.md` |
 
-같은 날짜·작성자의 관련 작업은 하나의 기록으로 묶고, 독립적인 작업에만 구체적인 `task` 이름을 사용한다. 날짜별 `README.md`가 있는 경우 해당 작성자의 통합 기록을 먼저 읽는다. 기존 상세 기술 문서는 외부 참조 호환을 위해 이 변경에서 경로를 유지한다.
+같은 날짜·작성자의 관련 작업은 하나의 기록으로 묶고, 독립적인 작업에만 구체적인 `task` 이름을 사용한다. 날짜별 `README.md`가 있는 경우 해당 작성자의 통합 기록을 먼저 읽는다. 장문의 구현·재현·검증 자료는 기존 기능별 기술 문서 또는 `docs/technical/YYYY-MM-DD/`에 두고 개발 기록 본문에서 연결한다. 과거 고정 커밋의 링크는 당시 경로를 보존한다.
 
 ## Recording Rules
 
@@ -149,6 +153,7 @@ docs/progress/YYYY-MM-DD/<work-area>-<task>.md
 | [`docs/infrastructure/`](../infrastructure/) | AWS 및 팀 실습 환경의 구축·검증 문서 |
 | [`docs/roles/`](../roles/) | 영역별 책임과 개발 가이드 |
 | `docs/progress/` | 날짜·작업·실제 수행자 기준의 개발 이력 |
+| [`docs/technical/`](../technical/README.md) | 과거 세부 기술·검증 기록 보존 및 참조 |
 | [`lab/scenarios/`](../../lab/scenarios/) | 시나리오별 실험 절차·Ground Truth |
 | [`lab/samples/`](../../lab/samples/) | 공유 가능한 익명화 로그 샘플 |
 
