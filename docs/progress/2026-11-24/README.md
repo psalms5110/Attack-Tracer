@@ -35,25 +35,20 @@ Recon-Web에서 Host·Outbound까지 분석 범위를 확장하고 Incident와 A
 
 | Check | Method / Evidence | Result |
 | --- | --- | --- |
-| #87, #88 · DET-003 Host 실행 및 DET-004 Outbound 탐지 | [상세 기록](detection-host-and-outbound-rules.md) | Draft CI passed (synthetic; 미병합) |
-| #89, #90 · Web-Host 및 Host-Outbound 증거 기반 상관분석 | [상세 기록](web-host-outbound-correlation-gates.md) | Draft CI passed (synthetic; 미병합) |
-| #84, #85, #86 · Recon-Web Attack Path 생성 및 저장·브라우저 검증 | [상세 기록](recon-web-attack-path-integration.md) | Draft CI passed (synthetic; 미병합) |
-| #91, #92, #93 · Full Scenario B 사건 재구성·Attack Path·저장 인계 | [상세 기록](scenario-b-reconstruction-path-and-storage-handoff.md) | Draft CI passed (synthetic; 미병합) |
-| #94 · Scenario B PostgreSQL·FastAPI 통합 및 UTC 오류 수정 | [상세 기록](full-scenario-b-backend-verification-summary.md) | Draft CI passed (synthetic; 미병합) |
+| DET-003/004 및 Web–Host/Host–Outbound 관계 | 관련 Draft 합성 CI #87–#90 | Passed |
+| Attack Path·Incident·PostgreSQL·FastAPI | 관련 Draft 합성 CI #84–#86, #91–#94 | Passed |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 해당 날짜의 기록 범위 | Not Tested |
 
-위 결과는 원본 작업별 기록에 명시된 검증 상태를 인용한 것이다. 통합 문서를 작성하면서 테스트나 CI를 재실행한 것은 아니다. 원본 기록의 상세 CI·실측 근거 및 실패/재시도 이력을 우선한다.
+개별 검증의 정확한 커밋·CI 링크·실패 및 수정 이력은 3절의 상세 기록에 남아 있다. 이번 통합 기록 작성 과정에서 테스트를 재실행하지 않았다.
 
 ## 5. Deliverables
 
-- [full-scenario-b-backend-verification-summary.md](full-scenario-b-backend-verification-summary.md)
-- [scenario-b-postgres-api-roundtrip.md](scenario-b-postgres-api-roundtrip.md)
-- [scenario-b-reconstruction-path-and-storage-handoff.md](scenario-b-reconstruction-path-and-storage-handoff.md)
-- [web-host-outbound-correlation-gates.md](web-host-outbound-correlation-gates.md)
-- [detection-host-and-outbound-rules.md](detection-host-and-outbound-rules.md)
-- [recon-web-attack-path-integration.md](recon-web-attack-path-integration.md)
-- [attack-path-reason-event-integrity.md](attack-path-reason-event-integrity.md)
-- [attack-path-postgres-api-roundtrip.md](attack-path-postgres-api-roundtrip.md)
+- DET-003/004 및 상관분석 규칙
+- Scenario B Incident·Attack Path 및 저장/API 검증
+
+구현 파일·재현 명령과 정확한 변경 범위는 3절의 상세 기록 및 1절의 PR을 참조한다.
+
+추가 기술 상세: [scenario-b-postgres-api-roundtrip.md](scenario-b-postgres-api-roundtrip.md) · [attack-path-reason-event-integrity.md](attack-path-reason-event-integrity.md) · [attack-path-postgres-api-roundtrip.md](attack-path-postgres-api-roundtrip.md)
 
 ## 6. Issues & Limitations
 

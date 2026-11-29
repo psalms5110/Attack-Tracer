@@ -51,48 +51,22 @@
 
 | Check | Method / Evidence | Result |
 | --- | --- | --- |
-| #118 · RAW 3종→정규화 snapshot→독립 review→Workflow prepare/analyze 재현 경로 | [상세 기록](scenario-b-raw-workflow.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #119 · 검토된 Workflow package의 offline plan·명시적 PostgreSQL insert·읽기 전용 verify | [상세 기록](scenario-b-persistence-workflow.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #120 · v0.5 단일 통합 후보 — #119 기능 검증 기준·팀 인수·실행 및 시연 체크리스트 | [상세 기록](scenario-b-v05-release-candidate.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #121 · 동일 합성 RAW→Workflow→일회용 PostgreSQL/API→Chromium 연속 회귀 및 참조 비교 | [상세 기록](scenario-b-raw-browser-e2e.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #122 · RAW 자료 인수 — POSIX private workspace·세 원본 파일·UTC·관측 구조의 읽기 전용 preflight | [상세 기록](scenario-b-lab-intake-preflight.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #123 · v0.5 현장 준비 통합 후보 — #121 연속 E2E·#122 intake 반영, 실제 Lab 실행·승인 기준 | [상세 기록](scenario-b-field-readiness.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #124 · 안정화 Phase 01 — 동일 호출의 중복 replay 제거, 원본 분석 결과·검증 경계 보존 | [상세 기록](scenario-b-workflow-replay-refinement.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #125 · 안정화 Phase 02 — 합성 Scenario B 6개 분석·replay 단계 성능 기준 및 반복 측정 | [상세 기록](scenario-b-performance-benchmark.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #126 · Host–Outbound Flow 시작 시각 사용, 지연 보고와 기존 normalized timestamp·review 구분 | [상세 기록](scenario-b-flow-time-semantics.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #127 · native auditd ENRICHED 호환성 — ASCII enrichment 경계, RAW 실행 필드·원본 locator 보존 | [상세 기록](scenario-b-auditd-enriched-compatibility.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #128 · 비공개 정상 probe 5파일 digest·정규화·탐지 개별 검증 CLI 및 회귀 | [상세 기록](scenario-b-private-probe-validation.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #129 · 독립 정상 센서 실측 probe 5파일·29줄·10 Events 정규화, DET-003/004 및 Flow 보고 지연 검증 | [상세 기록](scenario-b-real-probe-results.md) | Completed (운영자 보고 정상 probe; 전체 Run 미검증) |
-| #130 · Process–Socket–Flow Phase 1 — native audit 실행·socket/connect 관측과 불완전 증거 경계 | [상세 기록](scenario-b-audit-socket-evidence.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #131 · Process–Socket–Flow Phase 2 — boot·PID/namespace·lifetime·FD/cookie 기반 동일 프로세스 Witness 비교 | [상세 기록](scenario-b-process-socket-mapping.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #132 · Process–Socket–Flow Phase 3 — 독립 socket tuple·SNAT 구간·센서 Flow 일치 비교 | [상세 기록](scenario-b-socket-flow-mapping.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #133 · Process–Socket–Flow Phase 4 — RAW audit serial/EVE 행과 재생성 Event의 정확한 검토 bridge | [상세 기록](scenario-b-mapping-review-bridge.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #134 · Process–Socket–Flow Phase 5 — 직접 자식 생성 Witness, 부모 DET-003과 자식 Flow 연결 검토 | [상세 기록](scenario-b-child-flow-mapping.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #135, #136, #137 · Process–Socket–Flow Phase 6a — Witness 수집 가능성 inventory 및 운영자 보고 13/13 tracepoint 조회 | [상세 기록](scenario-b-witness-collector-preflight.md) | In Progress (CI 및 운영자 보고 inventory 확인; 실제 수집 대기) |
+| RAW 인수·분석·저장 및 통합 후보 | 개별 PR의 합성 CI #118–#123 | Passed |
+| 재현성·합성 성능·Flow 시간·auditd 입력 | 개별 PR의 합성 CI #124–#128 | Passed |
+| 별개 정상 센서 probe | 운영자 보고 #129: 5개 파일 / 29줄 / 10 Common Events, 지원 범위 외 19건; DET-003/004 각 1건 | Passed (개별 관측) |
+| Process–Socket–Flow 증거 비교 및 inventory | 합성 CI #130–#135 및 운영자 보고 #136/#137: tracepoint 형식 13/13 조회 | Passed (합성·메타데이터) |
+| 실제 커널 attachment 및 독립 mapping 수집 | 해당 날짜 기준 실제 추적 미실행 | Not Tested |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 해당 날짜의 기록 범위 | Not Tested |
 
-위 결과는 원본 작업별 기록에 명시된 검증 상태를 인용한 것이다. 통합 문서를 작성하면서 테스트나 CI를 재실행한 것은 아니다. 원본 기록의 상세 CI·실측 근거 및 실패/재시도 이력을 우선한다.
+개별 검증의 정확한 커밋·CI 링크·실패 및 수정 이력은 3절의 상세 기록에 남아 있다. 이번 통합 기록 작성 과정에서 테스트를 재실행하지 않았다.
 
 ## 5. Deliverables
 
-- [scenario-b-witness-collector-preflight.md](scenario-b-witness-collector-preflight.md)
-- [scenario-b-child-flow-mapping.md](scenario-b-child-flow-mapping.md)
-- [scenario-b-mapping-review-bridge.md](scenario-b-mapping-review-bridge.md)
-- [scenario-b-socket-flow-mapping.md](scenario-b-socket-flow-mapping.md)
-- [scenario-b-process-socket-mapping.md](scenario-b-process-socket-mapping.md)
-- [scenario-b-audit-socket-evidence.md](scenario-b-audit-socket-evidence.md)
-- [scenario-b-real-probe-results.md](scenario-b-real-probe-results.md)
-- [scenario-b-private-probe-validation.md](scenario-b-private-probe-validation.md)
-- [scenario-b-auditd-enriched-compatibility.md](scenario-b-auditd-enriched-compatibility.md)
-- [scenario-b-flow-time-semantics.md](scenario-b-flow-time-semantics.md)
-- [scenario-b-performance-benchmark.md](scenario-b-performance-benchmark.md)
-- [scenario-b-workflow-replay-refinement.md](scenario-b-workflow-replay-refinement.md)
-- [scenario-b-field-readiness.md](scenario-b-field-readiness.md)
-- [scenario-b-lab-intake-preflight.md](scenario-b-lab-intake-preflight.md)
-- [scenario-b-raw-browser-e2e.md](scenario-b-raw-browser-e2e.md)
-- [scenario-b-v05-release-candidate.md](scenario-b-v05-release-candidate.md)
-- [scenario-b-persistence-workflow.md](scenario-b-persistence-workflow.md)
-- [scenario-b-raw-workflow.md](scenario-b-raw-workflow.md)
+- RAW intake/prepare/analyze 및 persistence workflow
+- Flow 시간·auditd ENRICHED 입력 계약
+- 개별 정상 probe 검증 도구와 Process–Socket–Flow mapping 구성
+
+구현 파일·재현 명령과 정확한 변경 범위는 3절의 상세 기록 및 1절의 PR을 참조한다.
 
 ## 6. Issues & Limitations
 

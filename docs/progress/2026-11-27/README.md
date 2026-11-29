@@ -50,46 +50,22 @@
 
 | Check | Method / Evidence | Result |
 | --- | --- | --- |
-| #139, #137 · v0.5 통합 안정화 Phase 01 — main + #137 실제 merge, Lab 문서 보존 및 통합 기준 | [상세 기록](scenario-b-v05-stabilization-integration.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #140 · 안정화 Phase 02 — private mapping 전체 replay, 저장·재조회 전 증거 일치 검증 | [상세 기록](scenario-b-mapping-persistence.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #141 · 안정화 Phase 03 — Suricata Flow 관측 구간과 capture-end 분리, 지연 보고·intake 검증 | [상세 기록](scenario-b-flow-intake-window.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #142 · 안정화 Phase 04 — 동일 boot의 UTC/monotonic 시각 일관성 및 creation witness 회귀 | [상세 기록](scenario-b-clock-consistency.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #143 · 안정화 Phase 05 — audit socket 불완전 그룹 분류와 strict mapping 보류 조건 | [상세 기록](scenario-b-audit-parser-stabilization.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #144 · 안정화 Phase 06 — 비공개 Mapping Workflow CLI 7개 모드, 명시적 승인·저장·재조회 계약 | [상세 기록](scenario-b-mapping-workflow-cli.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #145 · 안정화 Phase 07 — mapping CLI의 same-process/SNAT, 일회용 DB rollback·재조회·Chromium 회귀 | [상세 기록](scenario-b-mapping-integration-regression.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #146 · 안정화 Phase 08 — Witness 실제 attach·독립 시각·프로세스/소켓/Flow 현장 검증 게이트 | [상세 기록](scenario-b-witness-field-gates.md) | Completed (문서 작성; 팀 검토·현장 확인 대기) |
-| #147 · 안정화 Phase 07-A — direct-child mapping의 부모/자식 참조, PostgreSQL rollback 및 Chromium 검증 | [상세 기록](scenario-b-direct-child-integration.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #148 · 안정화 Phase 07-B — Evidence 토큰·중복 Authorization·no-store·UTC overflow API 경계 강화 | [상세 기록](scenario-b-api-boundary-hardening.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #149 · 안정화 Phase 07-C — #148 기능 기준의 단일 통합 후보 및 담당자 승인·현장 검증 조건 | [상세 기록](scenario-b-stabilized-release-candidate.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #150 · 안정화 Phase 07-D — 아키텍처·증거 검증·저장 ERD·API/UI·평가 종합 기술 설계서 | [상세 기록](scenario-b-technical-design.md) | Completed (문서 작성; 팀 검토·현장 확인 대기) |
-| #151 · 안정화 Phase 07-E — 합성 밀도별 DET-001·Recon-Web·RAW/mapping 단계별 성능 기준 | [상세 기록](scenario-b-stage-performance-baseline.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #152 · 안정화 Phase 07-F — DET-001 필요조건 window bound, greedy 선택 보존 및 차등 검증 | [상세 기록](scenario-b-det001-window-optimization.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #153 · 안정화 Phase 07-F2 — Recon-Web endpoint/time index, 상호 유일성 보존 및 차등·paired 측정 | [상세 기록](scenario-b-recon-web-index-optimization.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #154 · 안정화 Phase 07-F3 — DET-001 lazy suffix bound, 기존 선택 보존 및 original/eager/lazy 성능 비교 | [상세 기록](scenario-b-det001-lazy-bound.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #155 · 안정화 Phase 07-G — 저장 Attack Path의 방향 그래프·관측/추론 표시 및 브라우저 회귀 | [상세 기록](scenario-b-attack-path-graph.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
+| 통합·Mapping·입력 경계·저장 및 브라우저 | 개별 PR의 합성 CI #139–#145/#147 | Passed |
+| 독립 현장 Witness | 검증 게이트 문서 #146; 당시 실제 관측 없음 | Not Tested |
+| API 경계 및 통합 후보 | 개별 PR의 합성 CI #148/#149 | Passed |
+| 기술 설계 문서 | 문서 #150; 별도 CI 기록 없음 | Not Tested |
+| 합성 성능·Attack Path 화면 | 개별 PR의 CI #151–#155 | Passed |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 해당 날짜의 기록 범위 | Not Tested |
 
-위 결과는 원본 작업별 기록에 명시된 검증 상태를 인용한 것이다. 통합 문서를 작성하면서 테스트나 CI를 재실행한 것은 아니다. 원본 기록의 상세 CI·실측 근거 및 실패/재시도 이력을 우선한다.
+개별 검증의 정확한 커밋·CI 링크·실패 및 수정 이력은 3절의 상세 기록에 남아 있다. 이번 통합 기록 작성 과정에서 테스트를 재실행하지 않았다.
 
 ## 5. Deliverables
 
-- [scenario-b-attack-path-graph.md](scenario-b-attack-path-graph.md)
-- [scenario-b-det001-lazy-bound.md](scenario-b-det001-lazy-bound.md)
-- [scenario-b-recon-web-index-optimization.md](scenario-b-recon-web-index-optimization.md)
-- [scenario-b-det001-window-optimization.md](scenario-b-det001-window-optimization.md)
-- [scenario-b-stage-performance-baseline.md](scenario-b-stage-performance-baseline.md)
-- [scenario-b-technical-design.md](scenario-b-technical-design.md)
-- [scenario-b-stabilized-release-candidate.md](scenario-b-stabilized-release-candidate.md)
-- [scenario-b-api-boundary-hardening.md](scenario-b-api-boundary-hardening.md)
-- [scenario-b-direct-child-integration.md](scenario-b-direct-child-integration.md)
-- [scenario-b-witness-field-gates.md](scenario-b-witness-field-gates.md)
-- [scenario-b-mapping-integration-regression.md](scenario-b-mapping-integration-regression.md)
-- [scenario-b-mapping-workflow-cli.md](scenario-b-mapping-workflow-cli.md)
-- [scenario-b-audit-parser-stabilization.md](scenario-b-audit-parser-stabilization.md)
-- [scenario-b-clock-consistency.md](scenario-b-clock-consistency.md)
-- [scenario-b-flow-intake-window.md](scenario-b-flow-intake-window.md)
-- [scenario-b-mapping-persistence.md](scenario-b-mapping-persistence.md)
-- [scenario-b-v05-stabilization-integration.md](scenario-b-v05-stabilization-integration.md)
+- Mapping CLI·저장 및 브라우저 회귀
+- API 경계 강화 및 종합 기술 설계
+- DET-001·Recon-Web 성능 개선 및 Attack Path 그래프
+
+구현 파일·재현 명령과 정확한 변경 범위는 3절의 상세 기록 및 1절의 PR을 참조한다.
 
 ## 6. Issues & Limitations
 

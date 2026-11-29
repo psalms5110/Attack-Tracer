@@ -19,7 +19,7 @@
 | 2026-11-25 | Telemetry / Lab | Incident v0.1.0 계약 매퍼 점검 — 예제 5개, RAW→Incident 6건, Preflight 43건 (담당자 로컬 검증; 실측 대기) | kimmi | In Progress | [View log](2026-11-25/telemetry-lab-contract-and-preflight-check.md) |
 | 2026-11-25 | Backend / Data | Evidence API 임시 접근 게이트 및 메타데이터 API 구현·로컬 테스트 (임시 접근 경계; 운영 인증·인가 및 실제 Scenario B 미완료) | somm3122 | Completed | [View log](2026-11-25/backend-data-evidence-access-boundary.md) |
 | 2026-11-25 | Shared Integration · Backend / Frontend | Ephemeral PostgreSQL → FastAPI → Chromium E2E CI 재검증 (Run #54) (CI 통합 검증; 합성 데이터) | somm3122 | Completed | [View log](2026-11-25/ephemeral-postgres-api-ci-verification.md) |
-| 2026-11-25 | Shared Documentation | 이전 Draft 기술 문서·상세 검증 기록 통합 | Documentation update | Completed | [View log](2026-11-25/team-technical-document-reconciliation.md) |
+| 2026-11-25 | Shared Documentation | 이전 Draft 기술 문서·상세 검증 기록 통합 (문서 작성 범위; 기능 미병합) | 미기재 | Completed | [View log](2026-11-25/team-technical-document-reconciliation.md) |
 | 2026-11-25 | Shared Documentation / Detection | 최신 검증 기준선, PR 통합 및 실측 평가·Demo 계획 문서화 (#97) | Documentation draft (team review pending) | Completed | [View log](2026-11-25/team-documentation-release-readiness.md) |
 | 2026-11-24 | Shared | Scenario B 탐지·상관분석·Attack Path 및 DB/API 통합 | L_kkkxn | Completed | [View log](2026-11-24/README.md) |
 | 2026-11-24 | Backend / Data | Phase 11 — 파이프라인 통합 Backend 독립 검증 및 Common Event 정규화 계약 테스트 보강 (Backend 독립 검증 완료; 실제 Scenario B 원본 로그 및 Frontend 연동 미완료) | somm3122 | In Progress | [View log](2026-11-20/backend-data-phase11-integration.md) |

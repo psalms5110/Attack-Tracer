@@ -32,18 +32,20 @@ Recon-Web 분석 결과를 저장·평가 계약과 연결하고 Local API 상�
 
 | Check | Method / Evidence | Result |
 | --- | --- | --- |
-| #75, #77, #78 · Recon-Web 저장 계약 및 평가 기반 구축 | [상세 기록](detection-backend-contract-and-evaluation.md) | Draft CI passed (synthetic; 미병합) |
-| #76, #79, #80, #81, #82 · Local Incident·Event 상세 및 Evidence 보안 경계 | [상세 기록](local-results-and-evidence-security-integration.md) | Draft CI passed (synthetic; 미병합) |
+| Recon-Web 저장·평가 기반 | 관련 Draft 합성 CI 기록 #75/#77/#78 | Passed |
+| Local API 상세·Evidence 경계 | 관련 Draft 합성 CI 기록 #76/#79–#82 | Passed |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 해당 날짜의 기록 범위 | Not Tested |
 
-위 결과는 원본 작업별 기록에 명시된 검증 상태를 인용한 것이다. 통합 문서를 작성하면서 테스트나 CI를 재실행한 것은 아니다. 원본 기록의 상세 CI·실측 근거 및 실패/재시도 이력을 우선한다.
+개별 검증의 정확한 커밋·CI 링크·실패 및 수정 이력은 3절의 상세 기록에 남아 있다. 이번 통합 기록 작성 과정에서 테스트를 재실행하지 않았다.
 
 ## 5. Deliverables
 
-- [local-results-and-evidence-security-integration.md](local-results-and-evidence-security-integration.md)
-- [merge-review-and-demo-checklist.md](merge-review-and-demo-checklist.md)
-- [detection-backend-contract-and-evaluation.md](detection-backend-contract-and-evaluation.md)
-- [recon-web-synthetic-postgres-api-roundtrip.md](recon-web-synthetic-postgres-api-roundtrip.md)
+- Recon-Web 저장·평가 계약
+- Local Incident/Event 상세 및 Evidence 보안 경계
+
+구현 파일·재현 명령과 정확한 변경 범위는 3절의 상세 기록 및 1절의 PR을 참조한다.
+
+추가 기술 상세: [merge-review-and-demo-checklist.md](merge-review-and-demo-checklist.md) · [recon-web-synthetic-postgres-api-roundtrip.md](recon-web-synthetic-postgres-api-roundtrip.md)
 
 ## 6. Issues & Limitations
 

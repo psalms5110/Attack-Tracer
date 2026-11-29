@@ -55,51 +55,24 @@ DET-001~004 분석을 RAW 수집부터 Incident 구성, 검증 기반 PostgreSQL
 
 | Check | Method / Evidence | Result |
 | --- | --- | --- |
-| #96 · RAW auditd Parser·Normalizer 및 DET-003 연동 | [상세 기록](auditd-raw-ingestion-and-det003-verification.md) | Draft CI passed (synthetic; 미병합) |
-| #100 · 선택적 RAW auditd CLI 및 DET-003 JSONL 연결, 기존 #99 통합 CI 확인 | [상세 기록](auditd-ingestion-cli-integration.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #101 · Scenario B Offline Runner — reviewed JSONL→DET-001~004→Incident/Path·저장 인계 preview | [상세 기록](scenario-b-offline-runner.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #115 · Incident v0.1.0 매퍼 — UTC·Event/Detection membership·Reason ID 계약 및 canonical/storage 일치 검증 | [상세 기록](incident-mapper-compatibility.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #116 · Scenario B 구성 실패 진단 — 단계별 집계, 관계 부족·경쟁 후보·disconnected anchor 보류 | [상세 기록](scenario-b-diagnostics.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #117 · 통합 분석·replay receipt·구성 진단·선택적 독립 평가 Workflow CLI | [상세 기록](scenario-b-workflow.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #102 · Scenario B 단일 PostgreSQL 트랜잭션 저장, 사전 replay·충돌 rollback·API readback | [상세 기록](scenario-b-atomic-persistence.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #103 · Scenario B Reason provenance 영속화 — private binding·FK·원자적 저장 및 readback | [상세 기록](scenario-b-provenance-persistence.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #104 · 검증 기반 기존 Event/Detection 재사용, 정확한 필드/membership 일치 및 rollback | [상세 기록](scenario-b-verified-record-reuse.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #105 · 기존 9테이블 populated schema에 SQL migration 적용 검증, 기존 데이터·API 보존 | [상세 기록](scenario-b-migration-validation.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #107 · 평가 schema 1.1의 8개 target 확장, 1.0 호환성 및 실측 판정 기회 인수 | [상세 기록](scenario-b-evaluation-preparation.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #108 · 13열 검토 CSV 직접 평가·JSON 결과 동등성·제외 및 비공개 입력 검증 | [상세 기록](reviewed-evaluation-csv.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #110 · 저장된 분석 report 재실행 및 canonical Event/review/report SHA-256 snapshot receipt | [상세 기록](scenario-b-replay-receipt.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #111 · 독립 Ground Truth와 재생성 예측의 8개 target 정확한 기회별 대조 및 coverage 보류 | [상세 기록](scenario-b-prediction-matching.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #113 · 독립 Run 2~100개 재실행 검증·중복/혼합 거부·target별 confusion count 합산 | [상세 기록](scenario-b-multi-run-evaluation.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #95 · Full Scenario B Chromium 브라우저 검증 및 비교 오류 수정 | [상세 기록](full-scenario-b-browser-verification-summary.md) | Draft CI passed (synthetic; 미병합) |
-| #99 · 최신 main 기반 Scenario B 통합 후보, 팀 Evidence 정책 보존·Timeline 계약 및 DB/브라우저 회귀 | [상세 기록](team-scenario-b-release-candidate.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #106 · #105 검증 기준의 단일 기능 검토 후보, 저장/평가·실측 승인 경계 | [상세 기록](scenario-b-final-review.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #114 · #113까지의 누적 평가 기능과 최신 main의 통합 검토 후보 | [상세 기록](scenario-b-v05-integration.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
+| RAW 입력 및 Offline Runner·Incident mapper·Workflow | 개별 PR의 합성 CI 기록 #96/#100/#101/#115–#117 | Passed |
+| 원자적 저장·provenance·기존 레코드 재사용·migration | 개별 PR의 격리 DB/API 회귀 #102–#105 | Passed |
+| 평가 8개 target·CSV·replay·multi-run | 개별 PR의 합성 CI #107/#108/#110/#111/#113 | Passed |
+| 통합 후보 및 브라우저 | 개별 PR의 합성 CI #95/#99/#106/#114 | Passed |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 해당 날짜의 기록 범위 | Not Tested |
 
-위 결과는 원본 작업별 기록에 명시된 검증 상태를 인용한 것이다. 통합 문서를 작성하면서 테스트나 CI를 재실행한 것은 아니다. 원본 기록의 상세 CI·실측 근거 및 실패/재시도 이력을 우선한다.
+개별 검증의 정확한 커밋·CI 링크·실패 및 수정 이력은 3절의 상세 기록에 남아 있다. 이번 통합 기록 작성 과정에서 테스트를 재실행하지 않았다.
 
 ## 5. Deliverables
 
-- [scenario-b-workflow.md](scenario-b-workflow.md)
-- [scenario-b-diagnostics.md](scenario-b-diagnostics.md)
-- [incident-mapper-compatibility.md](incident-mapper-compatibility.md)
-- [scenario-b-v05-integration.md](scenario-b-v05-integration.md)
-- [scenario-b-multi-run-evaluation.md](scenario-b-multi-run-evaluation.md)
-- [scenario-b-prediction-matching.md](scenario-b-prediction-matching.md)
-- [scenario-b-replay-receipt.md](scenario-b-replay-receipt.md)
-- [reviewed-evaluation-csv.md](reviewed-evaluation-csv.md)
-- [scenario-b-evaluation-preparation.md](scenario-b-evaluation-preparation.md)
-- [scenario-b-final-review.md](scenario-b-final-review.md)
-- [scenario-b-migration-validation.md](scenario-b-migration-validation.md)
-- [scenario-b-verified-record-reuse.md](scenario-b-verified-record-reuse.md)
-- [scenario-b-provenance-persistence.md](scenario-b-provenance-persistence.md)
-- [scenario-b-atomic-persistence.md](scenario-b-atomic-persistence.md)
-- [scenario-b-offline-runner.md](scenario-b-offline-runner.md)
-- [auditd-ingestion-cli-integration.md](auditd-ingestion-cli-integration.md)
-- [team-scenario-b-release-candidate.md](team-scenario-b-release-candidate.md)
-- [auditd-raw-ingestion-and-det003-verification.md](auditd-raw-ingestion-and-det003-verification.md)
-- [full-scenario-b-browser-verification-summary.md](full-scenario-b-browser-verification-summary.md)
-- [scenario-b-browser-roundtrip.md](scenario-b-browser-roundtrip.md)
+- RAW auditd 입력 및 DET-001~004 분석 Workflow
+- Incident mapper·진단 및 replay receipt
+- PostgreSQL 저장·기존 레코드 재사용·migration
+- 독립 평가 및 통합 검토 후보
+
+구현 파일·재현 명령과 정확한 변경 범위는 3절의 상세 기록 및 1절의 PR을 참조한다.
+
+추가 기술 상세: [scenario-b-browser-roundtrip.md](scenario-b-browser-roundtrip.md)
 
 ## 6. Issues & Limitations
 
@@ -123,5 +96,5 @@ DET-001~004 분석을 RAW 수집부터 Incident 구성, 검증 기반 PostgreSQL
 - kimmi: Incident v0.1.0 계약 매퍼 점검 — 예제 5개, RAW→Incident 6건, Preflight 43건 — [View log](telemetry-lab-contract-and-preflight-check.md)
 - somm3122: Evidence API 임시 접근 게이트 및 메타데이터 API 구현·로컬 테스트 — [View log](backend-data-evidence-access-boundary.md)
 - somm3122: Ephemeral PostgreSQL → FastAPI → Chromium E2E CI 재검증 (Run #54) — [View log](ephemeral-postgres-api-ci-verification.md)
-- Documentation update: 이전 Draft 기술 문서·상세 검증 기록 통합 — [View log](team-technical-document-reconciliation.md)
-- Documentation draft (team review pending): 최신 검증 기준선, PR 통합 및 실측 평가·Demo 계획 문서화 — [View log](team-documentation-release-readiness.md)
+- 작성자 미기재 (문서 통합): 이전 Draft 기술 문서·상세 검증 기록 통합 — [View log](team-technical-document-reconciliation.md)
+- 작성자 미기재 (릴리스 문서): 최신 검증 기준선, PR 통합 및 실측 평가·Demo 계획 문서화 — [View log](team-documentation-release-readiness.md)

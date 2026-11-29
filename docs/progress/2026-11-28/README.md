@@ -43,32 +43,21 @@
 
 | Check | Method / Evidence | Result |
 | --- | --- | --- |
-| #156 · 안정화 Phase 07-G2 — 일회용 PostgreSQL 저장·FastAPI 조회 paired 성능 측정 및 무결성 검증 | [상세 기록](scenario-b-db-api-performance.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #157 · 안정화 Phase 07-G3 — Detection·Incident 목록 관계 일괄 조회 및 API 응답·SQL 실행 수 비교 | [상세 기록](scenario-b-batch-page-optimization.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #158 · 안정화 Phase 07-G4 — Incident Reason 링크 일괄 조회, Timeline 4열 projection 및 paired 회귀 | [상세 기록](scenario-b-batch-detail-optimization.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #159 · 안정화 Phase 07-H — #158 기능 기준 보존, 종합 검증·성능·릴리스 승인 게이트 통합 | [상세 기록](scenario-b-final-integration-candidate.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #160 · 안정화 Phase 07-I — 설치·실행 재현 가이드, 개발 의존성 및 격리 검증 기준 | [상세 기록](scenario-b-reproduction-guide.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #161 · 안정화 Phase 07-J — 최종 시연 실행서, 격리 환경·리허설·대체 시연 및 증거 경계 | [상세 기록](scenario-b-demo-preparation.md) | Completed (문서 작성; 별도 PR CI 기록 없음·팀 검토 대기) |
-| #163 · v0.6 중간 개발 현황 — 영역별 구현·정확한 CI·부분 실측·성능·팀 인수 조건 정리 | [상세 기록](v06-interim-development-checkpoint.md) | Completed (문서 작성; 별도 PR CI 기록 없음·팀 검토 대기) |
-| #162 · v0.6 Phase 01 — 직접 평가·JSON v1.0/1.1·CSV Case ID 계약 통일 및 중복 위험 회귀 | [상세 기록](evaluation-case-id-integrity.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #165 · v0.6 Phase 02 — #164 Lab 기록 반영 merge, DET-001 원본 locator 검증 및 참여 Event 회귀 | [상세 기록](v06-main-sync-det001-traceability.md) | Completed (해당 head CI 3종 Passed; main 미병합) |
-| #166 · v0.6 Phase 03 — DET-002 비정상 source_type·URL 원문 제어문자 처리 및 인코딩 회귀 3개 | [상세 기록](v06-det002-input-boundary.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
+| DB/API 목록·상세·Timeline 성능 및 회귀 | 개별 PR의 합성 CI #156–#158 | Passed |
+| 통합 후보 및 설치·재현 문서 | 개별 PR의 CI #159/#160 | Passed |
+| 시연·중간 개발 현황 문서 | 문서 #161/#163; 별도 PR CI 기록 없음 | Not Tested |
+| Case ID 및 DET-001/002 입력 경계 | 개별 PR의 합성 CI #162/#165/#166 | Passed |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 해당 날짜의 기록 범위 | Not Tested |
 
-위 결과는 원본 작업별 기록에 명시된 검증 상태를 인용한 것이다. 통합 문서를 작성하면서 테스트나 CI를 재실행한 것은 아니다. 원본 기록의 상세 CI·실측 근거 및 실패/재시도 이력을 우선한다.
+개별 검증의 정확한 커밋·CI 링크·실패 및 수정 이력은 3절의 상세 기록에 남아 있다. 이번 통합 기록 작성 과정에서 테스트를 재실행하지 않았다.
 
 ## 5. Deliverables
 
-- [v06-det002-input-boundary.md](v06-det002-input-boundary.md)
-- [v06-main-sync-det001-traceability.md](v06-main-sync-det001-traceability.md)
-- [v06-interim-development-checkpoint.md](v06-interim-development-checkpoint.md)
-- [evaluation-case-id-integrity.md](evaluation-case-id-integrity.md)
-- [scenario-b-demo-preparation.md](scenario-b-demo-preparation.md)
-- [scenario-b-reproduction-guide.md](scenario-b-reproduction-guide.md)
-- [scenario-b-final-integration-candidate.md](scenario-b-final-integration-candidate.md)
-- [scenario-b-batch-detail-optimization.md](scenario-b-batch-detail-optimization.md)
-- [scenario-b-batch-page-optimization.md](scenario-b-batch-page-optimization.md)
-- [scenario-b-db-api-performance.md](scenario-b-db-api-performance.md)
+- DB/API batch 조회와 paired 성능 검증
+- 릴리스 검토·설치·시연 가이드
+- Case ID 및 탐지 입력 검증
+
+구현 파일·재현 명령과 정확한 변경 범위는 3절의 상세 기록 및 1절의 PR을 참조한다.
 
 ## 6. Issues & Limitations
 

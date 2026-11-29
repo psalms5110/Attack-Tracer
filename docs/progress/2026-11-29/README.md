@@ -29,16 +29,17 @@
 
 | Check | Method / Evidence | Result |
 | --- | --- | --- |
-| #167 · v0.6 Phase 04 — DET-003 서비스 계정·원본 참조의 NUL/UTF-8 검증, UID 경계 회귀 3개 | [상세 기록](v06-det003-identity-text.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
-| #168 · v0.6 Phase 05 — DET-004 uint64 Flow ID 경계, DET-003/004 식별자 검증 공통화 및 회귀 3개 | [상세 기록](v06-det004-flow-boundary.md) | Completed (해당 head CI 2종 Passed; main 미병합) |
+| DET-003 식별자·원본 참조 검증 | PR #167의 Detection 및 격리 PG/API/Chromium CI | Passed |
+| DET-004 uint64 Flow ID 및 공통 검증 | PR #168의 Detection 및 격리 PG/API/Chromium CI; Detection 619건 | Passed |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 해당 날짜의 기록 범위 | Not Tested |
 
-위 결과는 원본 작업별 기록에 명시된 검증 상태를 인용한 것이다. 통합 문서를 작성하면서 테스트나 CI를 재실행한 것은 아니다. 원본 기록의 상세 CI·실측 근거 및 실패/재시도 이력을 우선한다.
+개별 검증의 정확한 커밋·CI 링크·실패 및 수정 이력은 3절의 상세 기록에 남아 있다. 이번 통합 기록 작성 과정에서 테스트를 재실행하지 않았다.
 
 ## 5. Deliverables
 
-- [v06-det004-flow-boundary.md](v06-det004-flow-boundary.md)
-- [v06-det003-identity-text.md](v06-det003-identity-text.md)
+- DET-003/004 입력 경계 검증 및 합성 회귀
+
+구현 파일·재현 명령과 정확한 변경 범위는 3절의 상세 기록 및 1절의 PR을 참조한다.
 
 ## 6. Issues & Limitations
 
