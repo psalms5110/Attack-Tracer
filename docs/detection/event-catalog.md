@@ -15,7 +15,7 @@
 
 ## DET-002 — DVWA SQLi Query Indicator
 
-v0.6 Phase 03 후보는 비문자열 source_type 및 원문 요청 대상의 ASCII 제어문자/공백(0x00–0x20, 0x7F)을 집계에서 제외한다. URL 파서의 자동 문자 제거를 탐지 근거로 삼지 않는다. 퍼센트 인코딩된 데이터의 기존 1회 디코딩, 경로 및 파라미터 조건은 유지한다. [개발 기록](../progress/2026-11-28/v06-det002-input-boundary.md).
+v0.6 Phase 03 후보는 비문자열 source_type 및 원문 요청 대상의 ASCII 제어문자/공백(0x00–0x20, 0x7F)을 집계에서 제외한다. URL 파서의 자동 문자 제거를 탐지 근거로 삼지 않는다. 퍼센트 인코딩된 데이터의 기존 1회 디코딩, 경로 및 파라미터 조건은 유지한다. [개발 기록](../technical/2026-11-28/v06-det002-input-boundary.md).
 
 | 항목 | 내용 |
 | --- | --- |
