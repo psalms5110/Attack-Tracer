@@ -96,6 +96,13 @@
 - Kali 기존 저장소 디렉터리 발견. Docker context default, 일반 사용자 Docker daemon socket 접근 permission denied. 기존 작업 트리의 브랜치/HEAD 및 Docker daemon 자체 상태는 미확인. 그룹·소켓 권한 변경, 패키지 설치, 서비스 재시작은 수행하지 않았다.
 - 후속 작업: 기존 승인 범위 내 고정 benign child exec 집계 확인, Kali 작업 트리 조회 및 Docker 권한 원인 확인. 오류 또는 경고 발생 시 다음 관측으로 진행하지 않는다.
 
+### 3.14. v0.7 benign exec 관측 및 Kali 실행 환경 진단
+
+- AWS 제한적 benign child 테스트는 예상 출력과 일치했다고 작업자가 보고했다(양의 exec count, exit 0, 경고 없음에 해당하는 보고). 원본 stdout은 미제공이며 정확한 count 및 승인 기록을 독립 확인하지 않았다. 기본 exec 관측 범위만 통과로 기록하고 process identity/clock, socket/FD, Flow/NAT 및 독립 Witness는 미검증으로 유지한다.
+- Kali 기존 저장소 main HEAD 78b2adf84c5e8c7788bb2386eb0a9d3e7d963380, git status --short 출력 없음. GitHub main과 비교하여 48 commits 뒤, 독자 commit 없음(조회 시점). 최신 기능 후보 #181 20ae3d4는 main과 별개이므로 기존 clone의 checkout을 변경하지 않고 독립 작업 공간을 사용한다.
+- Docker daemon active, 소켓 root:docker 및 0660, 현재 사용자 docker 그룹 미가입, sudo docker info OSType=linux. 일반 사용자 접근 오류 원인은 권한으로 확인했다. 권한 변경 또는 재로그인 후 확인은 아직 수행 결과를 받지 않았다. Docker 그룹은 root 상당 권한이므로 개인 환경에서만 명시적으로 선택하며 기존 sudo 사용도 가능하다.
+- 다음 단계는 Kali 독립 후보 checkout과 로컬 Docker 환경 확인, 승인된 좁은 Process/Clock 관측 준비다. 실제 DB 쓰기·공격 실행·패키지 설치·서버 변경은 하지 않았다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -114,10 +121,11 @@
 | #180 API 상세 참조 검사 회귀 | exact head 02d8cda: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214196), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214175), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214273) | Passed |
 | #181 API 입력 및 예외 경계 회귀 | exact head 20ae3d4: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206236), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206263), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206228), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206331) | Passed |
 | Kali/AWS 기본 환경 | 11-30 작업자 실제 터미널 출력; AWS 서비스 5/5 active, NTP yes, 도구 설치 확인 | Passed (기본 환경 범위) |
-| Kali 작업 환경 | 저장소 경로 확인; Docker context default, socket permission denied; 브랜치/HEAD 및 daemon 상태 미확인 | Blocked (일반 사용자 Docker 접근) |
+| Kali 작업 환경 | main 78b2adf, clean status; daemon active, sudo OSType=linux; docker 그룹 미가입 | Passed (진단); 일반 사용자 접근 미해결 |
 | AWS auditd 및 원본 파일 | enabled=1, lost=0, backlog=0; Nginx/EVE/auditd 파일 3/3 확인 | Passed (조회 시점·메타데이터 범위) |
 | eBPF 기본 dry-run | 작업자 출력 Exit code 0, 경고 미보고 | Passed (기본 Load/Attach 범위) |
-| eBPF benign child 및 독립 Witness | 실제 exec 집계와 후속 identity/clock/socket/Flow 검증 필요 | Not Tested |
+| eBPF benign child | 작업자 보고 예상 출력과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
+| 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
 ## 5. Deliverables
