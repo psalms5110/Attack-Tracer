@@ -50,6 +50,12 @@ def _not_found() -> HTTPException:
     return HTTPException(status_code=404, detail="Resource not found")
 
 
+def _require_record_identity(record: dict, key: str, requested: str, kind: str) -> None:
+    """Reject a wrong repository record before projecting or following references."""
+    if record.get(key) != requested:
+        raise HTTPException(500, f"{kind} reference mismatch")
+
+
 # ---------------------------------------------------------------------
 # Event Helpers
 # ---------------------------------------------------------------------
@@ -171,6 +177,7 @@ def get_event(
 
     if record is None:
         raise _not_found()
+    _require_record_identity(record, "event_id", event_id, "Event")
 
     return _event_view(record)
 
@@ -187,8 +194,7 @@ def get_event_display(
     record = repos.events.get_by_id(event_id)
     if record is None:
         raise _not_found()
-    if record.get("event_id") != event_id:
-        raise HTTPException(500, "Event reference mismatch")
+    _require_record_identity(record, "event_id", event_id, "Event")
     return event_display(record)
 
 
@@ -239,6 +245,7 @@ def get_detection(
 
     if record is None:
         raise _not_found()
+    _require_record_identity(record, "detection_id", detection_id, "Detection")
 
     return sanitize_data(record)
 
@@ -255,6 +262,7 @@ def get_detection_display(
     record = repos.detections.get_by_id(detection_id)
     if record is None:
         raise _not_found()
+    _require_record_identity(record, "detection_id", detection_id, "Detection")
     return detection_display(record)
 
 
@@ -266,6 +274,7 @@ def get_incident_display(
     record = repos.incidents.get_by_id(incident_id)
     if record is None:
         raise _not_found()
+    _require_record_identity(record, "incident_id", incident_id, "Incident")
     return incident_display(record)
 
 
@@ -330,6 +339,7 @@ def get_incident(
 
     if record is None:
         raise _not_found()
+    _require_record_identity(record, "incident_id", incident_id, "Incident")
 
     return sanitize_data(record)
 
@@ -354,6 +364,7 @@ def get_timeline(
 
     if incident is None:
         raise _not_found()
+    _require_record_identity(incident, "incident_id", incident_id, "Incident")
 
     items = []
     events = repos.events.get_timeline_events(incident["event_ids"])
@@ -422,11 +433,13 @@ def get_attack_path(
 
     if incident is None:
         raise _not_found()
+    _require_record_identity(incident, "incident_id", incident_id, "Incident")
 
     path = repos.attack_paths.get_by_incident_id(incident_id)
 
     if path is None:
         raise _not_found()
+    _require_record_identity(path, "incident_id", incident_id, "Attack Path")
 
     return path
 
@@ -453,8 +466,7 @@ def get_evidence_metadata(
     evidence = repos.events.get_evidence_by_event_id(event_id)
     if evidence is None:
         raise _not_found()
-    if evidence.get("event_id") != event_id:
-        raise HTTPException(500, "Evidence reference mismatch")
+    _require_record_identity(evidence, "event_id", event_id, "Evidence")
     response.headers["Cache-Control"] = "no-store"
     return {
         "event_id": event_id,
@@ -503,8 +515,7 @@ def get_evidence(
 
     if evidence is None:
         raise _not_found()
-    if evidence.get("event_id") != event_id:
-        raise HTTPException(500, "Evidence reference mismatch")
+    _require_record_identity(evidence, "event_id", event_id, "Evidence")
 
     response.headers["Cache-Control"] = "no-store"
     return evidence
