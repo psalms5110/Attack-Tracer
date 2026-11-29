@@ -197,13 +197,13 @@ frontend/
 | 9 | Evidence Review (Sample Evidence Panel, Local Evidence Metadata) | 완료 (전체 Evidence 열람은 권한 계약 후) |
 | 10 | Backend API 연동 (데이터 모드, Dashboard·목록·상세·Timeline·Attack Path·Evidence Metadata) | 1차 완료 (Local 실데이터 화면·E2E 확인 필요) |
 | - | Dashboard Log Source 분포 차트, Attack Path 미리보기 | 완료 |
-| - | Dashboard Rule / Severity 차트 | 예정 (집계 API 협의 필요) |
+| - | Dashboard Rule / Severity 차트 | 구현 후보 (신규 CI 확인 필요) |
 
 ## 알려진 제한
 
 - 2026-11-28 데이터 모드·Local 화면은 단위 테스트, lint, build, Sample 화면과 Local 오류 상태로 확인했다. Local 실데이터 화면과 Chromium E2E는 아직 확인하지 않았다.
 - Sample `EvidencePanel`은 Mock Event의 `raw_event`, `raw_ref`를 읽는다. Local은 Evidence Metadata만 조회하며, 전체 Evidence 열람 UI는 권한·정제 계약 전까지 만들지 않는다.
-- Rule / Severity / Status별 집계와 Detection·Incident 목록 필터는 Backend 계약이 없어 구현하지 않았다. Incident `total`은 저장된 기록 수이며 독립적인 공격 건수가 아니다.
+- Detection Rule/Severity 집계 및 차트는 통합 후보에 구현했다. Incident Status별 집계와 Detection·Incident 목록 필터는 미구현이다. Incident `total`은 저장된 기록 수이며 독립적인 공격 건수가 아니다.
 - Attack Path 그래프의 다수 노드 배치는 Mock(노드 2개)으로만 브라우저 확인했다.
 - Mock Incident의 `correlation_reasons`가 빈 배열이라, Sample 모드에서 Correlation Reason이 있는 화면은 확인하지 못했다.
 - `EventFilter`의 Apply/Reset은 Local API Events 모드에서만 실제 요청을 보내며, Sample 모드에서는 여전히 쿼리 미리보기만 갱신합니다. 인증 및 브라우저 E2E는 미검증입니다.
@@ -237,3 +237,7 @@ Frontend / Dashboard 기능 개선 요청서(2026-11-25)의 개발 순서 1~3을
 - #95 전체 후보 브라우저 검증에서 8 Event/5 Detection/4 Reason, 9 Node/11 Edge(Observed 8 / Inferred 3), 실제 UTC 정렬, 탭 선택 이전 Path 요청 없음, 부분 후보 재조회까지 확인했다. 실측 데이터나 그래프 캔버스는 아니다.
 
 [화면 흐름 변경안](../docs/frontend/screen-flow.md#local-api-상세-화면-및-evidence-변경안--draft), [API 접근 경계](../docs/specs/api-contract.md), [상세 Chromium 기록](../docs/progress/2026-11-25/scenario-b-browser-roundtrip.md).
+
+## 2026-11-30 — Detection 분포 차트 (통합 후보)
+
+Local Dashboard는 `GET /api/v1/statistics/detections`의 한 응답으로 Rule/Severity 차트를 그린다. 고정 버킷·정수·합계·순서를 검증하고 실패 시 Retry를 제공한다. 0건은 N/A 비율로 표시하며 오류를 0건이나 Sample로 대체하지 않는다. Sample은 기존 mock Detection 배열에서 독립 계산한다. 차트에는 목록 필터 API가 없는 상태에서 임의의 클릭 필터를 추가하지 않는다. 전체 레코드 수는 공격 건수와 다르다. [집계 계약](../docs/specs/api-contract.md) 참조. 이전 #171/#172 CI는 모두 통과했으나 이번 차트 후보의 신규 CI는 별도다.

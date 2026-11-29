@@ -22,6 +22,10 @@ async function run() {
       if (request.url().includes('/api/v1/')) requests.push(request);
     });
     await page.goto(origin, { waitUntil: 'networkidle' });
+    const sampleStats = page.getByTestId('detection-statistics');
+    await sampleStats.waitFor();
+    assert.equal(await sampleStats.getAttribute('data-total'), '1');
+    assert.equal(requests.filter(r => r.url().endsWith('/statistics/detections')).length, 0);
     const overview = page.getByTestId('local-results-preview');
     await overview.getByRole('button', { name: 'Load local results' }).click();
     await overview.getByText('Local API · 7 Detection findings').waitFor();
@@ -126,6 +130,32 @@ async function run() {
     await detail.getByRole('link', { name: /Dashboard/ }).click();
     await page.getByTestId('local-dashboard').waitFor();
     assert.match(page.url(), /source=local/);
+    const charts = page.getByTestId('local-detection-statistics').getByTestId('detection-statistics');
+    await charts.waitFor();
+    // Compare the real API-backed charts with the complete seven-record fixture,
+    // using a separate list read, not the statistics endpoint as its own oracle.
+    const listHttp = await page.request.get(origin + '/api/v1/detections?limit=100&offset=0');
+    assert.equal(listHttp.status(), 200);
+    const list = await listHttp.json();
+    assert.equal(list.total, 7);
+    assert.equal(list.items.length, list.total);
+    assert.equal(await charts.getAttribute('data-total'), String(list.total));
+    for (const [testId, field, keys, fallback] of [
+      ['detection-rule-distribution', 'rule_id', ['DET-001', 'DET-002', 'DET-003', 'DET-004', 'other'], 'other'],
+      ['detection-severity-distribution', 'severity', ['informational', 'low', 'medium', 'high', 'critical', 'unknown'], 'unknown'],
+    ]) {
+      const expected = new Map(keys.map(key => [key, 0]));
+      for (const record of list.items) {
+        const key = expected.has(record[field]) ? record[field] : fallback;
+        expected.set(key, expected.get(key) + 1);
+      }
+      const rows = await charts.getByTestId(testId).getByTestId('detection-stat-bucket').evaluateAll(
+        elements => elements.map(el => [el.getAttribute('data-bucket'), Number(el.getAttribute('data-count'))]),
+      );
+      assert.deepEqual(rows, [...expected]);
+    }
+    assert.ok(requests.some(r => r.url().endsWith('/statistics/detections')));
+    console.log('PASS: Local Dashboard Rule/Severity counts match all stored Detection records; Sample stays separate');
     await page.getByRole('group', { name: 'Data mode' }).getByRole('button', { name: 'Sample', exact: true }).click();
     await overview.getByRole('button', { name: 'Load local results' }).click();
     await overview.getByText('Local API · 3 Incident candidates / records').waitFor();

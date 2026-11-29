@@ -7,10 +7,10 @@
 | Date | 2026-11-30 (KST) |
 | Author | L_kkkxn |
 | Work Area | Shared |
-| Task | Frontend Local 화면 통합 및 Detection 집계 API |
+| Task | Frontend Local 통합 및 Detection 집계 API·차트 |
 | Status | In Progress |
 | Related Issue | N/A |
-| Related PR / Commit | [#170](https://github.com/psalms5110/2026-fall-semester-capstone/pull/170) · [Frontend 7bd45f0](https://github.com/psalms5110/2026-fall-semester-capstone/commit/7bd45f098b6a7065251de8993135199a5f866501) |
+| Related PR / Commit | [#170](https://github.com/psalms5110/2026-fall-semester-capstone/pull/170) · [#171](https://github.com/psalms5110/2026-fall-semester-capstone/pull/171) · [#172](https://github.com/psalms5110/2026-fall-semester-capstone/pull/172) · [Frontend 7bd45f0](https://github.com/psalms5110/2026-fall-semester-capstone/commit/7bd45f098b6a7065251de8993135199a5f866501) |
 
 ## 2. Objective
 
@@ -27,19 +27,27 @@
 ### 3.2. Rule / Severity 집계 API (후속 작업)
 
 - `GET /api/v1/statistics/detections`: 전체 Detection 건수를 단일 DB statement로 계산한다. DET-001~004 + other, 5단계 Severity + unknown의 고정 버킷으로 0값 및 합계 일치 계약을 제공한다. 새로운 원문이나 임의 Rule ID를 반환하지 않는다.
-- Pydantic 응답 계약, SQLite 최소 테이블을 이용한 API/aggregate 회귀 2개와 기존 격리 PostgreSQL CI에 실제 그룹 집계 비교 1개를 추가했다. 아직 해당 head의 결과는 미확인이다.
-- [API 계약 및 표시 정책 제안](../../specs/api-contract.md) 갱신. UI 차트는 담당자가 연결하도록 계약을 제공하며, Event/Incident 집계 및 목록 필터는 별도다.
+- Pydantic 응답 계약, SQLite 최소 테이블을 이용한 API/aggregate 회귀 2개와 기존 격리 PostgreSQL CI에 실제 그룹 집계 비교 1개를 추가했다. 해당 #172 head CI 결과는 4절에 반영했다.
+- [API 계약 및 표시 정책 제안](../../specs/api-contract.md) 갱신. UI 차트는 3.3절의 후속 작업으로 연결하며, Event/Incident 집계 및 목록 필터는 별도다.
+
+### 3.3. Dashboard Detection 분포 차트
+
+- Local 화면에서 통계 API를 단일 GET으로 호출하고 같은 응답에서 Rule/Severity 차트를 그린다. Sample은 합성 배열로만 계산한다. 고정 버킷·안전 정수·합계·순서를 검증하며 자유 텍스트·추가 필드를 거부한다. 오류는 Retry, 빈 결과는 0과 N/A로 표시한다.
+- Node 회귀 5개 추가 및 기존 합성 Scenario B Chromium에 Local Dashboard 집계와 별도 전체 Detection 목록의 일치, Sample의 비조회 검증을 추가한다. 신규 CI 확인 전에는 완료된 실측으로 기록하지 않는다.
 
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
 | --- | --- | --- |
 | 이전 Frontend 검증 | 담당자 보고 npm test 94건, lint/build 및 Sample·Local 오류 화면 | Passed (보고 범위) |
-| #171 통합 후보 검증 | Quality 및 Detection CI 성공 확인; PG/API/Chromium 진행 중 | 일부 Passed |
-| 신규 집계 API | 신규 API/SQLite/PG 회귀 작성; exact-head CI 필요 | Not Tested |
+| #171 통합 후보 검증 | exact head 1aeee85: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284666221), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284666217), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284666235) | Passed |
+| #172 집계 API | exact head 6389e81: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910517), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910561), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910541) | Passed |
+| 신규 Dashboard 차트 | Node 및 Chromium 회귀 작성; 해당 head CI 대기 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
 ## 5. Deliverables
+
+- [차트](../../../frontend/src/components/DetectionStatisticsCharts.jsx) · [응답 검증 및 Sample 집계](../../../frontend/src/utils/detectionStatistics.js)
 
 - [집계 API 구현](../../../backend/app/api/routes.py) · [Repository](../../../backend/app/repositories/result_repository.py) · [응답 모델](../../../backend/app/api/schemas.py)
 
@@ -52,7 +60,7 @@
 
 ## 7. Next Steps & Dependencies
 
-신규 통합 CI 확인, Local 데이터 화면·기존 E2E 회귀, 통계 API 검증 및 안전한 표시 계약 합의. 실제 Lab과 팀 DB는 변경하지 않는다.
+신규 차트 CI 확인, Local 데이터 화면 추가 회귀, 안전한 표시 계약 합의 및 별도 로컬 시연 환경. 실제 Lab과 팀 DB는 변경하지 않는다.
 
 ## 8. References
 

@@ -1,3 +1,5 @@
+import { readDetectionStatistics } from './detectionStatistics.js';
+
 // Opt-in, same-origin read-only adapter for Detection / Incident / Timeline.
 // Project strictly to safe display fields; never forward reason/matched_fields,
 // correlation descriptions, raw_ref or raw_event into the React UI.
@@ -367,4 +369,13 @@ export async function fetchIncidentPathPreview({ incidentId, signal, fetchImpl =
   const incident = await fetchLocalIncidentDetail({ incidentId, signal, fetchImpl });
   const graph = await fetchLocalAttackPath({ incident, signal, fetchImpl });
   return { incident, graph };
+}
+
+
+/** One validated full-collection count snapshot; never aggregate the current page. */
+export async function fetchDetectionStatistics({
+  signal, fetchImpl = globalThis.fetch,
+} = {}) {
+  const body = await fetchJson('/api/v1/statistics/detections', { signal, fetchImpl });
+  return readDetectionStatistics(body);
 }

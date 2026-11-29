@@ -16,6 +16,8 @@ import { attackPath } from '../mocks/attackPath';
 import LocalDashboard from './LocalDashboard';
 import LogSourceChart from './LogSourceChart';
 import { sampleSourceCounts } from '../utils/logSource';
+import { sampleDetectionStatistics } from '../utils/detectionStatistics';
+import DetectionStatisticsCharts from './DetectionStatisticsCharts';
 import { useDataMode } from '../hooks/useDataMode';
 import { LOCAL } from '../utils/dataMode';
 
@@ -180,6 +182,8 @@ function SampleDashboard() {
           scopeNote="Counted from the sample Event list only."
         />
       </div>
+
+      <DetectionStatisticsCharts statistics={sampleDetectionStatistics(detections)} scope="Sample records only" />
 
       {/* Explicit, isolated live Detection / Incident / Timeline preview */}
       <LocalResultsApiPreview />

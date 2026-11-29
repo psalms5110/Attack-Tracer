@@ -141,3 +141,7 @@
 | Evidence | metadata-only; 명시적 조회 | raw_ref/원문은 별도 승인된 권한 정책 없이는 UI 미표시 |
 
 토큰·쿠키·비밀번호·세션·원본 경로 및 자격증명은 화면뿐 아니라 새 응답에도 포함하지 않는다. 기존 응답의 모든 필드가 이 정책을 만족하는지 아직 별도 감사가 필요하다. 현재 API는 운영 RBAC가 없으므로 공개하지 않는다.
+
+### Detection 분포 차트 구현 후보
+
+Local Dashboard는 하나의 aggregate 응답에서 두 차트를 생성한다. Frontend는 고정 키·버킷 순서, nonnegative safe integer, 각 분포 합계와 total의 일치를 검사한다. Sample 모드는 기존 mock Detection 레코드만 별도 계산한다. 신규 필터 링크는 추가하지 않는다. #172 API exact-head CI 성공; 차트의 신규 검증은 별도다.

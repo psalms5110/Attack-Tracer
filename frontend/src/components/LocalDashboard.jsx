@@ -8,9 +8,10 @@ import SeverityBadge from './SeverityBadge';
 import StatusBadge from './StatusBadge';
 import Timestamp from './Timestamp';
 import { useLocalRequest } from '../hooks/useLocalRequest';
-import { fetchCollectionTotal, fetchDetectionsPage, fetchIncidentsPage, fetchSourceDistribution } from '../utils/resultsApi';
+import { fetchCollectionTotal, fetchDetectionsPage, fetchIncidentsPage, fetchSourceDistribution, fetchDetectionStatistics } from '../utils/resultsApi';
 import LogSourceChart from './LogSourceChart';
 import LocalPathPreview from './LocalPathPreview';
+import DetectionStatisticsCharts from './DetectionStatisticsCharts';
 import { formatLabel } from '../utils/formatLabel';
 import { getSeverityBar, getSeverityRow } from '../utils/severity';
 import { LOCAL } from '../utils/dataMode';
@@ -82,6 +83,7 @@ export default function LocalDashboard() {
   const incidents = useLocalRequest(fetchIncidentsPage, { limit: RECENT, offset: 0 });
   const detections = useLocalRequest(fetchDetectionsPage, { limit: RECENT, offset: 0 });
   const sources = useLocalRequest(fetchSourceDistribution, {});
+  const statistics = useLocalRequest(fetchDetectionStatistics, {});
 
   return (
     <div className="space-y-6 p-2 text-left text-slate-100" data-testid="local-dashboard">
@@ -156,6 +158,16 @@ export default function LocalDashboard() {
             </li>
           ))}
         </RecentPanel>
+      </div>
+
+      <div data-testid="local-detection-statistics">
+        {statistics.status === 'error' ? (
+          <ErrorState message="Detection statistics are unavailable. No sample data substituted." onRetry={statistics.retry} />
+        ) : statistics.status !== 'success' ? (
+          <LoadingState message="Loading detection statistics..." />
+        ) : (
+          <DetectionStatisticsCharts statistics={statistics.data} scope="Stored API snapshot" />
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
