@@ -114,6 +114,12 @@
 - 독립 작업 공간 capstone-v07-validation의 HEAD는 #181의 정확한 후보 20ae3d4f0b5834bc4a53e8ecf932940e026f8b55와 일치한다. Docker context default endpoint unix:///var/run/docker.sock 및 동일 프로젝트 컨테이너 없음 확인. 앞선 18080 리스닝 없음과 Compose config 성공 결과를 유지한다. 기존 main checkout은 별개다.
 - Local Demo 빌드 및 실행 준비를 완료했다. 실제 컨테이너 생성, healthcheck, API/브라우저 조회 및 결과 검증은 아직 실행 결과를 받지 않았다. 합성 Demo 검증은 실제 Scenario B와 독립 Witness 검증을 대신하지 않는다.
 
+### 3.17. v0.7 Kali Local Demo 컨테이너 실제 기동
+
+- 작업자 `docker compose -f demo/compose.yaml ps` 출력으로 독립 Kali Local Demo의 db, api, web 3개 컨테이너가 모두 Up 및 healthy임을 확인했다. DB/API는 호스트 게시 포트가 표시되지 않았고 web만 127.0.0.1:18080→8080/tcp로 게시되어 있다.
+- 검증 후보 #181 20ae3d4의 Compose 계약상 API healthcheck는 내부 통계 응답 total=5를 요구하고 web healthcheck는 Nginx를 통한 통계 API 조회를 요구한다. 따라서 초기 합성 DB 및 API 연동 기동의 간접 근거를 확보했다. 호스트에서 직접 조회한 각 목록·상세·Timeline·Path 값 및 브라우저 화면은 아직 미확인이다.
+- 별도 팀 DB 또는 AWS 데이터를 사용하지 않는 합성 Demo다. 실제 RAW 수집, 독립 Witness, 실측 정확도, 운영 인가 및 타 OS 실행은 검증하지 않았다. Docker Compose ps 출력의 범위에서만 기록하며 직접 컨테이너 로그나 브라우저를 열람하지 않았다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -137,7 +143,8 @@
 | eBPF 기본 dry-run | 작업자 출력 Exit code 0, 경고 미보고 | Passed (기본 Load/Attach 범위) |
 | eBPF benign child | 작업자 보고 예상 출력과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
 | Local Demo 사전 점검 | Compose config exit 0; 이전 18080 리스닝 없음; 동일 프로젝트 컨테이너 없음; 로컬 Docker endpoint 확인 | Passed (실행 준비) |
-| Kali Local Demo 실제 실행 | build/up/healthcheck 및 API/UI 검증 결과 필요 | Not Tested |
+| Kali Local Demo 실제 기동 | 작업자 Compose ps: db/api/web 3/3 healthy; web loopback 게시 | Passed (기동 및 healthcheck) |
+| Kali Local Demo 기능 검증 | 호스트 API 목록·상세·그래프 및 실제 브라우저 확인 필요 | Not Tested |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
