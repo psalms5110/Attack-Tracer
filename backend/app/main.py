@@ -1,7 +1,7 @@
 """FastAPI application entry point."""
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routes import router
@@ -9,6 +9,11 @@ from app.api.routes import router
 
 class UTF8JSONResponse(JSONResponse):
     media_type = "application/json; charset=utf-8"
+
+
+def _is_v1_api(request: Request) -> bool:
+    path = request.url.path
+    return path == "/api/v1" or path.startswith("/api/v1/")
 
 
 def create_app(repositories=None) -> FastAPI:
@@ -23,12 +28,11 @@ def create_app(repositories=None) -> FastAPI:
     @app.middleware("http")
     async def prevent_api_caching(request: Request, call_next):
         # Even the local preview carries sensitive operational metadata.
-        # Cover successful and handled error responses uniformly. This is
-        # not access control and does not govern unhandled server failures
-        # or reverse-proxy behavior.
+        # Cover successful and handled error responses uniformly. The outer
+        # server-error handler covers unhandled failures before response start.
+        # Neither policy is authorization or a reverse-proxy cache guarantee.
         response = await call_next(request)
-        path = request.url.path
-        if path == "/api/v1" or path.startswith("/api/v1/"):
+        if _is_v1_api(request):
             response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -53,6 +57,19 @@ def create_app(repositories=None) -> FastAPI:
                 }
             },
         )
+
+    @app.exception_handler(Exception)
+    async def unexpected_error_handler(request: Request, exc: Exception):
+        # Starlette's ServerErrorMiddleware sends this response for failures
+        # before response start and re-raises for normal server diagnostics.
+        # Do not serialize exception text, query parameters or stored records.
+        if _is_v1_api(request):
+            return UTF8JSONResponse(
+                status_code=500,
+                content={"error": {"code": "HTTP_ERROR", "message": "Internal server error"}},
+                headers={"Cache-Control": "no-store"},
+            )
+        return PlainTextResponse("Internal Server Error", status_code=500)
 
     return app
 
