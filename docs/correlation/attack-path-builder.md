@@ -1,6 +1,6 @@
 # Attack Path Builder v0.1 — 개발 검토안
 
-> **문서 통합 주석 (2026-11-25 KST):** [PR #84](https://github.com/psalms5110/2026-fall-semester-capstone/pull/84)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/6463d76d5bc50824dc588d0a18b3dcc505b49fd6/docs/correlation/attack-path-builder.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45382558450)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. 후속 #86에서 합성 Recon-Web DB/API/Chromium 검증, #92에서 Host/Outbound 확장이 이루어졌다. 해당 변경 역시 미병합이다. [최신 검증 기준선](../project-status-2026-11-25.md).
+> **문서 통합 주석 (2026-11-25 KST):** [PR #84](https://github.com/psalms5110/2026-fall-semester-capstone/pull/84]()의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/6463d76d5bc50824dc588d0a18b3dcc505b49fd6/docs/correlation/attack-path-builder.md]()를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45382558450]()는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. 후속 #86에서 합성 Recon-Web DB/API/Chromium 검증, #92에서 Host/Outbound 확장이 이루어졌다. 해당 변경 역시 미병합이다. [최신 검증 기준선](../project-status-2026-11-25.md]().
 
 
 작성일: 2026-11-24 / 상태: 독립 생성 함수, 합성 테스트. 실제 DB 저장 및 Lab 미검증.

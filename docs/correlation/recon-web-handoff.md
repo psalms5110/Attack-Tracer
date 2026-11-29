@@ -9,7 +9,7 @@
 - 출력: 기존 Backend Incident v0.1.0의 Reason 3개 필드와, **현재 Backend에 저장되지 않는** 원본 Correlation 메타데이터를 구분한 2개 객체.
 - 제외: Incident 생성·확정, DB 영속화, FastAPI/Frontend 조회, 실제 Scenario B 4단계 연계, 원본 증거 수집·무결성 검증.
 
-기존 WEB-001 단일 요청 복수 관측 인계는 [PR #30](https://github.com/psalms5110/2026-fall-semester-capstone/pull/30)의 `handoff.py`에서 담당한다. 본 어댑터는 [PR #35](https://github.com/psalms5110/2026-fall-semester-capstone/pull/35)의 Recon→Web 관계 후보(복수 Event)를 대상으로 하며, 두 관계 유형을 혼동하지 않는다.
+기존 WEB-001 단일 요청 복수 관측 인계는 [PR #30](https://github.com/psalms5110/2026-fall-semester-capstone/pull/30]()의 `handoff.py`에서 담당한다. 본 어댑터는 [PR #35](https://github.com/psalms5110/2026-fall-semester-capstone/pull/35]()의 Recon→Web 관계 후보(복수 Event)를 대상으로 하며, 두 관계 유형을 혼동하지 않는다.
 
 ## 2. 데이터 흐름 및 검증 조건
 

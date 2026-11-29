@@ -30,7 +30,7 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.incident \
   > "$HOME/capstone-private/web001/incident-candidates-preview.jsonl"
 ```
 
-출력은 비공개 로컬 디렉터리에만 보관한다. 이후 사용자가 Kali에서 WEB-001 정제 자료로 후보 1건(`status=candidate`, Event 2, Detection 2, Reason 1, Severity/Confidence `null`)을 생성했다고 보고했고, 해당 브랜치에서 Detection 테스트 `Ran 69 tests / OK` 요약도 공유했다. 원본 Suricata Evidence의 무결성·PostgreSQL 저장·API 조회·연속 Scenario B는 검증되지 않았다. [11월 12일 개발 일지](../progress/2026-11-12/detection-correlation-phase7-incident-candidate-validation.md)를 참고한다.
+출력은 비공개 로컬 디렉터리에만 보관한다. 이후 사용자가 Kali에서 WEB-001 정제 자료로 후보 1건(`status=candidate`, Event 2, Detection 2, Reason 1, Severity/Confidence `null`)을 생성했다고 보고했고, 해당 브랜치에서 Detection 테스트 `Ran 69 tests / OK` 요약도 공유했다. 원본 Suricata Evidence의 무결성·PostgreSQL 저장·API 조회·연속 Scenario B는 검증되지 않았다. [11월 12일 개발 일지](../progress/2026-11-12/detection-correlation-phase7-incident-candidate-validation.md]()를 참고한다.
 
 ## 이후 작업과 제약
 
@@ -42,4 +42,4 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.incident \
 테스트: `python3 -m unittest discover -s detection-correlation/tests -p 'test_incident.py' -v`.
 
 
-통합 후보의 추가 조건과 별도 실행 범위의 제한은 [Phase 7 Incident 통합 Preview](incident-integration.md)를 참고한다. 기존 `reconstruct_http_candidate()` 경로는 독립적으로 유지된다.
+통합 후보의 추가 조건과 별도 실행 범위의 제한은 [Phase 7 Incident 통합 Preview](incident-integration.md]()를 참고한다. 기존 `reconstruct_http_candidate()` 경로는 독립적으로 유지된다.

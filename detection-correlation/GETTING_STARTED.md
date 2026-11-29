@@ -1,6 +1,6 @@
 # Detection 첫 실습: DET-002
 
-> 2026-11-28 최신 통합 후보 #159: CI 3종/6 jobs 성공. [설치 및 실행 재현 가이드](../docs/reproduction-guide.md)가 최신 코드 기준, 환경, DB 없는 검증 및 격리 CI/현장 실행의 구분을 안내한다. 아래 날짜가 명시된 설명은 기존 시점의 역사적 기록이며 현재 기능 상태는 최신 가이드와 [종합 검증](../docs/evaluation/scenario-b-consolidated-validation-20261128.md)을 우선한다. main 미병합, 실제 Lab 및 운영 승인 별도.
+> 2026-11-28 최신 통합 후보 #159: CI 3종/6 jobs 성공. [설치 및 실행 재현 가이드](../docs/reproduction-guide.md]()가 최신 코드 기준, 환경, DB 없는 검증 및 격리 CI/현장 실행의 구분을 안내한다. 아래 날짜가 명시된 설명은 기존 시점의 역사적 기록이며 현재 기능 상태는 최신 가이드와 [종합 검증](../docs/evaluation/scenario-b-consolidated-validation-20261128.md]()을 우선한다. main 미병합, 실제 Lab 및 운영 승인 별도.
 
 이 문서는 프로젝트 루트(`2026-fall-semester-capstone/`)를 기준으로 한다.
 현재 구현은 **정규화된 Common Event**를 입력으로 받으며, Kali 공격 명령이나
@@ -105,12 +105,12 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.correlation \
 wc -l "$WEB001_OUT"/*.jsonl
 ```
 
-2026-11-04 실제 Kali 검증에서는 Nginx/Suricata Event 각 3건, Detection 각 1건, Correlation 후보 1건이 생성됐다. 후보가 연결한 Event·Detection은 각 2개였고 시간 차이는 0.211초, `evidence_kind=inferred`였다. 이는 같은 HTTP 요청의 복수 관측 가능성을 나타내며 공격 성공·완전한 Incident 재구성의 증거가 아니다. 세부 조건과 검증 한계는 [진행 기록](../docs/progress/2026-11-04/detection-correlation-det002-web001-validation.md)을 참고한다.
+2026-11-04 실제 Kali 검증에서는 Nginx/Suricata Event 각 3건, Detection 각 1건, Correlation 후보 1건이 생성됐다. 후보가 연결한 Event·Detection은 각 2개였고 시간 차이는 0.211초, `evidence_kind=inferred`였다. 이는 같은 HTTP 요청의 복수 관측 가능성을 나타내며 공격 성공·완전한 Incident 재구성의 증거가 아니다. 세부 조건과 검증 한계는 [진행 기록](../docs/progress/2026-11-04/detection-correlation-det002-web001-validation.md]()을 참고한다.
 
 
 ## 6. GitHub Actions 자동 회귀 검증 (PR)
 
-[Detection Correlation Unit and Contract Tests](../.github/workflows/detection-correlation-tests.yml)는 Detection 코드, Backend Repository 검증 함수, 공통 JSON Schema 또는 워크플로 자체가 변경된 Pull Request에서 실행되도록 작성한 CI 구성이다. GitHub Actions는 `ubuntu-24.04`, Python `3.11`의 독립된 실행 환경을 사용한다.
+[Detection Correlation Unit and Contract Tests](../.github/workflows/detection-correlation-tests.yml]()는 Detection 코드, Backend Repository 검증 함수, 공통 JSON Schema 또는 워크플로 자체가 변경된 Pull Request에서 실행되도록 작성한 CI 구성이다. GitHub Actions는 `ubuntu-24.04`, Python `3.11`의 독립된 실행 환경을 사용한다.
 
 검증 순서는 Python 소스 컴파일 → Detection 전체 `unittest` → Backend Incident/Detection Repository의 인메모리 유효성 테스트 → JSON Schema 예시 및 참조 검증이다. 실제 PostgreSQL 서버를 띄우거나 실습 AWS/Kali에 접속하지 않는다.
 
