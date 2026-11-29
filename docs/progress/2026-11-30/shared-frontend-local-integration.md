@@ -126,6 +126,12 @@
 - #181 exact head의 LocalDashboard 및 DetectionStatisticsCharts 구현에서 두 분포 차트는 Recent Incidents/Detections 다음, Log Source Distribution 앞에 배치된다. LocalIncidentDetail의 Overview 탭에는 Correlation Reasons와 각 Event 참조, 별도 display API의 통제된 설명이 표시되도록 구현되어 있다. 코드 확인은 실제 화면 표시 성공을 의미하지 않는다.
 - API 수치 원본 출력, 화면 캡처 및 Sample/Local 모드의 독립 확인은 미제공이다. 따라서 6/8은 작업자 확인 항목 수이며 전체 기능 성공률이나 탐지 정확도가 아니다. 두 미확인 UI와 정량 API 계약 확인 후 합성 로컬 검증을 마무리한다.
 
+### 3.19. v0.7 Kali 웹 플랫폼 수동 검증 완료
+
+- 작업자가 후속 화면 확인에서 Detection Rule/Severity Distribution 및 Correlation Reasons가 모두 존재함을 확인했다. 이전 체크리스트 6개와 합하여 8/8 화면 확인 항목을 충족했다.
+- 개인 Kali의 독립 Compose 환경에서 실제 기동 및 주요 UI 표시를 작업자 보고로 검증했다. 차트별 정확한 수치, 필터 이동, Reason별 참조 정합성과 정량 API 출력은 아직 별도 확인하지 않았다. 화면 존재 확인을 전체 기능 회귀, 실측 정확도 또는 독립 Witness 검증으로 확대 해석하지 않는다.
+- 후속 검증: 호스트 API 응답의 정량 계약 확인 및 AWS Process Identity/Clock 관측. 기존 합성 Demo는 실제 팀 DB와 분리한다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -150,7 +156,8 @@
 | eBPF benign child | 작업자 보고 예상 출력과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
 | Local Demo 사전 점검 | Compose config exit 0; 이전 18080 리스닝 없음; 동일 프로젝트 컨테이너 없음; 로컬 Docker endpoint 확인 | Passed (실행 준비) |
 | Kali Local Demo 실제 기동 | 작업자 Compose ps: db/api/web 3/3 healthy; web loopback 게시 | Passed (기동 및 healthcheck) |
-| Kali Local Demo 기능 검증 | 작업자 브라우저 체크리스트 6/8 확인; Rule/Severity 차트와 Correlation Reasons 미확인; 정량 API 출력 미제공 | In Progress |
+| Kali Local Demo 수동 화면 검증 | 작업자 후속 확인 포함 8/8 항목 화면 확인 | Passed (보고 범위) |
+| Kali Local Demo 정량 API 및 세부 동작 | 목록/집계/Reason/Timeline/Path 수치 원본 및 필터·참조 검증 미제공 | Not Tested |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
