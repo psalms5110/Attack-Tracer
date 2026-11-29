@@ -1015,3 +1015,63 @@ def test_attack_path_rejects_wrong_repository_identity(monkeypatch):
     assert response.headers["cache-control"] == "no-store"
     assert "PRIVATE-WRONG-RECORD" not in response.text
     assert "inc-other" not in response.text
+
+
+def test_list_offset_bounds_precede_repository_queries(monkeypatch):
+    calls = []
+
+    def events(self, *, filters, limit, offset):
+        calls.append(("events", offset))
+        return [], 0
+
+    def detections(self, *, limit, offset):
+        calls.append(("detections", offset))
+        return [], 0
+
+    def incidents(self, *, limit, offset):
+        calls.append(("incidents", offset))
+        return [], 0
+
+    monkeypatch.setattr(FakeEvents, "list_events", events)
+    monkeypatch.setattr(FakeDetections, "list_page", detections)
+    monkeypatch.setattr(FakeIncidents, "list_page", incidents)
+    c = client()
+    for resource in ("events", "detections", "incidents"):
+        for offset in (-1, 2_147_483_648, 10**30):
+            response = c.get(f"/api/v1/{resource}", params={"offset": offset})
+            assert response.status_code == 422
+            assert response.headers["cache-control"] == "no-store"
+        for offset in (0, 2_147_483_647):
+            response = c.get(f"/api/v1/{resource}", params={"offset": offset})
+            assert response.status_code == 200
+            assert response.json()["offset"] == offset
+    assert calls == [(resource, offset)
+                     for resource in ("events", "detections", "incidents")
+                     for offset in (0, 2_147_483_647)]
+
+
+def test_unexpected_repository_failure_returns_generic_no_store_json(monkeypatch):
+    def broken(self, identity):
+        raise RuntimeError("PRIVATE-REPOSITORY-FAILURE")
+
+    monkeypatch.setattr(FakeEvents, "get_by_id", broken)
+    with TestClient(client().app, raise_server_exceptions=False) as c:
+        response = c.get("/api/v1/events/evt-1")
+        assert response.status_code == 500
+        assert response.headers["cache-control"] == "no-store"
+        assert response.json() == {"error": {"code": "HTTP_ERROR",
+                                             "message": "Internal server error"}}
+        assert "PRIVATE-REPOSITORY-FAILURE" not in response.text
+        assert c.get("/api/v1/detections/det-1").status_code == 200
+
+
+def test_invalid_response_model_returns_generic_no_store_json(monkeypatch):
+    wrong = dict(EVENT, source_type="PRIVATE-INVALID-SOURCE")
+    monkeypatch.setattr(FakeEvents, "get_by_id", lambda self, identity: wrong)
+    with TestClient(client().app, raise_server_exceptions=False) as c:
+        response = c.get("/api/v1/events/evt-1")
+        assert response.status_code == 500
+        assert response.headers["cache-control"] == "no-store"
+        assert response.json() == {"error": {"code": "HTTP_ERROR",
+                                             "message": "Internal server error"}}
+        assert "PRIVATE-INVALID-SOURCE" not in response.text
