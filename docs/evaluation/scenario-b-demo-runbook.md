@@ -92,7 +92,7 @@ C 근거: [#159 Chromium job](https://github.com/psalms5110/2026-fall-semester-c
 | 기록 | 확인된 집계 | 제외되는 주장 |
 | --- | --- | --- |
 | [11/19 단일 Recon-Web](../progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md) | 7 Common Events, DET-001 1 + DET-002 2, inferred 후보 1, Incident 0 | 침해 성공, Host/Outbound 연계, 전체 DB/UI |
-| [11/26 정상 센서 probe](../progress/2026-11-26/scenario-b-real-probe-results.md) | 5 files/29 lines → 10 Events, 지원 밖 19, 수집·schema 오류 0; DET-003/004 각 1, DET-001/002 0, Flow 보고 지연 65.800035초 | 독립 Ground Truth, 단일 Run 연계, 악성 판정, Incident/DB |
+| [11/26 정상 센서 probe](../technical/2026-11-26/scenario-b-real-probe-results.md) | 5 files/29 lines → 10 Events, 지원 밖 19, 수집·schema 오류 0; DET-003/004 각 1, DET-001/002 0, Flow 보고 지연 65.800035초 | 독립 Ground Truth, 단일 Run 연계, 악성 판정, Incident/DB |
 
 두 기록은 서로 다른 실행이며 한 사건으로 결합하지 않는다. 정상 probe의 DET-003/004는 규칙 일치이지 공격 성공이 아니다. 독립 판정 기회가 아직 없어 실제 Precision/Recall/F1/FPR은 N/A로 표시한다.
 
@@ -104,7 +104,7 @@ C 근거: [#159 Chromium job](https://github.com/psalms5110/2026-fall-semester-c
 | Detection page | 129.859 → 16.580ms | #157, 100 records, 20 paired, cursor 202→3 |
 | Timeline | 10.452 → 5.561ms | #158, 32 Incident tier/7 Events per selected Incident, 20 paired, cursor 14→6 |
 
-[종합 성능](scenario-b-synthetic-performance-summary.md), [page](../progress/2026-11-28/scenario-b-batch-page-optimization.md), [detail](../progress/2026-11-28/scenario-b-batch-detail-optimization.md). 같은 runner 내 비교이며 절대 운영 성능이 아니다. 작은/빈 입력의 성능 저하도 존재한다. SQL cursor 실행 수는 driver ping/commit을 포함한 실제 왕복 횟수가 아니다. 전체 성능 개선 배수를 합산하거나 곱하지 않는다.
+[종합 성능](scenario-b-synthetic-performance-summary.md), [page](../technical/2026-11-28/scenario-b-batch-page-optimization.md), [detail](../technical/2026-11-28/scenario-b-batch-detail-optimization.md). 같은 runner 내 비교이며 절대 운영 성능이 아니다. 작은/빈 입력의 성능 저하도 존재한다. SQL cursor 실행 수는 driver ping/commit을 포함한 실제 왕복 횟수가 아니다. 전체 성능 개선 배수를 합산하거나 곱하지 않는다.
 
 ## 9. 발표 설명 예시
 

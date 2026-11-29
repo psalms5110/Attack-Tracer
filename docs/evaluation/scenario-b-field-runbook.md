@@ -2,7 +2,7 @@
 
 2026-11-26 KST / 팀 검토 제안 / 실제 수행 기록 아님.
 
-별개 정상 센서 관측 및 실제 정규화·개별 규칙 검증은 [실측 결과](../progress/2026-11-26/scenario-b-real-probe-results.md) 참조. 전체 Run 승인 및 독립 연결 근거는 미완료이며 아래 빈 체크표는 다음 Run용으로 유지한다.
+별개 정상 센서 관측 및 실제 정규화·개별 규칙 검증은 [실측 결과](../technical/2026-11-26/scenario-b-real-probe-results.md) 참조. 전체 Run 승인 및 독립 연결 근거는 미완료이며 아래 빈 체크표는 다음 Run용으로 유지한다.
 기능 기준 #122 `eea0b30ab3be5fb4b69583263196d6302753489d`, 통합 검토 브랜치 `release/scenario-b-v05-lab-20261126`.
 #121 [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914065) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914073) 모두 성공(합성). #122 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329544) success · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329515) in_progress (조회 시점). 실제 시작 전 최신 CI와 승인된 정확한 커밋을 확인한다.
 
@@ -82,11 +82,11 @@ PYTHONPATH=backend:detection-correlation python -m detection_engine.scenario_b_l
 | 순서 | 실행/참고 | 중단점 |
 | --- | --- | --- |
 | Intake | [신규 preflight](scenario-b-lab-intake-preflight.md) | 오류, 범위 밖 Event, 관측 누락 |
-| Prepare | [RAW workflow](../progress/2026-11-26/scenario-b-raw-workflow.md) | 오류 또는 원본/정규화 불일치 |
+| Prepare | [RAW workflow](../technical/2026-11-26/scenario-b-raw-workflow.md) | 오류 또는 원본/정규화 불일치 |
 | Review | [review.json 계약](scenario-b-lab-handoff.md) | 실제 근거 불충분; 일부 연결은 빈 목록으로 유지 |
-| Analyze | RAW analyze 또는 [Workflow](../progress/2026-11-25/scenario-b-workflow.md) | 검토 불일치; partial은 보존하고 complete 주장 금지 |
+| Analyze | RAW analyze 또는 [Workflow](../technical/2026-11-25/scenario-b-workflow.md) | 검토 불일치; partial은 보존하고 complete 주장 금지 |
 | Evaluate | [독립 labels](scenario-b-prediction-matching.md) 및 workflow --previous/--labels | 미대응 출력이면 대상별 지표 보류 |
-| DB plan | [Persistence](../progress/2026-11-26/scenario-b-persistence-workflow.md) | complete 후보 아니면 신규 insert 금지 |
+| DB plan | [Persistence](../technical/2026-11-26/scenario-b-persistence-workflow.md) | complete 후보 아니면 신규 insert 금지 |
 | DB insert/verify | 승인된 격리 DB에서만 명시적 실행 | exit 3/4 자동 재시도 금지 |
 | UI | 실제 API opt-in 상세/Timeline/Path | 동일 Incident와 참조/시간/관계 불일치 시 조사 |
 
@@ -110,16 +110,16 @@ PYTHONPATH=backend:detection-correlation python -m detection_engine.scenario_b_l
 
 ## 6. Independent witness collection feasibility (추가, 미실행)
 
-[Phase 6a 읽기 전용 사전 점검 및 수집 계획](../progress/2026-11-26/scenario-b-witness-collector-preflight.md)을 먼저 실행한다. 기존 승인 계정만 사용한다. 실제 커널 추적·NAT 수집은 점검 결과와 Lab 담당자 별도 승인 이후 검토한다. 사전 점검 성공을 수집 성공으로 간주하지 않는다.
+[Phase 6a 읽기 전용 사전 점검 및 수집 계획](../technical/2026-11-26/scenario-b-witness-collector-preflight.md)을 먼저 실행한다. 기존 승인 계정만 사용한다. 실제 커널 추적·NAT 수집은 점검 결과와 Lab 담당자 별도 승인 이후 검토한다. 사전 점검 성공을 수집 성공으로 간주하지 않는다.
 
 ### 2026-11-27 — Flow interval and report capture scope
 
-[Phase 03](../progress/2026-11-27/scenario-b-flow-intake-window.md) separates Run start/end from optional approved `--capture-end`. Preserve delayed reports for fully in-Run intervals; do not extend Run membership to other Events. Record both approved windows and actual capture boundary independently. Common Event timestamp/Timeline remain report time; review actual Flow interval separately.
+[Phase 03](../technical/2026-11-27/scenario-b-flow-intake-window.md) separates Run start/end from optional approved `--capture-end`. Preserve delayed reports for fully in-Run intervals; do not extend Run membership to other Events. Record both approved windows and actual capture boundary independently. Common Event timestamp/Timeline remain report time; review actual Flow interval separately.
 
 ### 2026-11-27 — opt-in Mapping CLI
 
-After actual approved intake and independent external witness acquisition, use [Phase 06 private CLI contract](../progress/2026-11-27/scenario-b-mapping-workflow-cli.md). The CLI does not collect or validate capture completeness. Do not create approval until independent review; preserve the full private wrapper. Only complete unblocked plan may proceed to separately approved isolated DB.
+After actual approved intake and independent external witness acquisition, use [Phase 06 private CLI contract](../technical/2026-11-27/scenario-b-mapping-workflow-cli.md). The CLI does not collect or validate capture completeness. Do not create approval until independent review; preserve the full private wrapper. Only complete unblocked plan may proceed to separately approved isolated DB.
 
 ### 2026-11-27 — Phase 08 field gate
 
-#145 exact head synthetic integration passed all three CI workflows. Follow [field verification gates](../progress/2026-11-27/scenario-b-witness-field-gates.md) and the already documented separately authorized bounded smoke test. No new capture claim. Do not implement or approve an actual mapping using guessed kernel fields, previous unrelated probes or fabricated witnesses.
+#145 exact head synthetic integration passed all three CI workflows. Follow [field verification gates](../technical/2026-11-27/scenario-b-witness-field-gates.md) and the already documented separately authorized bounded smoke test. No new capture claim. Do not implement or approve an actual mapping using guessed kernel fields, previous unrelated probes or fabricated witnesses.

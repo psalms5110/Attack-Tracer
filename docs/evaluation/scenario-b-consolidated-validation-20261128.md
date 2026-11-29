@@ -38,11 +38,11 @@ CI runs are associated with exact PR head; PR merge-checkout tests are not proof
 
 | 대상 | 기존 → 개선 P50 | 근거 |
 | --- | --- | --- |
-| DET-001 2048 dense single-port | 360.90→18.66ms | [#154](../progress/2026-11-27/scenario-b-det001-lazy-bound.md), 19.34x |
-| Recon-Web 128×128 dense competition | 27.157→13.592ms | [#153](../progress/2026-11-27/scenario-b-recon-web-index-optimization.md), 49.95% 감소; #154 재측정 45.66% |
-| Detection 100 rows | 129.859→16.580ms; 202→3 SQL | [#157](../progress/2026-11-28/scenario-b-batch-page-optimization.md) |
+| DET-001 2048 dense single-port | 360.90→18.66ms | [#154](../technical/2026-11-27/scenario-b-det001-lazy-bound.md), 19.34x |
+| Recon-Web 128×128 dense competition | 27.157→13.592ms | [#153](../technical/2026-11-27/scenario-b-recon-web-index-optimization.md), 49.95% 감소; #154 재측정 45.66% |
+| Detection 100 rows | 129.859→16.580ms; 202→3 SQL | [#157](../technical/2026-11-28/scenario-b-batch-page-optimization.md) |
 | Incident 32 rows | 106.073→19.169ms; 226→6 SQL | #157 |
-| Timeline 7 Events/3 Reasons | 10.452→5.561ms; 14→6 SQL | [#158](../progress/2026-11-28/scenario-b-batch-detail-optimization.md) |
+| Timeline 7 Events/3 Reasons | 10.452→5.561ms; 14→6 SQL | [#158](../technical/2026-11-28/scenario-b-batch-detail-optimization.md) |
 | Incident detail | 5.554→4.970ms; 7→5 SQL | #158 |
 | Attack Path | 6.021→5.436ms; 8→6 SQL | #158 |
 
@@ -61,7 +61,7 @@ CI runs are associated with exact PR head; PR merge-checkout tests are not proof
 | 성능/일관성 | bounded page, 1000-ID chunks, fixture snapshot unchanged | READ COMMITTED not repeatable snapshot; child collection size unbounded, large/concurrent workload untested |
 | 현장 관측 | 이전 metadata/benign probes and field readiness report | separate approved smoke and operation-time witnesses; no merging unrelated runs |
 
-Source references: [Evidence gate](../../backend/app/api/evidence_access.py), [API routes](../../backend/app/api/routes.py), [Mapping persistence](../../detection-correlation/detection_engine/mapping_persistence_workflow.py), [CLI](../../detection-correlation/detection_engine/mapping_workflow_cli.py), [Field gates](../progress/2026-11-27/scenario-b-witness-field-gates.md), [Lab handoff](../progress/2026-11-27/telemetry-lab-readiness-and-handoff.md). No new exploit tests, security certification or remediation claim.
+Source references: [Evidence gate](../../backend/app/api/evidence_access.py), [API routes](../../backend/app/api/routes.py), [Mapping persistence](../../detection-correlation/detection_engine/mapping_persistence_workflow.py), [CLI](../../detection-correlation/detection_engine/mapping_workflow_cli.py), [Field gates](../technical/2026-11-27/scenario-b-witness-field-gates.md), [Lab handoff](../progress/2026-11-27/telemetry-lab-readiness-and-handoff.md). No new exploit tests, security certification or remediation claim.
 
 ## 6. 최종 승인 게이트 및 작업 순서
 

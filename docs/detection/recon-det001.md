@@ -13,7 +13,7 @@ Detection Phase 3~4의 Network Recon 후보 탐지 규칙. Phase 5~6 다단계 C
 
 ## 2. 관측·검증 경계
 
-v0.6 Phase 02 후보는 `raw_ref.record_locator`가 누락되거나 문자열이 아니거나 공백뿐인 Flow를 집계에서 제외한다. Common Event 계약 및 Recon-Web의 추적 가능성 검사와 일치시키는 변경이다. 참조 문자열이 있다는 사실만으로 원본의 존재·진위·수집 완전성이 확인되는 것은 아니다. 신규 회귀 및 CI 상태는 [통합·규칙 안정화 기록](../progress/2026-11-28/v06-main-sync-det001-traceability.md) 참조.
+v0.6 Phase 02 후보는 `raw_ref.record_locator`가 누락되거나 문자열이 아니거나 공백뿐인 Flow를 집계에서 제외한다. Common Event 계약 및 Recon-Web의 추적 가능성 검사와 일치시키는 변경이다. 참조 문자열이 있다는 사실만으로 원본의 존재·진위·수집 완전성이 확인되는 것은 아니다. 신규 회귀 및 CI 상태는 [통합·규칙 안정화 기록](../technical/2026-11-28/v06-main-sync-det001-traceability.md) 참조.
 
 Suricata `flow` 레코드의 `timestamp`는 패킷 최초 시각이 아니라 Flow 종료/보고 시각일 수도 있다. 이 규칙의 시간창은 **정규화된 레코드 시각 간 차이**일 뿐 포트 스캔 실행 시간의 독립적 확증이 아니다.
 
