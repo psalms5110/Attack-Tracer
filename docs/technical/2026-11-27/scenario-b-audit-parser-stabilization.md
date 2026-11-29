@@ -86,7 +86,7 @@ Six new synthetic regression methods: missing address classes, malformed availab
 ## 5. Deliverables
 
 - [PR #143 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/143/files) — 실제 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -101,5 +101,5 @@ Six new synthetic regression methods: missing address classes, malformed availab
 - [PR #143 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/143)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/6826f9d11aec5ee95a3110d2e14e40939e8578ce)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-27/scenario-b-audit-parser-stabilization.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

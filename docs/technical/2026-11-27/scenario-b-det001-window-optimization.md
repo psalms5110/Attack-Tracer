@@ -98,7 +98,7 @@ Paired same-run benchmark alternates execution order, 1 warmup each and 3 measur
 ## 5. Deliverables
 
 - [PR #152 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/152/files) — 실제 구현·회귀·문서의 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -113,5 +113,5 @@ bound를 lazy하게 계산하는 방법과 Correlation 병목을 검토한다.
 - [PR #152 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/152)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/6c8357ac75566f9d3c639e58267c9a4dccd97cb9)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-27/scenario-b-det001-window-optimization.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

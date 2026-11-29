@@ -104,7 +104,7 @@ Exact head `463d2cfd2ec752ecabdba813b975113d5e1bb059`: [Detection](https://githu
 ## 5. Deliverables
 
 - [PR #154 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/154/files) — 실제 구현·회귀·문서의 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -119,5 +119,5 @@ Exact head `463d2cfd2ec752ecabdba813b975113d5e1bb059`: [Detection](https://githu
 - [PR #154 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/154)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/463d2cfd2ec752ecabdba813b975113d5e1bb059)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-27/scenario-b-det001-lazy-bound.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

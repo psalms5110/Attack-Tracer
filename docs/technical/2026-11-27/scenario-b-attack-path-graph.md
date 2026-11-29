@@ -70,7 +70,7 @@ Two layout unit tests cover deterministic order, direction, exact references, sa
 ## 5. Deliverables
 
 - [PR #155 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/155/files) — 실제 구현·회귀·문서의 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -85,5 +85,5 @@ Frontend 담당자의 그래프와 표시 정책 검토를 받는다.
 - [PR #155 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/155)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/46df0f17e6c3b8bfad90869f560fda9c41b71de0)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-27/scenario-b-attack-path-graph.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

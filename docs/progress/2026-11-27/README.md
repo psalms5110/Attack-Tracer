@@ -22,29 +22,29 @@
 
 ### 3.1. 통합·Mapping·현장 검증 조건
 
-- v0.5 통합 안정화 Phase 01 — main + #137 실제 merge, Lab 문서 보존 및 통합 기준 (#139, #137; [상세 기록](scenario-b-v05-stabilization-integration.md))
-- 안정화 Phase 02 — private mapping 전체 replay, 저장·재조회 전 증거 일치 검증 (#140; [상세 기록](scenario-b-mapping-persistence.md))
-- 안정화 Phase 03 — Suricata Flow 관측 구간과 capture-end 분리, 지연 보고·intake 검증 (#141; [상세 기록](scenario-b-flow-intake-window.md))
-- 안정화 Phase 04 — 동일 boot의 UTC/monotonic 시각 일관성 및 creation witness 회귀 (#142; [상세 기록](scenario-b-clock-consistency.md))
-- 안정화 Phase 05 — audit socket 불완전 그룹 분류와 strict mapping 보류 조건 (#143; [상세 기록](scenario-b-audit-parser-stabilization.md))
-- 안정화 Phase 06 — 비공개 Mapping Workflow CLI 7개 모드, 명시적 승인·저장·재조회 계약 (#144; [상세 기록](scenario-b-mapping-workflow-cli.md))
-- 안정화 Phase 07 — mapping CLI의 same-process/SNAT, 일회용 DB rollback·재조회·Chromium 회귀 (#145; [상세 기록](scenario-b-mapping-integration-regression.md))
-- 안정화 Phase 08 — Witness 실제 attach·독립 시각·프로세스/소켓/Flow 현장 검증 게이트 (#146; [상세 기록](scenario-b-witness-field-gates.md))
-- 안정화 Phase 07-A — direct-child mapping의 부모/자식 참조, PostgreSQL rollback 및 Chromium 검증 (#147; [상세 기록](scenario-b-direct-child-integration.md))
+- v0.5 통합 안정화 Phase 01 — main + #137 실제 merge, Lab 문서 보존 및 통합 기준 (#139, #137; [상세 기록](../../technical/2026-11-27/scenario-b-v05-stabilization-integration.md))
+- 안정화 Phase 02 — private mapping 전체 replay, 저장·재조회 전 증거 일치 검증 (#140; [상세 기록](../../technical/2026-11-27/scenario-b-mapping-persistence.md))
+- 안정화 Phase 03 — Suricata Flow 관측 구간과 capture-end 분리, 지연 보고·intake 검증 (#141; [상세 기록](../../technical/2026-11-27/scenario-b-flow-intake-window.md))
+- 안정화 Phase 04 — 동일 boot의 UTC/monotonic 시각 일관성 및 creation witness 회귀 (#142; [상세 기록](../../technical/2026-11-27/scenario-b-clock-consistency.md))
+- 안정화 Phase 05 — audit socket 불완전 그룹 분류와 strict mapping 보류 조건 (#143; [상세 기록](../../technical/2026-11-27/scenario-b-audit-parser-stabilization.md))
+- 안정화 Phase 06 — 비공개 Mapping Workflow CLI 7개 모드, 명시적 승인·저장·재조회 계약 (#144; [상세 기록](../../technical/2026-11-27/scenario-b-mapping-workflow-cli.md))
+- 안정화 Phase 07 — mapping CLI의 same-process/SNAT, 일회용 DB rollback·재조회·Chromium 회귀 (#145; [상세 기록](../../technical/2026-11-27/scenario-b-mapping-integration-regression.md))
+- 안정화 Phase 08 — Witness 실제 attach·독립 시각·프로세스/소켓/Flow 현장 검증 게이트 (#146; [상세 기록](../../technical/2026-11-27/scenario-b-witness-field-gates.md))
+- 안정화 Phase 07-A — direct-child mapping의 부모/자식 참조, PostgreSQL rollback 및 Chromium 검증 (#147; [상세 기록](../../technical/2026-11-27/scenario-b-direct-child-integration.md))
 
 ### 3.2. 보안·기술 설계·릴리스
 
-- 안정화 Phase 07-B — Evidence 토큰·중복 Authorization·no-store·UTC overflow API 경계 강화 (#148; [상세 기록](scenario-b-api-boundary-hardening.md))
-- 안정화 Phase 07-C — #148 기능 기준의 단일 통합 후보 및 담당자 승인·현장 검증 조건 (#149; [상세 기록](scenario-b-stabilized-release-candidate.md))
-- 안정화 Phase 07-D — 아키텍처·증거 검증·저장 ERD·API/UI·평가 종합 기술 설계서 (#150; [상세 기록](scenario-b-technical-design.md))
+- 안정화 Phase 07-B — Evidence 토큰·중복 Authorization·no-store·UTC overflow API 경계 강화 (#148; [상세 기록](../../technical/2026-11-27/scenario-b-api-boundary-hardening.md))
+- 안정화 Phase 07-C — #148 기능 기준의 단일 통합 후보 및 담당자 승인·현장 검증 조건 (#149; [상세 기록](../../technical/2026-11-27/scenario-b-stabilized-release-candidate.md))
+- 안정화 Phase 07-D — 아키텍처·증거 검증·저장 ERD·API/UI·평가 종합 기술 설계서 (#150; [상세 기록](../../technical/2026-11-27/scenario-b-technical-design.md))
 
 ### 3.3. 성능 및 Attack Path 시각화
 
-- 안정화 Phase 07-E — 합성 밀도별 DET-001·Recon-Web·RAW/mapping 단계별 성능 기준 (#151; [상세 기록](scenario-b-stage-performance-baseline.md))
-- 안정화 Phase 07-F — DET-001 필요조건 window bound, greedy 선택 보존 및 차등 검증 (#152; [상세 기록](scenario-b-det001-window-optimization.md))
-- 안정화 Phase 07-F2 — Recon-Web endpoint/time index, 상호 유일성 보존 및 차등·paired 측정 (#153; [상세 기록](scenario-b-recon-web-index-optimization.md))
-- 안정화 Phase 07-F3 — DET-001 lazy suffix bound, 기존 선택 보존 및 original/eager/lazy 성능 비교 (#154; [상세 기록](scenario-b-det001-lazy-bound.md))
-- 안정화 Phase 07-G — 저장 Attack Path의 방향 그래프·관측/추론 표시 및 브라우저 회귀 (#155; [상세 기록](scenario-b-attack-path-graph.md))
+- 안정화 Phase 07-E — 합성 밀도별 DET-001·Recon-Web·RAW/mapping 단계별 성능 기준 (#151; [상세 기록](../../technical/2026-11-27/scenario-b-stage-performance-baseline.md))
+- 안정화 Phase 07-F — DET-001 필요조건 window bound, greedy 선택 보존 및 차등 검증 (#152; [상세 기록](../../technical/2026-11-27/scenario-b-det001-window-optimization.md))
+- 안정화 Phase 07-F2 — Recon-Web endpoint/time index, 상호 유일성 보존 및 차등·paired 측정 (#153; [상세 기록](../../technical/2026-11-27/scenario-b-recon-web-index-optimization.md))
+- 안정화 Phase 07-F3 — DET-001 lazy suffix bound, 기존 선택 보존 및 original/eager/lazy 성능 비교 (#154; [상세 기록](../../technical/2026-11-27/scenario-b-det001-lazy-bound.md))
+- 안정화 Phase 07-G — 저장 Attack Path의 방향 그래프·관측/추론 표시 및 브라우저 회귀 (#155; [상세 기록](../../technical/2026-11-27/scenario-b-attack-path-graph.md))
 
 ## 4. Verification & Results
 
