@@ -236,7 +236,7 @@ Frontend / Dashboard 기능 개선 요청서(2026-11-25)의 개발 순서 1~3을
 - #80의 초기 Evidence UI는 원문을 표시하지 않아도 HTTP 응답에 원본 참조가 존재할 수 있다. #82에서는 서버 metadata-only Endpoint를 사용하고 ID·Source·스키마 검증과 오류 처리(401/403/404/5xx/HTML)를 유지한다. main dfa5688의 서버 Gate/metadata를 보존하고 [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99)에서 #95와 Local Event UI를 결합했다. 신규 통합 CI 및 기능 병합은 미완료이며 완전한 인증·권한·감사를 보장하지 않는다.
 - #95 전체 후보 브라우저 검증에서 8 Event/5 Detection/4 Reason, 9 Node/11 Edge(Observed 8 / Inferred 3), 실제 UTC 정렬, 탭 선택 이전 Path 요청 없음, 부분 후보 재조회까지 확인했다. 실측 데이터나 그래프 캔버스는 아니다.
 
-[화면 흐름 변경안](../docs/frontend/screen-flow.md#local-api-상세-화면-및-evidence-변경안--draft), [API 접근 경계](../docs/specs/api-contract.md), [상세 Chromium 기록](../docs/progress/2026-11-25/scenario-b-browser-roundtrip.md).
+[화면 흐름 변경안](../docs/frontend/screen-flow.md#local-api-상세-화면-및-evidence-변경안--draft), [API 접근 경계](../docs/specs/api-contract.md), [상세 Chromium 기록](../docs/technical/2026-11-25/scenario-b-browser-roundtrip.md).
 
 ## 2026-11-30 — Detection 분포 차트 (통합 후보)
 

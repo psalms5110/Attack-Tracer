@@ -76,7 +76,7 @@ $$
 - Host–Outbound correlation은 유효한 Flow 시작 시각을 활용하고 보고 지연을 별도로 기록한다. DET-001과 기존 Timeline의 Event timestamp는 보고 시각을 유지한다.
 - 이전 정상 probe에서 약 65.8초 지연이 보고되었지만 일반적인 지연 분포 또는 실측 성능 수치로 해석하지 않는다.
 
-근거: [Common Event 계약](specs/common-event-schema.md), [RAW workflow](../detection-correlation/detection_engine/scenario_b_raw_workflow.py), [Intake](../detection-correlation/detection_engine/scenario_b_lab_intake.py), [Flow 시간 정책](progress/2026-11-27/scenario-b-flow-intake-window.md).
+근거: [Common Event 계약](specs/common-event-schema.md), [RAW workflow](../detection-correlation/detection_engine/scenario_b_raw_workflow.py), [Intake](../detection-correlation/detection_engine/scenario_b_lab_intake.py), [Flow 시간 정책](technical/2026-11-27/scenario-b-flow-intake-window.md).
 
 ## 4. Detection Engine
 
@@ -222,7 +222,7 @@ Mapping 경로는 RAW 재정규화, witness digest, preview 전체 canonical 비
 
 작업 공간은 승인된 POSIX private-run 구조이며 Git 외부, owner-only, no-overwrite 정책을 사용한다. Mapping CLI의 RAW 한도는 파일당 1MiB, JSON 한도 32MiB. 고정 output 파일과 별도 lineage mode를 사용한다. 이 CLI는 실제 Intake의 승인 Run/Capture 확인을 대체하지 않는다. 종료 0 성공, 2 입력/검증 오류, 3 commit 이후 readback 실패, 4 실패/결과 불확실, 5 보류 결과. 자동 재시도 금지.
 
-근거: [replay](../detection-correlation/detection_engine/scenario_b_replay.py), [CLI 계약](progress/2026-11-27/scenario-b-mapping-workflow-cli.md), [mapping persistence](../detection-correlation/detection_engine/mapping_persistence_workflow.py).
+근거: [replay](../detection-correlation/detection_engine/scenario_b_replay.py), [CLI 계약](technical/2026-11-27/scenario-b-mapping-workflow-cli.md), [mapping persistence](../detection-correlation/detection_engine/mapping_persistence_workflow.py).
 
 ## 8. PostgreSQL 모델 및 트랜잭션
 
@@ -285,7 +285,7 @@ $$
 
 S_T는 테이블 T의 전체 행 multiset이다. 합성 CI에서 마지막 private binding 저장 후 실제 중복 PK 오류를 발생시켜 위 조건과 기존 행 보존을 검증한다. 정상 저장 이후 별도 readback은 Incident/Path/binding을 재검증하지만 모든 DB row의 단일 snapshot 감사와 동일하지 않다. 공용 DB migration/backup/restore는 승인 및 실측 대기이다.
 
-근거: [SQLAlchemy table definitions](../backend/app/repositories/postgres.py), [persistence](../detection-correlation/detection_engine/scenario_b_persistence.py), [통합 회귀](progress/2026-11-27/scenario-b-mapping-integration-regression.md).
+근거: [SQLAlchemy table definitions](../backend/app/repositories/postgres.py), [persistence](../detection-correlation/detection_engine/scenario_b_persistence.py), [통합 회귀](technical/2026-11-27/scenario-b-mapping-integration-regression.md).
 
 ## 9. API, Frontend 및 보안 경계
 
@@ -309,7 +309,7 @@ flowchart LR
 
 Full Evidence 임시 게이트: 설정 토큰과 요청 토큰의 ASCII grammar(32~512자), 단일 Authorization 헤더, Bearer 접두어, constant-time bytes 비교. 설정 오류 503, 인증 실패 401, 불일치 Evidence ID 500. v1 정상 및 처리된 오류는 Cache-Control: no-store. 그 외 조회 API는 현재 사용자 인증 없음. Redaction은 heuristic이며 임의의 free text, URL, matched_fields, graph label의 모든 비밀값 제거를 보장하지 않는다. metadata 내부 조회 최적화, 사용자 인증/RBAC/object scope, 접근 감사, credential lifecycle, TLS/proxy 및 rate limit 정책은 추가 검토가 필요하다. 외부 공개 배포 금지; 폐쇄형 승인 환경에 한정한다.
 
-근거: [API 계약](specs/api-contract.md), [API routes](../backend/app/api/routes.py), [Evidence gate](../backend/app/api/evidence_access.py), [Local Attack Path](../frontend/src/components/LocalAttackPathPanel.jsx), [보안 검토](progress/2026-11-27/scenario-b-api-boundary-hardening.md).
+근거: [API 계약](specs/api-contract.md), [API routes](../backend/app/api/routes.py), [Evidence gate](../backend/app/api/evidence_access.py), [Local Attack Path](../frontend/src/components/LocalAttackPathPanel.jsx), [보안 검토](technical/2026-11-27/scenario-b-api-boundary-hardening.md).
 
 ## 10. 평가 설계 및 검증 결과
 
@@ -337,7 +337,7 @@ $$
 
 합성 수량은 지정 fixture의 값이지 일반적인 사건의 cardinality나 실제 실험 결과가 아니다. CI의 privacy assertions는 선택 필드 검사이며 완전한 보안 감사가 아니다.
 
-근거: [evaluation](../detection-correlation/detection_engine/evaluation.py), [opportunities](../detection-correlation/detection_engine/scenario_b_prediction.py), [multi-run](../detection-correlation/detection_engine/scenario_b_multi_run.py), [direct-child E2E](progress/2026-11-27/scenario-b-direct-child-integration.md).
+근거: [evaluation](../detection-correlation/detection_engine/evaluation.py), [opportunities](../detection-correlation/detection_engine/scenario_b_prediction.py), [multi-run](../detection-correlation/detection_engine/scenario_b_multi_run.py), [direct-child E2E](technical/2026-11-27/scenario-b-direct-child-integration.md).
 
 ## 11. 남은 검증 및 팀 인수
 
@@ -354,36 +354,36 @@ $$
 
 ### 후속 성능 분석 (Phase 07-E)
 
-[합성 단계별 성능 기준](progress/2026-11-27/scenario-b-stage-performance-baseline.md)은 밀집 TCP 및 경쟁 Recon-Web 입력, 독립 규칙/연관/분석, 고정 RAW/Mapping 실행 비용을 분리한다. 실제 측정 결과는 신규 CI 확인 후 기록한다. 운영 처리량·실측 정확도와 구분한다.
+[합성 단계별 성능 기준](technical/2026-11-27/scenario-b-stage-performance-baseline.md)은 밀집 TCP 및 경쟁 Recon-Web 입력, 독립 규칙/연관/분석, 고정 RAW/Mapping 실행 비용을 분리한다. 실제 측정 결과는 신규 CI 확인 후 기록한다. 운영 처리량·실측 정확도와 구분한다.
 
 ### 후속 DET-001 최적화 (Phase 07-F, 기준 #149 이후)
 
-[필수 Window cardinality bound](progress/2026-11-27/scenario-b-det001-window-optimization.md)는 #151 실제 합성 baseline에서 확인한 밀집 입력 병목을 대상으로 한다. 기존 설계서의 #149 알고리즘을 기준으로 불가능한 시작점만 제거하며 전체 최악 O(n²)는 유지될 수 있다. 신규 differential/paired CI 결과 대기.
+[필수 Window cardinality bound](technical/2026-11-27/scenario-b-det001-window-optimization.md)는 #151 실제 합성 baseline에서 확인한 밀집 입력 병목을 대상으로 한다. 기존 설계서의 #149 알고리즘을 기준으로 불가능한 시작점만 제거하며 전체 최악 O(n²)는 유지될 수 있다. 신규 differential/paired CI 결과 대기.
 
 ### 후속 Recon-Web 최적화 (Phase 07-F2)
 
-#152 DET-001 [paired 실측](progress/2026-11-27/scenario-b-det001-window-optimization.md): 2048 밀집 단일 포트 336.006→17.877ms, 4포트 반복 39.936→46.111ms. 새 [indexed Recon-Web](progress/2026-11-27/scenario-b-recon-web-index-optimization.md)은 endpoint 그룹·시간 binary search·range prefix degree로 기존 양방향 유일성 의미를 유지한다. 매칭 단계의 O(rw) 조합 저장 제거, 원래 검증 및 detector replay는 유지. 신규 CI 대기, 운영 처리량 미검증.
+#152 DET-001 [paired 실측](technical/2026-11-27/scenario-b-det001-window-optimization.md): 2048 밀집 단일 포트 336.006→17.877ms, 4포트 반복 39.936→46.111ms. 새 [indexed Recon-Web](technical/2026-11-27/scenario-b-recon-web-index-optimization.md)은 endpoint 그룹·시간 binary search·range prefix degree로 기존 양방향 유일성 의미를 유지한다. 매칭 단계의 O(rw) 조합 저장 제거, 원래 검증 및 detector replay는 유지. 신규 CI 대기, 운영 처리량 미검증.
 
 ### DET-001 lazy bound 및 Recon-Web 측정 후속 (Phase 07-F3)
 
-[Recon-Web corrected paired 결과](progress/2026-11-27/scenario-b-recon-web-index-optimization.md) 128×128 경쟁 27.157→13.592ms, 작은 입력 일부 저하. [Lazy bound 설계](progress/2026-11-27/scenario-b-det001-lazy-bound.md)는 기존 greedy 실패 이후에만 suffix bound를 한 번 구성해 양성 입력의 불필요한 사전 검사 비용을 줄이려는 후속 후보. 3자 비교 및 신규 CI 대기. 기존 기준 #149와 실제 검증/운영 한계 유지.
+[Recon-Web corrected paired 결과](technical/2026-11-27/scenario-b-recon-web-index-optimization.md) 128×128 경쟁 27.157→13.592ms, 작은 입력 일부 저하. [Lazy bound 설계](technical/2026-11-27/scenario-b-det001-lazy-bound.md)는 기존 greedy 실패 이후에만 suffix bound를 한 번 구성해 양성 입력의 불필요한 사전 검사 비용을 줄이려는 후속 후보. 3자 비교 및 신규 CI 대기. 기존 기준 #149와 실제 검증/운영 한계 유지.
 
 ### 후속 그래프 표현 및 성능 검증 (Phase 07-G)
 
-#154 CI 2종, 608 unit tests 성공. [종합 성능 보고서](evaluation/scenario-b-synthetic-performance-summary.md)에는 실제 합성 측정 전체와 성능 저하 사례를 보존. [Attack Path graph](progress/2026-11-27/scenario-b-attack-path-graph.md)는 기준 #149 관계 목록을 유지하면서 safe projection 기반 SVG 방향 그래프를 추가하는 담당자 검토 후보이다. Circular layout은 시각 배치이지 시간 순서가 아니다. 신규 CI/시각 검토 대기. 운영 및 실제 Lab 한계 유지.
+#154 CI 2종, 608 unit tests 성공. [종합 성능 보고서](evaluation/scenario-b-synthetic-performance-summary.md)에는 실제 합성 측정 전체와 성능 저하 사례를 보존. [Attack Path graph](technical/2026-11-27/scenario-b-attack-path-graph.md)는 기준 #149 관계 목록을 유지하면서 safe projection 기반 SVG 방향 그래프를 추가하는 담당자 검토 후보이다. Circular layout은 시각 배치이지 시간 순서가 아니다. 신규 CI/시각 검토 대기. 운영 및 실제 Lab 한계 유지.
 
 ### PostgreSQL/API 성능 측정 후속 (Phase 07-G2)
 
-#155 Quality 및 PG/API/Chromium 성공, 실제 저장 그래프 UI 검증 완료. [격리 성능 측정](progress/2026-11-28/scenario-b-db-api-performance.md)은 신규 전용 CI DB에서 1/8/32 합성 Incident, mapping persistence 및 repository/ASGI read 비용·SQL cursor 실행 수를 측정한다. 기존 코드/계약 그대로 유지, 신규 결과 대기. 실제 운영/네트워크 지연 미검증.
+#155 Quality 및 PG/API/Chromium 성공, 실제 저장 그래프 UI 검증 완료. [격리 성능 측정](technical/2026-11-28/scenario-b-db-api-performance.md)은 신규 전용 CI DB에서 1/8/32 합성 Incident, mapping persistence 및 repository/ASGI read 비용·SQL cursor 실행 수를 측정한다. 기존 코드/계약 그대로 유지, 신규 결과 대기. 실제 운영/네트워크 지연 미검증.
 
 ### 후속 Batch Loading (Phase 07-G3)
 
-#156 corrected performance job 성공: Detection page100 202회/209.906ms, Incident page100(32개 반환) 226회/170.857ms. [DB/API 실측](progress/2026-11-28/scenario-b-db-api-performance.md). [Batch page 후보](progress/2026-11-28/scenario-b-batch-page-optimization.md)는 부모 페이지 및 자식 참조의 분리된 IN 쿼리와 reason ID chunk를 사용한다. 기존 상세/Timeline/Path/스키마 유지, 새 CI/paired 및 담당자 검토 대기.
+#156 corrected performance job 성공: Detection page100 202회/209.906ms, Incident page100(32개 반환) 226회/170.857ms. [DB/API 실측](technical/2026-11-28/scenario-b-db-api-performance.md). [Batch page 후보](technical/2026-11-28/scenario-b-batch-page-optimization.md)는 부모 페이지 및 자식 참조의 분리된 IN 쿼리와 reason ID chunk를 사용한다. 기존 상세/Timeline/Path/스키마 유지, 새 CI/paired 및 담당자 검토 대기.
 
 ### 후속 상세 조회 및 Timeline 최적화 (Phase 07-G4)
 
-#157 [paired 실측](progress/2026-11-28/scenario-b-batch-page-optimization.md) CI 3종 성공, Detection100 129.859→16.580ms 및 Incident32 106.073→19.169ms. [상세/Timeline batch 설계](progress/2026-11-28/scenario-b-batch-detail-optimization.md)는 Reason 참조와 Timeline의 네 필드 projection만 ID 1000개 단위로 조회. Timeline 순서 및 오류 계약 유지(잘못된 ID 명시적 거부 추가), Path 저장 그래프 유지. 신규 CI 및 담당자 검토 대기.
+#157 [paired 실측](technical/2026-11-28/scenario-b-batch-page-optimization.md) CI 3종 성공, Detection100 129.859→16.580ms 및 Incident32 106.073→19.169ms. [상세/Timeline batch 설계](technical/2026-11-28/scenario-b-batch-detail-optimization.md)는 Reason 참조와 Timeline의 네 필드 projection만 ID 1000개 단위로 조회. Timeline 순서 및 오류 계약 유지(잘못된 ID 명시적 거부 추가), Path 저장 그래프 유지. 신규 CI 및 담당자 검토 대기.
 
 ## 12. 최신 통합 검증 기준 (2026-11-28, Phase 07-H)
 
-이 문서의 기존 본문은 #149 당시 설계 기준과 후속 변경 이력이다. 현재 검토 대상 기능 기준은 #158 `de23033532d7cc07fbfc69c6f267936d110c4190`이며 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422565) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422618) · [PG/API/Chromium + benchmark](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422564) 모두 성공. [상세/Timeline 실측](progress/2026-11-28/scenario-b-batch-detail-optimization.md)과 [종합 검증·인수 보고서](evaluation/scenario-b-consolidated-validation-20261128.md)가 현재 상태를 우선한다. 아래처럼 구분한다: 합성 기능/계약/회귀/성능은 검증됨; 실제 공격 인과관계, witness authenticity, capture completeness, 독립 실측 labels, 팀 DB 운영, production auth/RBAC/TLS 및 승인 미완료. 이전 본문에서 CI 대기라고 기록된 부분은 해당 시점 기록이다. 신규 RC는 문서만 변경하며 기능 기준의 검증 결과를 신규 head 실행으로 간주하지 않는다.
+이 문서의 기존 본문은 #149 당시 설계 기준과 후속 변경 이력이다. 현재 검토 대상 기능 기준은 #158 `de23033532d7cc07fbfc69c6f267936d110c4190`이며 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422565) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422618) · [PG/API/Chromium + benchmark](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422564) 모두 성공. [상세/Timeline 실측](technical/2026-11-28/scenario-b-batch-detail-optimization.md)과 [종합 검증·인수 보고서](evaluation/scenario-b-consolidated-validation-20261128.md)가 현재 상태를 우선한다. 아래처럼 구분한다: 합성 기능/계약/회귀/성능은 검증됨; 실제 공격 인과관계, witness authenticity, capture completeness, 독립 실측 labels, 팀 DB 운영, production auth/RBAC/TLS 및 승인 미완료. 이전 본문에서 CI 대기라고 기록된 부분은 해당 시점 기록이다. 신규 RC는 문서만 변경하며 기능 기준의 검증 결과를 신규 head 실행으로 간주하지 않는다.

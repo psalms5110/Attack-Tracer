@@ -1,6 +1,6 @@
 # Technical Document Index — 2026-11-25
 
-> 2026-11-28 v0.6: [중간 개발 현황 및 통합 검증 보고서](project-status-2026-11-28.md) · [평가 Case ID 무결성](progress/2026-11-28/evaluation-case-id-integrity.md). #162 CI 2종/4 jobs 성공; 실측 및 팀 인수 별도.
+> 2026-11-28 v0.6: [중간 개발 현황 및 통합 검증 보고서](project-status-2026-11-28.md) · [평가 Case ID 무결성](technical/2026-11-28/evaluation-case-id-integrity.md). #162 CI 2종/4 jobs 성공; 실측 및 팀 인수 별도.
 
 > 2026-11-28 Phase 07-J: [최종 시연 실행서](evaluation/scenario-b-demo-runbook.md) 추가. 기존 기술/검증 문서와 연결하여 사용한다.
 
@@ -31,7 +31,7 @@
 | 문서 | 원본 | 범위 |
 | --- | --- | --- |
 | [RAW auditd 입력·정규화](data/auditd-execution-ingestion.md) | [PR #96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96) | 독립 합성 RAW → DET-003 |
-| [Reason–Event 무결성](progress/2026-11-24/attack-path-reason-event-integrity.md) | [PR #85](https://github.com/psalms5110/2026-fall-semester-capstone/pull/85) | Backend 저장 참조 검증 |
+| [Reason–Event 무결성](technical/2026-11-24/attack-path-reason-event-integrity.md) | [PR #85](https://github.com/psalms5110/2026-fall-semester-capstone/pull/85) | Backend 저장 참조 검증 |
 | [Evidence API 보안 변경안](specs/api-contract.md) | [PR #82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82) | metadata-only, 임시 fail-closed Gate |
 | [Local 상세 및 화면 흐름 변경안](frontend/screen-flow.md) | [PR #76](https://github.com/psalms5110/2026-fall-semester-capstone/pull/76), [PR #79](https://github.com/psalms5110/2026-fall-semester-capstone/pull/79), [PR #80](https://github.com/psalms5110/2026-fall-semester-capstone/pull/80), [PR #82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82), [PR #95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95) | 선택적 Local API·관계 목록 |
 | [Backend README](../backend/README.md) / [Frontend README](../frontend/README.md) | 관련 Draft | 현행 사용법과 추가 구현안 분리 |
@@ -40,11 +40,11 @@
 
 | 문서 | 원본 |
 | --- | --- |
-| [Recon-Web 합성 PostgreSQL/API](progress/2026-11-23/recon-web-synthetic-postgres-api-roundtrip.md) | [PR #78](https://github.com/psalms5110/2026-fall-semester-capstone/pull/78) |
-| [11/23 당시 병합·시연 계획](progress/2026-11-23/merge-review-and-demo-checklist.md) | [PR #80](https://github.com/psalms5110/2026-fall-semester-capstone/pull/80) |
-| [Recon-Web Attack Path 저장·브라우저](progress/2026-11-24/attack-path-postgres-api-roundtrip.md) | [PR #86](https://github.com/psalms5110/2026-fall-semester-capstone/pull/86) |
-| [전체 Scenario B PostgreSQL/API 및 UTC 오류 수정](progress/2026-11-24/scenario-b-postgres-api-roundtrip.md) | [PR #94](https://github.com/psalms5110/2026-fall-semester-capstone/pull/94) |
-| [전체 Scenario B Chromium 및 Detection 비교 오류 수정](progress/2026-11-25/scenario-b-browser-roundtrip.md) | [PR #95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95) |
+| [Recon-Web 합성 PostgreSQL/API](technical/2026-11-23/recon-web-synthetic-postgres-api-roundtrip.md) | [PR #78](https://github.com/psalms5110/2026-fall-semester-capstone/pull/78) |
+| [11/23 당시 병합·시연 계획](technical/2026-11-23/merge-review-and-demo-checklist.md) | [PR #80](https://github.com/psalms5110/2026-fall-semester-capstone/pull/80) |
+| [Recon-Web Attack Path 저장·브라우저](technical/2026-11-24/attack-path-postgres-api-roundtrip.md) | [PR #86](https://github.com/psalms5110/2026-fall-semester-capstone/pull/86) |
+| [전체 Scenario B PostgreSQL/API 및 UTC 오류 수정](technical/2026-11-24/scenario-b-postgres-api-roundtrip.md) | [PR #94](https://github.com/psalms5110/2026-fall-semester-capstone/pull/94) |
+| [전체 Scenario B Chromium 및 Detection 비교 오류 수정](technical/2026-11-25/scenario-b-browser-roundtrip.md) | [PR #95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95) |
 
 요약 개발 일지와 상세 기술 기록은 [Development Progress](progress/README.md)에서 함께 확인한다. 과거 병합 계획은 당시의 판단이며 최신 통합 순서는 Release Readiness를 우선한다.
 
