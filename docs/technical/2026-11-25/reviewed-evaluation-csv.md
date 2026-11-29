@@ -42,7 +42,7 @@
 - [`detection-correlation/detection_engine/evaluation_csv.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/ebeff7900c2a95c188b2cd9ce4dc1b3c2937b7c5/detection-correlation/detection_engine/evaluation_csv.py) (added)
 - [`detection-correlation/tests/test_evaluation_csv.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/ebeff7900c2a95c188b2cd9ce4dc1b3c2937b7c5/detection-correlation/tests/test_evaluation_csv.py) (added)
 - [PR #108 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108/files)
-- [Development Log Index](../README.md)
+- [Development Log Index](../../progress/README.md)
 
 ## 6. Issues & Limitations
 
@@ -57,7 +57,7 @@ review metadata의 존재는 원본 근거의 진위나 독립 검토를 인증�
 - [PR #108 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/ebeff7900c2a95c188b2cd9ce4dc1b3c2937b7c5)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/reviewed-evaluation-csv.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 
 - [관련 기술 계약: lab-dataset-reuse-review.md](../../evaluation/lab-dataset-reuse-review.md)
 - [관련 기술 계약: reviewed-evaluation-template.csv](../../evaluation/reviewed-evaluation-template.csv)

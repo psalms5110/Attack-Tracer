@@ -22,34 +22,34 @@ DET-001~004 분석을 RAW 수집부터 Incident 구성, 검증 기반 PostgreSQL
 
 ### 3.1. RAW 입력·분석 및 Incident 구성
 
-- RAW auditd Parser·Normalizer 및 DET-003 연동 (#96; [상세 기록](auditd-raw-ingestion-and-det003-verification.md))
-- 선택적 RAW auditd CLI 및 DET-003 JSONL 연결, 기존 #99 통합 CI 확인 (#100; [상세 기록](auditd-ingestion-cli-integration.md))
-- Scenario B Offline Runner — reviewed JSONL→DET-001~004→Incident/Path·저장 인계 preview (#101; [상세 기록](scenario-b-offline-runner.md))
-- Incident v0.1.0 매퍼 — UTC·Event/Detection membership·Reason ID 계약 및 canonical/storage 일치 검증 (#115; [상세 기록](incident-mapper-compatibility.md))
-- Scenario B 구성 실패 진단 — 단계별 집계, 관계 부족·경쟁 후보·disconnected anchor 보류 (#116; [상세 기록](scenario-b-diagnostics.md))
-- 통합 분석·replay receipt·구성 진단·선택적 독립 평가 Workflow CLI (#117; [상세 기록](scenario-b-workflow.md))
+- RAW auditd Parser·Normalizer 및 DET-003 연동 (#96; [상세 기록](../../technical/2026-11-25/auditd-raw-ingestion-and-det003-verification.md))
+- 선택적 RAW auditd CLI 및 DET-003 JSONL 연결, 기존 #99 통합 CI 확인 (#100; [상세 기록](../../technical/2026-11-25/auditd-ingestion-cli-integration.md))
+- Scenario B Offline Runner — reviewed JSONL→DET-001~004→Incident/Path·저장 인계 preview (#101; [상세 기록](../../technical/2026-11-25/scenario-b-offline-runner.md))
+- Incident v0.1.0 매퍼 — UTC·Event/Detection membership·Reason ID 계약 및 canonical/storage 일치 검증 (#115; [상세 기록](../../technical/2026-11-25/incident-mapper-compatibility.md))
+- Scenario B 구성 실패 진단 — 단계별 집계, 관계 부족·경쟁 후보·disconnected anchor 보류 (#116; [상세 기록](../../technical/2026-11-25/scenario-b-diagnostics.md))
+- 통합 분석·replay receipt·구성 진단·선택적 독립 평가 Workflow CLI (#117; [상세 기록](../../technical/2026-11-25/scenario-b-workflow.md))
 
 ### 3.2. 저장·재조회 및 migration
 
-- Scenario B 단일 PostgreSQL 트랜잭션 저장, 사전 replay·충돌 rollback·API readback (#102; [상세 기록](scenario-b-atomic-persistence.md))
-- Scenario B Reason provenance 영속화 — private binding·FK·원자적 저장 및 readback (#103; [상세 기록](scenario-b-provenance-persistence.md))
-- 검증 기반 기존 Event/Detection 재사용, 정확한 필드/membership 일치 및 rollback (#104; [상세 기록](scenario-b-verified-record-reuse.md))
-- 기존 9테이블 populated schema에 SQL migration 적용 검증, 기존 데이터·API 보존 (#105; [상세 기록](scenario-b-migration-validation.md))
+- Scenario B 단일 PostgreSQL 트랜잭션 저장, 사전 replay·충돌 rollback·API readback (#102; [상세 기록](../../technical/2026-11-25/scenario-b-atomic-persistence.md))
+- Scenario B Reason provenance 영속화 — private binding·FK·원자적 저장 및 readback (#103; [상세 기록](../../technical/2026-11-25/scenario-b-provenance-persistence.md))
+- 검증 기반 기존 Event/Detection 재사용, 정확한 필드/membership 일치 및 rollback (#104; [상세 기록](../../technical/2026-11-25/scenario-b-verified-record-reuse.md))
+- 기존 9테이블 populated schema에 SQL migration 적용 검증, 기존 데이터·API 보존 (#105; [상세 기록](../../technical/2026-11-25/scenario-b-migration-validation.md))
 
 ### 3.3. 독립 평가와 재현성
 
-- 평가 schema 1.1의 8개 target 확장, 1.0 호환성 및 실측 판정 기회 인수 (#107; [상세 기록](scenario-b-evaluation-preparation.md))
-- 13열 검토 CSV 직접 평가·JSON 결과 동등성·제외 및 비공개 입력 검증 (#108; [상세 기록](reviewed-evaluation-csv.md))
-- 저장된 분석 report 재실행 및 canonical Event/review/report SHA-256 snapshot receipt (#110; [상세 기록](scenario-b-replay-receipt.md))
-- 독립 Ground Truth와 재생성 예측의 8개 target 정확한 기회별 대조 및 coverage 보류 (#111; [상세 기록](scenario-b-prediction-matching.md))
-- 독립 Run 2~100개 재실행 검증·중복/혼합 거부·target별 confusion count 합산 (#113; [상세 기록](scenario-b-multi-run-evaluation.md))
+- 평가 schema 1.1의 8개 target 확장, 1.0 호환성 및 실측 판정 기회 인수 (#107; [상세 기록](../../technical/2026-11-25/scenario-b-evaluation-preparation.md))
+- 13열 검토 CSV 직접 평가·JSON 결과 동등성·제외 및 비공개 입력 검증 (#108; [상세 기록](../../technical/2026-11-25/reviewed-evaluation-csv.md))
+- 저장된 분석 report 재실행 및 canonical Event/review/report SHA-256 snapshot receipt (#110; [상세 기록](../../technical/2026-11-25/scenario-b-replay-receipt.md))
+- 독립 Ground Truth와 재생성 예측의 8개 target 정확한 기회별 대조 및 coverage 보류 (#111; [상세 기록](../../technical/2026-11-25/scenario-b-prediction-matching.md))
+- 독립 Run 2~100개 재실행 검증·중복/혼합 거부·target별 confusion count 합산 (#113; [상세 기록](../../technical/2026-11-25/scenario-b-multi-run-evaluation.md))
 
 ### 3.4. 통합 후보 및 브라우저 검증
 
-- Full Scenario B Chromium 브라우저 검증 및 비교 오류 수정 (#95; [상세 기록](full-scenario-b-browser-verification-summary.md))
-- 최신 main 기반 Scenario B 통합 후보, 팀 Evidence 정책 보존·Timeline 계약 및 DB/브라우저 회귀 (#99; [상세 기록](team-scenario-b-release-candidate.md))
-- #105 검증 기준의 단일 기능 검토 후보, 저장/평가·실측 승인 경계 (#106; [상세 기록](scenario-b-final-review.md))
-- #113까지의 누적 평가 기능과 최신 main의 통합 검토 후보 (#114; [상세 기록](scenario-b-v05-integration.md))
+- Full Scenario B Chromium 브라우저 검증 및 비교 오류 수정 (#95; [상세 기록](../../technical/2026-11-25/full-scenario-b-browser-verification-summary.md))
+- 최신 main 기반 Scenario B 통합 후보, 팀 Evidence 정책 보존·Timeline 계약 및 DB/브라우저 회귀 (#99; [상세 기록](../../technical/2026-11-25/team-scenario-b-release-candidate.md))
+- #105 검증 기준의 단일 기능 검토 후보, 저장/평가·실측 승인 경계 (#106; [상세 기록](../../technical/2026-11-25/scenario-b-final-review.md))
+- #113까지의 누적 평가 기능과 최신 main의 통합 검토 후보 (#114; [상세 기록](../../technical/2026-11-25/scenario-b-v05-integration.md))
 
 ## 4. Verification & Results
 
@@ -72,7 +72,7 @@ DET-001~004 분석을 RAW 수집부터 Incident 구성, 검증 기반 PostgreSQL
 
 구현 파일·재현 명령과 정확한 변경 범위는 3절의 상세 기록 및 1절의 PR을 참조한다.
 
-추가 기술 상세: [scenario-b-browser-roundtrip.md](scenario-b-browser-roundtrip.md)
+추가 기술 상세: [scenario-b-browser-roundtrip.md](../../technical/2026-11-25/scenario-b-browser-roundtrip.md)
 
 ## 6. Issues & Limitations
 

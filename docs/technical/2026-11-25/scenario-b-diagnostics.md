@@ -78,7 +78,7 @@ Use actual approved private file paths outside Git. Exit 0 means diagnostic exec
 - [`detection-correlation/detection_engine/scenario_b_diagnostics.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/c223e7c94bda3548d9128a054adc0b5099b1f3a4/detection-correlation/detection_engine/scenario_b_diagnostics.py) (added)
 - [`detection-correlation/tests/test_scenario_b_diagnostics.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/c223e7c94bda3548d9128a054adc0b5099b1f3a4/detection-correlation/tests/test_scenario_b_diagnostics.py) (added)
 - [PR #116 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/116/files)
-- [Development Log Index](../README.md)
+- [Development Log Index](../../progress/README.md)
 
 ## 6. Issues & Limitations
 
@@ -93,5 +93,5 @@ Use actual approved private file paths outside Git. Exit 0 means diagnostic exec
 - [PR #116 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/116)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/c223e7c94bda3548d9128a054adc0b5099b1f3a4)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-diagnostics.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

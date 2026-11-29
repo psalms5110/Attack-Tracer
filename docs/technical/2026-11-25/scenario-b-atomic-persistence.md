@@ -60,7 +60,7 @@ Connect verified offline results to PostgreSQL without leaving a partially saved
 ## 5. Deliverables
 
 - [PR #102 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/102/files) — 실제 구현·회귀·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -79,5 +79,5 @@ No actual Lab/shared DB write, no new production API or CLI, no schema migration
 - [PR #102 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/102)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/6f65f955a60a696f562fb7c4e0f4f41636cadbb1)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-atomic-persistence.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

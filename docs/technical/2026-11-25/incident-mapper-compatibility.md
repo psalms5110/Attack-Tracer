@@ -62,7 +62,7 @@ Code and tests prepared for a stacked Draft PR against #114, not merged into mai
 - [`detection-correlation/tests/test_incident_contract_mapper.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/eb5fb5a78b758322d97b864098bb7162eb1937e0/detection-correlation/tests/test_incident_contract_mapper.py) (modified)
 - [`detection-correlation/tests/test_scenario_b_mapper_compatibility.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/eb5fb5a78b758322d97b864098bb7162eb1937e0/detection-correlation/tests/test_scenario_b_mapper_compatibility.py) (added)
 - [PR #115 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/115/files)
-- [Development Log Index](../README.md)
+- [Development Log Index](../../progress/README.md)
 
 ## 6. Issues & Limitations
 
@@ -77,5 +77,5 @@ Code and tests prepared for a stacked Draft PR against #114, not merged into mai
 - [PR #115 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/115)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/eb5fb5a78b758322d97b864098bb7162eb1937e0)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/incident-mapper-compatibility.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

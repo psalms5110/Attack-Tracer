@@ -33,7 +33,7 @@
 
 ## 5. Deliverables
 
-- [docs/progress/2026-11-25/scenario-b-browser-roundtrip.md](https://github.com/psalms5110/2026-fall-semester-capstone/blob/6444614f31a077df3517b180c6f01eb20555459e/docs/progress/2026-11-25/scenario-b-browser-roundtrip.md) (기존 구현 브랜치의 상세 개발 기록)
+- [docs/technical/2026-11-25/scenario-b-browser-roundtrip.md](https://github.com/psalms5110/2026-fall-semester-capstone/blob/6444614f31a077df3517b180c6f01eb20555459e/docs/progress/2026-11-25/scenario-b-browser-roundtrip.md) (기존 구현 브랜치의 상세 개발 기록)
 
 ## 6. Issues & Limitations
 
