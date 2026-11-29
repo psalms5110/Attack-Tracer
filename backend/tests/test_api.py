@@ -959,3 +959,59 @@ def test_controlled_event_action_requires_matching_source_and_category():
         display = event_display(record)
         assert display["action_code"] == expected
         assert display["http_method"] is None and display["http_status"] is None
+
+
+def test_event_and_detection_detail_reject_wrong_repository_identity(monkeypatch):
+    wrong_event = dict(EVENT, event_id="evt-other", host="PRIVATE-WRONG-RECORD")
+    wrong_detection = dict(DETECTION, detection_id="det-other",
+                           reason="PRIVATE-WRONG-RECORD")
+    monkeypatch.setattr(FakeEvents, "get_by_id", lambda self, eid: wrong_event)
+    monkeypatch.setattr(FakeDetections, "get_by_id", lambda self, did: wrong_detection)
+    c = client()
+    for path, kind, wrong_id in (
+        ("/events/evt-1", "Event", "evt-other"),
+        ("/events/evt-1/display", "Event", "evt-other"),
+        ("/detections/det-1", "Detection", "det-other"),
+        ("/detections/det-1/display", "Detection", "det-other"),
+    ):
+        response = c.get("/api/v1" + path)
+        assert response.status_code == 500
+        assert response.json() == {"error": {"code": "HTTP_ERROR",
+                                             "message": f"{kind} reference mismatch"}}
+        assert response.headers["cache-control"] == "no-store"
+        assert "PRIVATE-WRONG-RECORD" not in response.text
+        assert wrong_id not in response.text
+
+
+def test_incident_identity_rejected_before_related_queries(monkeypatch):
+    wrong = dict(INCIDENT, incident_id="inc-other", title="PRIVATE-WRONG-RECORD")
+    monkeypatch.setattr(FakeIncidents, "get_by_id", lambda self, iid: wrong)
+
+    def forbidden(*args):
+        raise AssertionError("Related repository queried for wrong Incident")
+
+    monkeypatch.setattr(FakeEvents, "get_timeline_events", forbidden)
+    monkeypatch.setattr(FakePaths, "get_by_incident_id", forbidden)
+    c = client()
+    for suffix in ("", "/display", "/timeline", "/attack-path"):
+        response = c.get("/api/v1/incidents/inc-1" + suffix)
+        assert response.status_code == 500
+        assert response.json() == {"error": {"code": "HTTP_ERROR",
+                                             "message": "Incident reference mismatch"}}
+        assert response.headers["cache-control"] == "no-store"
+        assert "PRIVATE-WRONG-RECORD" not in response.text
+        assert "inc-other" not in response.text
+
+
+def test_attack_path_rejects_wrong_repository_identity(monkeypatch):
+    wrong = deepcopy(PATH)
+    wrong["incident_id"] = "inc-other"
+    wrong["nodes"][0]["label"] = "PRIVATE-WRONG-RECORD"
+    monkeypatch.setattr(FakePaths, "get_by_incident_id", lambda self, iid: wrong)
+    response = client().get("/api/v1/incidents/inc-1/attack-path")
+    assert response.status_code == 500
+    assert response.json() == {"error": {"code": "HTTP_ERROR",
+                                         "message": "Attack Path reference mismatch"}}
+    assert response.headers["cache-control"] == "no-store"
+    assert "PRIVATE-WRONG-RECORD" not in response.text
+    assert "inc-other" not in response.text
