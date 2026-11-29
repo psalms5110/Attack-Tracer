@@ -27,7 +27,7 @@
 
 ### 목록 조회 정책
 
-모든 목록 조회는 `limit`(기본 20, 최대 100), `offset`(기본 0)을 사용한다. Event 검색에서 `source_type`, `from`, `to`, `src_ip`는 선택 필터이며 범위/포맷은 Backend에서 검증한다. 목록 응답은 다음 형태로 통일한다.
+모든 목록 조회는 `limit`(기본 20, 최대 100), `offset`(기본 0, 허용 범위 0~2,147,483,647)을 사용한다. 범위를 벗어난 offset은 목록 Repository 조회 전에 422로 거부한다. 이 상한은 정수 전달 범위의 방어 기준이며 대규모 OFFSET 조회의 비용 제한을 보장하지 않는다. Event 검색에서 `source_type`, `from`, `to`, `src_ip`는 선택 필터이며 범위/포맷은 Backend에서 검증한다. 목록 응답은 다음 형태로 통일한다.
 
 ```json
 {
@@ -98,7 +98,7 @@
 
 ### 2026-11-27 — API boundary hardening (검토 후보)
 
-기존 공유 토큰의 임시 개발 게이트는 유지한다. 설정 및 요청 토큰은 32~512자의 ASCII `A-Za-z0-9._~+/-`와 선택적 끝 padding `=` 최대 2개만 허용한다. 단일 Authorization 헤더와 기존 `Bearer ` 접두어를 요구하며, 잘못된 설정은 503, 누락/중복/문법 불일치/값 불일치는 401 (Bearer challenge)이다. 두 토큰을 ASCII 검증 후 바이트 단위 compare_digest로 비교한다. Evidence ID가 요청과 불일치하면 일반화한 500 오류이며 증거를 반환하지 않는다. `/api/v1`의 정상 및 처리된 오류 응답에는 `Cache-Control: no-store` 적용. 처리되지 않은 서버 오류와 reverse proxy 캐시 정책은 별도 확인한다. 잘못된 UTC 변환 범위는 422. JSON 응답 Schema 및 정상 조회 계약 유지. 공유 토큰 길이는 엔트로피 보장이 아니며 전체 조회 API는 아직 인증되지 않음. 외부 공개 금지; 사용자 인증/RBAC/접근 감사/TLS/프록시 정책은 팀 설계 승인 후 구현. [보안 검토 기록](../technical/2026-11-27/scenario-b-api-boundary-hardening.md).
+기존 공유 토큰의 임시 개발 게이트는 유지한다. 설정 및 요청 토큰은 32~512자의 ASCII `A-Za-z0-9._~+/-`와 선택적 끝 padding `=` 최대 2개만 허용한다. 단일 Authorization 헤더와 기존 `Bearer ` 접두어를 요구하며, 잘못된 설정은 503, 누락/중복/문법 불일치/값 불일치는 401 (Bearer challenge)이다. 두 토큰을 ASCII 검증 후 바이트 단위 compare_digest로 비교한다. Evidence ID가 요청과 불일치하면 일반화한 500 오류이며 증거를 반환하지 않는다. `/api/v1`의 정상 및 처리된 오류 응답에는 `Cache-Control: no-store` 적용. v0.7 후속 후보에서는 응답 시작 전 발생한 예상하지 못한 `/api/v1` 서버 오류 및 응답 모델 검증 실패에도 고정 JSON 500 (`HTTP_ERROR`, `Internal server error`)과 `Cache-Control: no-store`를 반환한다. 명시적 HTTP 오류 계약은 유지한다. 내부 예외는 서버 진단용으로 재전파되므로 서버 로그의 민감정보 통제, 응답 시작 후 장애 및 reverse proxy 캐시 정책은 별도 확인한다. 잘못된 UTC 변환 범위는 422. JSON 응답 Schema 및 정상 조회 계약 유지. 공유 토큰 길이는 엔트로피 보장이 아니며 전체 조회 API는 아직 인증되지 않음. 외부 공개 금지; 사용자 인증/RBAC/접근 감사/TLS/프록시 정책은 팀 설계 승인 후 구현. [보안 검토 기록](../technical/2026-11-27/scenario-b-api-boundary-hardening.md).
 
 
 ## 2026-11-30 — Detection 통계 API (통합 검토 후보)
