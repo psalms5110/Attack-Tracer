@@ -29,7 +29,7 @@
 
 #163 `3e3086cee46b808e3d2f51c4dcca460550a7b755`와 #164가 병합된 main `be537793b1a0eabf87d0d38d667503fb5fb75ff3`의 실제 두 부모 merge `2dd954333899dd6a29effdf6587cc0ddbe837d7b`를 신규 브랜치에 생성했다. 이전 공통 기준 `75a3382`에서 main의 독립 변경은 Lab 문서 한 개였다. #163과 merge tree 비교 결과도 해당 문서 하나뿐이며, Lab blob `4cb1ffd0e37b346aadbcedc552d1f134d743dc1c`는 main과 동일하다. merge 직후 main 대비 ahead 83 / behind 0. #163 기능 파일은 이 merge에서 변경되지 않았다.
 
-Lab 담당자의 EC2 재점검·계약/Preflight 결과는 [원본 기록](../2026-11-27/telemetry-lab-readiness-and-handoff.md)을 따른다. 실제 Witness 수집, UTC 구간 및 단일 Scenario B 실측은 여전히 대기 상태이다. #162 기능 head의 2 workflows / 4 jobs 성공 기록은 [중간 개발 보고서](../../project-status-2026-11-28.md)에 보존한다. 새 통합 head의 CI는 별도이다.
+Lab 담당자의 EC2 재점검·계약/Preflight 결과는 [원본 기록](../../progress/2026-11-27/telemetry-lab-readiness-and-handoff.md)을 따른다. 실제 Witness 수집, UTC 구간 및 단일 Scenario B 실측은 여전히 대기 상태이다. #162 기능 head의 2 workflows / 4 jobs 성공 기록은 [중간 개발 보고서](../../project-status-2026-11-28.md)에 보존한다. 새 통합 head의 CI는 별도이다.
 
 ### DET-001 입력 경계 결함
 
@@ -71,7 +71,7 @@ PYTHONPATH=backend:detection-correlation python -m unittest discover -s detectio
 - [`detection-correlation/detection_engine/recon.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/1b9366cc1eae9717deb5a7196544e08263818034/detection-correlation/detection_engine/recon.py)
 - [`detection-correlation/tests/test_recon.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/1b9366cc1eae9717deb5a7196544e08263818034/detection-correlation/tests/test_recon.py)
 - [PR #165 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/165/files) — 구현·테스트·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -86,4 +86,4 @@ PYTHONPATH=backend:detection-correlation python -m unittest discover -s detectio
 - [PR #165 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/165)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/1b9366cc1eae9717deb5a7196544e08263818034)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-28/v06-main-sync-det001-traceability.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)

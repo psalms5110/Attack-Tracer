@@ -64,7 +64,7 @@ PYTHONPATH=backend:detection-correlation python -m unittest discover -s detectio
 - [`detection-correlation/detection_engine/host.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/detection-correlation/detection_engine/host.py)
 - [`detection-correlation/tests/test_outbound_det004.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/detection-correlation/tests/test_outbound_det004.py)
 - [PR #168 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/168/files) — 구현·테스트·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -79,4 +79,4 @@ DET-001/002와 입력 계약을 대조하고 기존 Host–Outbound의 중복 Fl
 - [PR #168 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/168)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-29/v06-det004-flow-boundary.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)

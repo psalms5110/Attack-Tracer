@@ -22,8 +22,8 @@
 
 ### 3.1. DET-003/004 안정화
 
-- v0.6 Phase 04 — DET-003 서비스 계정·원본 참조의 NUL/UTF-8 검증, UID 경계 회귀 3개 (#167; [상세 기록](v06-det003-identity-text.md))
-- v0.6 Phase 05 — DET-004 uint64 Flow ID 경계, DET-003/004 식별자 검증 공통화 및 회귀 3개 (#168; [상세 기록](v06-det004-flow-boundary.md))
+- v0.6 Phase 04 — DET-003 서비스 계정·원본 참조의 NUL/UTF-8 검증, UID 경계 회귀 3개 (#167; [상세 기록](../../technical/2026-11-29/v06-det003-identity-text.md))
+- v0.6 Phase 05 — DET-004 uint64 Flow ID 경계, DET-003/004 식별자 검증 공통화 및 회귀 3개 (#168; [상세 기록](../../technical/2026-11-29/v06-det004-flow-boundary.md))
 
 ## 4. Verification & Results
 
