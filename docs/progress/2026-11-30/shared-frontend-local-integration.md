@@ -108,6 +108,12 @@
 - 작업자 출력 기준 Docker context default, 일반 사용자 컨테이너 조회는 소켓 접근 권한 오류가 지속된다. 18080 포트 조회에서 리스닝 소켓은 표시되지 않았다. Compose config --quiet 종료코드 0으로 설정 검증 성공을 확인했다.
 - Docker context의 실제 endpoint 및 기존 동일 이름 스택은 아직 확인하지 못했다. 후보 checkout의 정확한 HEAD도 미보고다. 컨테이너 생성·이미지 빌드·권한 변경 성공·웹 실행은 확인하지 않았다.
 
+### 3.16. v0.7 Kali Local Demo 실행 환경 확보
+
+- 작업자가 개인 Kali 계정에 docker 그룹을 추가하고 newgrp docker를 실행했다. groups 출력에 docker 포함, 일반 사용자 docker info OSType=linux 및 동일 Compose 프로젝트 컨테이너 조회 성공을 확인했다. Docker 소켓의 기존 권한을 완화하거나 서비스를 재시작하지 않았다(보고된 명령 범위). 그룹 가입은 root 상당 권한 부여이며 기존 승인된 개인 개발 환경에서 적용했다.
+- 독립 작업 공간 capstone-v07-validation의 HEAD는 #181의 정확한 후보 20ae3d4f0b5834bc4a53e8ecf932940e026f8b55와 일치한다. Docker context default endpoint unix:///var/run/docker.sock 및 동일 프로젝트 컨테이너 없음 확인. 앞선 18080 리스닝 없음과 Compose config 성공 결과를 유지한다. 기존 main checkout은 별개다.
+- Local Demo 빌드 및 실행 준비를 완료했다. 실제 컨테이너 생성, healthcheck, API/브라우저 조회 및 결과 검증은 아직 실행 결과를 받지 않았다. 합성 Demo 검증은 실제 Scenario B와 독립 Witness 검증을 대신하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -126,11 +132,12 @@
 | #180 API 상세 참조 검사 회귀 | exact head 02d8cda: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214196), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214175), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214273) | Passed |
 | #181 API 입력 및 예외 경계 회귀 | exact head 20ae3d4: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206236), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206263), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206228), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206331) | Passed |
 | Kali/AWS 기본 환경 | 11-30 작업자 실제 터미널 출력; AWS 서비스 5/5 active, NTP yes, 도구 설치 확인 | Passed (기본 환경 범위) |
-| Kali 작업 환경 | main 78b2adf, clean status; daemon active, sudo OSType=linux; docker 그룹 미가입 | Passed (진단); 일반 사용자 접근 미해결 |
+| Kali 작업 환경 | 기존 main 78b2adf clean; 독립 후보 20ae3d4 일치; docker 그룹 적용 및 일반 사용자 OSType=linux | Passed (작업자 출력) |
 | AWS auditd 및 원본 파일 | enabled=1, lost=0, backlog=0; Nginx/EVE/auditd 파일 3/3 확인 | Passed (조회 시점·메타데이터 범위) |
 | eBPF 기본 dry-run | 작업자 출력 Exit code 0, 경고 미보고 | Passed (기본 Load/Attach 범위) |
 | eBPF benign child | 작업자 보고 예상 출력과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
-| Local Demo 사전 점검 | Compose config exit 0; 18080 리스닝 없음; 일반 사용자 daemon 접근 실패 | Blocked (실행 전) |
+| Local Demo 사전 점검 | Compose config exit 0; 이전 18080 리스닝 없음; 동일 프로젝트 컨테이너 없음; 로컬 Docker endpoint 확인 | Passed (실행 준비) |
+| Kali Local Demo 실제 실행 | build/up/healthcheck 및 API/UI 검증 결과 필요 | Not Tested |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
