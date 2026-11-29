@@ -75,9 +75,13 @@
 | #175 분석 표시 | exact head 425457b: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290503537), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290503601), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290503505) | Passed |
 | #176 Event/Path 표시 | exact head e89ce16: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290921592), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290921619), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290921589) | Passed |
 | #177 독립 Compose | exact head ddded3e: [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46292775757), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46292775669), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46292775698) | Passed |
+| 문서 이동·Index | 79개 원본 경로→새 경로 존재 확인, 기존 215개 Markdown의 일반 링크 대조, Index 51/51 유효 경로 및 상태·단일 링크 확인 | Passed |
+| 통합 기록 템플릿·핵심 링크 | 11-23~30 8개 통합 기록 모두 8절; 핵심 12개 문서의 상대 링크 대상 455건 확인 | Passed |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
 ## 5. Deliverables
+
+- [Technical Record Archive](../../technical/README.md) · [Development Log Index](../README.md)
 
 - [Local Demo](../../../demo/README.md) · [Compose](../../../demo/compose.yaml) · [Compose CI](../../../.github/workflows/local-demo.yml)
 
@@ -92,7 +96,7 @@
 
 ## 6. Issues & Limitations
 
-두 그래프의 구현은 당장 하나의 컴포넌트로 재작성하지 않는다. Local 자유 텍스트·원문 Evidence 표시 허용 범위는 확대하지 않는다. 기존 합성 CI는 신규 통합 후보의 실행 결과가 아니다. Rule/Severity 집계 API는 후속 후보에서 구현하고 표시 계약은 팀 검토 제안으로 분리한다.
+두 그래프의 구현은 당장 하나의 컴포넌트로 재작성하지 않는다. Local 자유 텍스트·원문 Evidence 표시 허용 범위는 확대하지 않는다. #171~177의 CI 결과는 각 exact head의 검증이다. 문서 이동에서는 기능·설정 파일의 blob 변경이 없음을 확인했고 신규 기능 테스트를 재실행하지 않았다. 일반 Markdown 링크의 파일/디렉터리 대상을 대조했으며 기존부터 해석되지 않은 10개 후보 링크는 이 범위에서 자동 교정하지 않았다. 외부 URL·fragment anchor 및 비-Markdown 내부 참조까지 전수 확인한 것은 아니다. 기존 CI 결과는 실제 현장 검증이나 운영 인가를 대체하지 않는다.
 
 ## 7. Next Steps & Dependencies
 
