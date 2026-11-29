@@ -112,7 +112,7 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 
 ### 최신 검증 요약 (2026-11-29, KST)
 
-- [Development Log Index](docs/progress/README.md): #99 이후 66개 개발 기록의 공통 양식, 기술 내용, 정확한 PR/CI 근거 및 후속 검증 조건 재정리. 기능 코드 변경이나 main 병합은 수행하지 않았다.
+- [Development Log Index](docs/progress/README.md): 2026-11-23 이후의 관련 작업을 날짜별 통합 기록으로 연결하고, 원본 기술 상세와 정확한 PR/CI 근거는 보존. 기능 코드 변경이나 main 병합은 수행하지 않았다.
 
 - v0.6 Phase 05: #168 정확한 head의 Detection 및 PG/API/Chromium CI 모두 성공(619 + 11 + 8 tests OK; 신규 회귀 3개 통과). DET-004 Flow ID uint64 검증 및 DET-003/004 문자열 검증 공통화. 실제 전체 Scenario B·독립 평가·팀 승인 대기. [개발 기록](docs/progress/2026-11-29/v06-det004-flow-boundary.md).
 
