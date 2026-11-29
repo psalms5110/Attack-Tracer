@@ -110,8 +110,8 @@ python3 -m unittest discover -s detection-correlation/tests -v
 
 ## 7. 관련 문서
 
-- [Detection 역할 가이드](../roles/detection-correlation-guide.md]()
-- [Incident Model v0.1.0](../specs/incident-model.md]()
-- [Backend DB Schema](../data/database-schema.md]()
-- [Recon-Web 증거 게이트](recon-web-evidence-gate.md]()
-- [Recon-Web Handoff](recon-web-handoff.md]()
+- [Detection 역할 가이드](../roles/detection-correlation-guide.md)
+- [Incident Model v0.1.0](../specs/incident-model.md)
+- [Backend DB Schema](../data/database-schema.md)
+- [Recon-Web 증거 게이트](recon-web-evidence-gate.md)
+- [Recon-Web Handoff](recon-web-handoff.md)

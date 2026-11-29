@@ -46,4 +46,4 @@ DB 쓰기, 조회, 파일 저장, 실제 Lab 증거 인증은 수행하지 않�
 
 ## 후속 별도 설계 (2026-11-25)
 
-기존 Recon-Web 단일 Reason 제안은 그대로 보존한다. #103은 전체 Scenario B의 canonical/storage Reason ID 대응 및 단계별 provenance를 Incident 단위로 저장하는 별도 Draft다. [상세 저장 계약](../data/scenario-b-provenance-persistence.md](). 기존 단일 Reason 테이블 제안을 승인하거나 적용한 것이 아니다.
+기존 Recon-Web 단일 Reason 제안은 그대로 보존한다. #103은 전체 Scenario B의 canonical/storage Reason ID 대응 및 단계별 provenance를 Incident 단위로 저장하는 별도 Draft다. [상세 저장 계약](../data/scenario-b-provenance-persistence.md). 기존 단일 Reason 테이블 제안을 승인하거나 적용한 것이 아니다.

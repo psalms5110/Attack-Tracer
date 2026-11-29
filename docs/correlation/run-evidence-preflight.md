@@ -149,4 +149,4 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.run_preflight \
 
 이 명령은 Manifest의 원본 보존 이력을 인증하지 않는다. `external_run_review_verified_by_code=false`가 의미하듯 외부 검토는 별개로 유지되어야 한다. 원본 경로·이벤트 원문·실제 IP/세션 정보는 Git에 포함하지 않았다.
 
-실제 Lab 절차, 검증 결과표, 당시 오류 및 제한 사항은 [2026-11-19 개발 기록](../progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md]()에 기술했다.
+실제 Lab 절차, 검증 결과표, 당시 오류 및 제한 사항은 [2026-11-19 개발 기록](../progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md)에 기술했다.

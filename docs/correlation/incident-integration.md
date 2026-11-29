@@ -2,10 +2,10 @@
 
 ## 1. 목적과 범위
 
-[Detection / Correlation 역할 가이드](../roles/detection-correlation-guide.md]()의 Phase 6~7에 따라, 서로 다른 관계를 나타내는 두 검증 경로를 하나의 `Incident v0.1.0` 후보로 구성할 수 있는지 검토한다.
+[Detection / Correlation 역할 가이드](../roles/detection-correlation-guide.md)의 Phase 6~7에 따라, 서로 다른 관계를 나타내는 두 검증 경로를 하나의 `Incident v0.1.0` 후보로 구성할 수 있는지 검토한다.
 
-- `candidate_same_http_request`: Nginx와 Suricata가 동일 HTTP 요청을 관측했을 가능성 (기존 [PR #33](https://github.com/psalms5110/2026-fall-semester-capstone/pull/33]()).
-- `candidate_recon_precedes_web`: TCP 목적지 포트 Fan-out이 발생한 뒤 동일 출발지/목적지에서 Web 의심 요청이 발생한 관계 후보 (기존 [PR #35](https://github.com/psalms5110/2026-fall-semester-capstone/pull/35]()).
+- `candidate_same_http_request`: Nginx와 Suricata가 동일 HTTP 요청을 관측했을 가능성 (기존 [PR #33](https://github.com/psalms5110/2026-fall-semester-capstone/pull/33)).
+- `candidate_recon_precedes_web`: TCP 목적지 포트 Fan-out이 발생한 뒤 동일 출발지/목적지에서 Web 의심 요청이 발생한 관계 후보 (기존 [PR #35](https://github.com/psalms5110/2026-fall-semester-capstone/pull/35)).
 - 두 관계 모두 `inferred`이며 공격 성공·인과관계 확정·동일 실행 범위의 독립적 증명을 의미하지 않는다.
 
 이 브랜치는 병합 전 **통합 검토 전용**이다. 기존 PR #30/#33과 #34~37의 코드를 2-parent Preview Commit으로 가져왔고, `main` 및 원본 PR을 변경하지 않았다. 신규 `detection_engine/incident_integration.py`는 Incident **후보 객체만 구성**하고 저장·업데이트·API 응답·Attack Path를 생성하지 않는다.
@@ -67,7 +67,7 @@ Nginx HTTP ───── DET-002                      │
 
 ## 5. 다음 단계 / 협업 조건
 
-1. [PR #30](https://github.com/psalms5110/2026-fall-semester-capstone/pull/30]()·[PR #33](https://github.com/psalms5110/2026-fall-semester-capstone/pull/33](), [PR #34](https://github.com/psalms5110/2026-fall-semester-capstone/pull/34]()~[PR #37](https://github.com/psalms5110/2026-fall-semester-capstone/pull/37]()의 Review/테스트/병합 순서를 따로 정한다. 통합 Preview Commit을 검증 없이 main에 병합하지 않는다.
+1. [PR #30](https://github.com/psalms5110/2026-fall-semester-capstone/pull/30)·[PR #33](https://github.com/psalms5110/2026-fall-semester-capstone/pull/33), [PR #34](https://github.com/psalms5110/2026-fall-semester-capstone/pull/34)~[PR #37](https://github.com/psalms5110/2026-fall-semester-capstone/pull/37)의 Review/테스트/병합 순서를 따로 정한다. 통합 Preview Commit을 검증 없이 main에 병합하지 않는다.
 2. 전체 저장소 체크아웃에서 `python3 -m unittest discover -s detection-correlation/tests -v` 및 공식 Incident JSON Schema·Backend Validator 검증을 실행한다.
 3. Lab에서 검증 가능한 **한 번의 통합 실행**에 대한 TCP Flow·HTTP·auditd·Outbound 기록과 원본 해시/Run Ground Truth를 확보한다. 서로 다른 RECON-001과 WEB-001은 현재 묶지 않는다.
 4. Backend와 Incident 중복·승격·수정 정책 및 Reason Provenance 영속화 구조를 합의한다. `metadata.create_all()`은 기존 테이블의 스키마 변경을 수행하지 않으므로 별도 마이그레이션 계획이 필요하다.
@@ -75,9 +75,9 @@ Nginx HTTP ───── DET-002                      │
 
 ## 6. 관련 자료
 
-- [Phase 7 기존 HTTP 후보](incident-reconstruction.md]()
-- [Phase 5 Correlation Model](correlation-model.md]()
-- [Recon→Web 증거 게이트](recon-web-evidence-gate.md]()
-- [Recon→Web Reason Handoff](recon-web-handoff.md]()
-- [Incident 공식 계약](../specs/incident-model.md]()
-- [Detection 역할 가이드](../roles/detection-correlation-guide.md]()
+- [Phase 7 기존 HTTP 후보](incident-reconstruction.md)
+- [Phase 5 Correlation Model](correlation-model.md)
+- [Recon→Web 증거 게이트](recon-web-evidence-gate.md)
+- [Recon→Web Reason Handoff](recon-web-handoff.md)
+- [Incident 공식 계약](../specs/incident-model.md)
+- [Detection 역할 가이드](../roles/detection-correlation-guide.md)
