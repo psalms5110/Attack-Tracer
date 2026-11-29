@@ -59,7 +59,7 @@ Initial head `3a31542f57343587cf4f98fd76a7c5b0510589f4`: [Detection CI](https://
 ## 5. Deliverables
 
 - [PR #125 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/125/files) — 실제 구현·회귀·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -74,5 +74,5 @@ Initial head `3a31542f57343587cf4f98fd76a7c5b0510589f4`: [Detection CI](https://
 - [PR #125 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/125)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/6bfe2e057cc39cf92344c659e298a33e4ebc0e6f)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-26/scenario-b-performance-benchmark.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

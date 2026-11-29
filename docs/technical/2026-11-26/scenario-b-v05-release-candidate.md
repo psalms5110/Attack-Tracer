@@ -44,7 +44,7 @@ main ancestry를 비교하고 기존 누적 기능을 보존한 문서 중심 �
 ## 5. Deliverables
 
 - [PR #120 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/120/files) — 실제 구현·회귀·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -59,5 +59,5 @@ main ancestry를 비교하고 기존 누적 기능을 보존한 문서 중심 �
 - [PR #120 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/120)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/f43de55c47dd90b94082265b3466062157cb3331)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-26/scenario-b-v05-release-candidate.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

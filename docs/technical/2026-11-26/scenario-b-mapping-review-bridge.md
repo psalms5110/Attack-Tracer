@@ -49,7 +49,7 @@ Six synthetic methods cover same-process shell fixture -> original audit/EVE bin
 ## 5. Deliverables
 
 - [PR #133 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/133/files) — 실제 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -64,5 +64,5 @@ direct-child lineage 경로 및 저장 경계의 replay를 별도로 검증한�
 - [PR #133 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/133)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/1ba290971a0b434d3d83c9711cd34015a58d5d28)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-26/scenario-b-mapping-review-bridge.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

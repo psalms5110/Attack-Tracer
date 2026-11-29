@@ -45,7 +45,7 @@
 ## 5. Deliverables
 
 - [PR #123 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/123/files) — 실제 구현·회귀·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -60,5 +60,5 @@ Lab 담당자와 신규 Run·시간 구간 및 증거 인수를 확인한다.
 - [PR #123 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/123)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/614ba60c0b9cdd89379849dd3222f89c1163b9c8)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-26/scenario-b-field-readiness.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 
