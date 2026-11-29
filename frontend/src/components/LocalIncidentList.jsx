@@ -5,6 +5,7 @@ import EmptyState from './EmptyState';
 import ErrorState from './ErrorState';
 import LoadingState from './LoadingState';
 import Pager from './Pager';
+import LocalResultFilters from './LocalResultFilters';
 import SeverityBadge from './SeverityBadge';
 import StatusBadge from './StatusBadge';
 import Timestamp from './Timestamp';
@@ -15,12 +16,20 @@ import { incidentLink } from '../utils/routes';
 
 const LIMIT = 20;
 
-// GET /api/v1/incidents (limit / offset only; server order start_time DESC).
+// GET /api/v1/incidents (optional filters + limit / offset; server order start_time DESC).
 // Titles are free text and stay hidden until a safe display contract exists.
 export default function LocalIncidentList() {
+  return (
+    <LocalResultFilters collection="incidents">
+      {(filters, key) => <FilteredList key={key} filters={filters} />}
+    </LocalResultFilters>
+  );
+}
+
+function FilteredList({ filters }) {
   const navigate = useNavigate();
   const [offset, setOffset] = useState(0);
-  const page = useLocalRequest(fetchIncidentsPage, { limit: LIMIT, offset });
+  const page = useLocalRequest(fetchIncidentsPage, { limit: LIMIT, offset, filters });
 
   if (page.status === 'error') {
     return <ErrorState message="Local Incidents API is unavailable or returned an invalid page. No sample data substituted." onRetry={page.retry} />;

@@ -166,7 +166,7 @@ export default function LocalDashboard() {
         ) : statistics.status !== 'success' ? (
           <LoadingState message="Loading detection statistics..." />
         ) : (
-          <DetectionStatisticsCharts statistics={statistics.data} scope="Stored API snapshot" />
+          <DetectionStatisticsCharts statistics={statistics.data} scope="Stored API snapshot" local />
         )}
       </div>
 

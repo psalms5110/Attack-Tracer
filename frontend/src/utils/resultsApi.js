@@ -1,3 +1,4 @@
+import { resultQuery, matchesResultFilters } from './resultFilters.js';
 import { readDetectionStatistics } from './detectionStatistics.js';
 
 // Opt-in, same-origin read-only adapter for Detection / Incident / Timeline.
@@ -307,19 +308,29 @@ function readRequestedPage(value, projection, limit, offset) {
 }
 
 export async function fetchDetectionsPage({
-  limit = 20, offset = 0, signal, fetchImpl = globalThis.fetch,
+  limit = 20, offset = 0, filters = {}, signal, fetchImpl = globalThis.fetch,
 } = {}) {
   checkPaging(limit, offset);
-  const body = await fetchJson(`/api/v1/detections?limit=${limit}&offset=${offset}`, { signal, fetchImpl });
-  return readRequestedPage(body, readDetectionSummary, limit, offset);
+  const query = resultQuery('detections', limit, offset, filters);
+  const body = await fetchJson('/api/v1/detections?' + query, { signal, fetchImpl });
+  const page = readRequestedPage(body, readDetectionSummary, limit, offset);
+  if (!page.items.every(item => matchesResultFilters('detections', item, filters))) {
+    throw new Error('Results API page does not match filters');
+  }
+  return page;
 }
 
 export async function fetchIncidentsPage({
-  limit = 20, offset = 0, signal, fetchImpl = globalThis.fetch,
+  limit = 20, offset = 0, filters = {}, signal, fetchImpl = globalThis.fetch,
 } = {}) {
   checkPaging(limit, offset);
-  const body = await fetchJson(`/api/v1/incidents?limit=${limit}&offset=${offset}`, { signal, fetchImpl });
-  return readRequestedPage(body, readIncident, limit, offset);
+  const query = resultQuery('incidents', limit, offset, filters);
+  const body = await fetchJson('/api/v1/incidents?' + query, { signal, fetchImpl });
+  const page = readRequestedPage(body, readIncident, limit, offset);
+  if (!page.items.every(item => matchesResultFilters('incidents', item, filters))) {
+    throw new Error('Results API page does not match filters');
+  }
+  return page;
 }
 
 /** Read one Detection. reason / matched_fields are not forwarded (display contract pending). */

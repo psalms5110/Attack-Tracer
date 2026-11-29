@@ -532,6 +532,35 @@ def test_real_pg_incident_list_and_detail(api):
     )
 
 
+def test_real_pg_result_filters(api):
+    # This runs before generated Scenario B inserts; existing fixture has one
+    # medium/other Detection and one medium/candidate Incident.
+    cases = [
+        ("detections", "rule_id=other&severity=medium", 1),
+        ("detections", "rule_id=other&severity=high", 0),
+        ("detections", "rule_id=DET-001", 0),
+        ("incidents", "severity=medium&status=candidate", 1),
+        ("incidents", "severity=unknown", 0),
+        ("incidents", "status=closed", 0),
+    ]
+    for collection, query, count in cases:
+        url = f"/api/v1/{collection}?{query}&limit=1"
+        response = api.get(url)
+        assert response.status_code == 200
+        body = response.json()
+        assert body["total"] == count
+        assert len(body["items"]) == count
+        if count and collection == "detections":
+            assert body["items"][0]["event_ids"] == [
+                "ci_pg_api_event_01", "ci_pg_api_event_03",
+            ]
+        if count and collection == "incidents":
+            assert body["items"][0]["detection_ids"] == ["ci_pg_api_detection_01"]
+            assert len(body["items"][0]["correlation_reasons"]) == 1
+        next_page = api.get(url + "&offset=1").json()
+        assert next_page == {"total": count, "items": [], "limit": 1, "offset": 1}
+
+
 def test_real_pg_incident_timeline_uses_stored_event_relationships(api):
     response = api.get(
         "/api/v1/incidents/ci_pg_api_incident_01/timeline"

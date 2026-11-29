@@ -138,3 +138,30 @@ test('empty page beyond a reduced total is a valid response', async () => {
   const page = await fetchIncidentsPage({ offset: 20, fetchImpl: impl });
   assert.deepEqual(page, { items: [], total: 1, limit: 20, offset: 20 });
 });
+
+
+test('filtered list requests use server parameters and reject nonmatching items', async () => {
+  const { impl } = fakeFetch({
+    '/api/v1/detections?limit=20&offset=0&rule_id=DET-002&severity=medium': json({
+      total: 1, limit: 20, offset: 0, items: [detection('det_1')],
+    }),
+    '/api/v1/detections?limit=20&offset=0&rule_id=DET-001': json({
+      total: 1, limit: 20, offset: 0, items: [detection('det_1')],
+    }),
+    '/api/v1/incidents?limit=20&offset=0&severity=unknown&status=candidate': json({
+      total: 1, limit: 20, offset: 0, items: [incident('inc_1')],
+    }),
+  });
+  assert.equal((await fetchDetectionsPage({ filters: { severity: 'medium', rule_id: 'DET-002' }, fetchImpl: impl })).total, 1);
+  await assert.rejects(fetchDetectionsPage({ filters: { rule_id: 'DET-001' }, fetchImpl: impl }));
+  assert.equal((await fetchIncidentsPage({ filters: { status: 'candidate', severity: 'unknown' }, fetchImpl: impl })).total, 1);
+});
+
+test('invalid filter values fail before network access', async () => {
+  const { impl, calls } = fakeFetch({});
+  for (const filters of [{ rule_id: 'arbitrary' }, { severity: 'unknown' }, { status: 'candidate' }, { severity: '' }]) {
+    await assert.rejects(fetchDetectionsPage({ filters, fetchImpl: impl }));
+  }
+  await assert.rejects(fetchIncidentsPage({ filters: { status: 'confirmed' }, fetchImpl: impl }));
+  assert.equal(calls.length, 0);
+});

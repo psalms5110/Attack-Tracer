@@ -156,6 +156,35 @@ async function run() {
     }
     assert.ok(requests.some(r => r.url().endsWith('/statistics/detections')));
     console.log('PASS: Local Dashboard Rule/Severity counts match all stored Detection records; Sample stays separate');
+    // Real SQL filter, not just a frontend slice. Verify chart navigation,
+    // matching rows, refresh, and the AND-combination with an empty result.
+    await charts.getByRole('link', { name: 'DET-002: open filtered detections' }).click();
+    assert.equal(new URL(page.url()).searchParams.get('rule_id'), 'DET-002');
+    assert.equal(new URL(page.url()).searchParams.get('source'), 'local');
+    const filtered = page.getByTestId('local-detection-table');
+    await filtered.locator('tbody tr').first().waitFor();
+    assert.equal(await filtered.locator('tbody tr').count(), list.items.filter(x => x.rule_id === 'DET-002').length);
+    await page.reload();
+    await filtered.locator('tbody tr').first().waitFor();
+    assert.equal(await page.getByLabel('Rule filter').inputValue(), 'DET-002');
+    const absent = ['informational', 'low', 'medium', 'high', 'critical'].find(
+      severity => !list.items.some(x => x.rule_id === 'DET-002' && x.severity === severity));
+    assert.ok(absent);
+    await page.getByLabel('Severity filter').selectOption(absent);
+    await page.getByText('No detections found.', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await filtered.locator('tbody tr').first().waitFor();
+    assert.equal(await filtered.locator('tbody tr').count(), list.total);
+    await page.goto(origin + '/incidents?source=local&severity=unknown&status=candidate');
+    const incidentTable = page.getByTestId('local-incident-table');
+    await incidentTable.locator('tbody tr').first().waitFor();
+    assert.equal(await page.getByLabel('Severity filter').inputValue(), 'unknown');
+    const expectedIncidents = await page.request.get(origin + '/api/v1/incidents?limit=100&severity=unknown&status=candidate');
+    assert.equal(expectedIncidents.status(), 200);
+    assert.equal(await incidentTable.locator('tbody tr').count(), (await expectedIncidents.json()).total);
+    await page.goto(origin + '/?source=local');
+    await page.getByTestId('local-dashboard').waitFor();
+    console.log('PASS: Local chart links, combined filters, refresh and reset');
     await page.getByRole('group', { name: 'Data mode' }).getByRole('button', { name: 'Sample', exact: true }).click();
     await overview.getByRole('button', { name: 'Load local results' }).click();
     await overview.getByText('Local API · 3 Incident candidates / records').waitFor();

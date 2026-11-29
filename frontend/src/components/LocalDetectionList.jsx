@@ -5,6 +5,7 @@ import EmptyState from './EmptyState';
 import ErrorState from './ErrorState';
 import LoadingState from './LoadingState';
 import Pager from './Pager';
+import LocalResultFilters from './LocalResultFilters';
 import SeverityBadge from './SeverityBadge';
 import Timestamp from './Timestamp';
 import { useLocalRequest } from '../hooks/useLocalRequest';
@@ -15,11 +16,19 @@ import { detectionLink } from '../utils/routes';
 
 const LIMIT = 20;
 
-// GET /api/v1/detections (limit / offset only; server order detected_at DESC).
+// GET /api/v1/detections (optional filters + limit / offset; server order detected_at DESC).
 export default function LocalDetectionList() {
+  return (
+    <LocalResultFilters collection="detections">
+      {(filters, key) => <FilteredList key={key} filters={filters} />}
+    </LocalResultFilters>
+  );
+}
+
+function FilteredList({ filters }) {
   const navigate = useNavigate();
   const [offset, setOffset] = useState(0);
-  const page = useLocalRequest(fetchDetectionsPage, { limit: LIMIT, offset });
+  const page = useLocalRequest(fetchDetectionsPage, { limit: LIMIT, offset, filters });
 
   if (page.status === 'error') {
     return <ErrorState message="Local Detections API is unavailable or returned an invalid page. No sample data substituted." onRetry={page.retry} />;

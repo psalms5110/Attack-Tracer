@@ -17,14 +17,31 @@ from app.repositories.postgres import (
 )
 
 
-def _page_rows(connection, table, timestamp, identity, limit, offset):
+RULE_IDS = ("DET-001", "DET-002", "DET-003", "DET-004")
+SEVERITIES = ("informational", "low", "medium", "high", "critical")
+INCIDENT_STATUSES = ("candidate", "under_review", "closed")
+
+
+def _filter_value(column, value, allowed, *, other=None, null_only=None):
+    if value is None:
+        return []
+    if other is not None and value == other:
+        return [column.not_in(allowed)]
+    if null_only is not None and value == null_only:
+        return [column.is_(None)]
+    if value not in allowed:
+        raise ValueError("Invalid result filter")
+    return [column == value]
+
+
+def _page_rows(connection, table, timestamp, identity, limit, offset, predicates=()):
     if type(limit) is not int or not 1 <= limit <= 100:
         raise ValueError("limit must be between 1 and 100")
     if type(offset) is not int or offset < 0:
         raise ValueError("offset must be nonnegative")
-    total = connection.execute(select(func.count()).select_from(table)).scalar_one()
+    total = connection.execute(select(func.count()).select_from(table).where(*predicates)).scalar_one()
     rows = connection.execute(
-        select(table).order_by(desc(timestamp), asc(identity)).limit(limit).offset(offset)
+        select(table).where(*predicates).order_by(desc(timestamp), asc(identity)).limit(limit).offset(offset)
     ).mappings().all()
     return rows, total
 
@@ -280,12 +297,16 @@ class PostgresDetectionRepository:
         return result
 
 
-    def list_page(self, *, limit: int, offset: int):
-        """Fetch a bounded page and all linked Event IDs in at most three executions."""
+    def list_page(self, *, limit: int, offset: int, rule_id=None, severity=None):
+        """Fetch a filtered page and memberships, in at most three executions."""
+        predicates = (
+            _filter_value(detections_table.c.rule_id, rule_id, RULE_IDS, other="other")
+            + _filter_value(detections_table.c.severity, severity, SEVERITIES)
+        )
         with self.engine.connect() as connection:
             rows, total = _page_rows(connection, detections_table,
                                      detections_table.c.detected_at,
-                                     detections_table.c.detection_id, limit, offset)
+                                     detections_table.c.detection_id, limit, offset, predicates)
             ids = [row["detection_id"] for row in rows]
             links = _group_links(connection, detection_events_table.c.detection_id,
                                  detection_events_table.c.event_id, ids)
@@ -304,8 +325,8 @@ class PostgresDetectionRepository:
         are counted without returning potentially sensitive arbitrary strings.
         No Event/Incident joins, pagination, or record content is read.
         """
-        rules = ("DET-001", "DET-002", "DET-003", "DET-004")
-        severities = ("informational", "low", "medium", "high", "critical")
+        rules = RULE_IDS
+        severities = SEVERITIES
         columns = [
             *(func.count().filter(detections_table.c.rule_id == rule)
               for rule in rules),
@@ -664,16 +685,20 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
         return result
 
 
-    def list_page(self, *, limit: int, offset: int):
+    def list_page(self, *, limit: int, offset: int, severity=None, status=None):
         """Fetch page, memberships and reasons with bounded parameter batches.
 
         Parent page and each child collection remain separate to avoid a
         multiplicative join. READ COMMITTED is not a repeatable snapshot.
         """
+        predicates = (
+            _filter_value(incidents_table.c.severity, severity, SEVERITIES, null_only="unknown")
+            + _filter_value(incidents_table.c.status, status, INCIDENT_STATUSES)
+        )
         with self.engine.connect() as connection:
             rows, total = _page_rows(connection, incidents_table,
                                      incidents_table.c.start_time,
-                                     incidents_table.c.incident_id, limit, offset)
+                                     incidents_table.c.incident_id, limit, offset, predicates)
             ids = [row["incident_id"] for row in rows]
             if not ids:
                 return [], total

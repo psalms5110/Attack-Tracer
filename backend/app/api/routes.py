@@ -183,11 +183,15 @@ def get_event(
     },
 )
 def list_detections(
+    rule_id: Literal["DET-001", "DET-002", "DET-003", "DET-004", "other"] | None = None,
+    severity: Literal["informational", "low", "medium", "high", "critical"] | None = None,
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     repos: ApiRepositories = Depends(get_repositories),
 ):
-    records, total = repos.detections.list_page(limit=limit, offset=offset)
+    filters = {key: value for key, value in {"rule_id": rule_id, "severity": severity}.items()
+               if value is not None}
+    records, total = repos.detections.list_page(limit=limit, offset=offset, **filters)
     items = [sanitize_data(record) for record in records]
 
     return {
@@ -244,11 +248,15 @@ def get_detection_statistics(
     },
 )
 def list_incidents(
+    severity: Literal["informational", "low", "medium", "high", "critical", "unknown"] | None = None,
+    status: Literal["candidate", "under_review", "closed"] | None = None,
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     repos: ApiRepositories = Depends(get_repositories),
 ):
-    records, total = repos.incidents.list_page(limit=limit, offset=offset)
+    filters = {key: value for key, value in {"severity": severity, "status": status}.items()
+               if value is not None}
+    records, total = repos.incidents.list_page(limit=limit, offset=offset, **filters)
     items = [sanitize_data(record) for record in records]
 
     return {

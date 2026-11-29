@@ -820,3 +820,43 @@ def test_detection_statistics_rejects_inconsistent_projection():
     ):
         with pytest.raises(ValidationError):
             DetectionStatistics.model_validate(invalid)
+
+
+def test_result_filter_api_validation_and_forwarding(monkeypatch):
+    calls = []
+
+    def detections(self, *, limit, offset, **filters):
+        calls.append(("detections", limit, offset, filters))
+        return [], 0
+
+    def incidents(self, *, limit, offset, **filters):
+        calls.append(("incidents", limit, offset, filters))
+        return [], 0
+
+    monkeypatch.setattr(FakeDetections, "list_page", detections)
+    monkeypatch.setattr(FakeIncidents, "list_page", incidents)
+    c = client()
+    for url in (
+        "/api/v1/detections?rule_id=DET-002&severity=high&limit=5&offset=5",
+        "/api/v1/incidents?severity=unknown&status=candidate",
+        "/api/v1/detections?rule_id=other",
+        "/api/v1/incidents",
+    ):
+        response = c.get(url)
+        assert response.status_code == 200
+        assert response.json()["total"] == 0
+    assert calls == [
+        ("detections", 5, 5, {"rule_id": "DET-002", "severity": "high"}),
+        ("incidents", 20, 0, {"severity": "unknown", "status": "candidate"}),
+        ("detections", 20, 0, {"rule_id": "other"}),
+        ("incidents", 20, 0, {}),
+    ]
+    for url in (
+        "/api/v1/detections?rule_id=unregistered",
+        "/api/v1/detections?severity=unknown",
+        "/api/v1/detections?severity=HIGH",
+        "/api/v1/incidents?severity=",
+        "/api/v1/incidents?status=confirmed",
+    ):
+        assert c.get(url).status_code == 422
+    assert len(calls) == 4

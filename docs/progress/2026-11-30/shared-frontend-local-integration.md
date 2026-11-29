@@ -7,7 +7,7 @@
 | Date | 2026-11-30 (KST) |
 | Author | L_kkkxn |
 | Work Area | Shared |
-| Task | Frontend Local 통합 및 Detection 집계 API·차트 |
+| Task | Frontend Local 통합, Detection 집계·차트 및 목록 필터 |
 | Status | In Progress |
 | Related Issue | N/A |
 | Related PR / Commit | [#170](https://github.com/psalms5110/2026-fall-semester-capstone/pull/170) · [#171](https://github.com/psalms5110/2026-fall-semester-capstone/pull/171) · [#172](https://github.com/psalms5110/2026-fall-semester-capstone/pull/172) · [Frontend 7bd45f0](https://github.com/psalms5110/2026-fall-semester-capstone/commit/7bd45f098b6a7065251de8993135199a5f866501) |
@@ -35,6 +35,12 @@
 - Local 화면에서 통계 API를 단일 GET으로 호출하고 같은 응답에서 Rule/Severity 차트를 그린다. Sample은 합성 배열로만 계산한다. 고정 버킷·안전 정수·합계·순서를 검증하며 자유 텍스트·추가 필드를 거부한다. 오류는 Retry, 빈 결과는 0과 N/A로 표시한다.
 - Node 회귀 5개 추가 및 기존 합성 Scenario B Chromium에 Local Dashboard 집계와 별도 전체 Detection 목록의 일치, Sample의 비조회 검증을 추가한다. 신규 CI 확인 전에는 완료된 실측으로 기록하지 않는다.
 
+### 3.4. Local 결과 목록 필터 및 차트 연결
+
+- Detection Rule/Severity, Incident Severity/Status를 SQL WHERE 조건으로 적용하여 count와 page에 같은 조건을 사용한다. Rule other는 등록 외 ID, Incident unknown은 NULL이며 Detection unknown에는 링크를 제공하지 않는다.
+- Local 필터 URL·첫 페이지 초기화·응답 행 검증·오류 처리와 Dashboard 링크를 연결한다. Sample은 변경하지 않는다.
+- API 인자 전달/검증, 격리 PostgreSQL 필터/페이지/참조, Node 필터 응답 및 Chromium 이동·새로고침·초기화 회귀를 추가한다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -42,7 +48,8 @@
 | 이전 Frontend 검증 | 담당자 보고 npm test 94건, lint/build 및 Sample·Local 오류 화면 | Passed (보고 범위) |
 | #171 통합 후보 검증 | exact head 1aeee85: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284666221), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284666217), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284666235) | Passed |
 | #172 집계 API | exact head 6389e81: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910517), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910561), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910541) | Passed |
-| 신규 Dashboard 차트 | Node 및 Chromium 회귀 작성; 해당 head CI 대기 | Not Tested |
+| #173 Dashboard 차트 | exact head c477758: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46285633490), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46285633717), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46285633443) | Passed |
+| 신규 목록 필터 | API·PG·Node·Chromium 회귀 작성; exact-head CI 대기 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
 ## 5. Deliverables
@@ -60,7 +67,7 @@
 
 ## 7. Next Steps & Dependencies
 
-신규 차트 CI 확인, Local 데이터 화면 추가 회귀, 안전한 표시 계약 합의 및 별도 로컬 시연 환경. 실제 Lab과 팀 DB는 변경하지 않는다.
+신규 목록 필터 CI 확인, 안전한 표시 계약 합의 및 별도 로컬 시연 환경. 실제 Lab과 팀 DB는 변경하지 않는다.
 
 ## 8. References
 

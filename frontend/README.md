@@ -241,3 +241,7 @@ Frontend / Dashboard 기능 개선 요청서(2026-11-25)의 개발 순서 1~3을
 ## 2026-11-30 — Detection 분포 차트 (통합 후보)
 
 Local Dashboard는 `GET /api/v1/statistics/detections`의 한 응답으로 Rule/Severity 차트를 그린다. 고정 버킷·정수·합계·순서를 검증하고 실패 시 Retry를 제공한다. 0건은 N/A 비율로 표시하며 오류를 0건이나 Sample로 대체하지 않는다. Sample은 기존 mock Detection 배열에서 독립 계산한다. 차트에는 목록 필터 API가 없는 상태에서 임의의 클릭 필터를 추가하지 않는다. 전체 레코드 수는 공격 건수와 다르다. [집계 계약](../docs/specs/api-contract.md) 참조. 이전 #171/#172 CI는 모두 통과했으나 이번 차트 후보의 신규 CI는 별도다.
+
+## 2026-11-30 — Local 목록 필터
+
+Detection Rule/Severity 및 Incident Severity/Status를 서버에서 필터링한다. Local Dashboard Rule 및 유효 Severity 링크는 해당 필터가 설정된 Detection 목록으로 이동한다. URL로 필터 상태를 유지하고 변경 시 offset을 0으로 되돌린다. Incident Unknown은 미산정(NULL)이며 Detection Unknown은 방어용 통계 버킷이라 링크 없음. Sample 모드는 이번 필터 기능의 대상이 아니다. [계약](../docs/specs/api-contract.md) 참조.

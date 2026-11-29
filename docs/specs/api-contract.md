@@ -145,3 +145,17 @@
 ### Detection 분포 차트 구현 후보
 
 Local Dashboard는 하나의 aggregate 응답에서 두 차트를 생성한다. Frontend는 고정 키·버킷 순서, nonnegative safe integer, 각 분포 합계와 total의 일치를 검사한다. Sample 모드는 기존 mock Detection 레코드만 별도 계산한다. 신규 필터 링크는 추가하지 않는다. #172 API exact-head CI 성공; 차트의 신규 검증은 별도다.
+
+
+## 2026-11-30 — Detection / Incident 목록 필터 (검토 후보)
+
+기존 목록 응답과 정렬은 유지한다. 선택 조건은 DB에서 AND로 결합하며 `total`과 페이지 조회에 동일 조건을 적용한다. 필터를 생략하면 기존 전체 조회다. READ COMMITTED의 두 statement 사이에 동시 변경이 발생할 수 있으므로 완전한 snapshot 일관성을 보장하지 않는다.
+
+| Endpoint | 선택 필터 | 값 |
+| --- | --- | --- |
+| GET /api/v1/detections | rule_id | DET-001~004, other (등록 외 ID의 집합) |
+| GET /api/v1/detections | severity | informational, low, medium, high, critical |
+| GET /api/v1/incidents | severity | 위 5단계, unknown (SQL NULL) |
+| GET /api/v1/incidents | status | candidate, under_review, closed |
+
+정확한 값만 허용하며 잘못된 알려진 필터 값은 422. Detection의 unknown은 기존 스키마에 유효한 값이 아니므로 통계상 방어용 버킷으로 유지하며 링크를 제공하지 않는다. 예: `/api/v1/detections?rule_id=DET-002&severity=medium&limit=20&offset=0`. Local UI는 URL 필터를 유지하고 변경/초기화 시 첫 페이지로 돌아간다. 중복 또는 잘못된 UI 필터는 전체 조회로 대체하지 않는다. Sample 차트는 별도 데이터로 유지하고 이번 필터 링크는 Local에만 적용한다. 이전 #173의 필터 링크 미구현 설명은 해당 시점 기록이다. 신규 후보의 CI는 별도다.
