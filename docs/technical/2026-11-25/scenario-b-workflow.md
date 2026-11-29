@@ -82,7 +82,7 @@ Repeat --events for actual approved inputs only. --detected-at may be supplied f
 - [`detection-correlation/detection_engine/scenario_b_workflow.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/6bce759fe83ae24a392c711d670a71dee929631f/detection-correlation/detection_engine/scenario_b_workflow.py) (added)
 - [`detection-correlation/tests/test_scenario_b_workflow.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/6bce759fe83ae24a392c711d670a71dee929631f/detection-correlation/tests/test_scenario_b_workflow.py) (added)
 - [PR #117 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/117/files)
-- [Development Log Index](../README.md)
+- [Development Log Index](../../progress/README.md)
 
 ## 6. Issues & Limitations
 
@@ -97,5 +97,5 @@ RAW export의 prepare/analyze 경계를 연결하고 저장 및 readback을 별�
 - [PR #117 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/117)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/6bce759fe83ae24a392c711d670a71dee929631f)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-workflow.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

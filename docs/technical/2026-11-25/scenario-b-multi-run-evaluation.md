@@ -43,7 +43,7 @@
 - [`detection-correlation/detection_engine/scenario_b_multi_run.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/fcbc8c73df60603602f3cc200cabdbdfc2501c72/detection-correlation/detection_engine/scenario_b_multi_run.py) (added)
 - [`detection-correlation/tests/test_scenario_b_multi_run.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/fcbc8c73df60603602f3cc200cabdbdfc2501c72/detection-correlation/tests/test_scenario_b_multi_run.py) (added)
 - [PR #113 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/113/files)
-- [Development Log Index](../README.md)
+- [Development Log Index](../../progress/README.md)
 
 ## 6. Issues & Limitations
 
@@ -58,7 +58,7 @@
 - [PR #113 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/113)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/fcbc8c73df60603602f3cc200cabdbdfc2501c72)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-multi-run-evaluation.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 
 - [관련 기술 계약: scenario-b-multi-run-evaluation.md](../../evaluation/scenario-b-multi-run-evaluation.md)
 

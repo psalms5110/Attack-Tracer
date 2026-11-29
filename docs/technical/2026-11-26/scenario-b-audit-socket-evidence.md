@@ -56,7 +56,7 @@ Reuse existing checksums and file gates; recheck before/after. Output aggregate 
 ## 5. Deliverables
 
 - [PR #130 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/130/files) — 실제 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -71,5 +71,5 @@ PID/FD 근접성은 독립적인 소켓 소유권이나 실제 연결의 증거�
 - [PR #130 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/130)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/0775dd8b2153ca6ef4a176abaa69f7b648d0e7b8)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-26/scenario-b-audit-socket-evidence.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 

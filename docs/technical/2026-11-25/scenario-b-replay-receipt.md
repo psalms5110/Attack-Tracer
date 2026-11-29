@@ -42,7 +42,7 @@ private aggregate receipt에는 source/rule별 집계, 후보 membership·그래
 - [`detection-correlation/detection_engine/scenario_b_replay.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/b6a680be611828beda2c21a29c2fd2b8da1ebd5e/detection-correlation/detection_engine/scenario_b_replay.py) (added)
 - [`detection-correlation/tests/test_scenario_b_replay.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/b6a680be611828beda2c21a29c2fd2b8da1ebd5e/detection-correlation/tests/test_scenario_b_replay.py) (added)
 - [PR #110 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110/files)
-- [Development Log Index](../README.md)
+- [Development Log Index](../../progress/README.md)
 
 ## 6. Issues & Limitations
 
@@ -57,7 +57,7 @@ receipt는 지정된 snapshot의 재현 일치 여부를 확인하는 도구이�
 - [PR #110 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/b6a680be611828beda2c21a29c2fd2b8da1ebd5e)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-replay-receipt.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 
 - [관련 기술 계약: scenario-b-replay-receipt.md](../../evaluation/scenario-b-replay-receipt.md)
 

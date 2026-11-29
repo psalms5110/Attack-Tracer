@@ -22,30 +22,30 @@
 
 ### 3.1. RAW 인수·분석·저장 및 통합 후보
 
-- RAW 3종→정규화 snapshot→독립 review→Workflow prepare/analyze 재현 경로 (#118; [상세 기록](scenario-b-raw-workflow.md))
-- 검토된 Workflow package의 offline plan·명시적 PostgreSQL insert·읽기 전용 verify (#119; [상세 기록](scenario-b-persistence-workflow.md))
-- v0.5 단일 통합 후보 — #119 기능 검증 기준·팀 인수·실행 및 시연 체크리스트 (#120; [상세 기록](scenario-b-v05-release-candidate.md))
-- 동일 합성 RAW→Workflow→일회용 PostgreSQL/API→Chromium 연속 회귀 및 참조 비교 (#121; [상세 기록](scenario-b-raw-browser-e2e.md))
-- RAW 자료 인수 — POSIX private workspace·세 원본 파일·UTC·관측 구조의 읽기 전용 preflight (#122; [상세 기록](scenario-b-lab-intake-preflight.md))
-- v0.5 현장 준비 통합 후보 — #121 연속 E2E·#122 intake 반영, 실제 Lab 실행·승인 기준 (#123; [상세 기록](scenario-b-field-readiness.md))
+- RAW 3종→정규화 snapshot→독립 review→Workflow prepare/analyze 재현 경로 (#118; [상세 기록](../../technical/2026-11-26/scenario-b-raw-workflow.md))
+- 검토된 Workflow package의 offline plan·명시적 PostgreSQL insert·읽기 전용 verify (#119; [상세 기록](../../technical/2026-11-26/scenario-b-persistence-workflow.md))
+- v0.5 단일 통합 후보 — #119 기능 검증 기준·팀 인수·실행 및 시연 체크리스트 (#120; [상세 기록](../../technical/2026-11-26/scenario-b-v05-release-candidate.md))
+- 동일 합성 RAW→Workflow→일회용 PostgreSQL/API→Chromium 연속 회귀 및 참조 비교 (#121; [상세 기록](../../technical/2026-11-26/scenario-b-raw-browser-e2e.md))
+- RAW 자료 인수 — POSIX private workspace·세 원본 파일·UTC·관측 구조의 읽기 전용 preflight (#122; [상세 기록](../../technical/2026-11-26/scenario-b-lab-intake-preflight.md))
+- v0.5 현장 준비 통합 후보 — #121 연속 E2E·#122 intake 반영, 실제 Lab 실행·승인 기준 (#123; [상세 기록](../../technical/2026-11-26/scenario-b-field-readiness.md))
 
 ### 3.2. 재현성·성능·실제 개별 관측
 
-- 안정화 Phase 01 — 동일 호출의 중복 replay 제거, 원본 분석 결과·검증 경계 보존 (#124; [상세 기록](scenario-b-workflow-replay-refinement.md))
-- 안정화 Phase 02 — 합성 Scenario B 6개 분석·replay 단계 성능 기준 및 반복 측정 (#125; [상세 기록](scenario-b-performance-benchmark.md))
-- Host–Outbound Flow 시작 시각 사용, 지연 보고와 기존 normalized timestamp·review 구분 (#126; [상세 기록](scenario-b-flow-time-semantics.md))
-- native auditd ENRICHED 호환성 — ASCII enrichment 경계, RAW 실행 필드·원본 locator 보존 (#127; [상세 기록](scenario-b-auditd-enriched-compatibility.md))
-- 비공개 정상 probe 5파일 digest·정규화·탐지 개별 검증 CLI 및 회귀 (#128; [상세 기록](scenario-b-private-probe-validation.md))
-- 독립 정상 센서 실측 probe 5파일·29줄·10 Events 정규화, DET-003/004 및 Flow 보고 지연 검증 (#129; [상세 기록](scenario-b-real-probe-results.md))
+- 안정화 Phase 01 — 동일 호출의 중복 replay 제거, 원본 분석 결과·검증 경계 보존 (#124; [상세 기록](../../technical/2026-11-26/scenario-b-workflow-replay-refinement.md))
+- 안정화 Phase 02 — 합성 Scenario B 6개 분석·replay 단계 성능 기준 및 반복 측정 (#125; [상세 기록](../../technical/2026-11-26/scenario-b-performance-benchmark.md))
+- Host–Outbound Flow 시작 시각 사용, 지연 보고와 기존 normalized timestamp·review 구분 (#126; [상세 기록](../../technical/2026-11-26/scenario-b-flow-time-semantics.md))
+- native auditd ENRICHED 호환성 — ASCII enrichment 경계, RAW 실행 필드·원본 locator 보존 (#127; [상세 기록](../../technical/2026-11-26/scenario-b-auditd-enriched-compatibility.md))
+- 비공개 정상 probe 5파일 digest·정규화·탐지 개별 검증 CLI 및 회귀 (#128; [상세 기록](../../technical/2026-11-26/scenario-b-private-probe-validation.md))
+- 독립 정상 센서 실측 probe 5파일·29줄·10 Events 정규화, DET-003/004 및 Flow 보고 지연 검증 (#129; [상세 기록](../../technical/2026-11-26/scenario-b-real-probe-results.md))
 
 ### 3.3. 독립 Witness 설계 및 환경 inventory
 
-- Process–Socket–Flow Phase 1 — native audit 실행·socket/connect 관측과 불완전 증거 경계 (#130; [상세 기록](scenario-b-audit-socket-evidence.md))
-- Process–Socket–Flow Phase 2 — boot·PID/namespace·lifetime·FD/cookie 기반 동일 프로세스 Witness 비교 (#131; [상세 기록](scenario-b-process-socket-mapping.md))
-- Process–Socket–Flow Phase 3 — 독립 socket tuple·SNAT 구간·센서 Flow 일치 비교 (#132; [상세 기록](scenario-b-socket-flow-mapping.md))
-- Process–Socket–Flow Phase 4 — RAW audit serial/EVE 행과 재생성 Event의 정확한 검토 bridge (#133; [상세 기록](scenario-b-mapping-review-bridge.md))
-- Process–Socket–Flow Phase 5 — 직접 자식 생성 Witness, 부모 DET-003과 자식 Flow 연결 검토 (#134; [상세 기록](scenario-b-child-flow-mapping.md))
-- Process–Socket–Flow Phase 6a — Witness 수집 가능성 inventory 및 운영자 보고 13/13 tracepoint 조회 (#135, #136, #137; [상세 기록](scenario-b-witness-collector-preflight.md))
+- Process–Socket–Flow Phase 1 — native audit 실행·socket/connect 관측과 불완전 증거 경계 (#130; [상세 기록](../../technical/2026-11-26/scenario-b-audit-socket-evidence.md))
+- Process–Socket–Flow Phase 2 — boot·PID/namespace·lifetime·FD/cookie 기반 동일 프로세스 Witness 비교 (#131; [상세 기록](../../technical/2026-11-26/scenario-b-process-socket-mapping.md))
+- Process–Socket–Flow Phase 3 — 독립 socket tuple·SNAT 구간·센서 Flow 일치 비교 (#132; [상세 기록](../../technical/2026-11-26/scenario-b-socket-flow-mapping.md))
+- Process–Socket–Flow Phase 4 — RAW audit serial/EVE 행과 재생성 Event의 정확한 검토 bridge (#133; [상세 기록](../../technical/2026-11-26/scenario-b-mapping-review-bridge.md))
+- Process–Socket–Flow Phase 5 — 직접 자식 생성 Witness, 부모 DET-003과 자식 Flow 연결 검토 (#134; [상세 기록](../../technical/2026-11-26/scenario-b-child-flow-mapping.md))
+- Process–Socket–Flow Phase 6a — Witness 수집 가능성 inventory 및 운영자 보고 13/13 tracepoint 조회 (#135, #136, #137; [상세 기록](../../technical/2026-11-26/scenario-b-witness-collector-preflight.md))
 
 ## 4. Verification & Results
 

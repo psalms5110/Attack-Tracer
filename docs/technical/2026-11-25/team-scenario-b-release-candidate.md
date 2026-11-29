@@ -60,7 +60,7 @@ PG/API Workflow에서 두 job 모두 성공했고, 기존 Events 필터/페이�
 ## 5. Deliverables
 
 - [PR #99 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99/files) — 실제 구현·회귀·문서 변경 범위.
-- [Development Log Index](../README.md).
+- [Development Log Index](../../progress/README.md).
 
 ## 6. Issues & Limitations
 
@@ -83,4 +83,4 @@ RAW auditd ingest 및 offline runner를 통합 후보에서 이어서 개발한�
 - [PR #99 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/a6c968a68ef0e20d8947d1fa9558fd0658157135)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/team-scenario-b-release-candidate.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)

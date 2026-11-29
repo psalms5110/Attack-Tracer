@@ -47,7 +47,7 @@ label은 하나의 reviewed Run 및 Event digest에 결합하며 별도 보존 r
 - [`detection-correlation/detection_engine/scenario_b_prediction.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/4c74f7f1d22f07eb8ac508167c4896aa01ff8976/detection-correlation/detection_engine/scenario_b_prediction.py) (added)
 - [`detection-correlation/tests/test_scenario_b_prediction.py`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/4c74f7f1d22f07eb8ac508167c4896aa01ff8976/detection-correlation/tests/test_scenario_b_prediction.py) (added)
 - [PR #111 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/111/files)
-- [Development Log Index](../README.md)
+- [Development Log Index](../../progress/README.md)
 
 ## 6. Issues & Limitations
 
@@ -62,7 +62,7 @@ label은 하나의 reviewed Run 및 Event digest에 결합하며 별도 보존 r
 - [PR #111 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/111)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/4c74f7f1d22f07eb8ac508167c4896aa01ff8976)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-prediction-matching.md)
-- [공통 기록 기준](../TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
 
 - [관련 기술 계약: scenario-b-prediction-matching.md](../../evaluation/scenario-b-prediction-matching.md)
 
