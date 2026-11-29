@@ -81,6 +81,13 @@
 - 응답 시작 전 예상하지 못한 v1 API 내부 오류와 응답 모델 검증 실패에 일반화한 JSON 500 및 no-store 헤더를 제공한다. 기존 HTTPException 및 요청 검증 오류 처리는 유지한다. 내부 예외는 서버 진단용으로 재전파된다.
 - 주입 Repository를 이용한 offset 경계/호출 여부, 내부 예외, 응답 모델 오류 회귀 테스트 3개를 추가하고 API 계약 문서를 갱신한다. 실제 DB 부하 제한, 서버 로그 정제, 인증 및 reverse proxy 검증은 별개다.
 
+### 3.12. v0.7 Kali / AWS 현장 환경 재점검
+
+- 2026-11-30 KST 08:22 기준 작업자 터미널 출력으로 Kali 및 AWS 환경을 재확인했다. Kali kernel 7.2.15+kali-amd64, Python 3.14.8, Git 2.53.0, Docker 28.5.2, Compose 2.40.3, Tailscale 1.94.1 설치를 확인했다. Git 명령은 홈 디렉터리에서 실행되어 저장소 외부 오류가 발생했으며 실제 작업 트리와 HEAD는 미확인이다.
+- AWS kernel 7.0.0-1014-aws, Etc/UTC, NTPSynchronized=yes, docker/nginx/suricata/auditd/tailscaled 5개 서비스 active. 디스크 가용 21G(28% 사용), 메모리 가용 957MiB, swap 사용 142MiB. bpftrace 0.25.0, bpftool 7.7.0/libbpf 1.7 설치 확인. 기존 SSH 접속 성공.
+- UTC 출력은 Kali 2026-11-29 23:22:37Z, AWS 23:22:59Z로 순차 실행된 값이다. 두 출력의 차이는 시계 오차 측정값이 아니다. 실제 clock alignment, auditd 손실 및 센서 원본 수집 상태, eBPF attach는 별도 확인한다.
+- Kali 시스템 Python은 기존 CI의 Python 3.11 계열과 다르므로 무단 시스템 변경 없이 격리 실행 환경을 검토한다. 현재 AWS의 제한된 메모리를 고려하여 빌드 및 분석은 Kali에서 수행하는 방향으로 검토한다. 실제 패키지 설치, 서버 설정 변경, 수집기 실행, 실험 트래픽 발생 또는 DB 쓰기는 아직 하지 않았다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -98,6 +105,9 @@
 | #178 최신 통합 후보 | exact head 591d52a: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140647), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140674), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140644), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140700); 4 workflows / 7 jobs | Passed |
 | #180 API 상세 참조 검사 회귀 | exact head 02d8cda: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214196), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214175), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214273) | Passed |
 | #181 API 입력 및 예외 경계 회귀 | exact head 20ae3d4: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206236), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206263), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206228), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206331) | Passed |
+| Kali/AWS 기본 환경 | 11-30 작업자 실제 터미널 출력; AWS 서비스 5/5 active, NTP yes, 도구 설치 확인 | Passed (기본 환경 범위) |
+| 로컬 작업 트리 및 센서 상태 | Git 저장소 경로, Docker daemon, auditd loss 및 원본 수집 확인 필요 | Not Tested |
+| eBPF attach 및 독립 Witness | 별도 승인 및 제한적 관측 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
 ## 5. Deliverables
