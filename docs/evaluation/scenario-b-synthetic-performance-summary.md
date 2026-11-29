@@ -41,21 +41,21 @@
 
 ## 해석 및 남은 측정
 
-개선율은 100×(1−T_after/T_before), 속도 향상은 T_before/T_after. 3개 sample은 tail latency 추정이나 SLA에 부족하며 작은 차이의 통계적 유의성은 평가하지 않음. Python allocation/RSS, DB transaction/API latency, high-density full pipeline 및 실제 Lab은 별도. #151 fixed RAW/Mapping 및 stage baseline, #152 paired, #153 실패 및 수정, #154 lazy 기록을 보존한다. 상세: [기초 측정](../progress/2026-11-27/scenario-b-stage-performance-baseline.md), [DET-001](../progress/2026-11-27/scenario-b-det001-window-optimization.md), [Recon-Web](../progress/2026-11-27/scenario-b-recon-web-index-optimization.md), [Lazy](../progress/2026-11-27/scenario-b-det001-lazy-bound.md).
+개선율은 100×(1−T_after/T_before), 속도 향상은 T_before/T_after. 3개 sample은 tail latency 추정이나 SLA에 부족하며 작은 차이의 통계적 유의성은 평가하지 않음. Python allocation/RSS, DB transaction/API latency, high-density full pipeline 및 실제 Lab은 별도. #151 fixed RAW/Mapping 및 stage baseline, #152 paired, #153 실패 및 수정, #154 lazy 기록을 보존한다. 상세: [기초 측정](../technical/2026-11-27/scenario-b-stage-performance-baseline.md), [DET-001](../technical/2026-11-27/scenario-b-det001-window-optimization.md), [Recon-Web](../technical/2026-11-27/scenario-b-recon-web-index-optimization.md), [Lazy](../technical/2026-11-27/scenario-b-det001-lazy-bound.md).
 ## 후속 Database/API 측정 (Phase 07-G2)
 
-[격리 PostgreSQL 및 ASGI API 성능 설계](../progress/2026-11-28/scenario-b-db-api-performance.md) 추가. 실제 mapping insert/replay readback, repository와 ASGI read latency, SQL cursor 실행 수 측정. 신규 CI 측정 대기; 네트워크 지연/운영 SLA와 구분.
+[격리 PostgreSQL 및 ASGI API 성능 설계](../technical/2026-11-28/scenario-b-db-api-performance.md) 추가. 실제 mapping insert/replay readback, repository와 ASGI read latency, SQL cursor 실행 수 측정. 신규 CI 측정 대기; 네트워크 지연/운영 SLA와 구분.
 
-#156 initial dedicated benchmark failed during response guard validation, while existing Quality/DB/API/Chromium succeeded. No aggregate measurements emitted. See [failure/correction](../progress/2026-11-28/scenario-b-db-api-performance.md#initial-ci-failure-and-guard-correction--156); corrected CI pending.
+#156 initial dedicated benchmark failed during response guard validation, while existing Quality/DB/API/Chromium succeeded. No aggregate measurements emitted. See [failure/correction](../technical/2026-11-28/scenario-b-db-api-performance.md#initial-ci-failure-and-guard-correction--156); corrected CI pending.
 
 ## #156 corrected DB/API baseline
 
-[Measured DB/API baseline](../progress/2026-11-28/scenario-b-db-api-performance.md#corrected-baseline-measured--156): 32 Incidents, 128 Detections, 256 Events; Detection page100 209.906ms/202 SQL cursor executions; Incident page100 (32 returned) 170.857ms/226 executions; Mapping insert/readback population 8→32 92.116/80.714ms, 30/9 executions. All 54 read operation results in linked record. New [batch page proposal](../progress/2026-11-28/scenario-b-batch-page-optimization.md) paired measurement pending.
+[Measured DB/API baseline](../technical/2026-11-28/scenario-b-db-api-performance.md#corrected-baseline-measured--156): 32 Incidents, 128 Detections, 256 Events; Detection page100 209.906ms/202 SQL cursor executions; Incident page100 (32 returned) 170.857ms/226 executions; Mapping insert/readback population 8→32 92.116/80.714ms, 30/9 executions. All 54 read operation results in linked record. New [batch page proposal](../technical/2026-11-28/scenario-b-batch-page-optimization.md) paired measurement pending.
 
 ## #157 Batch page performance
 
-[Paired page results](../progress/2026-11-28/scenario-b-batch-page-optimization.md#verified-paired-results--157) all CI passed. At max tier Detection100 129.859→16.580ms (202→3 SQL), Incident32 106.073→19.169ms (226→6 SQL). Smaller/empty regressions retained. [Detail and Timeline follow-up](../progress/2026-11-28/scenario-b-batch-detail-optimization.md) new CI pending.
+[Paired page results](../technical/2026-11-28/scenario-b-batch-page-optimization.md#verified-paired-results--157) all CI passed. At max tier Detection100 129.859→16.580ms (202→3 SQL), Incident32 106.073→19.169ms (226→6 SQL). Smaller/empty regressions retained. [Detail and Timeline follow-up](../technical/2026-11-28/scenario-b-batch-detail-optimization.md) new CI pending.
 
 ## #158 Detail / Timeline results
 
-[Verified paired details](../progress/2026-11-28/scenario-b-batch-detail-optimization.md#verified-paired-results--158), CI 3종 성공. 32 Incidents에서 Timeline 10.452→5.561ms (14→6 SQL), Incident detail 5.554→4.970ms (7→5), Path 6.021→5.436ms (8→6). 모든 9개 비교는 연결 문서에 기록. 실제 환경 정확도 및 운영 SLA와 구분. [종합 검증·인수 보고서](scenario-b-consolidated-validation-20261128.md).
+[Verified paired details](../technical/2026-11-28/scenario-b-batch-detail-optimization.md#verified-paired-results--158), CI 3종 성공. 32 Incidents에서 Timeline 10.452→5.561ms (14→6 SQL), Incident detail 5.554→4.970ms (7→5), Path 6.021→5.436ms (8→6). 모든 9개 비교는 연결 문서에 기록. 실제 환경 정확도 및 운영 SLA와 구분. [종합 검증·인수 보고서](scenario-b-consolidated-validation-20261128.md).

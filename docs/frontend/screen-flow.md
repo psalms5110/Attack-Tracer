@@ -163,4 +163,4 @@ Dashboard 기본 카드와 Sample 상세는 Mock을 유지한다. Local Preview�
 | 2026-11-23 | Local Event 및 Evidence metadata/서버 접근 보호 | #80/#82 합성 검증 |
 | 2026-11-25 | Full Scenario B 브라우저 조회 | #95 합성 검증 |
 
-[상세 API 계약](../specs/api-contract.md), [Chromium 개발 기록](../progress/2026-11-25/scenario-b-browser-roundtrip.md).
+[상세 API 계약](../specs/api-contract.md), [Chromium 개발 기록](../technical/2026-11-25/scenario-b-browser-roundtrip.md).
