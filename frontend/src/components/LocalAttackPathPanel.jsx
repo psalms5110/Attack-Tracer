@@ -50,6 +50,7 @@ function PathEdges({ graph }) {
                   <Vertex node={byId.get(edge.to_node)} />
                 </div>
                 <div className="mt-3 space-y-1 break-all text-xs text-slate-400">
+                  {edge.relation_label && <div data-testid="controlled-path-relation">{edge.relation_label}</div>}
                   <div>Event references: <span className="font-mono">{edge.event_ids.join(', ')}</span></div>
                   {edge.reason_id !== null && (
                     <div>Correlation Reason: <span className="font-mono">{edge.reason_id}</span></div>
@@ -61,7 +62,7 @@ function PathEdges({ graph }) {
         )}
       <p className="text-xs text-slate-500">
         Observed = recorded evidence reference; Inferred = analyst correlation hypothesis.
-        Raw entity labels, free-text relations and raw logs are deliberately hidden.
+        Only registered relationship descriptions are displayed. Raw entity labels, arbitrary relations and raw logs remain hidden.
         Event references are not links to sample records.
       </p>
     </div>

@@ -82,3 +82,41 @@ def incident_display(record):
             for reason in record["correlation_reasons"]
         ],
     }
+
+
+_EVENT_ACTIONS = {
+    ("nginx", "web", "http_request"): "http_request",
+    ("nginx", "web", "access_log"): "access_log",
+    ("suricata", "web", "http_request"): "http_request",
+    ("suricata", "network", "flow"): "flow",
+    ("suricata", "network", "dns"): "dns",
+    ("suricata", "network", "suricata_alert"): "suricata_alert",
+    ("auditd", "host", "process_exec"): "process_exec",
+    ("auditd", "host", "process_execution"): "process_exec",
+}
+_HTTP_METHODS = ("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE",
+                 "OPTIONS", "CONNECT", "TRACE")
+
+
+def event_display(record):
+    """Return a narrow detail view, not the full EventView."""
+    values = (record.get("source_type"), record.get("event_category"), record.get("event_action"))
+    action = _EVENT_ACTIONS.get(values) if all(isinstance(v, str) for v in values) else None
+    http = record.get("http")
+    method = status = None
+    if action == "http_request" and isinstance(http, dict):
+        candidate = http.get("method")
+        if isinstance(candidate, str) and candidate in _HTTP_METHODS:
+            method = candidate
+        candidate = http.get("status_code")
+        if type(candidate) is int and 100 <= candidate <= 599:
+            status = candidate
+    return {
+        "event_id": record["event_id"],
+        "timestamp": record["timestamp"],
+        "source_type": record["source_type"],
+        "event_category": record["event_category"],
+        "action_code": action,
+        "http_method": method,
+        "http_status": status,
+    }

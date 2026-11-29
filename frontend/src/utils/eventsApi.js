@@ -1,3 +1,5 @@
+import { readEventDisplay } from './observationDisplay.js';
+
 // Read-only Events API adapter. Never forwards the raw Event/Evidence fields
 // into the dashboard, even if an upstream response includes them unexpectedly.
 const EVENT_FIELDS = [
@@ -172,4 +174,12 @@ async function fetchLocalJson(path, { signal, fetchImpl }) {
   } catch {
     throw new Error('Invalid Local Event API JSON');
   }
+}
+
+
+/** Local detail uses the server-side non-content projection, not EventView. */
+export async function fetchControlledEventDetail({ eventId, signal, fetchImpl = globalThis.fetch } = {}) {
+  if (!isNonEmpty(eventId)) throw new Error('Invalid selected Event ID');
+  const body = await fetchLocalJson('/api/v1/events/' + encodeURIComponent(eventId) + '/display', { signal, fetchImpl });
+  return readEventDisplay(body, eventId);
 }

@@ -1,3 +1,4 @@
+import { eventActionLabel, relationLabel } from './observationDisplay.js';
 import { readDetectionDisplay, readIncidentDisplay } from './resultDisplay.js';
 import { resultQuery, matchesResultFilters } from './resultFilters.js';
 import { readDetectionStatistics } from './detectionStatistics.js';
@@ -147,8 +148,10 @@ export async function fetchIncidentTimeline({
       throw new Error('Invalid Timeline Event reference');
     }
     seen.add(item.event_id);
-    // API item.label can include untrusted event_action; do not forward it.
-    return { event_id: item.event_id, observed_at: item.observed_at, event_category: item.event_category };
+    // Only known category/action combinations produce a fixed label.
+    const label = eventActionLabel(item.event_category, item.label);
+    return { event_id: item.event_id, observed_at: item.observed_at, event_category: item.event_category,
+      ...(label === null ? {} : { label }) };
   });
   if (seen.size !== allowed.size) throw new Error('Incomplete Incident timeline');
   return { incident_id: incident.incident_id, items };
@@ -255,6 +258,7 @@ export async function fetchLocalAttackPath({
       }
     }
     edgeIds.add(edge.edge_id);
+    const label = relationLabel(edge.evidence_kind, edge.relation);
     return {
       edge_id: edge.edge_id,
       from_node: edge.from_node,
@@ -262,6 +266,7 @@ export async function fetchLocalAttackPath({
       evidence_kind: edge.evidence_kind,
       event_ids: [...edge.event_ids],
       reason_id: edge.reason_id,
+      ...(label === null ? {} : { relation_label: label }),
     };
   });
   return { status: 'available', nodes, edges };

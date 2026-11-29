@@ -122,6 +122,13 @@ async function run() {
     await detail.getByRole('heading', { name: 'Local Event Detail' }).waitFor();
     await detail.getByText('ci_browser_event_25').waitFor();
     assert.match(page.url(), /\/events\/ci_browser_event_25\?source=local/);
+    await detail.getByTestId('controlled-event-action').waitFor();
+    const displayResponse = await page.request.get(origin + '/api/v1/events/ci_browser_event_25/display');
+    assert.equal(displayResponse.status(), 200);
+    const eventDisplay = await displayResponse.json();
+    assert.deepEqual(Object.keys(eventDisplay).sort(), [
+      'event_id', 'timestamp', 'source_type', 'event_category', 'action_code', 'http_method', 'http_status',
+    ].sort());
     const evidencePanel = detail.getByTestId('local-evidence-metadata');
     assert.equal(evidenceRequests.length, 0, 'Evidence fetched without clicking metadata button');
 

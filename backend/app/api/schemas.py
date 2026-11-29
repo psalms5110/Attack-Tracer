@@ -288,3 +288,19 @@ class IncidentDisplay(StrictModel):
     def validate_reasons(self):
         reject_duplicate_ids([reason.reason_id for reason in self.reasons], "reason_id")
         return self
+
+
+class EventDisplay(StrictModel):
+    event_id: NonEmpty
+    timestamp: UtcTimestamp
+    source_type: Literal["nginx", "suricata", "auditd"]
+    event_category: Literal["web", "network", "host", "authentication"]
+    action_code: Literal["http_request", "access_log", "flow", "dns", "suricata_alert", "process_exec"] | None
+    http_method: Literal["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "CONNECT", "TRACE"] | None
+    http_status: int | None = Field(ge=100, le=599, strict=True)
+
+    @model_validator(mode="after")
+    def validate_http_display(self):
+        if self.action_code != "http_request" and (self.http_method is not None or self.http_status is not None):
+            raise ValueError("Unexpected HTTP display fields")
+        return self

@@ -10,7 +10,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-30 | Shared | Frontend Local 통합, 집계·필터 및 분석 설명 표시 | L_kkkxn | In Progress | [View log](2026-11-30/shared-frontend-local-integration.md) |
+| 2026-11-30 | Shared | Frontend Local 통합, 집계·필터 및 상세 표시 | L_kkkxn | In Progress | [View log](2026-11-30/shared-frontend-local-integration.md) |
 | 2026-11-29 | Shared | DET-003/004 식별자 및 Flow ID 입력 경계 안정화 | L_kkkxn | Completed | [View log](2026-11-29/README.md) |
 | 2026-11-28 | Frontend / Visualization | Sample/Local 데이터 모드, Dashboard·목록·상세·Timeline·Attack Path·Log Source 연동 | nagyeong-lee | In Progress | [View log](2026-11-28/frontend-local-data-integration.md) |
 | 2026-11-28 | Shared | DB/API 성능·릴리스 준비 및 v0.6 입력 계약 안정화 | L_kkkxn | Completed | [View log](2026-11-28/README.md) |

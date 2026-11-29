@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import ErrorState from './ErrorState';
 import LoadingState from './LoadingState';
 import Timestamp from './Timestamp';
-import { fetchLocalEventDetail, fetchLocalEvidenceMetadata } from '../utils/eventsApi';
+import { fetchControlledEventDetail, fetchLocalEvidenceMetadata } from '../utils/eventsApi';
+import { eventActionLabel } from '../utils/observationDisplay';
 import { LOCAL } from '../utils/dataMode';
 import { listLink } from '../utils/routes';
 
@@ -77,7 +78,7 @@ export default function LocalEventDetail({ eventId }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchLocalEventDetail({ eventId, signal: controller.signal }).then((event) => {
+    fetchControlledEventDetail({ eventId, signal: controller.signal }).then((event) => {
       if (!controller.signal.aborted) {
         setRequest({ key, status: 'success', event });
       }
@@ -121,10 +122,14 @@ export default function LocalEventDetail({ eventId }) {
               <div><dt className="text-slate-500">Timestamp</dt><dd><Timestamp value={current.event.timestamp} /></dd></div>
               <div><dt className="text-slate-500">Source type</dt><dd>{current.event.source_type}</dd></div>
               <div><dt className="text-slate-500">Event category</dt><dd>{current.event.event_category}</dd></div>
+              <div><dt className="text-slate-500">Observation</dt><dd data-testid="controlled-event-action">{eventActionLabel(current.event.event_category, current.event.action_code) ?? 'Unclassified observation'}</dd></div>
+              {current.event.action_code === 'http_request' && <>
+                <div><dt className="text-slate-500">HTTP method</dt><dd data-testid="controlled-http-method">{current.event.http_method ?? 'Unavailable'}</dd></div>
+                <div><dt className="text-slate-500">HTTP status</dt><dd data-testid="controlled-http-status">{current.event.http_status ?? 'Unavailable'}</dd></div>
+              </>}
             </dl>
             <p className="text-xs text-slate-500">
-              Network addresses, user/process names, URL paths and untrusted event_action
-              values are intentionally omitted in this local detail view.
+              Network addresses, ports, user/process names, URL paths and arbitrary action strings are excluded by this detail endpoint. An observation alone is not a security verdict.
             </p>
           </section>
           <EvidenceMetadata key={current.event.event_id} event={current.event} />

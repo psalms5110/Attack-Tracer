@@ -918,3 +918,44 @@ def test_controlled_recon_metrics_and_reason_exact_match():
     assert IncidentDisplay.model_validate(incident_display(i)).reasons[0].reason_code == "web_host"
     i["correlation_reasons"][0]["description"] += " extra"
     assert incident_display(i)["reasons"][0]["reason_code"] is None
+
+
+def test_controlled_event_display_excludes_private_fields(monkeypatch):
+    record = deepcopy(EVENT)
+    record.update(host="private-host", user="private-user", process="private-process")
+    record["http"]["url_path"] = "/private-path"
+    monkeypatch.setattr(FakeEvents, "get_by_id", lambda self, identity: record if identity == "evt-1" else None)
+    c = client()
+    response = c.get("/api/v1/events/evt-1/display")
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json() == {
+        "event_id": "evt-1", "timestamp": EVENT["timestamp"],
+        "source_type": "nginx", "event_category": "web",
+        "action_code": "http_request", "http_method": "GET", "http_status": 200,
+    }
+    assert "private" not in response.text and "192.0.2.10" not in response.text
+    record["http"].update(method="private-method", status_code=True)
+    result = c.get("/api/v1/events/evt-1/display").json()
+    assert result["http_method"] is None and result["http_status"] is None
+    record["event_action"] = "private-action"
+    assert c.get("/api/v1/events/evt-1/display").json()["action_code"] is None
+    assert c.get("/api/v1/events/missing/display").status_code == 404
+    record["event_id"] = "other"
+    assert c.get("/api/v1/events/evt-1/display").status_code == 500
+
+
+def test_controlled_event_action_requires_matching_source_and_category():
+    from app.api.result_display import event_display
+    for source, category, action, expected in (
+        ("suricata", "network", "flow", "flow"),
+        ("suricata", "network", "suricata_alert", "suricata_alert"),
+        ("auditd", "host", "process_exec", "process_exec"),
+        ("auditd", "host", "process_execution", "process_exec"),
+        ("nginx", "network", "http_request", None),
+        ("suricata", "host", "process_exec", None),
+    ):
+        record = dict(EVENT, source_type=source, event_category=category, event_action=action)
+        display = event_display(record)
+        assert display["action_code"] == expected
+        assert display["http_method"] is None and display["http_status"] is None

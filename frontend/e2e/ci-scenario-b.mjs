@@ -113,6 +113,9 @@ async function run() {
     assert.equal(await edges.locator('li').count(), 11);
     assert.equal(await edges.getByText('Observed', { exact: true }).count(), 8);
     assert.equal(await edges.getByText('Inferred', { exact: true }).count(), 3);
+    for (const label of ['Recon / Web association (inferred)', 'Web / Host association (inferred)', 'Host / Outbound association (inferred)']) {
+      await edges.getByTestId('controlled-path-relation').filter({ hasText: label }).waitFor();
+    }
     for (const edge of inferred) {
       assert.deepEqual([...edge.event_ids].sort(), [...reasonMap.get(edge.reason_id)].sort());
       const row = edges.locator('li').filter({ hasText: edge.edge_id });

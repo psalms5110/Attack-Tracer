@@ -67,7 +67,7 @@ export function layoutAttackPath(graph) {
     return { edge_id: edge.edge_id, from_node: edge.from_node, to_node: edge.to_node,
       from_number: a.number, to_number: b.number, number: index + 1,
       evidence_kind: edge.evidence_kind, event_ids: [...edge.event_ids],
-      reason_id: edge.reason_id, d };
+      reason_id: edge.reason_id, ...(edge.relation_label ? { relation_label: edge.relation_label } : {}), d };
   });
   return { status: 'available', size, nodes, edges: links };
 }

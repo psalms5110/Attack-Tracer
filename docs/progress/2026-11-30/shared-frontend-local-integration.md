@@ -7,7 +7,7 @@
 | Date | 2026-11-30 (KST) |
 | Author | L_kkkxn |
 | Work Area | Shared |
-| Task | Frontend Local 통합, 집계·필터 및 분석 설명 표시 |
+| Task | Frontend Local 통합, 집계·필터 및 상세 표시 |
 | Status | In Progress |
 | Related Issue | N/A |
 | Related PR / Commit | [#170](https://github.com/psalms5110/2026-fall-semester-capstone/pull/170) · [#171](https://github.com/psalms5110/2026-fall-semester-capstone/pull/171) · [#172](https://github.com/psalms5110/2026-fall-semester-capstone/pull/172) · [Frontend 7bd45f0](https://github.com/psalms5110/2026-fall-semester-capstone/commit/7bd45f098b6a7065251de8993135199a5f866501) |
@@ -47,6 +47,12 @@
 - Local 상세에서 고정 코드와 동일 ID/Reason 집합을 확인하고 통제된 문장을 표시한다. 미분류 및 오류는 별도로 표시하며 기존 참조·Evidence 계약은 유지한다.
 - API/모델 2개 및 Node 3개 테스트와 합성 Chromium 상세 표시 회귀를 추가한다. 저장 결과 표시이지 독립 provenance 증명은 아니다.
 
+### 3.6. Event 상세 및 Timeline / Attack Path 표시 보강
+
+- 별도 Event display API와 엄격한 UI 검증을 추가하고 Local Event 상세에서 사용한다. 등록된 관측 유형 및 제한된 HTTP method/status만 제공한다. 원본 주소·경로·계정 등은 표시하지 않는다.
+- Timeline action 및 Attack Path relation을 고정 문구로 표시하며 미분류·방향·참조·관측/추론 구분을 유지한다.
+- API 2개, Node 3개 및 기존 Chromium 회귀를 확장한다. 기존 목록·Timeline·Path HTTP 계약은 유지하므로 전체 API 정제나 인가 완료를 의미하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -56,7 +62,8 @@
 | #172 집계 API | exact head 6389e81: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910517), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910561), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46284910541) | Passed |
 | #173 Dashboard 차트 | exact head c477758: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46285633490), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46285633717), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46285633443) | Passed |
 | #174 목록 필터 | exact head 0fe2c67: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46288175982), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46288175943), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46288175908) | Passed |
-| 신규 분석 표시 | API·Node·Chromium 회귀 작성; exact-head CI 대기 | Not Tested |
+| #175 분석 표시 | exact head 425457b: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290503537), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290503601), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46290503505) | Passed |
+| 신규 Event/Path 표시 | API·Node·Chromium 회귀 작성; exact-head CI 대기 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
 ## 5. Deliverables
@@ -76,7 +83,7 @@
 
 ## 7. Next Steps & Dependencies
 
-신규 분석 표시 CI 확인, Event 표시 계약과 로컬 시연 환경 검토. 실제 Lab과 팀 DB는 변경하지 않는다.
+신규 상세 표시 CI 확인, 독립 로컬 시연 환경 및 최종 통합 검토. 실제 Lab과 팀 DB는 변경하지 않는다.
 
 ## 8. References
 

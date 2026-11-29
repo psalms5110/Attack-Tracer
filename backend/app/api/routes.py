@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from app.api.dependencies import ApiRepositories, get_repositories
 from app.api.evidence_access import require_evidence_access
-from app.api.result_display import detection_display, incident_display
+from app.api.result_display import detection_display, incident_display, event_display
 from app.api.schemas import (
     AttackPathView,
     DetectionView,
@@ -18,6 +18,7 @@ from app.api.schemas import (
     DetectionStatistics,
     ErrorResponse,
     EventView,
+    EventDisplay,
     EvidenceView,
     EvidenceMetadataView,
     IncidentView,
@@ -172,6 +173,23 @@ def get_event(
         raise _not_found()
 
     return _event_view(record)
+
+
+# ---------------------------------------------------------------------
+# Controlled Event detail
+# ---------------------------------------------------------------------
+
+@router.get("/events/{event_id}/display", response_model=EventDisplay)
+def get_event_display(
+    event_id: str,
+    repos: ApiRepositories = Depends(get_repositories),
+):
+    record = repos.events.get_by_id(event_id)
+    if record is None:
+        raise _not_found()
+    if record.get("event_id") != event_id:
+        raise HTTPException(500, "Event reference mismatch")
+    return event_display(record)
 
 
 # ---------------------------------------------------------------------

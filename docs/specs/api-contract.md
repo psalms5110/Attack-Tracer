@@ -164,3 +164,8 @@ Local Dashboard는 하나의 aggregate 응답에서 두 차트를 생성한다. 
 ## 2026-11-30 — Controlled analysis display (검토 후보)
 
 `GET /api/v1/detections/{id}/display`는 detection_id, basis_code(recon/web/host/outbound/null), unique_dst_port_count, observed_span_seconds, time_window_seconds만 반환한다. 수치는 DET-001 v0.1.0의 범위 및 Event 참조 수에 맞는 경우에만 제공한다. 나머지 규칙은 고정 indicator/type/version/assessment 및 해당 근거 조건을 확인한다. `GET /api/v1/incidents/{id}/display`는 incident_id, title_code, reasons[{reason_id,reason_code}]만 반환한다. 알려진 저장 제목과 이유 템플릿의 정확한 일치만 코드로 변환한다. 미분류는 null이며 임의 문자열을 반환하지 않는다. 이 분류는 저장된 결과의 표시를 위한 것이며 독립 검증, detector 재실행, 원본 provenance 검증이 아니다. ID는 기존 참조 계약과 동일하게 취급한다. Frontend는 코드 허용 목록·응답 필드·ID·Reason 집합을 검증하고 자체 고정 문장으로 표시한다. 기존 API/DB 계약은 변경하지 않으며 기존 API 응답 전체의 비밀값 비노출은 보장하지 않는다. 폐쇄형 환경 전용; Event 세부 및 원본 Evidence는 기존 제한을 유지한다.
+
+
+## 2026-11-30 — Controlled Event, Timeline and Attack Path display (검토 후보)
+
+`GET /api/v1/events/{id}/display`는 event_id, timestamp, source_type, event_category, action_code, http_method, http_status만 반환한다. source/category/action의 허용 조합만 고정 코드로 표현하고 미분류는 null이다. HTTP 표준 메서드 9종과 100~599 정수 상태 코드는 HTTP 관측일 때만 표시한다. URL, IP, Port, host/user/process, raw_ref, source_fields 및 원문은 이 응답에 없다. 기존 EventView 및 목록 API는 호환성을 위해 유지하며 기존 전체 API의 비밀값 비노출을 보증하지 않는다. Local Event 상세는 새 응답만 사용하고 Evidence Metadata는 기존 명시적 조회를 유지한다. Timeline과 Attack Path는 기존 응답의 action/relation을 Frontend에서 category 또는 evidence_kind와 함께 고정 문구로 변환한다. 알 수 없는 값은 기존 일반 설명으로 남기며, 노드 ID/별칭, 시간 순서, 방향, Reason 및 Event 참조는 변경하지 않는다. 기존 Timeline/Path HTTP 응답에 원래 label/relation이 포함된다는 한계는 남는다. 관측과 추론은 공격 성공 또는 독립 Witness 검증을 의미하지 않는다.

@@ -119,6 +119,7 @@ export default function AttackPathGraph({ graph, eventLink }) {
             <div>Relationship reference: <span className="font-mono">{selectedEdge.edge_id}</span></div>
             <div>Direction: {selectedEdge.from_node} → {selectedEdge.to_node}</div>
             <div>Evidence kind: {selectedEdge.evidence_kind}</div>
+            {selectedEdge.relation_label && <div data-testid="controlled-graph-relation">{selectedEdge.relation_label}</div>}
             <div>Event references: {eventLink ? selectedEdge.event_ids.map((id, index) => (
               <React.Fragment key={id}>{index > 0 ? ', ' : ''}<Link to={eventLink(id)} className="underline">{id}</Link></React.Fragment>
             )) : selectedEdge.event_ids.join(', ')}</div>
