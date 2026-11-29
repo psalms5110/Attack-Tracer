@@ -104,8 +104,8 @@ PYTHONPATH=backend python3 -m pytest -q backend/tests/test_api.py backend/tests/
 | 대상 | 문서 | 검증 범위 |
 | --- | --- | --- |
 | RAW auditd | [입력·정규화 계약](../docs/data/auditd-execution-ingestion.md) | #96 독립 합성 CI; 기존 ingestion CLI에 자동 연결되지 않음 |
-| Attack Path 무결성 | [Reason–Event 참조 검증](../docs/progress/2026-11-24/attack-path-reason-event-integrity.md) | #85 같은 Incident 소속 및 Reason Event 부분집합 검사 |
-| Full Scenario B | [저장 인계](../docs/correlation/scenario-b-storage-handoff.md), [PG/API 검증](../docs/progress/2026-11-24/scenario-b-postgres-api-roundtrip.md) | #93/#94 합성 ID 충돌 방지·rollback·조회 |
+| Attack Path 무결성 | [Reason–Event 참조 검증](../docs/technical/2026-11-24/attack-path-reason-event-integrity.md) | #85 같은 Incident 소속 및 Reason Event 부분집합 검사 |
+| Full Scenario B | [저장 인계](../docs/correlation/scenario-b-storage-handoff.md), [PG/API 검증](../docs/technical/2026-11-24/scenario-b-postgres-api-roundtrip.md) | #93/#94 합성 ID 충돌 방지·rollback·조회 |
 | 초기 Nginx Parser | [초기 Vertical Slice 기록](../docs/history/nginx-parser-first-vertical-slice.md) | #14의 역사적 제안, 현행 실행법 아님 |
 
 ### Evidence 접근 통제 — [PR #82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82)

@@ -71,26 +71,26 @@ provenance. Real auditd mapping and socket evidence remain prerequisites.
 
 ## 2026-11-26 private audit evidence follow-up
 
-[Phase 1](../progress/2026-11-26/scenario-b-audit-socket-evidence.md) adds private native audit execution/socket/connect observations and tentative same-export PID/FD pairs. The existing review contract remains unchanged; tentative pairs do not establish ownership or justify review flags. Actual phase 1 inspection and independent full mapping remain pending.
+[Phase 1](../technical/2026-11-26/scenario-b-audit-socket-evidence.md) adds private native audit execution/socket/connect observations and tentative same-export PID/FD pairs. The existing review contract remains unchanged; tentative pairs do not establish ownership or justify review flags. Actual phase 1 inspection and independent full mapping remain pending.
 
-Phase 2 [same-process witness comparison](../progress/2026-11-26/scenario-b-process-socket-mapping.md) validates consistency of supplied operation-time identities and socket cookies bound to a private audit export. It does not collect or authenticate witnesses, establish ownership or emit review flags. Descendant and NAT/Flow mapping remain separate.
+Phase 2 [same-process witness comparison](../technical/2026-11-26/scenario-b-process-socket-mapping.md) validates consistency of supplied operation-time identities and socket cookies bound to a private audit export. It does not collect or authenticate witnesses, establish ownership or emit review flags. Descendant and NAT/Flow mapping remain separate.
 
-Phase 3 [Socket–Flow witness comparison](../progress/2026-11-26/scenario-b-socket-flow-mapping.md) replays phase 2 and compares supplied socket and optional source NAT observations against original EVE Flow records. No actual capture, ownership authentication or automatic reviewed link; current gate unchanged.
+Phase 3 [Socket–Flow witness comparison](../technical/2026-11-26/scenario-b-socket-flow-mapping.md) replays phase 2 and compares supplied socket and optional source NAT observations against original EVE Flow records. No actual capture, ownership authentication or automatic reviewed link; current gate unchanged.
 
-Phase 4 [opt-in RAW mapping review bridge](../progress/2026-11-26/scenario-b-mapping-review-bridge.md) regenerates mapping and Event snapshots and validates separately supplied independent review/approval before calling this existing gate and Workflow. The legacy paths remain unchanged and do not automatically enforce the opt-in contract. No automatic review or evidence authentication.
+Phase 4 [opt-in RAW mapping review bridge](../technical/2026-11-26/scenario-b-mapping-review-bridge.md) regenerates mapping and Event snapshots and validates separately supplied independent review/approval before calling this existing gate and Workflow. The legacy paths remain unchanged and do not automatically enforce the opt-in contract. No automatic review or evidence authentication.
 
-Phase 5 [direct-child witness comparison](../progress/2026-11-26/scenario-b-child-flow-mapping.md) optionally binds a parent execution to its independently witnessed direct child that owns the socket. No inferred PPID lineage, inherited descriptor, automatic review or actual collector. Previous same-process mode unchanged.
+Phase 5 [direct-child witness comparison](../technical/2026-11-26/scenario-b-child-flow-mapping.md) optionally binds a parent execution to its independently witnessed direct child that owns the socket. No inferred PPID lineage, inherited descriptor, automatic review or actual collector. Previous same-process mode unchanged.
 
-Phase 6a [collector capability inventory](../progress/2026-11-26/scenario-b-witness-collector-preflight.md) provides unprivileged read-only feasibility checks and a proposed bounded collection plan. It does not attach instrumentation or generate any witness.
+Phase 6a [collector capability inventory](../technical/2026-11-26/scenario-b-witness-collector-preflight.md) provides unprivileged read-only feasibility checks and a proposed bounded collection plan. It does not attach instrumentation or generate any witness.
 
-2026-11-27 [Mapping-aware persistence](../progress/2026-11-27/scenario-b-mapping-persistence.md) adds opt-in pre-insert/readback original evidence replay. Mapping wrapper is retained externally; no mapping-specific DB provenance or global enforcement of the new path.
+2026-11-27 [Mapping-aware persistence](../technical/2026-11-27/scenario-b-mapping-persistence.md) adds opt-in pre-insert/readback original evidence replay. Mapping wrapper is retained externally; no mapping-specific DB provenance or global enforcement of the new path.
 
-2026-11-27 [Clock consistency](../progress/2026-11-27/scenario-b-clock-consistency.md) withholds mapping candidates when supplied same-boot UTC/monotonic elapsed-time envelopes disagree. Provisional tolerance, no clock calibration or authentication claim; independent cross-sensor alignment remains required.
+2026-11-27 [Clock consistency](../technical/2026-11-27/scenario-b-clock-consistency.md) withholds mapping candidates when supplied same-boot UTC/monotonic elapsed-time envelopes disagree. Provisional tolerance, no clock calibration or authentication claim; independent cross-sensor alignment remains required.
 
-2026-11-27 [Audit socket evidence classification](../progress/2026-11-27/scenario-b-audit-parser-stabilization.md) adds aggregate incomplete-group diagnosis while retaining strict rejection by all mapping paths. Failed connects with complete evidence compete but cannot generate a tentative pair. No inferred destination or capture completeness assertion.
+2026-11-27 [Audit socket evidence classification](../technical/2026-11-27/scenario-b-audit-parser-stabilization.md) adds aggregate incomplete-group diagnosis while retaining strict rejection by all mapping paths. Failed connects with complete evidence compete but cannot generate a tentative pair. No inferred destination or capture completeness assertion.
 
-2026-11-27 [Private Mapping Workflow CLI](../progress/2026-11-27/scenario-b-mapping-workflow-cli.md) connects existing strict modules with private fixed outputs and explicit isolated DB handoff. No automatic review or witness generation; no global enforcement.
+2026-11-27 [Private Mapping Workflow CLI](../technical/2026-11-27/scenario-b-mapping-workflow-cli.md) connects existing strict modules with private fixed outputs and explicit isolated DB handoff. No automatic review or witness generation; no global enforcement.
 
-2026-11-27 [Mapping integration regression](../progress/2026-11-27/scenario-b-mapping-integration-regression.md) adds CI-only synthetic same-process SNAT mapping CLI, actual isolated DB rollback/insert/readback and same browser candidate privacy assertions. Pending new CI, not real capture or global security audit.
+2026-11-27 [Mapping integration regression](../technical/2026-11-27/scenario-b-mapping-integration-regression.md) adds CI-only synthetic same-process SNAT mapping CLI, actual isolated DB rollback/insert/readback and same browser candidate privacy assertions. Pending new CI, not real capture or global security audit.
 
-2026-11-27 [Direct-child integration](../progress/2026-11-27/scenario-b-direct-child-integration.md) extends the CI-only mapping CLI DB/browser regression to parent anchor/child connector and lineage rejection. Pending new CI; no actual witness or global security claim.
+2026-11-27 [Direct-child integration](../technical/2026-11-27/scenario-b-direct-child-integration.md) extends the CI-only mapping CLI DB/browser regression to parent anchor/child connector and lineage rejection. Pending new CI; no actual witness or global security claim.
