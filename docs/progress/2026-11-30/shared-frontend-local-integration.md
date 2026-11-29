@@ -103,6 +103,11 @@
 - Docker daemon active, 소켓 root:docker 및 0660, 현재 사용자 docker 그룹 미가입, sudo docker info OSType=linux. 일반 사용자 접근 오류 원인은 권한으로 확인했다. 권한 변경 또는 재로그인 후 확인은 아직 수행 결과를 받지 않았다. Docker 그룹은 root 상당 권한이므로 개인 환경에서만 명시적으로 선택하며 기존 sudo 사용도 가능하다.
 - 다음 단계는 Kali 독립 후보 checkout과 로컬 Docker 환경 확인, 승인된 좁은 Process/Clock 관측 준비다. 실제 DB 쓰기·공격 실행·패키지 설치·서버 변경은 하지 않았다.
 
+### 3.15. v0.7 Local Demo 실행 전 점검
+
+- 작업자 출력 기준 Docker context default, 일반 사용자 컨테이너 조회는 소켓 접근 권한 오류가 지속된다. 18080 포트 조회에서 리스닝 소켓은 표시되지 않았다. Compose config --quiet 종료코드 0으로 설정 검증 성공을 확인했다.
+- Docker context의 실제 endpoint 및 기존 동일 이름 스택은 아직 확인하지 못했다. 후보 checkout의 정확한 HEAD도 미보고다. 컨테이너 생성·이미지 빌드·권한 변경 성공·웹 실행은 확인하지 않았다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -125,6 +130,7 @@
 | AWS auditd 및 원본 파일 | enabled=1, lost=0, backlog=0; Nginx/EVE/auditd 파일 3/3 확인 | Passed (조회 시점·메타데이터 범위) |
 | eBPF 기본 dry-run | 작업자 출력 Exit code 0, 경고 미보고 | Passed (기본 Load/Attach 범위) |
 | eBPF benign child | 작업자 보고 예상 출력과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
+| Local Demo 사전 점검 | Compose config exit 0; 18080 리스닝 없음; 일반 사용자 daemon 접근 실패 | Blocked (실행 전) |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
