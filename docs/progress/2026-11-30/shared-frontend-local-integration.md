@@ -138,6 +138,13 @@
 - 기존 Lab의 제한된 benign child exec tracepoint에서 bpftrace 0.25 `nsecs(monotonic)` 출력 확보. Attached 1 probe, 양의 monotonic timestamp 1건, exec_count=1, exit=0, 제공 출력상 경고 없음. 실제 raw timestamp 값은 공유 문서에 복제하지 않는다. 이전 작업자 보고보다 구체적인 실행 출력이 확보되었다.
 - 두 테스트는 별개로 실행되어 실제 kernel timestamp와 같은 실행 구간의 wall/monotonic calibration을 대조하지 않았다. Process Identity 전체, standalone witness_preflight 출력, PID/namespace/start ticks의 operation-time 관측, audit serial 독립 대응, socket/FD 및 NAT/Flow는 미확인. 기존 100ms/250ms 정책을 변경하지 않는다.
 
+### 3.21. v0.7 AWS standalone Witness Preflight 실측
+
+- 작업자가 Kali의 독립 검증용 checkout에서 기존 `witness_preflight.py`를 SSH를 통해 AWS의 일반 사용자 Python으로 실행했다. 실제 JSON 결과 schema_version=1.0, status=inspection_completed, effective_root=false. Boot ID 및 self start ticks valid, self PID/network namespace available, kernel BTF present, monotonic clock nondecreasing=true.
+- 도구 PATH 확인 7/8: auditctl, bpftool, bpftrace, docker, nsenter, perf, ss 존재; conntrack은 PATH에서 미발견, proc conntrack table not_found. 커널 conntrack 기능 부재를 의미하지 않는다.
+- effective capability 상태 valid, 조회 대상 BPF/NET_ADMIN/PERFMON/SYS_ADMIN/SYS_PTRACE 모두 false. tracefs 및 debugfs 각 13개 고정 tracepoint 형식 조회 모두 permission_denied. 일반 사용자 권한의 메타데이터 점검 결과이며 이전 승인된 sudo attach 성공과 모순되지 않는다. 권한 완화 또는 패키지 설치는 필요 여부 확인 전 시행하지 않는다.
+- collector_ready, clock_alignment_verified, operation_time_capture_tested, socket_cookie_capture_tested, nat_capture_tested, review_created, database_written 모두 false. standalone inventory의 정상 종료 범위만 검증한다. 대상 행위의 operation-time identity, 동일 실행 구간 kernel/user monotonic 대조 및 독립 증거 수집은 미완료다. 실제 식별자, 계정·SSH 키 경로, 비밀값 및 원본 로그는 공유 기록에 포함하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -162,7 +169,8 @@
 | eBPF benign child | 후속 timestamp 포함 실제 작업자 출력: attached 1, exec_count=1, exit=0 | Passed (기본 exec 관측) |
 | AWS 단기 Clock | 20회, offset spread 0.001111ms, max width 0.004451ms | Passed (단기 사용자 공간 측정) |
 | eBPF Monotonic Timestamp | sched_process_exec / cpid, timestamp 1건 및 exit 0 | Passed (획득 범위) |
-| Process Identity 및 교차 Clock | standalone preflight, operation-time identity 및 동일 실행 구간 시계 대조 미확인 | Not Tested |
+| AWS standalone Witness Preflight | 작업자 JSON inspection_completed; self identity/BTF/clock 메타데이터 확인; 일반 권한 tracepoint 접근 제한 | Passed (inventory 범위) |
+| Process Identity 및 교차 Clock | 대상 operation-time identity 및 동일 실행 구간 시계 대조 미확인 | Not Tested |
 | Local Demo 사전 점검 | Compose config exit 0; 이전 18080 리스닝 없음; 동일 프로젝트 컨테이너 없음; 로컬 Docker endpoint 확인 | Passed (실행 준비) |
 | Kali Local Demo 실제 기동 | 작업자 Compose ps: db/api/web 3/3 healthy; web loopback 게시 | Passed (기동 및 healthcheck) |
 | Kali Local Demo 수동 화면 검증 | 작업자 후속 확인 포함 8/8 항목 화면 확인 | Passed (보고 범위) |
