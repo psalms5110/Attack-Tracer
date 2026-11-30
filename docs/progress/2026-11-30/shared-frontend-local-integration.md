@@ -163,6 +163,12 @@
 - start_boottime(ns)에서 SC_CLK_TCK 단위로 변환한 값과 /proc stat starttime의 일치, 같은 time namespace 및 zero boottime offset 조건을 시험했다. 컨테이너/non-initial PID namespace, 전체 fork/exec/exit lifecycle, audit serial 대응, 같은 Run의 UTC 교정 및 EVE 대응은 별도다.
 - 다음은 일반 사용자 소유의 연결하지 않은 IPv4 TCP 소켓에서 SO_COOKIE를 이용하여 반복 조회, dup, 원본 close 후 dup 유지, 새 소켓과 FD 재사용을 확인하는 안전한 기준값 테스트다. 아직 실행하지 않았으며 실제 operation-time eBPF cookie/FD 관측은 별도 필요하다. 원본 식별값을 공유하지 않고 네트워크 연결, 서버 설정 변경, 패키지 설치 또는 DB 쓰기를 하지 않는다.
 
+### 3.25. v0.7 SO_COOKIE 기준값 및 FD 재사용 확인
+
+- 작업자는 일반 사용자로 실행한 미연결 IPv4 TCP 소켓의 SO_COOKIE 기준값 테스트에서 모든 조건이 True로 나온 것으로 보고했다. 반복 조회, dup의 다른 FD/동일 cookie, 원본 close 후 복제 FD의 cookie 유지, 새 소켓의 기존 FD 재사용 및 다른 cookie에 해당한다. 원본 stdout 미제공이며 작업자 보고가 다소 잠정적이므로 보고 범위의 기준값 확인으로 기록한다.
+- 외부 연결이나 패킷 생성 없이 사용자 공간에서 소켓 cookie의 의미와 FD 재사용을 점검한 단계다. 실제 operation-time eBPF 관측, socket/connect syscall 반환과 FD-cookie 대응, close/dup/exit 경쟁과 손실 검증은 수행하지 않았다.
+- 다음은 Lab 승인 범위 내 고정 benign child에 대한 `__sock_gen_cookie` 반환 관측 가능 여부를 확인하고 SO_COOKIE 값과 대조하는 좁은 테스트다. Linux upstream 소스 및 bpftrace 0.25 문서를 참고하되 AWS exact kernel의 BTF/attach 결과는 별도 확인한다. kernel cookie가 지연 생성될 수 있으므로 SO_COOKIE 요청에서의 일치를 socket 생성 시각의 자동 수집 성공으로 간주하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -196,6 +202,7 @@
 | Kali Local Demo 실제 기동 | 작업자 Compose ps: db/api/web 3/3 healthy; web loopback 게시 | Passed (기동 및 healthcheck) |
 | Kali Local Demo 수동 화면 검증 | 작업자 후속 확인 포함 8/8 항목 화면 확인 | Passed (보고 범위) |
 | Kali Local Demo 정량 API 및 세부 동작 | 목록/집계/Reason/Timeline/Path 수치 원본 및 필터·참조 검증 미제공 | Not Tested |
+| SO_COOKIE / FD 기준값 | 작업자 잠정 보고 전체 True; 원본 stdout 미제공 | Passed (보고 범위) |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
