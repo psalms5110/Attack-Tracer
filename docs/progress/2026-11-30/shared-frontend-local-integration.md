@@ -193,6 +193,12 @@
 - sys_exit_close에는 FD가 없으므로 close lifecycle은 enter/exit 쌍이 추가로 필요하다. 다음 제한적 benign child 시험은 socket 반환 FD와 SO_COOKIE 요청 FD, 같은 TID의 fexit cookie 및 getsockopt 성공 반환을 연결하고 사용자 공간의 FD/cookie와 대조한다. 실제 연결 없는 단일 IPv4 TCP 소켓으로 범위를 제한한다.
 - 이번 결과는 형식 조회이며 FD–cookie 연결 실측, close/dup/reuse lifecycle, connect, 경쟁 및 손실 처리, 독립 audit/EVE 대응은 미검증이다. 패키지 설치, 설정 변경 또는 DB 쓰기 없음.
 
+### 3.30. v0.7 FD–Cookie 단일 소켓 연결 검증
+
+- 작업자는 이전에 안내한 제한적 benign child FD–Cookie 대조 테스트 결과가 예상과 일치했다고 보고했다. exit=0, child completed=true, socket/kernel pair/user pair 각 1건, FD match 및 Cookie match=true, single cookie observation=true, getsockopt success=true, unexpected diagnostics=0, validation passed=true에 해당하는 보고다. 원본 stdout은 미제공이다.
+- sys_exit_socket의 반환 FD, SO_COOKIE 요청 FD, 같은 TID의 fexit 반환값 및 getsockopt 성공 반환을 사용자 공간 FD/Cookie와 비교한 범위로 기록한다. 미연결 단일 IPv4 TCP 소켓 대상이며 실제 connect 시점 관측이나 socket 생성 시점 cookie 확보를 검증한 것은 아니다.
+- 후속 작업은 close 및 dup 계열의 실제 tracepoint 형식을 확인하고 제한된 단일 프로세스에서 성공한 FD 복제, close 및 재사용과 cookie 연결을 비교하는 것이다. 동시성, 상속, close_range/fcntl, 실패 및 손실 처리, 실제 audit/EVE 대응은 별도 검증한다. Collector 전체 readiness는 미완료이며 설정·권한·패키지·DB 변경은 하지 않았다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -230,6 +236,7 @@
 | Socket Cookie Probe 목록 | fexit:vmlinux:__sock_gen_cookie 및 kprobe/kretprobe 확인; kallsyms 이름 2건 | Passed (목록 확인) |
 | Socket Cookie 실제 fexit 관측 | 수정 harness 작업자 실제 출력 exit=0, completed=true, kernel/user 1/1, match=true, diagnostics=0 | Passed (SO_COOKIE 조회 시점) |
 | FD–Cookie Tracepoint 형식 | 작업자 실제 출력 4/4 확인 | Passed (형식 조회) |
+| FD–Cookie 단일 소켓 연결 | 작업자 보고 예상 결과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
