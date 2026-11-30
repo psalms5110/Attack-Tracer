@@ -251,6 +251,13 @@
 - 커널 추적 상태 및 도구 목록의 조회 시점 확인이다. 특정 연결의 원본/응답 tuple, 실제 NAT 변환, conntrack netlink 접근, 센서별 방향 및 Suricata 대응은 아직 검증되지 않았다. br_netfilter 미표시만으로 기능 부재를 확정하지 않는다.
 - 설정·패키지·방화벽 변경 없이 다음 관측 경로를 확인한다. 실제 원본 주소/포트, 연결 목록은 공유 기록에 포함하지 않는다.
 
+### 3.39. v0.7 Conntrack Netlink IPv4 조회 검증
+
+- 작업자 실제 출력: IPv4 entries=94, Original tuple entries=94, Reply tuple entries=94, Paired tuple entries=94, Status entries=94, Source NAT entries=2, Destination NAT entries=0. Dump completed=True, interrupted=False, Error=None, Validation passed=True.
+- 별도 conntrack CLI 설치 없이 Python AF_NETLINK/NETLINK_NETFILTER의 CT_GET IPv4 dump 요청을 통해 커널 응답과 최상위 Original/Reply tuple 및 status 속성의 존재를 확인했다. NAT 상태 비트는 SNAT 2건, DNAT 0건으로 관측되었다. 연결 목록과 실제 주소·포트는 공개하지 않는다.
+- 94건은 해당 조회 시점의 IPv4 dump 결과이며 이전 count=37과 동일 시점·범위가 아니므로 증가 원인을 단정하지 않는다. 내부 tuple 속성의 값·방향·프로토콜 및 실제 NAT 변환의 독립적 비교, conntrack 이벤트 손실 대응, NAT/Suricata 연결 및 전체 Witness Collector는 미검증이다. 상태 비트만으로 특정 프로세스 또는 특정 Docker 연결을 식별하지 않는다.
+- 후속 검증은 승인된 격리 환경에서만 수행하며 기존 AWS 방화벽·NAT 규칙 및 공용 DB를 변경하지 않는다. 우선 격리 환경 구성 가능 여부를 확인한다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -298,6 +305,7 @@
 | 공통 head CI / 팀 인수 | 신규 PR CI 및 팀장 공지 필요 | Pending |
 | Connect-time Cookie / Tuple | 작업자 보고 예상 결과 일치; 원본 stdout 및 unseeded 상태 미제공 | Passed (제한적 loopback 보고 범위) |
 | NAT / Conntrack 사전 점검 | 실제 출력: count=37, CLI 미확인, proc 인터페이스 Unavailable, 관련 모듈 표시 및 서비스 4/4 active | Passed (inventory 범위) |
+| Conntrack Netlink IPv4 dump | 실제 출력: Original/Reply/status 94/94, SNAT=2, DNAT=0, 정상 종료 및 오류 없음 | Passed (조회 및 속성 존재 범위) |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
