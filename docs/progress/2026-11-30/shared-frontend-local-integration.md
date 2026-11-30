@@ -244,6 +244,13 @@
 - 해당 시험은 미사전조회 소켓의 connect 시점 cookie가 반드시 nonzero임을 증명하지 않는다. 실제 일반 프로세스의 operation-time 식별, FD 경쟁, 비동기 연결, NAT/Suricata Flow, audit serial/UTC 및 전체 Collector는 미검증이다.
 - 사용자 설명서 추가 후 develop/v0.7 073aa2b의 CI 4종 성공을 확인하고 work/v07-detection을 해당 기준으로 fast-forward했다. 본 기록은 담당자 작업 브랜치에만 추가하며 main 및 공통 브랜치에 직접 반영하지 않는다.
 
+### 3.38. v0.7 NAT / Conntrack 환경 사전 점검
+
+- 작업자 실제 출력: AWS kernel 7.0.0-1014-aws. conntrack CLI 미확인(root PATH), nft/iptables/ip/nsenter/tcpdump/bpftrace 사용 가능. nf_conntrack/nf_nat/nf_tables sysfs module 표시 존재, br_netfilter는 표시되지 않음.
+- nf_conntrack_count=37, max=1048576, events=2, timestamp=0, acct=0. /proc/net/nf_conntrack 및 /proc/net/ip_conntrack 접근 불가(출력상 Unavailable). conntrack -C는 도구 부재로 건너뜀. docker/suricata/auditd/tailscaled 4/4 active.
+- 커널 추적 상태 및 도구 목록의 조회 시점 확인이다. 특정 연결의 원본/응답 tuple, 실제 NAT 변환, conntrack netlink 접근, 센서별 방향 및 Suricata 대응은 아직 검증되지 않았다. br_netfilter 미표시만으로 기능 부재를 확정하지 않는다.
+- 설정·패키지·방화벽 변경 없이 다음 관측 경로를 확인한다. 실제 원본 주소/포트, 연결 목록은 공유 기록에 포함하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -290,6 +297,7 @@
 | 공통 개발 기준 | 두 부모 merge, main 변경 100개 일치, 비-Markdown 변경 0 | Passed (tree 검증) |
 | 공통 head CI / 팀 인수 | 신규 PR CI 및 팀장 공지 필요 | Pending |
 | Connect-time Cookie / Tuple | 작업자 보고 예상 결과 일치; 원본 stdout 및 unseeded 상태 미제공 | Passed (제한적 loopback 보고 범위) |
+| NAT / Conntrack 사전 점검 | 실제 출력: count=37, CLI 미확인, proc 인터페이스 Unavailable, 관련 모듈 표시 및 서비스 4/4 active | Passed (inventory 범위) |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
