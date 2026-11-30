@@ -212,6 +212,13 @@
 - 수정은 기대 건수를 9로 변경하고 실제 목록 일치 및 기대 operation 순서를 분리 검증하는 것으로 제한한다. 다른 조건을 완화하지 않는다. 수정 harness 재시험 전에는 전체 lifecycle 통과로 기록하지 않는다. 단일 정상 복제/종료/재사용의 나머지 조건은 작업자 출력상 충족했다.
 - dup2/dup3/close_range, 실패·경쟁·상속·손실, 실제 connect 시점 및 audit/EVE 대응은 별도다. 서버 설정/권한/패키지/DB 변경 없음.
 
+### 3.33. v0.7 제한적 FD Lifecycle 수정 재시험 성공
+
+- AWS 작업자 실제 출력: exit=0, kernel/user events=9/9, expected/kernel/user operation order=S Q D Q C S Q C C, child completed=true, expected event count=true, expected operation order=true, kernel/user sequence match=true, duplicated cookie match=true, FD reused=true, new socket cookie differs=true, all tracked FDs released=true, no kernel errors=true, no unexpected diagnostics=true, validation passed=true.
+- 기존 harness의 기대 건수 10 오류를 9로 정정하고 건수·순서·전체 관측값 비교를 독립 조건으로 분리한 수정본이 통과했다. eBPF 추적 로직은 변경하지 않았다. 단일 benign child의 미연결 IPv4 TCP 소켓, fcntl(F_DUPFD_CLOEXEC), 정상 close 및 FD 재사용에 한정한 검증이다.
+- 다음은 G4의 IPv4 TCP Network Tuple 기본 관측이다. connect enter/exit 및 tcp_v4_connect fexit의 실제 AWS Probe 형식을 확인한 후, 고정 loopback TCP 연결에서 kernel tuple과 사용자 공간 getsockname/getpeername을 비교하는 제한된 시험을 설계한다. NAT/Suricata Flow 연결 및 실제 connect 시점의 cookie 확보는 별도다.
+- dup/dup2/dup3 일반화, close_range, 실패·경쟁·상속·손실, 전체 lifecycle, 동일 Run audit serial/UTC/EVE 대응 및 Collector readiness는 미완료다. 서버 설정·패키지·권한·DB 변경 없음.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -251,7 +258,7 @@
 | FD–Cookie Tracepoint 형식 | 작업자 실제 출력 4/4 확인 | Passed (형식 조회) |
 | FD–Cookie 단일 소켓 연결 | 작업자 보고 예상 결과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
 | FD Lifecycle Tracepoint 형식 | 작업자 실제 출력 12/12 확인 | Passed (형식 조회) |
-| FD Lifecycle 실측 | 첫 실행 9/9, 나머지 개별 조건 true; harness 기대 건수 10 오류로 sequence/validation false; 수정 재시험 필요 | In Progress (harness 오류) |
+| FD Lifecycle 실측 | 수정 harness 실제 출력 9/9, 순서 및 값 일치, 복제/재사용/해제 true, diagnostics=0 | Passed (단일 정상 fcntl/close/reuse 범위) |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
