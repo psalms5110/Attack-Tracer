@@ -187,6 +187,12 @@
 - `fexit:vmlinux:__sock_gen_cookie`의 반환값과 동일 미연결 IPv4 TCP 소켓의 SO_COOKIE 조회값을 비교하는 제한된 테스트가 통과했다. 실제 cookie 값은 외부로 출력하지 않았다. 외부 연결이나 팀 DB 쓰기, 서버 설정 변경을 수반하지 않는 시험이다.
 - SO_COOKIE 요청 시점의 cookie 관측 검증이며 socket 생성/connect 시점 자동 관측, FD와 cookie의 operation-time 연결, dup/close/reuse 및 경쟁·손실 처리, namespace별 수집, 실제 audit serial/EVE 대응은 미완료다. Collector 전체 readiness는 아직 확정하지 않는다.
 
+### 3.29. v0.7 FD–Cookie 연결용 Tracepoint 필드 확인
+
+- AWS 작업자 실제 출력에서 sys_exit_socket(ret), sys_enter_getsockopt(fd, level, optname, optval, optlen), sys_exit_getsockopt(ret), sys_exit_close(ret) 4개 Tracepoint 형식을 확인했다. 사용자 버퍼 포인터는 읽지 않는다.
+- sys_exit_close에는 FD가 없으므로 close lifecycle은 enter/exit 쌍이 추가로 필요하다. 다음 제한적 benign child 시험은 socket 반환 FD와 SO_COOKIE 요청 FD, 같은 TID의 fexit cookie 및 getsockopt 성공 반환을 연결하고 사용자 공간의 FD/cookie와 대조한다. 실제 연결 없는 단일 IPv4 TCP 소켓으로 범위를 제한한다.
+- 이번 결과는 형식 조회이며 FD–cookie 연결 실측, close/dup/reuse lifecycle, connect, 경쟁 및 손실 처리, 독립 audit/EVE 대응은 미검증이다. 패키지 설치, 설정 변경 또는 DB 쓰기 없음.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -223,6 +229,7 @@
 | SO_COOKIE / FD 기준값 | 작업자 잠정 보고 전체 True; 원본 stdout 미제공 | Passed (보고 범위) |
 | Socket Cookie Probe 목록 | fexit:vmlinux:__sock_gen_cookie 및 kprobe/kretprobe 확인; kallsyms 이름 2건 | Passed (목록 확인) |
 | Socket Cookie 실제 fexit 관측 | 수정 harness 작업자 실제 출력 exit=0, completed=true, kernel/user 1/1, match=true, diagnostics=0 | Passed (SO_COOKIE 조회 시점) |
+| FD–Cookie Tracepoint 형식 | 작업자 실제 출력 4/4 확인 | Passed (형식 조회) |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
