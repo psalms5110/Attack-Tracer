@@ -145,6 +145,12 @@
 - effective capability 상태 valid, 조회 대상 BPF/NET_ADMIN/PERFMON/SYS_ADMIN/SYS_PTRACE 모두 false. tracefs 및 debugfs 각 13개 고정 tracepoint 형식 조회 모두 permission_denied. 일반 사용자 권한의 메타데이터 점검 결과이며 이전 승인된 sudo attach 성공과 모순되지 않는다. 권한 완화 또는 패키지 설치는 필요 여부 확인 전 시행하지 않는다.
 - collector_ready, clock_alignment_verified, operation_time_capture_tested, socket_cookie_capture_tested, nat_capture_tested, review_created, database_written 모두 false. standalone inventory의 정상 종료 범위만 검증한다. 대상 행위의 operation-time identity, 동일 실행 구간 kernel/user monotonic 대조 및 독립 증거 수집은 미완료다. 실제 식별자, 계정·SSH 키 경로, 비밀값 및 원본 로그는 공유 기록에 포함하지 않는다.
 
+### 3.22. v0.7 Kernel/User Monotonic 실행 구간 대조
+
+- 작업자는 이전 안내의 제한적 benign child exec 대조 테스트가 예상 출력과 일치했다고 보고했다(exit=0, observed exec events=1, timestamp within execution interval=true에 해당하는 보고). 원본 stdout은 미제공이다. Python monotonic 전후 경계 안에 eBPF nsecs(monotonic) 관측값이 포함된다는 실행 구간 수준의 확인으로 기록한다.
+- 이는 단일 실행 구간의 시계 도메인 일관성 점검이며 정확한 변환 오차, UTC 대응, 시계 namespace 전수 확인, audit serial/EVE 대응 또는 독립 clock alignment 검증은 아니다.
+- 후속 관측은 별도 Lab 승인 범위 내 고정 benign child exec에서 task_struct 기반 PID/parent/start_boottime/PID namespace level 및 net namespace 필드 접근을 검토한다. 원시 식별값 대신 상태만 보고하며, start_boottime과 /proc start_ticks의 변환 및 동일 대상 비교는 별도다. 실제 field capture 결과는 아직 없다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -170,7 +176,8 @@
 | AWS 단기 Clock | 20회, offset spread 0.001111ms, max width 0.004451ms | Passed (단기 사용자 공간 측정) |
 | eBPF Monotonic Timestamp | sched_process_exec / cpid, timestamp 1건 및 exit 0 | Passed (획득 범위) |
 | AWS standalone Witness Preflight | 작업자 JSON inspection_completed; self identity/BTF/clock 메타데이터 확인; 일반 권한 tracepoint 접근 제한 | Passed (inventory 범위) |
-| Process Identity 및 교차 Clock | 대상 operation-time identity 및 동일 실행 구간 시계 대조 미확인 | Not Tested |
+| Kernel/User Monotonic 실행 구간 | 작업자 보고 예상 출력과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
+| Process Identity 및 교차 Clock | 대상 operation-time identity, UTC 변환 및 audit/EVE 대응 미확인 | Not Tested |
 | Local Demo 사전 점검 | Compose config exit 0; 이전 18080 리스닝 없음; 동일 프로젝트 컨테이너 없음; 로컬 Docker endpoint 확인 | Passed (실행 준비) |
 | Kali Local Demo 실제 기동 | 작업자 Compose ps: db/api/web 3/3 healthy; web loopback 게시 | Passed (기동 및 healthcheck) |
 | Kali Local Demo 수동 화면 검증 | 작업자 후속 확인 포함 8/8 항목 화면 확인 | Passed (보고 범위) |
