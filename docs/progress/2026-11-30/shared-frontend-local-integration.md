@@ -169,6 +169,12 @@
 - 외부 연결이나 패킷 생성 없이 사용자 공간에서 소켓 cookie의 의미와 FD 재사용을 점검한 단계다. 실제 operation-time eBPF 관측, socket/connect syscall 반환과 FD-cookie 대응, close/dup/exit 경쟁과 손실 검증은 수행하지 않았다.
 - 다음은 Lab 승인 범위 내 고정 benign child에 대한 `__sock_gen_cookie` 반환 관측 가능 여부를 확인하고 SO_COOKIE 값과 대조하는 좁은 테스트다. Linux upstream 소스 및 bpftrace 0.25 문서를 참고하되 AWS exact kernel의 BTF/attach 결과는 별도 확인한다. kernel cookie가 지연 생성될 수 있으므로 SO_COOKIE 요청에서의 일치를 socket 생성 시각의 자동 수집 성공으로 간주하지 않는다.
 
+### 3.26. v0.7 Socket Cookie Probe 이름 및 가용성 확인
+
+- AWS 작업자 실제 출력: 축약 fexit:__sock_gen_cookie 및 fexit:vfs_read 조회는 빈 결과. wildcard fexit 조회에서 fexit:vmlinux:__sock_gen_cookie 확인; kprobe 및 kretprobe에서도 __sock_gen_cookie 확인. kallsyms 정확한 이름 검색 결과 2건(주소 미출력). 현재 설치된 bpftrace에서는 확인된 전체 Probe 이름을 사용한다.
+- 이는 Probe 목록 및 심볼 확인이며 실제 fexit load/attach, 반환값 관측 또는 FD 대응의 성공은 아니다. 동일 benign child의 SO_COOKIE 최초 조회와 fexit retval을 비교하는 제한적 테스트가 다음 단계다. 기존 소켓 생성 시점 cookie 자동 획득과는 구분한다.
+- 패키지 설치, 커널 설정 변경, 권한 완화, 외부 연결 및 DB 쓰기 없음. 신규 fexit 테스트는 아직 실행되지 않았다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -203,6 +209,8 @@
 | Kali Local Demo 수동 화면 검증 | 작업자 후속 확인 포함 8/8 항목 화면 확인 | Passed (보고 범위) |
 | Kali Local Demo 정량 API 및 세부 동작 | 목록/집계/Reason/Timeline/Path 수치 원본 및 필터·참조 검증 미제공 | Not Tested |
 | SO_COOKIE / FD 기준값 | 작업자 잠정 보고 전체 True; 원본 stdout 미제공 | Passed (보고 범위) |
+| Socket Cookie Probe 목록 | fexit:vmlinux:__sock_gen_cookie 및 kprobe/kretprobe 확인; kallsyms 이름 2건 | Passed (목록 확인) |
+| Socket Cookie 실제 fexit 관측 | 반환값 및 사용자 공간 SO_COOKIE 대조 필요 | Not Tested |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
