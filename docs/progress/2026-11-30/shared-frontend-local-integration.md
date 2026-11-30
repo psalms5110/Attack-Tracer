@@ -151,6 +151,12 @@
 - 이는 단일 실행 구간의 시계 도메인 일관성 점검이며 정확한 변환 오차, UTC 대응, 시계 namespace 전수 확인, audit serial/EVE 대응 또는 독립 clock alignment 검증은 아니다.
 - 후속 관측은 별도 Lab 승인 범위 내 고정 benign child exec에서 task_struct 기반 PID/parent/start_boottime/PID namespace level 및 net namespace 필드 접근을 검토한다. 원시 식별값 대신 상태만 보고하며, start_boottime과 /proc start_ticks의 변환 및 동일 대상 비교는 별도다. 실제 field capture 결과는 아직 없다.
 
+### 3.23. v0.7 Process Identity 커널 필드 접근 검증
+
+- 작업자가 제한된 benign child sched_process_exec 테스트의 출력이 예상과 일치했다고 보고했다. tgid/pid 일치, real_parent tgid 양수, start_boottime 양수, host PID namespace level=0, initial PID namespace inode 및 network namespace inode 양수, exec_count=1, exit=0에 해당하는 보고다. 원본 stdout은 미제공이므로 보고 범위의 필드 접근 성공만 기록한다.
+- task_struct 기반 operation-time 필드 접근 가능성이 확인되었으나 실제 식별값을 독립적인 동일 대상 /proc 관측과 대조하지 않았다. start_boottime과 start_ticks 사이의 변환, non-initial PID namespace 처리, fork/exit 및 exec lineage, audit serial 대응, socket cookie/FD 및 NAT/Flow는 미확인이다.
+- 다음 단계는 고정 benign child의 kernel identity와 동일 프로세스의 사용자 공간 관측을 비교하는 제한적 테스트다. 별도 승인 범위 안에서 수행하며 raw identifiers, 실제 서비스 로그, credentials를 공유 기록에 넣지 않는다. Collector 구현 및 G2 전체 통과는 아직 확정하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -177,7 +183,8 @@
 | eBPF Monotonic Timestamp | sched_process_exec / cpid, timestamp 1건 및 exit 0 | Passed (획득 범위) |
 | AWS standalone Witness Preflight | 작업자 JSON inspection_completed; self identity/BTF/clock 메타데이터 확인; 일반 권한 tracepoint 접근 제한 | Passed (inventory 범위) |
 | Kernel/User Monotonic 실행 구간 | 작업자 보고 예상 출력과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
-| Process Identity 및 교차 Clock | 대상 operation-time identity, UTC 변환 및 audit/EVE 대응 미확인 | Not Tested |
+| Process Identity 커널 필드 | 작업자 보고 예상 출력과 일치; 원본 stdout 미제공 | Passed (필드 접근 보고 범위) |
+| Process Identity 및 교차 Clock | 동일 대상 독립 identity 대조, start_ticks 변환, UTC 및 audit/EVE 대응 미확인 | Not Tested |
 | Local Demo 사전 점검 | Compose config exit 0; 이전 18080 리스닝 없음; 동일 프로젝트 컨테이너 없음; 로컬 Docker endpoint 확인 | Passed (실행 준비) |
 | Kali Local Demo 실제 기동 | 작업자 Compose ps: db/api/web 3/3 healthy; web loopback 게시 | Passed (기동 및 healthcheck) |
 | Kali Local Demo 수동 화면 검증 | 작업자 후속 확인 포함 8/8 항목 화면 확인 | Passed (보고 범위) |
