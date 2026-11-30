@@ -42,11 +42,48 @@ non-TCP rejection, local clock envelopes and discontinuity. No privileged
 socket or AWS test is executed by the test suite. New CI and actual isolated
 namespace module execution remain pending.
 
+## AWS acquisition smoke — 2026-12-01 KST
+
+Operator supplied complete aggregate stdout for exact head
+`3bef1446f4cd995778dfd3a074acbaac7d36e77d`. All five Git blob integrity
+checks (__init__, rules, transport, decoder, acquisition), separate network
+namespace and loopback-only interface checks passed.
+
+| Trial | Decoded records | Maximum clock sample width (ms) | Clock offset spread (ms) | Result |
+| --- | ---: | ---: | ---: | --- |
+| Empty snapshot | 0 | 0.001156 | 0.001156 | Passed |
+| Direct TCP | 1 | 0.000540 | 0.000540 | Passed |
+| SNAT TCP | 2 | 0.000647 | 0.000647 | Passed |
+
+All three acquisitions passed boot identity, network/time namespace,
+scope stability, independently bracketed monotonic ordering, realtime order,
+sample width, offset spread, payload count and independent SHA-256 comparison.
+Both TCP trials also passed bidirectional payload, unique original tuple,
+original/translated tuple, mapping type and source address checks.
+Incorrect scope was rejected; UDP payload exchange succeeded and unsupported
+UDP acquisition was rejected as designed. Final module integrity and all six
+reported validation flags including overall Validation passed were True.
+
+Exact acquisition head CI: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46462346128),
+[Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46462346202),
+[PostgreSQL/FastAPI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46462346660)
+completed/success. No separate Quality run was returned.
+
+These are operator-provided aggregate results, not an independently executed
+assistant host test. The clock measurements describe three local acquisition
+brackets; they are not absolute accuracy, measured cross-sensor alignment,
+or a NAT lifetime. Hash equality covers the defined framed CT_NEW payloads,
+not original wire headers or authenticity. The reported UDP rejection is
+the existing strict policy, not mixed-protocol support. No private identities,
+raw tuples or payload digests are published. Host post-test cleanup/state
+was not separately reported. Five transferred modules remain in the dedicated
+AWS directory per the test procedure; no changes to existing host rules,
+Docker, Suricata or DB were requested.
+
 ## Next gates
 
-Verify this exact head, then run an approved isolated namespace smoke using
-the actual package and independently compare scope and clock samples.
-Design explicit mixed protocol projection and event lifetime/loss tracking.
+The exact-head CI and isolated acquisition smoke above are complete.
+Next, design explicit mixed protocol projection and event lifetime/loss tracking.
 Integrate operation-time process/socket observations and private evidence
 references only after independent same-Run review and sensor coverage checks.
 

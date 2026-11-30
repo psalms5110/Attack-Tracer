@@ -300,6 +300,14 @@
 - 실제 모듈의 격리 IPv4 TCP direct/SNAT snapshot 호환성 검증이다. Docker 실제 경로, namespace/zone 대응, event lifetime/loss, non-TCP 처리, process/socket clock, audit/EVE 및 전체 Collector는 미검증. 원본 tuple은 공개하지 않으며 실제 호스트 사후 상태·정리 확인은 별도다. 전송 모듈 2개는 전용 디렉터리에 유지하도록 안내했다.
 - 다음 구현은 명시적 승인 범위의 단일 acquisition과 boot/namespace 및 조회 시각 경계를 결합하고 기존 transport/decoder를 재사용하는 방향이다. snapshot에서 NAT validity interval이나 review를 자동 생성하지 않는다.
 
+### 3.46. v0.7 실제 Conntrack Acquisition 모듈 AWS 검증
+
+- 2026-12-01 KST 작업자 제공 전체 집계 stdout: 정확한 3bef144의 모듈 5/5 Git blob 일치, 별도 loopback-only namespace 확인, 빈 snapshot 0건, 직접 TCP 1건, SNAT TCP 2건. 세 시험에서 Boot/Network/Time namespace, scope 안정성, monotonic 경계/realtime 순서, clock 기준, payload count 및 SHA-256 모두 True.
+- 최대 clock sample width / offset spread(ms): Empty 0.001156 / 0.001156, Direct 0.000540 / 0.000540, SNAT 0.000647 / 0.000647. 기존 10ms/100ms 기준 충족. 이는 세 번의 로컬 측정 구간이며 절대 시각 정확도 및 센서 간 시계 대응을 입증하지 않는다.
+- Direct/SNAT 양방향 payload, 유일 Original Tuple, 변환 tuple 및 NAT 유형/source 비교 True. 잘못된 scope 거부, UDP payload 교환 성공 및 미지원 UDP 거부 True. 최종 Validation passed=True. 정확한 head CI 3종 success(Detection 46462346128, Demo 46462346202, PostgreSQL/FastAPI 46462346660); 별도 Quality 실행 조회 없음.
+- 상세 기록: [Conntrack acquisition foundation](../../technical/2026-12-01/conntrack-acquisition-foundation.md). 실제 Docker NAT, mixed-protocol 수집, event lifetime/loss, operation-time process/socket, audit/EVE same-Run 및 독립 review는 미검증. 원본 식별자/tuple/hash 비공개. 기존 AWS 설정 변경은 요청하지 않았고 사후 정리/상태 확인은 미제공.
+- 후속 구현은 mixed-protocol projection과 원본 payload 보존/명시적 제외 기록, 이후 Conntrack event lifecycle 검증이다. snapshot에서 NAT validity interval 또는 review를 생성하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
