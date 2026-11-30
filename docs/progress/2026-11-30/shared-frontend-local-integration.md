@@ -157,6 +157,12 @@
 - task_struct 기반 operation-time 필드 접근 가능성이 확인되었으나 실제 식별값을 독립적인 동일 대상 /proc 관측과 대조하지 않았다. start_boottime과 start_ticks 사이의 변환, non-initial PID namespace 처리, fork/exit 및 exec lineage, audit serial 대응, socket cookie/FD 및 NAT/Flow는 미확인이다.
 - 다음 단계는 고정 benign child의 kernel identity와 동일 프로세스의 사용자 공간 관측을 비교하는 제한적 테스트다. 별도 승인 범위 안에서 수행하며 raw identifiers, 실제 서비스 로그, credentials를 공유 기록에 넣지 않는다. Collector 구현 및 G2 전체 통과는 아직 확정하지 않는다.
 
+### 3.24. v0.7 동일 benign child Process Identity 대조
+
+- 작업자는 고정 /usr/bin/sleep 8의 exec tracepoint와 실행 중 /proc 관측을 비교한 테스트가 예상 출력과 일치했다고 보고했다. 관측 1건, exit=0, PID/PPID/initial PID namespace/PID namespace inode/network namespace inode/time namespace 호환/start ticks 일치 7개, unexpected diagnostics=0 및 identity comparison passed=true에 해당하는 보고다. 원본 stdout 미제공; 단일 호스트 대상 보고 범위로 제한한다.
+- start_boottime(ns)에서 SC_CLK_TCK 단위로 변환한 값과 /proc stat starttime의 일치, 같은 time namespace 및 zero boottime offset 조건을 시험했다. 컨테이너/non-initial PID namespace, 전체 fork/exec/exit lifecycle, audit serial 대응, 같은 Run의 UTC 교정 및 EVE 대응은 별도다.
+- 다음은 일반 사용자 소유의 연결하지 않은 IPv4 TCP 소켓에서 SO_COOKIE를 이용하여 반복 조회, dup, 원본 close 후 dup 유지, 새 소켓과 FD 재사용을 확인하는 안전한 기준값 테스트다. 아직 실행하지 않았으며 실제 operation-time eBPF cookie/FD 관측은 별도 필요하다. 원본 식별값을 공유하지 않고 네트워크 연결, 서버 설정 변경, 패키지 설치 또는 DB 쓰기를 하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -184,7 +190,8 @@
 | AWS standalone Witness Preflight | 작업자 JSON inspection_completed; self identity/BTF/clock 메타데이터 확인; 일반 권한 tracepoint 접근 제한 | Passed (inventory 범위) |
 | Kernel/User Monotonic 실행 구간 | 작업자 보고 예상 출력과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
 | Process Identity 커널 필드 | 작업자 보고 예상 출력과 일치; 원본 stdout 미제공 | Passed (필드 접근 보고 범위) |
-| Process Identity 및 교차 Clock | 동일 대상 독립 identity 대조, start_ticks 변환, UTC 및 audit/EVE 대응 미확인 | Not Tested |
+| 동일 benign child Identity | 작업자 보고 예상 출력과 일치; 7개 조건 및 start_ticks 변환, 원본 stdout 미제공 | Passed (단일 호스트 보고 범위) |
+| Process Identity 및 교차 Clock 전체 | 컨테이너/lineage, 동일 Run UTC 변환 및 audit/EVE 대응 미확인 | Not Tested |
 | Local Demo 사전 점검 | Compose config exit 0; 이전 18080 리스닝 없음; 동일 프로젝트 컨테이너 없음; 로컬 Docker endpoint 확인 | Passed (실행 준비) |
 | Kali Local Demo 실제 기동 | 작업자 Compose ps: db/api/web 3/3 healthy; web loopback 게시 | Passed (기동 및 healthcheck) |
 | Kali Local Demo 수동 화면 검증 | 작업자 후속 확인 포함 8/8 항목 화면 확인 | Passed (보고 범위) |
