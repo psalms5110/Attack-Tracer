@@ -265,6 +265,13 @@
 - Python ctnetlink nested IPv4/TCP tuple 파싱과 양단 socket 관측의 제한적 대조다. 실제 AWS Docker NAT/Suricata 방향, SNAT, 중복 tuple/zone, 이벤트 손실 및 operation-time Witness 연계는 미검증이다.
 - 시험은 unshare 임시 namespace 내부의 loopback 및 nftables 규칙만 사용하도록 구성했다. 기존 host 방화벽·공용 DB 변경은 요청하지 않았다. namespace 해제 및 host 설정 불변의 독립 사후 출력은 미제공이다.
 
+### 3.41. v0.7 격리 Network Namespace SNAT Tuple 대조
+
+- 작업자는 별도 loopback-only Network Namespace의 직접 TCP 연결(Control) 및 nftables POSTROUTING SNAT 출발지 IPv4 주소 변환 시험에서 모든 조건이 True였다고 보고했다. 원본 stdout은 미제공이다.
+- 별도 namespace/loopback-only 확인, 격리 SNAT 규칙 설치, 양방향 payload 수신, client source/destination, server observed source, Original Tuple 유일 일치, reverse Reply Tuple과 server peer/local 대응, NAT status 및 출발지 주소 변환 대조, Control/SNAT 최종 통과에 해당하는 보고다.
+- 127.0.0.1에서 127.0.0.2로 변환하는 제한적 IPv4 TCP loopback 시험이다. 기존 DNAT 결과와 함께 기본 변환 대조 가능성을 확보했으나 실제 Docker bridge/host namespace, NAT zone, 이벤트 손실·시간 경계·FD 경쟁, eBPF 및 Suricata Flow 연계는 미검증이다. source port 강제 변환 및 IPv6는 시험 범위가 아니다.
+- 기존 AWS 방화벽 및 공용 DB 변경은 요청하지 않았다. namespace 해제 및 host 설정 불변의 독립 사후 출력은 미제공이다. 후속 작업은 실제 Docker 네트워크/namespace와 센서 관측 지점의 읽기 전용 inventory부터 진행한다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -314,6 +321,7 @@
 | NAT / Conntrack 사전 점검 | 실제 출력: count=37, CLI 미확인, proc 인터페이스 Unavailable, 관련 모듈 표시 및 서비스 4/4 active | Passed (inventory 범위) |
 | Conntrack Netlink IPv4 dump | 실제 출력: Original/Reply/status 94/94, SNAT=2, DNAT=0, 정상 종료 및 오류 없음 | Passed (조회 및 속성 존재 범위) |
 | 격리 DNAT Tuple 대조 | 작업자 보고 모든 조건 True; 원본 stdout 미제공 | Passed (직접 TCP 및 목적지 포트 변환 보고 범위) |
+| 격리 SNAT Tuple 대조 | 작업자 보고 모든 조건 True; 원본 stdout 미제공 | Passed (직접 TCP 및 출발지 IPv4 주소 변환 보고 범위) |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
