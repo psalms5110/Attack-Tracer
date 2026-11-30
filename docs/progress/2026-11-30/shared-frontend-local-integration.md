@@ -279,6 +279,13 @@
 - 현재 Suricata의 보고된 수집 인터페이스는 tailscale0뿐이다. Docker bridge 및 일반 uplink의 직접 관측은 확인되지 않았으며, tailscale0을 경유하지 않는 outbound Flow는 해당 센서로 관측된다고 가정할 수 없다. Masquerading 옵션 미명시 및 forwarding 활성만으로 실제 SNAT 여부를 확정하지 않는다.
 - 후속 작업은 DVWA network namespace의 veth peer/bridge 대응 및 route/capture-interface 관계를 읽기 전용으로 확인한다. 서비스·방화벽·Suricata 설정 변경, 외부 접속 및 DB 변경은 하지 않는다. 실제 Docker NAT/eBPF/Suricata Flow의 동일 연결 대조는 미검증이다.
 
+### 3.43. v0.7 DVWA veth / Bridge 및 Forwarding Route 대조
+
+- 작업자는 앞서 제시한 읽기 전용 Docker network path 검증의 예상 결과(veth mapping consistent=True, Bridge mapping consistent=True, Forwarding route identified=True, Egress capture interface matched=False)와 일치했다고 보고했다. 원본 stdout 및 구체적인 egress 인터페이스명은 미제공이다.
+- IPv4 예시 목적지 198.51.100.10에 대한 route get 조회이며 실제 패킷 전송은 수행하지 않았다. DVWA veth의 양방향 index 및 bridge membership 확인에 해당하는 보고다. 실제 Scenario B 목적지의 정책 라우팅, NAT 적용, namespace/zone 및 센서별 실제 패킷 수신은 별도 검증 대상이다.
+- 이전 실제 출력의 Suricata iface-list=[tailscale0]와 함께 고려할 때 해당 예시 forwarding 경로의 egress 직접 수집은 확인되지 않았다. Lab 담당자와 관측 지점·중복 수집·자원 및 변경/복구 계획을 검토하기 전 기존 Suricata 설정을 변경하지 않는다.
+- 후속 검증은 기존 DVWA/MariaDB 서비스 및 host 방화벽을 건드리지 않고, 별도 승인된 격리 경로에서 실제 연결의 namespace/tuple/conntrack 및 독립 패킷 관측을 대조하는 방향으로 진행한다. 전체 Host→Outbound 증거 연결은 미완료다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
