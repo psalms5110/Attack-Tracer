@@ -49,4 +49,4 @@ Mock 화면과 실제 로컬 조회를 구별하며 Incident/Timeline/Attack Pat
 
 최신 통합 브랜치에 안전한 metadata 및 접근 정책을 재적용하고 회귀 테스트한다. #76/#79/#80/#81의 중복 변경을 검토한다.
 
-[전체 검증 기준선](../../project-status-2026-11-25.md) · [릴리스 검토 계획](../../release-readiness.md)
+[전체 검증 기준선](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/project-status-2026-11-25.md) · [릴리스 검토 계획](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)

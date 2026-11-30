@@ -44,4 +44,4 @@
 
 Recon-Web의 기존 연결과 공유 Web/Host 앵커를 기준으로 하나의 후보를 구성한다.
 
-[전체 검증 기준선](../../project-status-2026-11-25.md) · [릴리스 검토 계획](../../release-readiness.md)
+[전체 검증 기준선](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/project-status-2026-11-25.md) · [릴리스 검토 계획](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)

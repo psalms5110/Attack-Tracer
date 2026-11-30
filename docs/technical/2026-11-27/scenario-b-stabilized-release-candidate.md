@@ -107,7 +107,7 @@ Next offline work: architecture and algorithm documentation (Phase 07-D) tied to
 
 Exact RC head `0b4f6701fdafb2b1ff845a5ada7fb5c58389aa7f`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001204445), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001203480), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46001203472) all completed/success. Team approval and actual field work remain pending.
 
-[Technical design](../../scenario-b-technical-design.md) describes this verified baseline.
+[Technical design](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/scenario-b-technical-design.md) describes this verified baseline.
 
 ## 4. Verification & Results
 
@@ -136,5 +136,5 @@ Exact RC head `0b4f6701fdafb2b1ff845a5ada7fb5c58389aa7f`: [Detection](https://gi
 - [PR #149 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/149)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/0b4f6701fdafb2b1ff845a5ada7fb5c58389aa7f)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-27/scenario-b-stabilized-release-candidate.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

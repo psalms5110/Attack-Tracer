@@ -52,7 +52,7 @@ Connect normalized JSONL reports to the existing four detectors, candidate recon
 
 ### Verification
 
-2 code/test files, +306 lines. New CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45594044393): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45594044293): success. This is a separate test result from #100. [Interface and limitations](../../correlation/scenario-b-offline-runner.md).
+2 code/test files, +306 lines. New CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45594044393): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45594044293): success. This is a separate test result from #100. [Interface and limitations](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/correlation/scenario-b-offline-runner.md).
 
 ### 후속 검증 및 저장 연결
 
@@ -80,5 +80,5 @@ Check #101 CI, integrate producer-side report into a reviewed storage operation 
 - [PR #101 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/101)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/a427a4e161a8f43ab24ac5a91431155589e0da03)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-offline-runner.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

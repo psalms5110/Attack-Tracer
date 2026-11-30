@@ -79,4 +79,4 @@ DET-001/002와 입력 계약을 대조하고 기존 Host–Outbound의 중복 Fl
 - [PR #168 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/168)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-29/v06-det004-flow-boundary.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)

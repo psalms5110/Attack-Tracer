@@ -98,6 +98,6 @@
 ## 8. References
 
 - Frontend / Dashboard 기능 개선 요청서 (2026-11-25, `main` `b35dc85` / PR #105 `a5e13a1` 기준)
-- [Frontend / Visualization Guide](../../roles/frontend-visualization-guide.md) Phase 7~10
-- [API Contract v0.1.0](../../specs/api-contract.md)
-- [UI Naming](../../frontend/ui-naming.md), [Screen Flow](../../frontend/screen-flow.md), [Wireframes](../../frontend/wireframes.md)
+- [Frontend / Visualization Guide](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/roles/frontend-visualization-guide.md) Phase 7~10
+- [API Contract v0.1.0](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/specs/api-contract.md)
+- [UI Naming](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/frontend/ui-naming.md), [Screen Flow](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/frontend/screen-flow.md), [Wireframes](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/frontend/wireframes.md)

@@ -79,5 +79,5 @@ capture_completeness_verified=false, ground_truth_verified=false, incident_creat
 - [PR #129 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/129)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/6bd6e0d08011a95a4ae0dd96d96b4bf6373d20af)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-26/scenario-b-real-probe-results.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

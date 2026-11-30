@@ -89,5 +89,5 @@ Six synthetic test methods cover offline plan, invalid/incomplete input, destina
 - [PR #119 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/119)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/e9f496e594f47bf4f14fa4ee4353597d3157ff9b)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-26/scenario-b-persistence-workflow.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

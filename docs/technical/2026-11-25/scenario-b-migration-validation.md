@@ -48,7 +48,7 @@
 
 ### Verification & limits
 
-1 changed test file (+146/-2). Exact head CI snapshot: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45601722006): in_progress; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45601721796): success. [Detailed contract](../../data/scenario-b-migration-validation.md). No shared database writes or actual migration deployment, no feature main merge. Existing schema is reproduced from the model, not the actual team's DB.
+1 changed test file (+146/-2). Exact head CI snapshot: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45601722006): in_progress; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45601721796): success. [Detailed contract](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/data/scenario-b-migration-validation.md). No shared database writes or actual migration deployment, no feature main merge. Existing schema is reproduced from the model, not the actual team's DB.
 
 ## 5. Deliverables
 
@@ -72,5 +72,5 @@ Confirm #105 exact-head CI and address any regression. Consolidate the latest fe
 - [PR #105 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/105)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/a5e13a1b20be1a8708b8da4f477b5b04c0d58214)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-migration-validation.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

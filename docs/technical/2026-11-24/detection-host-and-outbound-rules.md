@@ -44,4 +44,4 @@
 
 검토 기반 Web-Host와 Host-Outbound 연관 규칙, 실측 Host 및 네트워크 증거 검증.
 
-[전체 검증 기준선](../../project-status-2026-11-25.md) · [릴리스 검토 계획](../../release-readiness.md)
+[전체 검증 기준선](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/project-status-2026-11-25.md) · [릴리스 검토 계획](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)

@@ -27,7 +27,7 @@
 
 ### Scope
 
-Create `release/scenario-b-v05-final-review-20261128` from exact #158 head, target main. Only Markdown updates, no code/SQL/tests/workflow or Lab artifacts changed. Main Lab handoff preserved (blob dd4680670bb0a6fc33a0a3ae214c0c33cf61d6c0). Exact new branch comparison and mergeability checked separately after creation; new CI pending. No team approval, field execution, shared DB access or main merge. [종합 검증 보고서](../../evaluation/scenario-b-consolidated-validation-20261128.md).
+Create `release/scenario-b-v05-final-review-20261128` from exact #158 head, target main. Only Markdown updates, no code/SQL/tests/workflow or Lab artifacts changed. Main Lab handoff preserved (blob dd4680670bb0a6fc33a0a3ae214c0c33cf61d6c0). Exact new branch comparison and mergeability checked separately after creation; new CI pending. No team approval, field execution, shared DB access or main merge. [종합 검증 보고서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-consolidated-validation-20261128.md).
 
 ### Handoff priorities
 
@@ -39,7 +39,7 @@ This is targeted source and evidence review, not exhaustive manual code/security
 
 ### Exact RC CI follow-up
 
-#159 exact head `113b4389719fd15e7976d8b82191d0123e8fe7bd`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194739) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194901) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194915) all completed/success (6 jobs). Main remains `75a3382ca7e3db9b0001625a2a921ff3a826447d`, ahead 67 / behind 0 at check. [Reproduction guide](../../reproduction-guide.md) follow-up; new docs-only PR separate. Team approval and field gates pending.
+#159 exact head `113b4389719fd15e7976d8b82191d0123e8fe7bd`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194739) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194901) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194915) all completed/success (6 jobs). Main remains `75a3382ca7e3db9b0001625a2a921ff3a826447d`, ahead 67 / behind 0 at check. [Reproduction guide](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/reproduction-guide.md) follow-up; new docs-only PR separate. Team approval and field gates pending.
 
 ## 4. Verification & Results
 
@@ -68,5 +68,5 @@ This is targeted source and evidence review, not exhaustive manual code/security
 - [PR #159 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/159)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/113b4389719fd15e7976d8b82191d0123e8fe7bd)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-28/scenario-b-final-integration-candidate.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

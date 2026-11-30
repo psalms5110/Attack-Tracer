@@ -57,7 +57,7 @@ receipt는 지정된 snapshot의 재현 일치 여부를 확인하는 도구이�
 - [PR #110 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/110)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/b6a680be611828beda2c21a29c2fd2b8da1ebd5e)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-replay-receipt.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 
-- [관련 기술 계약: scenario-b-replay-receipt.md](../../evaluation/scenario-b-replay-receipt.md)
+- [관련 기술 계약: scenario-b-replay-receipt.md](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-replay-receipt.md)
 

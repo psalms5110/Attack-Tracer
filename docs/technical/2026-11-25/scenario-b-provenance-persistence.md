@@ -55,7 +55,7 @@ Reason provenance를 Incident 및 Attack Path의 저장·재조회 경로에서�
 
 ### Verification & limits
 
-6 changed files (+184/-14), exact diff checked. CI snapshot: [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45598889304): success; [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45598889308): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45598889886): in_progress. No new production API, no actual Lab or shared DB writes, no original log archival, no authenticated review. [Detailed contract](../../data/scenario-b-provenance-persistence.md).
+6 changed files (+184/-14), exact diff checked. CI snapshot: [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45598889304): success; [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45598889308): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45598889886): in_progress. No new production API, no actual Lab or shared DB writes, no original log archival, no authenticated review. [Detailed contract](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/data/scenario-b-provenance-persistence.md).
 
 ## 5. Deliverables
 
@@ -79,5 +79,5 @@ Check #103 exact-head CI. Validate the migration against a disposable existing-s
 - [PR #103 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/103)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/75bab025d60311b01381845739c2da9316da4fee)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-provenance-persistence.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

@@ -33,7 +33,7 @@ The consolidated commit has two parents, preserves historical ancestry and uses 
 
 ### Evidence
 
-67 changed files (+7057/-138); zero three-way path conflicts; all 24 main-only Markdown changes preserved. CI snapshot: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619180672): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619180665): success; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619180549): success. [Review checklist](../../scenario-b-final-review.md).
+67 changed files (+7057/-138); zero three-way path conflicts; all 24 main-only Markdown changes preserved. CI snapshot: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619180672): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619180665): success; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619180549): success. [Review checklist](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/scenario-b-final-review.md).
 
 ### Next
 
@@ -66,5 +66,5 @@ Check final CI; obtain role-specific team review and real authorized Lab evidenc
 - [PR #106 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/106)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/a07c7d46883e54af3a10f3252a27b36f48f9a7b1)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-final-review.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

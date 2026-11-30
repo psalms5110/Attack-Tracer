@@ -63,7 +63,7 @@ Recon-Web에서 Host·Outbound까지 분석 범위를 확장하고 Incident와 A
 
 - [Development Log Index](../README.md) · [공통 템플릿](../TEMPLATE.md)
 - [정리 전 상세 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/tree/32d3da6ab6231203775792da9bc01444164bca0d/docs/progress/2026-11-24)
-- [Release Readiness](../../release-readiness.md)
+- [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 
 ---
 

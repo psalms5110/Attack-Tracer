@@ -55,7 +55,7 @@ Connect verified offline results to PostgreSQL without leaving a partially saved
 
 ### Verification
 
-6 changed files (+342/-127). Added a disposable CI test that forces a real PK conflict after a graph INSERT, checks all tables and API rollback, tests successful insertion/readback and duplicate rejection. Explicit READ COMMITTED overrides an AUTOCOMMIT engine setting. New CI at documentation time: [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191888): in_progress; [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191651): in_progress; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191642): success. [Detailed contract](../../data/scenario-b-atomic-persistence.md).
+6 changed files (+342/-127). Added a disposable CI test that forces a real PK conflict after a graph INSERT, checks all tables and API rollback, tests successful insertion/readback and duplicate rejection. Explicit READ COMMITTED overrides an AUTOCOMMIT engine setting. New CI at documentation time: [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191888): in_progress; [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191651): in_progress; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191642): success. [Detailed contract](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/data/scenario-b-atomic-persistence.md).
 
 ## 5. Deliverables
 
@@ -79,5 +79,5 @@ No actual Lab/shared DB write, no new production API or CLI, no schema migration
 - [PR #102 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/102)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/6f65f955a60a696f562fb7c4e0f4f41636cadbb1)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-atomic-persistence.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

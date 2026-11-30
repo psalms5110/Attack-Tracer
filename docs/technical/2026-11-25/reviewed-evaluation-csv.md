@@ -57,8 +57,8 @@ review metadata의 존재는 원본 근거의 진위나 독립 검토를 인증�
 - [PR #108 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/108)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/ebeff7900c2a95c188b2cd9ce4dc1b3c2937b7c5)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/reviewed-evaluation-csv.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 
-- [관련 기술 계약: lab-dataset-reuse-review.md](../../evaluation/lab-dataset-reuse-review.md)
-- [관련 기술 계약: reviewed-evaluation-template.csv](../../evaluation/reviewed-evaluation-template.csv)
+- [관련 기술 계약: lab-dataset-reuse-review.md](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/lab-dataset-reuse-review.md)
+- [관련 기술 계약: reviewed-evaluation-template.csv](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/reviewed-evaluation-template.csv)
 

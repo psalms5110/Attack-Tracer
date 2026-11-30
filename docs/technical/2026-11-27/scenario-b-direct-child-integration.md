@@ -96,5 +96,5 @@ No new production code, SQL migration, API or UI behavior, collection, team DB o
 - [PR #147 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/147)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/7407f111b55c6b2f843d26b3f9ca15b9c7ab955b)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-27/scenario-b-direct-child-integration.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

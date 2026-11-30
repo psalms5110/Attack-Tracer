@@ -32,7 +32,7 @@
 ### Two steps
 
 1. Prepare exactly three immutable, pre-scoped single-Run raw exports. Use distinct stable source identifiers and explicit auditd host. Store raw SHA-256 before/after ingestion, normalized Event snapshot and digest, counts of errors and auditd records outside projection. No automatic review or detection.
-2. Independently inspect original exports and prepare package, reconcile all records and obtain the actual review.json according to [Lab handoff](../../evaluation/scenario-b-lab-handoff.md). Re-ingest original exports and compare the complete preserved package, then validate explicit reviewed source configuration and exact Run membership using the existing workflow. No automatic subset selection; this conservative route is for exports already scoped to one Run. For wider exports use existing reviewed-JSONL procedure with separately documented selection and exclusions.
+2. Independently inspect original exports and prepare package, reconcile all records and obtain the actual review.json according to [Lab handoff](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-lab-handoff.md). Re-ingest original exports and compare the complete preserved package, then validate explicit reviewed source configuration and exact Run membership using the existing workflow. No automatic subset selection; this conservative route is for exports already scoped to one Run. For wider exports use existing reviewed-JSONL procedure with separately documented selection and exclusions.
 
 ### Execution
 
@@ -90,5 +90,5 @@ Hashes and exact regeneration do not authenticate capture, prove independence or
 - [PR #118 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/118)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/7807a5df2af5d0463840d0297801501c1748739a)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-26/scenario-b-raw-workflow.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

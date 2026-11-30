@@ -65,7 +65,7 @@ Exact head `46df0f17e6c3b8bfad90869f560fda9c41b71de0`: [Quality](https://github.
 
 ### Verification
 
-Two layout unit tests cover deterministic order, direction, exact references, safe projection, parallel/reverse/cycles/self loops, isolated/empty/limits and unknown endpoints. Existing browser regression expanded for actual RAW/same-process/direct-child PG→API→UI: exact node/edge IDs/direction/evidence kind, arrow and dash, keyboard node selection, native relationship selection and reference details, zoom/reset, existing list and privacy/GET-only checks. Missing and error paths must not create a graph. New CI pending; no manual visual inspection, touch/drag interaction, independent Lab or team approval. [Consolidated performance report](../../evaluation/scenario-b-synthetic-performance-summary.md) records #154 exact measurements. No main merge, shared DB or AWS change.
+Two layout unit tests cover deterministic order, direction, exact references, safe projection, parallel/reverse/cycles/self loops, isolated/empty/limits and unknown endpoints. Existing browser regression expanded for actual RAW/same-process/direct-child PG→API→UI: exact node/edge IDs/direction/evidence kind, arrow and dash, keyboard node selection, native relationship selection and reference details, zoom/reset, existing list and privacy/GET-only checks. Missing and error paths must not create a graph. New CI pending; no manual visual inspection, touch/drag interaction, independent Lab or team approval. [Consolidated performance report](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-synthetic-performance-summary.md) records #154 exact measurements. No main merge, shared DB or AWS change.
 
 ## 5. Deliverables
 
@@ -85,5 +85,5 @@ Frontend 담당자의 그래프와 표시 정책 검토를 받는다.
 - [PR #155 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/155)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/46df0f17e6c3b8bfad90869f560fda9c41b71de0)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-27/scenario-b-attack-path-graph.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

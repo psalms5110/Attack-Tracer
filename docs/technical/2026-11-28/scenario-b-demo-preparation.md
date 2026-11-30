@@ -25,7 +25,7 @@
 
 2026-11-28 KST. #159 exact head 3 workflows/6 jobs success. #160 `92fad5d97d446f6f21718ebee9500b2558e7295c`: [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032543015): completed/success · [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032543153): completed/success · [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032542981): completed/success. main 기준 누락 없는 문서 후속. No new field experiment or live browser session.
 
-- [최종 시연 실행서](../../evaluation/scenario-b-demo-runbook.md) 신규: 10분 제안, Sample/Offline synthetic/Integrated synthetic/Field partial/Field complete 구분, 실제 UI 클릭 순서와 판정 기준, 좁은 no-DB 회귀 실행법, 성능 및 실측 근거, 실패 대체 절차, 빈 리허설 기록.
+- [최종 시연 실행서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-demo-runbook.md) 신규: 10분 제안, Sample/Offline synthetic/Integrated synthetic/Field partial/Field complete 구분, 실제 UI 클릭 순서와 판정 기준, 좁은 no-DB 회귀 실행법, 성능 및 실측 근거, 실패 대체 절차, 빈 리허설 기록.
 - Exact sources: RAW/Mapping tests, CI fixture seeds, Chromium tests, UI components, 실제 부분 검증 기록 및 paired performance 기록. RAW 5 detections vs Incident 4, same-process 8/direct-child 9 normalized Events, shared 7/4/3 membership 구분. Graph totals는 fixture별 기대값 사용.
 - 기존 #159 CI는 실제 disposable PG/API/Chromium이지만 live demo URL이나 screenshot artifact는 아니다. 승인된 별도 시연 DB 필요. CI-only seed guard 변경 금지.
 - README, evaluation/demo plan, reproduction guide, consolidated validation, RC, technical index 및 progress 문서에 연결. 기존 발표/실험 기록 보존.
@@ -56,5 +56,5 @@
 - [PR #161 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/161)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/9c9fb353aba9e9759d75293f1bd6d9433ee86bad)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-28/scenario-b-demo-preparation.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

@@ -49,7 +49,7 @@
 
 ### Verification and limits
 
-3 files (+281/-6). CI snapshot: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211715): in_progress; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211702): success; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211760): success. [Detailed contract](../../data/scenario-b-verified-record-reuse.md). New tests are not declared passed until exact-head CI succeeds. Actual concurrency stress, existing DB migration validation and Lab results are not established by this test. No shared DB access or feature main merge.
+3 files (+281/-6). CI snapshot: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211715): in_progress; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211702): success; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211760): success. [Detailed contract](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/data/scenario-b-verified-record-reuse.md). New tests are not declared passed until exact-head CI succeeds. Actual concurrency stress, existing DB migration validation and Lab results are not established by this test. No shared DB access or feature main merge.
 
 ### 최종 CI 확인 및 후속 작업
 
@@ -77,5 +77,5 @@ Confirm #104 CI, validate additive migration on a disposable existing nine-table
 - [PR #104 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/104)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/8d8fb7afdf6a5e5c07abae4ea35a3345f7eec406)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-25/scenario-b-verified-record-reuse.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

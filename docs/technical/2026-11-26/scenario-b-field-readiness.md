@@ -29,7 +29,7 @@
 - #122 exact head eea0b30ab3be5fb4b69583263196d6302753489d: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329544) success · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329515) in_progress (조회 시점). Status at inspection, not final integration approval.
 - main 3d7b2fe is ancestor of #122; ahead 27 / behind 0, 106 files (+10385/-148).
 - New candidate release/scenario-b-v05-lab-20261126 is a documentation-only child of #122. Existing function/test/workflow/SQL code unchanged.
-- [Field runbook](../../evaluation/scenario-b-field-runbook.md) preserves earlier Lab setup evidence and separates current host checks, scope approval, independent collection/review, evaluation and DB/UI verification.
+- [Field runbook](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-field-runbook.md) preserves earlier Lab setup evidence and separates current host checks, scope approval, independent collection/review, evaluation and DB/UI verification.
 - No server connection, sensor configuration, actual Run, independent labels, shared DB or main merge performed. New candidate CI and team approval pending.
 
 ## 4. Verification & Results
@@ -60,5 +60,5 @@ Lab 담당자와 신규 Run·시간 구간 및 증거 인수를 확인한다.
 - [PR #123 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/123)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/614ba60c0b9cdd89379849dd3222f89c1163b9c8)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-26/scenario-b-field-readiness.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

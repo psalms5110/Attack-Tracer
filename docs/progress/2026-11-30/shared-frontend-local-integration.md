@@ -7,7 +7,7 @@
 | Date | 2026-11-30 (KST) |
 | Author | L_kkkxn |
 | Work Area | Shared |
-| Task | Frontend Local 통합, 독립 시연 환경 및 문서 구조 정리 |
+| Task | Frontend Local 통합, 독립 시연 환경, 문서 구조 정리 및 v0.7 API 안정화 |
 | Status | In Progress |
 | Related Issue | N/A |
 | Related PR / Commit | [#170](https://github.com/psalms5110/2026-fall-semester-capstone/pull/170) · [#171](https://github.com/psalms5110/2026-fall-semester-capstone/pull/171) · [#172](https://github.com/psalms5110/2026-fall-semester-capstone/pull/172) · [Frontend 7bd45f0](https://github.com/psalms5110/2026-fall-semester-capstone/commit/7bd45f098b6a7065251de8993135199a5f866501) |
@@ -28,7 +28,7 @@
 
 - `GET /api/v1/statistics/detections`: 전체 Detection 건수를 단일 DB statement로 계산한다. DET-001~004 + other, 5단계 Severity + unknown의 고정 버킷으로 0값 및 합계 일치 계약을 제공한다. 새로운 원문이나 임의 Rule ID를 반환하지 않는다.
 - Pydantic 응답 계약, SQLite 최소 테이블을 이용한 API/aggregate 회귀 2개와 기존 격리 PostgreSQL CI에 실제 그룹 집계 비교 1개를 추가했다. 해당 #172 head CI 결과는 4절에 반영했다.
-- [API 계약 및 표시 정책 제안](../../specs/api-contract.md) 갱신. UI 차트는 3.3절의 후속 작업으로 연결하며, Event/Incident 집계 및 목록 필터는 별도다.
+- [API 계약 및 표시 정책 제안](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/specs/api-contract.md) 갱신. UI 차트는 3.3절의 후속 작업으로 연결하며, Event/Incident 집계 및 목록 필터는 별도다.
 
 ### 3.3. Dashboard Detection 분포 차트
 
@@ -57,7 +57,7 @@
 
 - CI 전용 seed는 유지하고, 별도 Compose 전용 합성 fixture로 기존 ScenarioBRunnerTests와 실제 분석/원자적 저장/재조회 검증을 재사용한다. 빈 전용 DB 및 identity guard를 적용한다.
 - PostgreSQL tmpfs / FastAPI / build된 React+Nginx를 별도 네트워크에 구성한다. 웹만 127.0.0.1:18080, 공유 DB 설정·host mount·실제 로그 없음. 기존 main/AWS/팀 DB 변경 없음.
-- [실행 가이드](../../../demo/README.md) 및 별도 Compose CI를 추가한다. 기존 CI 결과는 Compose 자체의 실행 결과가 아니다.
+- [실행 가이드](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/demo/README.md) 및 별도 Compose CI를 추가한다. 기존 CI 결과는 Compose 자체의 실행 결과가 아니다.
 
 ### 3.8. 개발 기록 및 상세 기술 자료 분리
 
@@ -66,7 +66,7 @@
 ### 3.9. v0.7 현장 인수 및 독립 평가 준비
 
 - #178 기준 main 대비 127 ahead / 0 behind, 팀 Frontend 7bd45f0 포함을 확인했다. #177→#178 변경 112개는 모두 Markdown이다.
-- [실측 Run 및 독립 평가 인수 체크시트](../../evaluation/scenario-b-field-evaluation-checksheet.md)를 추가하고 현장 실행서에 연결했다. 사전 기회 정의, 독립 정답 고정, 실제 Witness·원본 인수, 대상별 미대응 예측 및 제외 사유 기록을 분리한다. 빈 양식으로 실제 승인이나 검증을 대신하지 않는다.
+- [실측 Run 및 독립 평가 인수 체크시트](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-field-evaluation-checksheet.md)를 추가하고 현장 실행서에 연결했다. 사전 기회 정의, 독립 정답 고정, 실제 Witness·원본 인수, 대상별 미대응 예측 및 제외 사유 기록을 분리한다. 빈 양식으로 실제 승인이나 검증을 대신하지 않는다.
 - 기존 Field Gate 및 평가 계약을 유지한다. AWS attach 결과가 없으므로 수집기 구현·실행은 보류한다.
 
 ### 3.10. v0.7 API 상세 참조 무결성 안정화
@@ -80,6 +80,156 @@
 - Event/Detection/Incident 목록의 offset에 공통 상한(2,147,483,647)을 적용한다. 음수·상한 초과 요청은 목록 Repository 메서드 실행 전에 422로 거부하며 정상 요청 계약을 유지한다.
 - 응답 시작 전 예상하지 못한 v1 API 내부 오류와 응답 모델 검증 실패에 일반화한 JSON 500 및 no-store 헤더를 제공한다. 기존 HTTPException 및 요청 검증 오류 처리는 유지한다. 내부 예외는 서버 진단용으로 재전파된다.
 - 주입 Repository를 이용한 offset 경계/호출 여부, 내부 예외, 응답 모델 오류 회귀 테스트 3개를 추가하고 API 계약 문서를 갱신한다. 실제 DB 부하 제한, 서버 로그 정제, 인증 및 reverse proxy 검증은 별개다.
+
+### 3.12. v0.7 Kali / AWS 현장 환경 재점검
+
+- 2026-11-30 KST 08:22 기준 작업자 터미널 출력으로 Kali 및 AWS 환경을 재확인했다. Kali kernel 7.2.15+kali-amd64, Python 3.14.8, Git 2.53.0, Docker 28.5.2, Compose 2.40.3, Tailscale 1.94.1 설치를 확인했다. Git 명령은 홈 디렉터리에서 실행되어 저장소 외부 오류가 발생했으며 실제 작업 트리와 HEAD는 미확인이다.
+- AWS kernel 7.0.0-1014-aws, Etc/UTC, NTPSynchronized=yes, docker/nginx/suricata/auditd/tailscaled 5개 서비스 active. 디스크 가용 21G(28% 사용), 메모리 가용 957MiB, swap 사용 142MiB. bpftrace 0.25.0, bpftool 7.7.0/libbpf 1.7 설치 확인. 기존 SSH 접속 성공.
+- UTC 출력은 Kali 2026-11-29 23:22:37Z, AWS 23:22:59Z로 순차 실행된 값이다. 두 출력의 차이는 시계 오차 측정값이 아니다. 실제 clock alignment, auditd 손실 및 센서 원본 수집 상태, eBPF attach는 별도 확인한다.
+- Kali 시스템 Python은 기존 CI의 Python 3.11 계열과 다르므로 무단 시스템 변경 없이 격리 실행 환경을 검토한다. 현재 AWS의 제한된 메모리를 고려하여 빌드 및 분석은 Kali에서 수행하는 방향으로 검토한다. 실제 패키지 설치, 서버 설정 변경, 수집기 실행, 실험 트래픽 발생 또는 DB 쓰기는 아직 하지 않았다.
+
+### 3.13. v0.7 AWS 센서 및 eBPF 기본 Attach 검증
+
+- 2026-11-30 KST 08:31경 작업자 터미널 출력 확인. auditd enabled=1, failure=1, backlog_limit=8192, lost=0, backlog=0. 기존 승인 계정의 sudo 조회는 인증 재시도 후 성공했다. 수치는 조회 시점 기준이며 전체 Run 손실을 보장하지 않는다.
+- Nginx Access Log 136 bytes (마지막 수정 2026-11-29 09:31:24Z), Suricata EVE JSON 89,247,642 bytes (23:31:12Z), auditd RAW Log 7,851,149 bytes (23:31:18Z). 세 파일의 존재·메타데이터 확인. Nginx의 최근 요청 대응 및 회전 상태, 실제 HTTP/Flow/Host 레코드 대응은 미확인.
+- 기존 제한적 bpftrace 0.25 dry-run 계획(sched_process_exec, pid == 0, 집계만, 20초 timeout)을 작업자가 실행했다. 제공된 출력은 Exit code 0이며 경고는 보고되지 않았다. 기본 Load/Attach 사전 검증 통과 범위로 기록한다. 실제 benign child exec count, operation-time identity, socket cookie/FD, tuple/NAT 및 clock alignment는 미검증. 별도 승인 기록 자체는 이 출력으로 인증할 수 없다.
+- Kali 기존 저장소 디렉터리 발견. Docker context default, 일반 사용자 Docker daemon socket 접근 permission denied. 기존 작업 트리의 브랜치/HEAD 및 Docker daemon 자체 상태는 미확인. 그룹·소켓 권한 변경, 패키지 설치, 서비스 재시작은 수행하지 않았다.
+- 후속 작업: 기존 승인 범위 내 고정 benign child exec 집계 확인, Kali 작업 트리 조회 및 Docker 권한 원인 확인. 오류 또는 경고 발생 시 다음 관측으로 진행하지 않는다.
+
+### 3.14. v0.7 benign exec 관측 및 Kali 실행 환경 진단
+
+- AWS 제한적 benign child 테스트는 예상 출력과 일치했다고 작업자가 보고했다(양의 exec count, exit 0, 경고 없음에 해당하는 보고). 원본 stdout은 미제공이며 정확한 count 및 승인 기록을 독립 확인하지 않았다. 기본 exec 관측 범위만 통과로 기록하고 process identity/clock, socket/FD, Flow/NAT 및 독립 Witness는 미검증으로 유지한다.
+- Kali 기존 저장소 main HEAD 78b2adf84c5e8c7788bb2386eb0a9d3e7d963380, git status --short 출력 없음. GitHub main과 비교하여 48 commits 뒤, 독자 commit 없음(조회 시점). 최신 기능 후보 #181 20ae3d4는 main과 별개이므로 기존 clone의 checkout을 변경하지 않고 독립 작업 공간을 사용한다.
+- Docker daemon active, 소켓 root:docker 및 0660, 현재 사용자 docker 그룹 미가입, sudo docker info OSType=linux. 일반 사용자 접근 오류 원인은 권한으로 확인했다. 권한 변경 또는 재로그인 후 확인은 아직 수행 결과를 받지 않았다. Docker 그룹은 root 상당 권한이므로 개인 환경에서만 명시적으로 선택하며 기존 sudo 사용도 가능하다.
+- 다음 단계는 Kali 독립 후보 checkout과 로컬 Docker 환경 확인, 승인된 좁은 Process/Clock 관측 준비다. 실제 DB 쓰기·공격 실행·패키지 설치·서버 변경은 하지 않았다.
+
+### 3.15. v0.7 Local Demo 실행 전 점검
+
+- 작업자 출력 기준 Docker context default, 일반 사용자 컨테이너 조회는 소켓 접근 권한 오류가 지속된다. 18080 포트 조회에서 리스닝 소켓은 표시되지 않았다. Compose config --quiet 종료코드 0으로 설정 검증 성공을 확인했다.
+- Docker context의 실제 endpoint 및 기존 동일 이름 스택은 아직 확인하지 못했다. 후보 checkout의 정확한 HEAD도 미보고다. 컨테이너 생성·이미지 빌드·권한 변경 성공·웹 실행은 확인하지 않았다.
+
+### 3.16. v0.7 Kali Local Demo 실행 환경 확보
+
+- 작업자가 개인 Kali 계정에 docker 그룹을 추가하고 newgrp docker를 실행했다. groups 출력에 docker 포함, 일반 사용자 docker info OSType=linux 및 동일 Compose 프로젝트 컨테이너 조회 성공을 확인했다. Docker 소켓의 기존 권한을 완화하거나 서비스를 재시작하지 않았다(보고된 명령 범위). 그룹 가입은 root 상당 권한 부여이며 기존 승인된 개인 개발 환경에서 적용했다.
+- 독립 작업 공간 capstone-v07-validation의 HEAD는 #181의 정확한 후보 20ae3d4f0b5834bc4a53e8ecf932940e026f8b55와 일치한다. Docker context default endpoint unix:///var/run/docker.sock 및 동일 프로젝트 컨테이너 없음 확인. 앞선 18080 리스닝 없음과 Compose config 성공 결과를 유지한다. 기존 main checkout은 별개다.
+- Local Demo 빌드 및 실행 준비를 완료했다. 실제 컨테이너 생성, healthcheck, API/브라우저 조회 및 결과 검증은 아직 실행 결과를 받지 않았다. 합성 Demo 검증은 실제 Scenario B와 독립 Witness 검증을 대신하지 않는다.
+
+### 3.17. v0.7 Kali Local Demo 컨테이너 실제 기동
+
+- 작업자 `docker compose -f demo/compose.yaml ps` 출력으로 독립 Kali Local Demo의 db, api, web 3개 컨테이너가 모두 Up 및 healthy임을 확인했다. DB/API는 호스트 게시 포트가 표시되지 않았고 web만 127.0.0.1:18080→8080/tcp로 게시되어 있다.
+- 검증 후보 #181 20ae3d4의 Compose 계약상 API healthcheck는 내부 통계 응답 total=5를 요구하고 web healthcheck는 Nginx를 통한 통계 API 조회를 요구한다. 따라서 초기 합성 DB 및 API 연동 기동의 간접 근거를 확보했다. 호스트에서 직접 조회한 각 목록·상세·Timeline·Path 값 및 브라우저 화면은 아직 미확인이다.
+- 별도 팀 DB 또는 AWS 데이터를 사용하지 않는 합성 Demo다. 실제 RAW 수집, 독립 Witness, 실측 정확도, 운영 인가 및 타 OS 실행은 검증하지 않았다. Docker Compose ps 출력의 범위에서만 기록하며 직접 컨테이너 로그나 브라우저를 열람하지 않았다.
+
+### 3.18. v0.7 Kali 웹 플랫폼 수동 화면 검증
+
+- 작업자 체크리스트 회신: Dashboard Event/Detection/Incident 집계, Detection 목록·상세, Incident 상세, Timeline 시간순 표시, Attack Path 노드·관계, Evidence Metadata 조회의 6개 항목 확인. Rule/Severity 분포 차트와 Correlation Reasons는 미확인(실패로 판정하지 않음).
+- #181 exact head의 LocalDashboard 및 DetectionStatisticsCharts 구현에서 두 분포 차트는 Recent Incidents/Detections 다음, Log Source Distribution 앞에 배치된다. LocalIncidentDetail의 Overview 탭에는 Correlation Reasons와 각 Event 참조, 별도 display API의 통제된 설명이 표시되도록 구현되어 있다. 코드 확인은 실제 화면 표시 성공을 의미하지 않는다.
+- API 수치 원본 출력, 화면 캡처 및 Sample/Local 모드의 독립 확인은 미제공이다. 따라서 6/8은 작업자 확인 항목 수이며 전체 기능 성공률이나 탐지 정확도가 아니다. 두 미확인 UI와 정량 API 계약 확인 후 합성 로컬 검증을 마무리한다.
+
+### 3.19. v0.7 Kali 웹 플랫폼 수동 검증 완료
+
+- 작업자가 후속 화면 확인에서 Detection Rule/Severity Distribution 및 Correlation Reasons가 모두 존재함을 확인했다. 이전 체크리스트 6개와 합하여 8/8 화면 확인 항목을 충족했다.
+- 개인 Kali의 독립 Compose 환경에서 실제 기동 및 주요 UI 표시를 작업자 보고로 검증했다. 차트별 정확한 수치, 필터 이동, Reason별 참조 정합성과 정량 API 출력은 아직 별도 확인하지 않았다. 화면 존재 확인을 전체 기능 회귀, 실측 정확도 또는 독립 Witness 검증으로 확대 해석하지 않는다.
+- 후속 검증: 호스트 API 응답의 정량 계약 확인 및 AWS Process Identity/Clock 관측. 기존 합성 Demo는 실제 팀 DB와 분리한다.
+
+### 3.20. v0.7 AWS 단기 Clock 및 exec timestamp 관측
+
+- 작업자 AWS Python 측정: CLOCK_MONOTONIC 앞뒤 샘플로 CLOCK_REALTIME 측정 시점을 bracket, 20회(0.1초 간격). UTC−monotonic midpoint offset spread 0.001111ms(1,111ns), 최대 sampling width 0.004451ms(4,451ns), 잠정 100ms 기준 충족. 약 2초간의 사용자 공간 단기 측정이며 절대 UTC 정확도, 장시간 drift, audit/EVE 대응 또는 kernel clock 변환 검증을 의미하지 않는다.
+- 기존 Lab의 제한된 benign child exec tracepoint에서 bpftrace 0.25 `nsecs(monotonic)` 출력 확보. Attached 1 probe, 양의 monotonic timestamp 1건, exec_count=1, exit=0, 제공 출력상 경고 없음. 실제 raw timestamp 값은 공유 문서에 복제하지 않는다. 이전 작업자 보고보다 구체적인 실행 출력이 확보되었다.
+- 두 테스트는 별개로 실행되어 실제 kernel timestamp와 같은 실행 구간의 wall/monotonic calibration을 대조하지 않았다. Process Identity 전체, standalone witness_preflight 출력, PID/namespace/start ticks의 operation-time 관측, audit serial 독립 대응, socket/FD 및 NAT/Flow는 미확인. 기존 100ms/250ms 정책을 변경하지 않는다.
+
+### 3.21. v0.7 AWS standalone Witness Preflight 실측
+
+- 작업자가 Kali의 독립 검증용 checkout에서 기존 `witness_preflight.py`를 SSH를 통해 AWS의 일반 사용자 Python으로 실행했다. 실제 JSON 결과 schema_version=1.0, status=inspection_completed, effective_root=false. Boot ID 및 self start ticks valid, self PID/network namespace available, kernel BTF present, monotonic clock nondecreasing=true.
+- 도구 PATH 확인 7/8: auditctl, bpftool, bpftrace, docker, nsenter, perf, ss 존재; conntrack은 PATH에서 미발견, proc conntrack table not_found. 커널 conntrack 기능 부재를 의미하지 않는다.
+- effective capability 상태 valid, 조회 대상 BPF/NET_ADMIN/PERFMON/SYS_ADMIN/SYS_PTRACE 모두 false. tracefs 및 debugfs 각 13개 고정 tracepoint 형식 조회 모두 permission_denied. 일반 사용자 권한의 메타데이터 점검 결과이며 이전 승인된 sudo attach 성공과 모순되지 않는다. 권한 완화 또는 패키지 설치는 필요 여부 확인 전 시행하지 않는다.
+- collector_ready, clock_alignment_verified, operation_time_capture_tested, socket_cookie_capture_tested, nat_capture_tested, review_created, database_written 모두 false. standalone inventory의 정상 종료 범위만 검증한다. 대상 행위의 operation-time identity, 동일 실행 구간 kernel/user monotonic 대조 및 독립 증거 수집은 미완료다. 실제 식별자, 계정·SSH 키 경로, 비밀값 및 원본 로그는 공유 기록에 포함하지 않는다.
+
+### 3.22. v0.7 Kernel/User Monotonic 실행 구간 대조
+
+- 작업자는 이전 안내의 제한적 benign child exec 대조 테스트가 예상 출력과 일치했다고 보고했다(exit=0, observed exec events=1, timestamp within execution interval=true에 해당하는 보고). 원본 stdout은 미제공이다. Python monotonic 전후 경계 안에 eBPF nsecs(monotonic) 관측값이 포함된다는 실행 구간 수준의 확인으로 기록한다.
+- 이는 단일 실행 구간의 시계 도메인 일관성 점검이며 정확한 변환 오차, UTC 대응, 시계 namespace 전수 확인, audit serial/EVE 대응 또는 독립 clock alignment 검증은 아니다.
+- 후속 관측은 별도 Lab 승인 범위 내 고정 benign child exec에서 task_struct 기반 PID/parent/start_boottime/PID namespace level 및 net namespace 필드 접근을 검토한다. 원시 식별값 대신 상태만 보고하며, start_boottime과 /proc start_ticks의 변환 및 동일 대상 비교는 별도다. 실제 field capture 결과는 아직 없다.
+
+### 3.23. v0.7 Process Identity 커널 필드 접근 검증
+
+- 작업자가 제한된 benign child sched_process_exec 테스트의 출력이 예상과 일치했다고 보고했다. tgid/pid 일치, real_parent tgid 양수, start_boottime 양수, host PID namespace level=0, initial PID namespace inode 및 network namespace inode 양수, exec_count=1, exit=0에 해당하는 보고다. 원본 stdout은 미제공이므로 보고 범위의 필드 접근 성공만 기록한다.
+- task_struct 기반 operation-time 필드 접근 가능성이 확인되었으나 실제 식별값을 독립적인 동일 대상 /proc 관측과 대조하지 않았다. start_boottime과 start_ticks 사이의 변환, non-initial PID namespace 처리, fork/exit 및 exec lineage, audit serial 대응, socket cookie/FD 및 NAT/Flow는 미확인이다.
+- 다음 단계는 고정 benign child의 kernel identity와 동일 프로세스의 사용자 공간 관측을 비교하는 제한적 테스트다. 별도 승인 범위 안에서 수행하며 raw identifiers, 실제 서비스 로그, credentials를 공유 기록에 넣지 않는다. Collector 구현 및 G2 전체 통과는 아직 확정하지 않는다.
+
+### 3.24. v0.7 동일 benign child Process Identity 대조
+
+- 작업자는 고정 /usr/bin/sleep 8의 exec tracepoint와 실행 중 /proc 관측을 비교한 테스트가 예상 출력과 일치했다고 보고했다. 관측 1건, exit=0, PID/PPID/initial PID namespace/PID namespace inode/network namespace inode/time namespace 호환/start ticks 일치 7개, unexpected diagnostics=0 및 identity comparison passed=true에 해당하는 보고다. 원본 stdout 미제공; 단일 호스트 대상 보고 범위로 제한한다.
+- start_boottime(ns)에서 SC_CLK_TCK 단위로 변환한 값과 /proc stat starttime의 일치, 같은 time namespace 및 zero boottime offset 조건을 시험했다. 컨테이너/non-initial PID namespace, 전체 fork/exec/exit lifecycle, audit serial 대응, 같은 Run의 UTC 교정 및 EVE 대응은 별도다.
+- 다음은 일반 사용자 소유의 연결하지 않은 IPv4 TCP 소켓에서 SO_COOKIE를 이용하여 반복 조회, dup, 원본 close 후 dup 유지, 새 소켓과 FD 재사용을 확인하는 안전한 기준값 테스트다. 아직 실행하지 않았으며 실제 operation-time eBPF cookie/FD 관측은 별도 필요하다. 원본 식별값을 공유하지 않고 네트워크 연결, 서버 설정 변경, 패키지 설치 또는 DB 쓰기를 하지 않는다.
+
+### 3.25. v0.7 SO_COOKIE 기준값 및 FD 재사용 확인
+
+- 작업자는 일반 사용자로 실행한 미연결 IPv4 TCP 소켓의 SO_COOKIE 기준값 테스트에서 모든 조건이 True로 나온 것으로 보고했다. 반복 조회, dup의 다른 FD/동일 cookie, 원본 close 후 복제 FD의 cookie 유지, 새 소켓의 기존 FD 재사용 및 다른 cookie에 해당한다. 원본 stdout 미제공이며 작업자 보고가 다소 잠정적이므로 보고 범위의 기준값 확인으로 기록한다.
+- 외부 연결이나 패킷 생성 없이 사용자 공간에서 소켓 cookie의 의미와 FD 재사용을 점검한 단계다. 실제 operation-time eBPF 관측, socket/connect syscall 반환과 FD-cookie 대응, close/dup/exit 경쟁과 손실 검증은 수행하지 않았다.
+- 다음은 Lab 승인 범위 내 고정 benign child에 대한 `__sock_gen_cookie` 반환 관측 가능 여부를 확인하고 SO_COOKIE 값과 대조하는 좁은 테스트다. Linux upstream 소스 및 bpftrace 0.25 문서를 참고하되 AWS exact kernel의 BTF/attach 결과는 별도 확인한다. kernel cookie가 지연 생성될 수 있으므로 SO_COOKIE 요청에서의 일치를 socket 생성 시각의 자동 수집 성공으로 간주하지 않는다.
+
+### 3.26. v0.7 Socket Cookie Probe 이름 및 가용성 확인
+
+- AWS 작업자 실제 출력: 축약 fexit:__sock_gen_cookie 및 fexit:vfs_read 조회는 빈 결과. wildcard fexit 조회에서 fexit:vmlinux:__sock_gen_cookie 확인; kprobe 및 kretprobe에서도 __sock_gen_cookie 확인. kallsyms 정확한 이름 검색 결과 2건(주소 미출력). 현재 설치된 bpftrace에서는 확인된 전체 Probe 이름을 사용한다.
+- 이는 Probe 목록 및 심볼 확인이며 실제 fexit load/attach, 반환값 관측 또는 FD 대응의 성공은 아니다. 동일 benign child의 SO_COOKIE 최초 조회와 fexit retval을 비교하는 제한적 테스트가 다음 단계다. 기존 소켓 생성 시점 cookie 자동 획득과는 구분한다.
+- 패키지 설치, 커널 설정 변경, 권한 완화, 외부 연결 및 DB 쓰기 없음. 신규 fexit 테스트는 아직 실행되지 않았다.
+
+### 3.27. v0.7 Socket Cookie 대조 테스트 실행 오류 및 수정 방향
+
+- 작업자 실제 출력: bpftrace exit=0, kernel/user observations=0/0, match=false, unexpected diagnostics=4, validation=false. Python child에서 SyntaxError: unterminated string literal 발생. 기존 shlex.join으로 전달한 multiline Python -c 명령의 quoting이 bpftrace child command 처리와 맞지 않아 테스트 대상이 실행되지 않은 것으로 판단한다.
+- bpftrace 종료코드 0만으로 child 정상 실행 또는 Cookie 반환 관측을 확정할 수 없다. 이번 시도는 테스트 harness 실행 실패이며 Socket Cookie 동등성 검증 결과는 미확인으로 유지한다.
+- 수정 방향: root 소유 임시 디렉터리에 고정 benign Python 스크립트를 생성하고 공백/따옴표 없는 파일 경로를 child command로 전달한다. 명시적 완료 marker, 정확한 관측 건수, 양수 Cookie 일치, stderr 및 종료코드를 확인한 후 임시 파일을 정리한다. 실제 식별값은 출력하지 않는다. 수정 테스트 실행 결과는 아직 없다. 기존 서버 설정, 권한, 패키지 및 DB는 변경하지 않는다.
+
+### 3.28. v0.7 Socket Cookie 실제 fexit 반환값 대조 성공
+
+- 수정한 고정 benign Python child 임시 파일 방식으로 AWS 재시험. 작업자 실제 출력 exit=0, Child completed=True, Kernel observations=1, User observations=1, Socket cookie match=True, Unexpected diagnostics=0, Validation passed=True. 앞선 multiline child command quoting 오류가 해소되었다.
+- `fexit:vmlinux:__sock_gen_cookie`의 반환값과 동일 미연결 IPv4 TCP 소켓의 SO_COOKIE 조회값을 비교하는 제한된 테스트가 통과했다. 실제 cookie 값은 외부로 출력하지 않았다. 외부 연결이나 팀 DB 쓰기, 서버 설정 변경을 수반하지 않는 시험이다.
+- SO_COOKIE 요청 시점의 cookie 관측 검증이며 socket 생성/connect 시점 자동 관측, FD와 cookie의 operation-time 연결, dup/close/reuse 및 경쟁·손실 처리, namespace별 수집, 실제 audit serial/EVE 대응은 미완료다. Collector 전체 readiness는 아직 확정하지 않는다.
+
+### 3.29. v0.7 FD–Cookie 연결용 Tracepoint 필드 확인
+
+- AWS 작업자 실제 출력에서 sys_exit_socket(ret), sys_enter_getsockopt(fd, level, optname, optval, optlen), sys_exit_getsockopt(ret), sys_exit_close(ret) 4개 Tracepoint 형식을 확인했다. 사용자 버퍼 포인터는 읽지 않는다.
+- sys_exit_close에는 FD가 없으므로 close lifecycle은 enter/exit 쌍이 추가로 필요하다. 다음 제한적 benign child 시험은 socket 반환 FD와 SO_COOKIE 요청 FD, 같은 TID의 fexit cookie 및 getsockopt 성공 반환을 연결하고 사용자 공간의 FD/cookie와 대조한다. 실제 연결 없는 단일 IPv4 TCP 소켓으로 범위를 제한한다.
+- 이번 결과는 형식 조회이며 FD–cookie 연결 실측, close/dup/reuse lifecycle, connect, 경쟁 및 손실 처리, 독립 audit/EVE 대응은 미검증이다. 패키지 설치, 설정 변경 또는 DB 쓰기 없음.
+
+### 3.30. v0.7 FD–Cookie 단일 소켓 연결 검증
+
+- 작업자는 이전에 안내한 제한적 benign child FD–Cookie 대조 테스트 결과가 예상과 일치했다고 보고했다. exit=0, child completed=true, socket/kernel pair/user pair 각 1건, FD match 및 Cookie match=true, single cookie observation=true, getsockopt success=true, unexpected diagnostics=0, validation passed=true에 해당하는 보고다. 원본 stdout은 미제공이다.
+- sys_exit_socket의 반환 FD, SO_COOKIE 요청 FD, 같은 TID의 fexit 반환값 및 getsockopt 성공 반환을 사용자 공간 FD/Cookie와 비교한 범위로 기록한다. 미연결 단일 IPv4 TCP 소켓 대상이며 실제 connect 시점 관측이나 socket 생성 시점 cookie 확보를 검증한 것은 아니다.
+- 후속 작업은 close 및 dup 계열의 실제 tracepoint 형식을 확인하고 제한된 단일 프로세스에서 성공한 FD 복제, close 및 재사용과 cookie 연결을 비교하는 것이다. 동시성, 상속, close_range/fcntl, 실패 및 손실 처리, 실제 audit/EVE 대응은 별도 검증한다. Collector 전체 readiness는 미완료이며 설정·권한·패키지·DB 변경은 하지 않았다.
+
+### 3.31. v0.7 FD Lifecycle Tracepoint 형식 확인
+
+- AWS 작업자 실제 출력에서 close, dup, dup2, dup3, fcntl, close_range 각 enter/exit 12개 Tracepoint 형식 확인. close fd, dup fildes, dup2/dup3 oldfd/newfd(+flags), fcntl fd/cmd/arg, close_range fd/max_fd/flags 및 공통 exit ret를 확인했다.
+- 다음 제한적 테스트는 단일 benign Python child의 미연결 IPv4 TCP 소켓, 명시적 fcntl(F_DUPFD_CLOEXEC), close 및 socket FD 재사용에 한정한다. syscall enter/exit 및 SO_COOKIE fexit 관측을 연결하고 사용자 공간 기록과 대조하여 FD 상태를 재구성한다. 실제 전체 lifecycle 관측은 아직 미실행이다.
+- dup2/dup3의 대상 덮어쓰기, close_range flags, 실패/경쟁/상속/손실 및 실제 connect 시점의 cookie는 별도 검증 대상이다. 서버 설정, 패키지, 권한, DB 변경 없음.
+
+### 3.32. v0.7 FD Lifecycle 실측 및 검증 harness 건수 오류
+
+- 작업자 실제 출력: exit=0, kernel/user events=9/9, child completed=true, sequence match=false, duplicated cookie match=true, FD reused=true, new socket cookie differs=true, all tracked FDs released=true, no kernel errors=true, no unexpected diagnostics=true, validation passed=false.
+- 테스트 소스의 명시적 행위 순서는 S/Q/D/Q/C/S/Q/C/C 총 9건이다. 기존 harness는 `len(kernel) == len(user) == 10 and kernel == user`를 요구하여 정확한 9건에서도 항상 false가 되는 오류가 있었다. 현재 출력만으로 실제 kernel/user 목록 내용 및 순서의 일치 여부는 알 수 없다.
+- 수정은 기대 건수를 9로 변경하고 실제 목록 일치 및 기대 operation 순서를 분리 검증하는 것으로 제한한다. 다른 조건을 완화하지 않는다. 수정 harness 재시험 전에는 전체 lifecycle 통과로 기록하지 않는다. 단일 정상 복제/종료/재사용의 나머지 조건은 작업자 출력상 충족했다.
+- dup2/dup3/close_range, 실패·경쟁·상속·손실, 실제 connect 시점 및 audit/EVE 대응은 별도다. 서버 설정/권한/패키지/DB 변경 없음.
+
+### 3.33. v0.7 제한적 FD Lifecycle 수정 재시험 성공
+
+- AWS 작업자 실제 출력: exit=0, kernel/user events=9/9, expected/kernel/user operation order=S Q D Q C S Q C C, child completed=true, expected event count=true, expected operation order=true, kernel/user sequence match=true, duplicated cookie match=true, FD reused=true, new socket cookie differs=true, all tracked FDs released=true, no kernel errors=true, no unexpected diagnostics=true, validation passed=true.
+- 기존 harness의 기대 건수 10 오류를 9로 정정하고 건수·순서·전체 관측값 비교를 독립 조건으로 분리한 수정본이 통과했다. eBPF 추적 로직은 변경하지 않았다. 단일 benign child의 미연결 IPv4 TCP 소켓, fcntl(F_DUPFD_CLOEXEC), 정상 close 및 FD 재사용에 한정한 검증이다.
+- 다음은 G4의 IPv4 TCP Network Tuple 기본 관측이다. connect enter/exit 및 tcp_v4_connect fexit의 실제 AWS Probe 형식을 확인한 후, 고정 loopback TCP 연결에서 kernel tuple과 사용자 공간 getsockname/getpeername을 비교하는 제한된 시험을 설계한다. NAT/Suricata Flow 연결 및 실제 connect 시점의 cookie 확보는 별도다.
+- dup/dup2/dup3 일반화, close_range, 실패·경쟁·상속·손실, 전체 lifecycle, 동일 Run audit serial/UTC/EVE 대응 및 Collector readiness는 미완료다. 서버 설정·패키지·권한·DB 변경 없음.
+
+### 3.34. v0.7 작업 재개 환경 및 Network Tuple Probe 확인
+
+- 2026-11-30 오후 작업 재개 시 작업자 실제 출력: AWS capstone-lab uptime 55일 23시간 40분, kernel 7.0.0-1014-aws, bpftrace v0.25.0, docker/nginx/suricata/auditd/tailscaled 5/5 active, NTPSynchronized=yes, audit enabled=1/lost=0/backlog=0. Kali tailscaled active 및 AWS SSH 접속 확인. AWS 재부팅 정황 없음; Kali 재부팅 이후 재개한 것으로 판단한다. Tailscale 주소와 계정 정보는 기록하지 않는다.
+- sys_enter_connect(fd/uservaddr/addrlen), sys_exit_connect(ret), tcp_v4_connect fentry/fexit(sk/uaddr/addr_len/retval 표시), inet_sock_set_state(skaddr/oldstate/newstate/sport/dport/family/protocol/IPv4·IPv6 주소) 5개 Probe 형식 실제 확인.
+- 다음 제한적 시험은 고정 benign child 내부의 127.0.0.1 임시 listener 및 단일 IPv4 TCP client를 사용한다. 같은 TID의 connect enter/fexit/exit를 연결하고 fexit의 커널 inet_sock 주소/포트를 사용자 getsockname/getpeername 및 성공 반환과 비교한다. 숫자 byte order는 명시적으로 변환하고 주소/포트 원본은 공유 출력하지 않는다. 기존 서비스 변경 없이 자동 정리한다.
+- 아직 신규 tuple 관측은 미실행이다. connect 시점 cookie, 비동기 연결, NAT/Suricata, audit serial/UTC 대응, 전체 G4 및 collector readiness는 미완료다. Kali Local Demo의 재부팅 후 상태는 별도 확인 대상이다.
+
+### 3.35. v0.7 Loopback IPv4 TCP Network Tuple 대조
+
+- 작업자는 앞서 안내한 단일 benign child loopback IPv4 TCP connect 시험이 예상 결과와 일치했다고 보고했다. connect entry/kernel tuple/connect exit/user tuple 각 1건, FD 및 family 일치, kernel/syscall 반환 성공, source/destination IP/port 및 loopback 일치, server peer 일치, pending=0, diagnostics=0, validation=true에 해당하는 보고다. 원본 stdout 미제공.
+- 동일 TID connect enter/fexit/exit와 사용자 공간 getsockname/getpeername의 제한적 비교로 기록한다. 실제 connect 시점 cookie, 비동기/경쟁, NAT/Suricata Flow, audit serial/UTC 및 전체 collector는 아직 미검증이다. 외부 접속 또는 설정·DB 변경을 요청하지 않았다.
 
 ## 4. Verification & Results
 
@@ -97,27 +247,54 @@
 | 통합 기록 템플릿·핵심 링크 | 11-23~30 8개 통합 기록 모두 8절; 핵심 12개 문서의 상대 링크 대상 455건 확인 | Passed |
 | #178 최신 통합 후보 | exact head 591d52a: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140647), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140674), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140644), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46295140700); 4 workflows / 7 jobs | Passed |
 | #180 API 상세 참조 검사 회귀 | exact head 02d8cda: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214196), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214175), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46306214273) | Passed |
-| API 입력 및 예외 경계 회귀 | backend/tests/test_api.py 신규 테스트 3개; 신규 head 실행 대기 | Not Tested |
+| #181 API 입력 및 예외 경계 회귀 | exact head 20ae3d4: [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206236), [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206263), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206228), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46308206331) | Passed |
+| Kali/AWS 기본 환경 | 11-30 작업자 실제 터미널 출력; AWS 서비스 5/5 active, NTP yes, 도구 설치 확인 | Passed (기본 환경 범위) |
+| Kali 작업 환경 | 기존 main 78b2adf clean; 독립 후보 20ae3d4 일치; docker 그룹 적용 및 일반 사용자 OSType=linux | Passed (작업자 출력) |
+| AWS auditd 및 원본 파일 | enabled=1, lost=0, backlog=0; Nginx/EVE/auditd 파일 3/3 확인 | Passed (조회 시점·메타데이터 범위) |
+| eBPF 기본 dry-run | 작업자 출력 Exit code 0, 경고 미보고 | Passed (기본 Load/Attach 범위) |
+| eBPF benign child | 후속 timestamp 포함 실제 작업자 출력: attached 1, exec_count=1, exit=0 | Passed (기본 exec 관측) |
+| AWS 단기 Clock | 20회, offset spread 0.001111ms, max width 0.004451ms | Passed (단기 사용자 공간 측정) |
+| eBPF Monotonic Timestamp | sched_process_exec / cpid, timestamp 1건 및 exit 0 | Passed (획득 범위) |
+| AWS standalone Witness Preflight | 작업자 JSON inspection_completed; self identity/BTF/clock 메타데이터 확인; 일반 권한 tracepoint 접근 제한 | Passed (inventory 범위) |
+| Kernel/User Monotonic 실행 구간 | 작업자 보고 예상 출력과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
+| Process Identity 커널 필드 | 작업자 보고 예상 출력과 일치; 원본 stdout 미제공 | Passed (필드 접근 보고 범위) |
+| 동일 benign child Identity | 작업자 보고 예상 출력과 일치; 7개 조건 및 start_ticks 변환, 원본 stdout 미제공 | Passed (단일 호스트 보고 범위) |
+| Process Identity 및 교차 Clock 전체 | 컨테이너/lineage, 동일 Run UTC 변환 및 audit/EVE 대응 미확인 | Not Tested |
+| Local Demo 사전 점검 | Compose config exit 0; 이전 18080 리스닝 없음; 동일 프로젝트 컨테이너 없음; 로컬 Docker endpoint 확인 | Passed (실행 준비) |
+| Kali Local Demo 실제 기동 | 작업자 Compose ps: db/api/web 3/3 healthy; web loopback 게시 | Passed (기동 및 healthcheck) |
+| Kali Local Demo 수동 화면 검증 | 작업자 후속 확인 포함 8/8 항목 화면 확인 | Passed (보고 범위) |
+| Kali Local Demo 정량 API 및 세부 동작 | 목록/집계/Reason/Timeline/Path 수치 원본 및 필터·참조 검증 미제공 | Not Tested |
+| SO_COOKIE / FD 기준값 | 작업자 잠정 보고 전체 True; 원본 stdout 미제공 | Passed (보고 범위) |
+| Socket Cookie Probe 목록 | fexit:vmlinux:__sock_gen_cookie 및 kprobe/kretprobe 확인; kallsyms 이름 2건 | Passed (목록 확인) |
+| Socket Cookie 실제 fexit 관측 | 수정 harness 작업자 실제 출력 exit=0, completed=true, kernel/user 1/1, match=true, diagnostics=0 | Passed (SO_COOKIE 조회 시점) |
+| FD–Cookie Tracepoint 형식 | 작업자 실제 출력 4/4 확인 | Passed (형식 조회) |
+| FD–Cookie 단일 소켓 연결 | 작업자 보고 예상 결과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
+| FD Lifecycle Tracepoint 형식 | 작업자 실제 출력 12/12 확인 | Passed (형식 조회) |
+| FD Lifecycle 실측 | 수정 harness 실제 출력 9/9, 순서 및 값 일치, 복제/재사용/해제 true, diagnostics=0 | Passed (단일 정상 fcntl/close/reuse 범위) |
+| 작업 재개 환경 | AWS uptime/버전/서비스/NTP/audit 상태 및 Kali Tailscale/SSH 실제 출력 | Passed (조회 시점) |
+| Network Tuple Probe 형식 | 작업자 실제 출력 5/5 확인 | Passed (형식 조회) |
+| Network Tuple 실측 | 작업자 보고 예상 결과 일치; 원본 stdout 미제공 | Passed (단일 loopback 보고 범위) |
+| 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
 ## 5. Deliverables
 
-- [API route 참조 검사](../../../backend/app/api/routes.py) · [회귀 테스트](../../../backend/tests/test_api.py).
+- [API route 참조 검사](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/backend/app/api/routes.py) · [회귀 테스트](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/backend/tests/test_api.py).
 
-- [실측 Run 및 독립 평가 인수 체크시트](../../evaluation/scenario-b-field-evaluation-checksheet.md) · [현장 실행서](../../evaluation/scenario-b-field-runbook.md).
+- [실측 Run 및 독립 평가 인수 체크시트](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-field-evaluation-checksheet.md) · [현장 실행서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-field-runbook.md).
 
 - [Technical Record Archive](../../technical/README.md) · [Development Log Index](../README.md)
 
-- [Local Demo](../../../demo/README.md) · [Compose](../../../demo/compose.yaml) · [Compose CI](../../../.github/workflows/local-demo.yml)
+- [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/demo/README.md) · [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/demo/compose.yaml) · [Compose CI](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/.github/workflows/local-demo.yml)
 
-- [표시 projection](../../../backend/app/api/result_display.py) · [Frontend 코드 검증](../../../frontend/src/utils/resultDisplay.js)
+- [표시 projection](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/backend/app/api/result_display.py) · [Frontend 코드 검증](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/frontend/src/utils/resultDisplay.js)
 
-- [차트](../../../frontend/src/components/DetectionStatisticsCharts.jsx) · [응답 검증 및 Sample 집계](../../../frontend/src/utils/detectionStatistics.js)
+- [차트](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/frontend/src/components/DetectionStatisticsCharts.jsx) · [응답 검증 및 Sample 집계](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/frontend/src/utils/detectionStatistics.js)
 
-- [집계 API 구현](../../../backend/app/api/routes.py) · [Repository](../../../backend/app/repositories/result_repository.py) · [응답 모델](../../../backend/app/api/schemas.py)
+- [집계 API 구현](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/backend/app/api/routes.py) · [Repository](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/backend/app/repositories/result_repository.py) · [응답 모델](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/backend/app/api/schemas.py)
 
-- [Frontend](../../../frontend/) · [팀원 개발 기록](../2026-11-28/frontend-local-data-integration.md)
-- [API 계약](../../specs/api-contract.md) · [재현 가이드](../../reproduction-guide.md)
+- [Frontend](https://github.com/psalms5110/2026-fall-semester-capstone/tree/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/frontend) · [팀원 개발 기록](../2026-11-28/frontend-local-data-integration.md)
+- [API 계약](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/specs/api-contract.md) · [재현 가이드](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/reproduction-guide.md)
 
 ## 6. Issues & Limitations
 

@@ -25,7 +25,7 @@
 
 2026-11-28 KST. #159 `113b4389719fd15e7976d8b82191d0123e8fe7bd` CI 3종/6 jobs 성공: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194739) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194901) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194915). main `75a3382ca7e3db9b0001625a2a921ff3a826447d` 대비 ahead 67/behind 0. 정확한 workflow, job logs, package-lock, requirements, module README, API dependency/proxy, CI-only seed guard 확인.
 
-- [설치 및 실행 재현 가이드](../../reproduction-guide.md) 작성: Sample-only, no-DB tests, existing CI disposable E2E, approved real DB/Lab 네 가지 경로 분리.
+- [설치 및 실행 재현 가이드](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/reproduction-guide.md) 작성: Sample-only, no-DB tests, existing CI disposable E2E, approved real DB/Lab 네 가지 경로 분리.
 - Node 24.22.3/npm 11.19.1, Python 3.11.18, PG16.16, Frontend lockfile 및 주요 Python 설치 관측값 기록. Python 의존성 범위 변경 없음.
 - #159 Detection 608 + 11 + 8 tests, Backend 64 passed/1 warning, Frontend 68 passed/0 failed, lint 3 warnings/0 errors, build success. Known state-in-effect warnings 3개와 별도 manual review 기록.
 - Main/모듈 README/기술 문서 색인/시연 계획에 최신 안내 추가, 이전 개발 기록 유지. Frontend 담당자 추가 Dashboard 작업 및 코드 변경 없음. CI-only guard를 로컬에서 우회하지 않음.
@@ -33,7 +33,7 @@
 
 ### #160 exact head follow-up
 
-`92fad5d97d446f6f21718ebee9500b2558e7295c`: [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032543015): completed/success · [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032543153): completed/success · [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032542981): completed/success. [시연 실행서](../../evaluation/scenario-b-demo-runbook.md) 후속. 실제 로컬 실행/승인 여부와 CI 상태는 구별한다.
+`92fad5d97d446f6f21718ebee9500b2558e7295c`: [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032543015): completed/success · [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032543153): completed/success · [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032542981): completed/success. [시연 실행서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-demo-runbook.md) 후속. 실제 로컬 실행/승인 여부와 CI 상태는 구별한다.
 
 ## 4. Verification & Results
 
@@ -62,5 +62,5 @@
 - [PR #160 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/160)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/92fad5d97d446f6f21718ebee9500b2558e7295c)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-28/scenario-b-reproduction-guide.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

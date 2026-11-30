@@ -19,7 +19,7 @@
 
 기존 review 및 Recon-Web preflight보다 앞선 비공개 RAW 자료 인수 경계를 마련한다.
 
-실행 계약은 [RAW intake 기술 문서](../../evaluation/scenario-b-lab-intake-preflight.md)에 유지한다. 이 기록은 #122 도입 작업과 후속 변경의 구분을 위한 개발 이력이다.
+실행 계약은 [RAW intake 기술 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-lab-intake-preflight.md)에 유지한다. 이 기록은 #122 도입 작업과 후속 변경의 구분을 위한 개발 이력이다.
 
 ## 3. Work Performed
 
@@ -41,7 +41,7 @@ POSIX private workspace, 고정된 세 RAW 파일, 서로 다른 source ID, UTC 
 
 - [PR #122 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/122/files) — 실제 구현·회귀·문서 변경 범위.
 - [Development Log Index](../../progress/README.md).
-- [RAW intake 기술 문서](../../evaluation/scenario-b-lab-intake-preflight.md).
+- [RAW intake 기술 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/evaluation/scenario-b-lab-intake-preflight.md).
 
 ## 6. Issues & Limitations
 
@@ -56,5 +56,5 @@ POSIX private workspace, 고정된 세 RAW 파일, 서로 다른 source ID, UTC 
 - [PR #122 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/122)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/eea0b30ab3be5fb4b69583263196d6302753489d)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/evaluation/scenario-b-lab-intake-preflight.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

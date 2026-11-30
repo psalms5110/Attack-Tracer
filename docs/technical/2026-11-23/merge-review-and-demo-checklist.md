@@ -1,6 +1,6 @@
 # 2026-11-23 — PR 통합 순서 및 최종 시연 체크리스트
 
-> **문서 통합 주석 (2026-11-25 KST):** [PR #80](https://github.com/psalms5110/2026-fall-semester-capstone/pull/80)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/c6f4c81c5e25accd94e4cbc8d416033d7f197b18/docs/progress/2026-11-23/merge-review-and-demo-checklist.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45161632214)는 성공했다. 구현 코드는 이 문서 반영으로 main에 병합되지 않는다. 아래 본문은 작성 당시의 계획·상태·실행 예시다. 당시의 병합 계획을 보존한다. 현재 순서는 [최신 통합 계획](../../release-readiness.md)을 우선한다.
+> **문서 통합 주석 (2026-11-25 KST):** [PR #80](https://github.com/psalms5110/2026-fall-semester-capstone/pull/80)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/c6f4c81c5e25accd94e4cbc8d416033d7f197b18/docs/progress/2026-11-23/merge-review-and-demo-checklist.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45161632214)는 성공했다. 구현 코드는 이 문서 반영으로 main에 병합되지 않는다. 아래 본문은 작성 당시의 계획·상태·실행 예시다. 당시의 병합 계획을 보존한다. 현재 순서는 [최신 통합 계획](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)을 우선한다.
 
 
 상태: 리뷰·통합 계획 / **main 반영 및 실측 전체 시연 미완료**  

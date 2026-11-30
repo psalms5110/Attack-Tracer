@@ -6,11 +6,13 @@
 
 ## Development Log Index
 
+> 문서 공개 기준: 2026-11-30, 개발 후보 [#181 / 20ae3d4](https://github.com/psalms5110/2026-fall-semester-capstone/pull/181). 이 Index와 개발 기록·기술 자료만 main에 반영하며 기능 구현은 각 PR의 후보 상태를 유지한다. 후보에서만 존재하는 코드·문서는 해당 정확한 커밋 링크로 확인한다. 실제 전체 Scenario B 및 개인 PC 검증은 미완료다.
+
 날짜·작업 영역·작성자·상태를 기준으로 개발 이력을 관리한다. 2026-11-23 이후 같은 작성자가 연속적으로 수행한 관련 Scenario B 작업은 날짜별 통합 기록으로 연결한다. 개별 PR·Commit·CI 및 실행 세부 내용은 각 기록의 본문과 연결된 상세 기록에서 확인한다. `Completed`는 기록에 명시된 작업 범위의 완료이며 main 병합·전체 실측·운영 배포를 의미하지 않는다. `In Progress`는 남은 구현 또는 검증 조건이 있는 상태다.
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-30 | Shared | Frontend Local 통합, 독립 시연 환경 및 문서 구조 정리 | L_kkkxn | In Progress | [View log](2026-11-30/shared-frontend-local-integration.md) |
+| 2026-11-30 | Shared | Frontend Local 통합, 독립 시연 환경, 문서 구조 정리 및 v0.7 API 안정화 | L_kkkxn | In Progress | [View log](2026-11-30/shared-frontend-local-integration.md) |
 | 2026-11-29 | Shared | DET-003/004 식별자 및 Flow ID 입력 경계 안정화 | L_kkkxn | Completed | [View log](2026-11-29/README.md) |
 | 2026-11-28 | Frontend / Visualization | Sample/Local 데이터 모드, Dashboard·목록·상세·Timeline·Attack Path·Log Source 연동 | nagyeong-lee | In Progress | [View log](2026-11-28/frontend-local-data-integration.md) |
 | 2026-11-28 | Shared | DB/API 성능·릴리스 준비 및 v0.6 입력 계약 안정화 | L_kkkxn | Completed | [View log](2026-11-28/README.md) |
@@ -149,19 +151,19 @@ docs/progress/YYYY-MM-DD/<work-area>-<task>.md
 
 | Location | Purpose |
 | --- | --- |
-| Repository [`README.md`](../../README.md) | 프로젝트 개요와 핵심 문서 안내 |
-| [`docs/infrastructure/`](../infrastructure/) | AWS 및 팀 실습 환경의 구축·검증 문서 |
-| [`docs/roles/`](../roles/) | 영역별 책임과 개발 가이드 |
+| Repository [`README.md`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/README.md) | 프로젝트 개요와 핵심 문서 안내 |
+| [`docs/infrastructure/`](https://github.com/psalms5110/2026-fall-semester-capstone/tree/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/infrastructure) | AWS 및 팀 실습 환경의 구축·검증 문서 |
+| [`docs/roles/`](https://github.com/psalms5110/2026-fall-semester-capstone/tree/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/roles) | 영역별 책임과 개발 가이드 |
 | `docs/progress/` | 날짜·작업·실제 수행자 기준의 개발 이력 |
 | [`docs/technical/`](../technical/README.md) | 과거 세부 기술·검증 기록 보존 및 참조 |
-| [`lab/scenarios/`](../../lab/scenarios/) | 시나리오별 실험 절차·Ground Truth |
-| [`lab/samples/`](../../lab/samples/) | 공유 가능한 익명화 로그 샘플 |
+| [`lab/scenarios/`](https://github.com/psalms5110/2026-fall-semester-capstone/tree/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/lab/scenarios) | 시나리오별 실험 절차·Ground Truth |
+| [`lab/samples/`](https://github.com/psalms5110/2026-fall-semester-capstone/tree/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/lab/samples) | 공유 가능한 익명화 로그 샘플 |
 
 ## Initial Milestone
 
-기존 AWS Lab 환경 구성과 기본 검증은 [`docs/infrastructure/aws-lab-server-validation.md`](../infrastructure/aws-lab-server-validation.md)에 기록되어 있다.
+기존 AWS Lab 환경 구성과 기본 검증은 [`docs/infrastructure/aws-lab-server-validation.md`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/infrastructure/aws-lab-server-validation.md)에 기록되어 있다.
 
-2026-10-14의 BASE-001은 인프라 준비 이후 정상 HTTP 트래픽을 직접 생성하여 Nginx와 Suricata의 대응 기록을 검증하고, 공유용 데이터셋으로 병합한 첫 번째 데이터 수집 마일스톤이다. 상세 실험 절차 및 한계는 [BASE-001 시나리오 문서](../../lab/scenarios/baseline/README.md)를 기준으로 한다.
+2026-10-14의 BASE-001은 인프라 준비 이후 정상 HTTP 트래픽을 직접 생성하여 Nginx와 Suricata의 대응 기록을 검증하고, 공유용 데이터셋으로 병합한 첫 번째 데이터 수집 마일스톤이다. 상세 실험 절차 및 한계는 [BASE-001 시나리오 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/lab/scenarios/baseline/README.md)를 기준으로 한다.
 
 ## Additional Milestone — Kali Scenario Validation (2026-10-25)
 
@@ -169,7 +171,7 @@ docs/progress/YYYY-MM-DD/<work-area>-<task>.md
 
 - [Kali 실습 실행 및 검증 기록](2026-10-25/telemetry-lab-kali-scenario-execution.md): 실행 시각·명령·관측 결과·실패 및 해결 과정.
 - [Lab 인계 및 후속 작업](2026-10-25/telemetry-lab-kali-handoff.md): 원본 보존, 익명화·Ground Truth, auditd 및 통합 검증의 미완료 사항.
-- [실험 재현 및 관측 문서](../../lab/scenarios/kali-validation-2026-10-25/README.md): 개별 시나리오 절차와 검증 범위.
-- [관측 요약 CSV](../../lab/scenarios/kali-validation-2026-10-25/observation-summary.csv): 관측 이벤트 집계이며, 요청별 정답을 확정한 Ground Truth CSV가 아니다.
+- [실험 재현 및 관측 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/lab/scenarios/kali-validation-2026-10-25/README.md): 개별 시나리오 절차와 검증 범위.
+- [관측 요약 CSV](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/lab/scenarios/kali-validation-2026-10-25/observation-summary.csv): 관측 이벤트 집계이며, 요청별 정답을 확정한 Ground Truth CSV가 아니다.
 
 이번 기록으로 **Scenario B 전체 Incident Reconstruction이 완료된 것은 아니다.** 이후 2026-11-02 호스트 auditd 최소 규칙 검증과 2026-11-04 WEB-001 비공개 정제 후보를 이용한 초기 Detection/Correlation 검증이 추가됐으나, **DVWA 공격과 Host Evidence의 직접 연결**, 최종 요청별 Ground Truth, 하나의 연속된 Scenario B 재현 및 기능별 통합 검증은 계속 진행해야 한다.

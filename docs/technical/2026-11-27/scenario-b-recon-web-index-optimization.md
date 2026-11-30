@@ -111,5 +111,5 @@ DET-001 양성 경로와 다른 병목을 검토한다.
 - [PR #153 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/153)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/f402f9f82ea32e0097c4e72c81ee2259a191f57a)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-27/scenario-b-recon-web-index-optimization.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

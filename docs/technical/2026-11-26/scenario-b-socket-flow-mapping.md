@@ -64,5 +64,5 @@ Nine synthetic test methods cover SNAT/direct, report delay, digest/scope, ident
 - [PR #132 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/132)
 - [정확한 변경 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/3d59c6d63a838826553b1e8e52b2f98b3d4aecd1)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-26/scenario-b-socket-flow-mapping.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

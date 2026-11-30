@@ -35,7 +35,7 @@ Use one `valid_case_id` predicate in the direct evaluator, JSON v1.0/v1.1 report
 
 ### CI follow-up — #162
 
-Exact head `db45d8253b642659a64cc814459719d74cec15db`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46038349886) and [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46038349857) completed/success; all four jobs successful. Detection log confirms 609 + 11 + 8 tests OK and `test_case_id_integrity_across_input_formats ... ok`. No separate Quality run was observed for this head. Independent local execution, actual labels and team approval remain pending. [Interim checkpoint](../../project-status-2026-11-28.md).
+Exact head `db45d8253b642659a64cc814459719d74cec15db`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46038349886) and [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46038349857) completed/success; all four jobs successful. Detection log confirms 609 + 11 + 8 tests OK and `test_case_id_integrity_across_input_formats ... ok`. No separate Quality run was observed for this head. Independent local execution, actual labels and team approval remain pending. [Interim checkpoint](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/project-status-2026-11-28.md).
 
 ## 4. Verification & Results
 
@@ -81,4 +81,4 @@ PYTHONPATH=backend:detection-correlation python -m unittest discover -s detectio
 - [PR #162 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/162)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/db45d8253b642659a64cc814459719d74cec15db)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/progress/2026-11-28/evaluation-case-id-integrity.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)

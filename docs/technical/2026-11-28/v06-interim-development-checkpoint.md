@@ -19,7 +19,7 @@
 
 팀 전체 구현·CI·부분 실측 및 미완료 게이트를 하나의 검증 가능한 보고서로 정리한다.
 
-상세 보고서는 [중간 개발 현황 및 통합 검증 보고서](../../project-status-2026-11-28.md)를 기준으로 한다.
+상세 보고서는 [중간 개발 현황 및 통합 검증 보고서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/project-status-2026-11-28.md)를 기준으로 한다.
 
 ## 3. Work Performed
 
@@ -32,13 +32,13 @@
 | PR-triggered workflow | 조회한 실행 목록에 별도 기록 없음 | Not Tested / 확인 불가 |
 | 실제 전체 Scenario B 및 독립 Ground Truth | 신규 연속 실측 및 승인된 원본 증거 필요 | Not Tested |
 
-기존 #162의 609 + 11 + 8 tests 및 PG/API/Chromium 결과는 [원본 보고서](../../project-status-2026-11-28.md)에서 확인한다.
+기존 #162의 609 + 11 + 8 tests 및 PG/API/Chromium 결과는 [원본 보고서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/project-status-2026-11-28.md)에서 확인한다.
 
 ## 5. Deliverables
 
 - [PR #163 변경 파일 및 diff](https://github.com/psalms5110/2026-fall-semester-capstone/pull/163/files) — 구현·테스트·문서 변경 범위.
 - [Development Log Index](../../progress/README.md).
-- [중간 개발 보고서](../../project-status-2026-11-28.md).
+- [중간 개발 보고서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/project-status-2026-11-28.md).
 
 ## 6. Issues & Limitations
 
@@ -53,5 +53,5 @@
 - [PR #163 설명 및 검토 이력](https://github.com/psalms5110/2026-fall-semester-capstone/pull/163)
 - [정확한 구현 커밋](https://github.com/psalms5110/2026-fall-semester-capstone/commit/3e3086cee46b808e3d2f51c4dcca460550a7b755)
 - [기존 기록 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/blob/f5c1fc982ffc3a1d33ad6767d88c8c0ea577c248/docs/project-status-2026-11-28.md)
-- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](../../release-readiness.md)
+- [공통 기록 기준](../../progress/TEMPLATE.md) · [Release Readiness](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
 

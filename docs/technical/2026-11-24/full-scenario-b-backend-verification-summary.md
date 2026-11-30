@@ -42,4 +42,4 @@
 
 전체 생성 결과를 Frontend 브라우저에 연결하고 기존 부분 후보와 구분한다.
 
-[전체 검증 기준선](../../project-status-2026-11-25.md) · [릴리스 검토 계획](../../release-readiness.md)
+[전체 검증 기준선](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/project-status-2026-11-25.md) · [릴리스 검토 계획](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/release-readiness.md)
