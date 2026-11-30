@@ -293,6 +293,13 @@
 - 실제 Docker bridge/host namespace NAT, 사전 생성하지 않은 cookie의 operation-time 확보, FD 경쟁·비동기 연결·다중 연결, conntrack zone 및 이벤트 누락, audit serial/UTC 대응, Suricata Flow, 실제 동일 Run과 전체 Collector는 미검증이다. 임시 namespace 내부 시험이며 기존 AWS 방화벽·Docker·Suricata·공용 DB 설정 변경은 요청하지 않았다.
 - 다음은 기존 Witness 계약과 검증된 관측 요소를 대조하여 재사용 가능한 제한적 Collector 구현 범위와 실패 시 보류 조건을 정한다. 실제 Docker/Suricata 관측 범위 검증 및 독립 Ground Truth는 별도 gate로 유지한다.
 
+### 3.45. v0.7 실제 프로젝트 Conntrack 모듈 AWS 검증
+
+- 2026-12-01 KST 작업자 실제 전체 집계 stdout: 정확한 76c5cf1의 transport/decoder Git blob 일치, 별도 loopback-only namespace 확인, 빈 dump 통과, 직접 TCP decoded records=1, SNAT TCP decoded records=2. 각 시험 payload 양방향, transport 정상 완료, Original Tuple 유일 일치 및 양단 tuple, NAT 유형, source address, destination, reply 방향 비교 모두 True. Zone 속성은 두 시험 모두 미존재(None 유지). 최종 Validation passed=True.
+- 정확한 76c5cf1 CI 3종 success(Detection 46458495674, Demo 46458495737, PostgreSQL/FastAPI 46458495925). 별도 Quality 실행 조회 없음. 상세 기록은 [Conntrack transport foundation](../../technical/2026-12-01/conntrack-transport-foundation.md).
+- 실제 모듈의 격리 IPv4 TCP direct/SNAT snapshot 호환성 검증이다. Docker 실제 경로, namespace/zone 대응, event lifetime/loss, non-TCP 처리, process/socket clock, audit/EVE 및 전체 Collector는 미검증. 원본 tuple은 공개하지 않으며 실제 호스트 사후 상태·정리 확인은 별도다. 전송 모듈 2개는 전용 디렉터리에 유지하도록 안내했다.
+- 다음 구현은 명시적 승인 범위의 단일 acquisition과 boot/namespace 및 조회 시각 경계를 결합하고 기존 transport/decoder를 재사용하는 방향이다. snapshot에서 NAT validity interval이나 review를 자동 생성하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
