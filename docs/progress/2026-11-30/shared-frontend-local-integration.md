@@ -226,6 +226,11 @@
 - 다음 제한적 시험은 고정 benign child 내부의 127.0.0.1 임시 listener 및 단일 IPv4 TCP client를 사용한다. 같은 TID의 connect enter/fexit/exit를 연결하고 fexit의 커널 inet_sock 주소/포트를 사용자 getsockname/getpeername 및 성공 반환과 비교한다. 숫자 byte order는 명시적으로 변환하고 주소/포트 원본은 공유 출력하지 않는다. 기존 서비스 변경 없이 자동 정리한다.
 - 아직 신규 tuple 관측은 미실행이다. connect 시점 cookie, 비동기 연결, NAT/Suricata, audit serial/UTC 대응, 전체 G4 및 collector readiness는 미완료다. Kali Local Demo의 재부팅 후 상태는 별도 확인 대상이다.
 
+### 3.35. v0.7 Loopback IPv4 TCP Network Tuple 대조
+
+- 작업자는 앞서 안내한 단일 benign child loopback IPv4 TCP connect 시험이 예상 결과와 일치했다고 보고했다. connect entry/kernel tuple/connect exit/user tuple 각 1건, FD 및 family 일치, kernel/syscall 반환 성공, source/destination IP/port 및 loopback 일치, server peer 일치, pending=0, diagnostics=0, validation=true에 해당하는 보고다. 원본 stdout 미제공.
+- 동일 TID connect enter/fexit/exit와 사용자 공간 getsockname/getpeername의 제한적 비교로 기록한다. 실제 connect 시점 cookie, 비동기/경쟁, NAT/Suricata Flow, audit serial/UTC 및 전체 collector는 아직 미검증이다. 외부 접속 또는 설정·DB 변경을 요청하지 않았다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -268,7 +273,7 @@
 | FD Lifecycle 실측 | 수정 harness 실제 출력 9/9, 순서 및 값 일치, 복제/재사용/해제 true, diagnostics=0 | Passed (단일 정상 fcntl/close/reuse 범위) |
 | 작업 재개 환경 | AWS uptime/버전/서비스/NTP/audit 상태 및 Kali Tailscale/SSH 실제 출력 | Passed (조회 시점) |
 | Network Tuple Probe 형식 | 작업자 실제 출력 5/5 확인 | Passed (형식 조회) |
-| Network Tuple 실측 | loopback TCP fexit/사용자 tuple 대조 필요 | Not Tested |
+| Network Tuple 실측 | 작업자 보고 예상 결과 일치; 원본 stdout 미제공 | Passed (단일 loopback 보고 범위) |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
