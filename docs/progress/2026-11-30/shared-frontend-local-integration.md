@@ -237,6 +237,13 @@
 - 공통 브랜치 develop/v0.7 생성 후 README, Local Demo 실행 가이드 및 역할별 인수 요청서를 갱신한다. 기능 코드, CI 설정, AWS, 공용 DB는 변경하지 않는다.
 - 신규 공통 head CI 및 담당자 공지/작업 시작 승인은 별도다. 기존 #181의 성공 결과를 새 head의 실행 결과로 간주하지 않는다.
 
+### 3.37. v0.7 Connect-time Socket Cookie 및 Network Tuple 대조
+
+- 작업자는 pre-seeded SO_COOKIE 및 사전 조회하지 않은 IPv4 TCP 소켓 각 1개를 동일 benign child의 loopback listener에 연결한 시험에서 예상 결과와 일치했다고 보고했다. 원본 stdout은 미제공이며 사전 조회하지 않은 소켓의 실제 cookie 상태(0 또는 nonzero)는 별도 확인되지 않았다.
+- sys_enter_connect / tcp_v4_connect fexit / sys_exit_connect 및 사용자 관측 각 2건, FD·성공 반환·주소/포트·server peer 비교, pre-seeded cookie 동일성, 미사전조회 cookie 일관성(0 또는 사후 SO_COOKIE와 동일), distinct cookies, pending=0, diagnostics=0 및 validation=true에 해당하는 작업자 보고다.
+- 해당 시험은 미사전조회 소켓의 connect 시점 cookie가 반드시 nonzero임을 증명하지 않는다. 실제 일반 프로세스의 operation-time 식별, FD 경쟁, 비동기 연결, NAT/Suricata Flow, audit serial/UTC 및 전체 Collector는 미검증이다.
+- 사용자 설명서 추가 후 develop/v0.7 073aa2b의 CI 4종 성공을 확인하고 work/v07-detection을 해당 기준으로 fast-forward했다. 본 기록은 담당자 작업 브랜치에만 추가하며 main 및 공통 브랜치에 직접 반영하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -282,6 +289,7 @@
 | Network Tuple 실측 | 작업자 보고 예상 결과 일치; 원본 stdout 미제공 | Passed (단일 loopback 보고 범위) |
 | 공통 개발 기준 | 두 부모 merge, main 변경 100개 일치, 비-Markdown 변경 0 | Passed (tree 검증) |
 | 공통 head CI / 팀 인수 | 신규 PR CI 및 팀장 공지 필요 | Pending |
+| Connect-time Cookie / Tuple | 작업자 보고 예상 결과 일치; 원본 stdout 및 unseeded 상태 미제공 | Passed (제한적 loopback 보고 범위) |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
