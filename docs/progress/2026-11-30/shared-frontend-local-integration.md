@@ -181,6 +181,12 @@
 - bpftrace 종료코드 0만으로 child 정상 실행 또는 Cookie 반환 관측을 확정할 수 없다. 이번 시도는 테스트 harness 실행 실패이며 Socket Cookie 동등성 검증 결과는 미확인으로 유지한다.
 - 수정 방향: root 소유 임시 디렉터리에 고정 benign Python 스크립트를 생성하고 공백/따옴표 없는 파일 경로를 child command로 전달한다. 명시적 완료 marker, 정확한 관측 건수, 양수 Cookie 일치, stderr 및 종료코드를 확인한 후 임시 파일을 정리한다. 실제 식별값은 출력하지 않는다. 수정 테스트 실행 결과는 아직 없다. 기존 서버 설정, 권한, 패키지 및 DB는 변경하지 않는다.
 
+### 3.28. v0.7 Socket Cookie 실제 fexit 반환값 대조 성공
+
+- 수정한 고정 benign Python child 임시 파일 방식으로 AWS 재시험. 작업자 실제 출력 exit=0, Child completed=True, Kernel observations=1, User observations=1, Socket cookie match=True, Unexpected diagnostics=0, Validation passed=True. 앞선 multiline child command quoting 오류가 해소되었다.
+- `fexit:vmlinux:__sock_gen_cookie`의 반환값과 동일 미연결 IPv4 TCP 소켓의 SO_COOKIE 조회값을 비교하는 제한된 테스트가 통과했다. 실제 cookie 값은 외부로 출력하지 않았다. 외부 연결이나 팀 DB 쓰기, 서버 설정 변경을 수반하지 않는 시험이다.
+- SO_COOKIE 요청 시점의 cookie 관측 검증이며 socket 생성/connect 시점 자동 관측, FD와 cookie의 operation-time 연결, dup/close/reuse 및 경쟁·손실 처리, namespace별 수집, 실제 audit serial/EVE 대응은 미완료다. Collector 전체 readiness는 아직 확정하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -216,7 +222,7 @@
 | Kali Local Demo 정량 API 및 세부 동작 | 목록/집계/Reason/Timeline/Path 수치 원본 및 필터·참조 검증 미제공 | Not Tested |
 | SO_COOKIE / FD 기준값 | 작업자 잠정 보고 전체 True; 원본 stdout 미제공 | Passed (보고 범위) |
 | Socket Cookie Probe 목록 | fexit:vmlinux:__sock_gen_cookie 및 kprobe/kretprobe 확인; kallsyms 이름 2건 | Passed (목록 확인) |
-| Socket Cookie 실제 fexit 관측 | 첫 시도 child Python SyntaxError; 관측 0/0; 수정 harness 재시험 필요 | Blocked (테스트 실행 오류) |
+| Socket Cookie 실제 fexit 관측 | 수정 harness 작업자 실제 출력 exit=0, completed=true, kernel/user 1/1, match=true, diagnostics=0 | Passed (SO_COOKIE 조회 시점) |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
