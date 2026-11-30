@@ -272,6 +272,13 @@
 - 127.0.0.1에서 127.0.0.2로 변환하는 제한적 IPv4 TCP loopback 시험이다. 기존 DNAT 결과와 함께 기본 변환 대조 가능성을 확보했으나 실제 Docker bridge/host namespace, NAT zone, 이벤트 손실·시간 경계·FD 경쟁, eBPF 및 Suricata Flow 연계는 미검증이다. source port 강제 변환 및 IPv6는 시험 범위가 아니다.
 - 기존 AWS 방화벽 및 공용 DB 변경은 요청하지 않았다. namespace 해제 및 host 설정 불변의 독립 사후 출력은 미제공이다. 후속 작업은 실제 Docker 네트워크/namespace와 센서 관측 지점의 읽기 전용 inventory부터 진행한다.
 
+### 3.42. v0.7 Docker Network Namespace 및 Suricata 관측 범위 사전 점검
+
+- 작업자 실제 출력: 실행 중인 DVWA(ghcr.io/digininja/dvwa:latest) 및 MariaDB(mariadb:10) 컨테이너 2개. 각각 host와 다른 network namespace, host network mode 아님, bridge network 1개 연결, Internal=False, IPv4 할당 및 예상 bridge 존재. Masquerading 옵션은 명시되지 않음. 두 컨테이너의 namespace가 서로 다른지 또는 동일 bridge를 공유하는지는 이번 출력에서 확인되지 않았다.
+- IPv4 forwarding=1, docker/suricata/auditd/nginx 4/4 active. suricatasc iface-list exit=0, count=1, ifaces=[tailscale0], return=OK.
+- 현재 Suricata의 보고된 수집 인터페이스는 tailscale0뿐이다. Docker bridge 및 일반 uplink의 직접 관측은 확인되지 않았으며, tailscale0을 경유하지 않는 outbound Flow는 해당 센서로 관측된다고 가정할 수 없다. Masquerading 옵션 미명시 및 forwarding 활성만으로 실제 SNAT 여부를 확정하지 않는다.
+- 후속 작업은 DVWA network namespace의 veth peer/bridge 대응 및 route/capture-interface 관계를 읽기 전용으로 확인한다. 서비스·방화벽·Suricata 설정 변경, 외부 접속 및 DB 변경은 하지 않는다. 실제 Docker NAT/eBPF/Suricata Flow의 동일 연결 대조는 미검증이다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
