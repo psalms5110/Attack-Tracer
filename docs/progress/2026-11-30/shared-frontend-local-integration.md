@@ -199,6 +199,12 @@
 - sys_exit_socket의 반환 FD, SO_COOKIE 요청 FD, 같은 TID의 fexit 반환값 및 getsockopt 성공 반환을 사용자 공간 FD/Cookie와 비교한 범위로 기록한다. 미연결 단일 IPv4 TCP 소켓 대상이며 실제 connect 시점 관측이나 socket 생성 시점 cookie 확보를 검증한 것은 아니다.
 - 후속 작업은 close 및 dup 계열의 실제 tracepoint 형식을 확인하고 제한된 단일 프로세스에서 성공한 FD 복제, close 및 재사용과 cookie 연결을 비교하는 것이다. 동시성, 상속, close_range/fcntl, 실패 및 손실 처리, 실제 audit/EVE 대응은 별도 검증한다. Collector 전체 readiness는 미완료이며 설정·권한·패키지·DB 변경은 하지 않았다.
 
+### 3.31. v0.7 FD Lifecycle Tracepoint 형식 확인
+
+- AWS 작업자 실제 출력에서 close, dup, dup2, dup3, fcntl, close_range 각 enter/exit 12개 Tracepoint 형식 확인. close fd, dup fildes, dup2/dup3 oldfd/newfd(+flags), fcntl fd/cmd/arg, close_range fd/max_fd/flags 및 공통 exit ret를 확인했다.
+- 다음 제한적 테스트는 단일 benign Python child의 미연결 IPv4 TCP 소켓, 명시적 fcntl(F_DUPFD_CLOEXEC), close 및 socket FD 재사용에 한정한다. syscall enter/exit 및 SO_COOKIE fexit 관측을 연결하고 사용자 공간 기록과 대조하여 FD 상태를 재구성한다. 실제 전체 lifecycle 관측은 아직 미실행이다.
+- dup2/dup3의 대상 덮어쓰기, close_range flags, 실패/경쟁/상속/손실 및 실제 connect 시점의 cookie는 별도 검증 대상이다. 서버 설정, 패키지, 권한, DB 변경 없음.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -237,6 +243,8 @@
 | Socket Cookie 실제 fexit 관측 | 수정 harness 작업자 실제 출력 exit=0, completed=true, kernel/user 1/1, match=true, diagnostics=0 | Passed (SO_COOKIE 조회 시점) |
 | FD–Cookie Tracepoint 형식 | 작업자 실제 출력 4/4 확인 | Passed (형식 조회) |
 | FD–Cookie 단일 소켓 연결 | 작업자 보고 예상 결과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
+| FD Lifecycle Tracepoint 형식 | 작업자 실제 출력 12/12 확인 | Passed (형식 조회) |
+| FD Lifecycle 실측 | 제한적 복제/close/reuse 검증 및 전체 lifecycle 미실행 | Not Tested |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
