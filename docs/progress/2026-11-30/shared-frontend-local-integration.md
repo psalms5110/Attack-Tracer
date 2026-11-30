@@ -132,6 +132,12 @@
 - 개인 Kali의 독립 Compose 환경에서 실제 기동 및 주요 UI 표시를 작업자 보고로 검증했다. 차트별 정확한 수치, 필터 이동, Reason별 참조 정합성과 정량 API 출력은 아직 별도 확인하지 않았다. 화면 존재 확인을 전체 기능 회귀, 실측 정확도 또는 독립 Witness 검증으로 확대 해석하지 않는다.
 - 후속 검증: 호스트 API 응답의 정량 계약 확인 및 AWS Process Identity/Clock 관측. 기존 합성 Demo는 실제 팀 DB와 분리한다.
 
+### 3.20. v0.7 AWS 단기 Clock 및 exec timestamp 관측
+
+- 작업자 AWS Python 측정: CLOCK_MONOTONIC 앞뒤 샘플로 CLOCK_REALTIME 측정 시점을 bracket, 20회(0.1초 간격). UTC−monotonic midpoint offset spread 0.001111ms(1,111ns), 최대 sampling width 0.004451ms(4,451ns), 잠정 100ms 기준 충족. 약 2초간의 사용자 공간 단기 측정이며 절대 UTC 정확도, 장시간 drift, audit/EVE 대응 또는 kernel clock 변환 검증을 의미하지 않는다.
+- 기존 Lab의 제한된 benign child exec tracepoint에서 bpftrace 0.25 `nsecs(monotonic)` 출력 확보. Attached 1 probe, 양의 monotonic timestamp 1건, exec_count=1, exit=0, 제공 출력상 경고 없음. 실제 raw timestamp 값은 공유 문서에 복제하지 않는다. 이전 작업자 보고보다 구체적인 실행 출력이 확보되었다.
+- 두 테스트는 별개로 실행되어 실제 kernel timestamp와 같은 실행 구간의 wall/monotonic calibration을 대조하지 않았다. Process Identity 전체, standalone witness_preflight 출력, PID/namespace/start ticks의 operation-time 관측, audit serial 독립 대응, socket/FD 및 NAT/Flow는 미확인. 기존 100ms/250ms 정책을 변경하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -153,7 +159,10 @@
 | Kali 작업 환경 | 기존 main 78b2adf clean; 독립 후보 20ae3d4 일치; docker 그룹 적용 및 일반 사용자 OSType=linux | Passed (작업자 출력) |
 | AWS auditd 및 원본 파일 | enabled=1, lost=0, backlog=0; Nginx/EVE/auditd 파일 3/3 확인 | Passed (조회 시점·메타데이터 범위) |
 | eBPF 기본 dry-run | 작업자 출력 Exit code 0, 경고 미보고 | Passed (기본 Load/Attach 범위) |
-| eBPF benign child | 작업자 보고 예상 출력과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
+| eBPF benign child | 후속 timestamp 포함 실제 작업자 출력: attached 1, exec_count=1, exit=0 | Passed (기본 exec 관측) |
+| AWS 단기 Clock | 20회, offset spread 0.001111ms, max width 0.004451ms | Passed (단기 사용자 공간 측정) |
+| eBPF Monotonic Timestamp | sched_process_exec / cpid, timestamp 1건 및 exit 0 | Passed (획득 범위) |
+| Process Identity 및 교차 Clock | standalone preflight, operation-time identity 및 동일 실행 구간 시계 대조 미확인 | Not Tested |
 | Local Demo 사전 점검 | Compose config exit 0; 이전 18080 리스닝 없음; 동일 프로젝트 컨테이너 없음; 로컬 Docker endpoint 확인 | Passed (실행 준비) |
 | Kali Local Demo 실제 기동 | 작업자 Compose ps: db/api/web 3/3 healthy; web loopback 게시 | Passed (기동 및 healthcheck) |
 | Kali Local Demo 수동 화면 검증 | 작업자 후속 확인 포함 8/8 항목 화면 확인 | Passed (보고 범위) |
