@@ -219,6 +219,13 @@
 - 다음은 G4의 IPv4 TCP Network Tuple 기본 관측이다. connect enter/exit 및 tcp_v4_connect fexit의 실제 AWS Probe 형식을 확인한 후, 고정 loopback TCP 연결에서 kernel tuple과 사용자 공간 getsockname/getpeername을 비교하는 제한된 시험을 설계한다. NAT/Suricata Flow 연결 및 실제 connect 시점의 cookie 확보는 별도다.
 - dup/dup2/dup3 일반화, close_range, 실패·경쟁·상속·손실, 전체 lifecycle, 동일 Run audit serial/UTC/EVE 대응 및 Collector readiness는 미완료다. 서버 설정·패키지·권한·DB 변경 없음.
 
+### 3.34. v0.7 작업 재개 환경 및 Network Tuple Probe 확인
+
+- 2026-11-30 오후 작업 재개 시 작업자 실제 출력: AWS capstone-lab uptime 55일 23시간 40분, kernel 7.0.0-1014-aws, bpftrace v0.25.0, docker/nginx/suricata/auditd/tailscaled 5/5 active, NTPSynchronized=yes, audit enabled=1/lost=0/backlog=0. Kali tailscaled active 및 AWS SSH 접속 확인. AWS 재부팅 정황 없음; Kali 재부팅 이후 재개한 것으로 판단한다. Tailscale 주소와 계정 정보는 기록하지 않는다.
+- sys_enter_connect(fd/uservaddr/addrlen), sys_exit_connect(ret), tcp_v4_connect fentry/fexit(sk/uaddr/addr_len/retval 표시), inet_sock_set_state(skaddr/oldstate/newstate/sport/dport/family/protocol/IPv4·IPv6 주소) 5개 Probe 형식 실제 확인.
+- 다음 제한적 시험은 고정 benign child 내부의 127.0.0.1 임시 listener 및 단일 IPv4 TCP client를 사용한다. 같은 TID의 connect enter/fexit/exit를 연결하고 fexit의 커널 inet_sock 주소/포트를 사용자 getsockname/getpeername 및 성공 반환과 비교한다. 숫자 byte order는 명시적으로 변환하고 주소/포트 원본은 공유 출력하지 않는다. 기존 서비스 변경 없이 자동 정리한다.
+- 아직 신규 tuple 관측은 미실행이다. connect 시점 cookie, 비동기 연결, NAT/Suricata, audit serial/UTC 대응, 전체 G4 및 collector readiness는 미완료다. Kali Local Demo의 재부팅 후 상태는 별도 확인 대상이다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -259,6 +266,9 @@
 | FD–Cookie 단일 소켓 연결 | 작업자 보고 예상 결과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
 | FD Lifecycle Tracepoint 형식 | 작업자 실제 출력 12/12 확인 | Passed (형식 조회) |
 | FD Lifecycle 실측 | 수정 harness 실제 출력 9/9, 순서 및 값 일치, 복제/재사용/해제 true, diagnostics=0 | Passed (단일 정상 fcntl/close/reuse 범위) |
+| 작업 재개 환경 | AWS uptime/버전/서비스/NTP/audit 상태 및 Kali Tailscale/SSH 실제 출력 | Passed (조회 시점) |
+| Network Tuple Probe 형식 | 작업자 실제 출력 5/5 확인 | Passed (형식 조회) |
+| Network Tuple 실측 | loopback TCP fexit/사용자 tuple 대조 필요 | Not Tested |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
