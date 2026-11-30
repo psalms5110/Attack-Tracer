@@ -175,6 +175,12 @@
 - 이는 Probe 목록 및 심볼 확인이며 실제 fexit load/attach, 반환값 관측 또는 FD 대응의 성공은 아니다. 동일 benign child의 SO_COOKIE 최초 조회와 fexit retval을 비교하는 제한적 테스트가 다음 단계다. 기존 소켓 생성 시점 cookie 자동 획득과는 구분한다.
 - 패키지 설치, 커널 설정 변경, 권한 완화, 외부 연결 및 DB 쓰기 없음. 신규 fexit 테스트는 아직 실행되지 않았다.
 
+### 3.27. v0.7 Socket Cookie 대조 테스트 실행 오류 및 수정 방향
+
+- 작업자 실제 출력: bpftrace exit=0, kernel/user observations=0/0, match=false, unexpected diagnostics=4, validation=false. Python child에서 SyntaxError: unterminated string literal 발생. 기존 shlex.join으로 전달한 multiline Python -c 명령의 quoting이 bpftrace child command 처리와 맞지 않아 테스트 대상이 실행되지 않은 것으로 판단한다.
+- bpftrace 종료코드 0만으로 child 정상 실행 또는 Cookie 반환 관측을 확정할 수 없다. 이번 시도는 테스트 harness 실행 실패이며 Socket Cookie 동등성 검증 결과는 미확인으로 유지한다.
+- 수정 방향: root 소유 임시 디렉터리에 고정 benign Python 스크립트를 생성하고 공백/따옴표 없는 파일 경로를 child command로 전달한다. 명시적 완료 marker, 정확한 관측 건수, 양수 Cookie 일치, stderr 및 종료코드를 확인한 후 임시 파일을 정리한다. 실제 식별값은 출력하지 않는다. 수정 테스트 실행 결과는 아직 없다. 기존 서버 설정, 권한, 패키지 및 DB는 변경하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -210,7 +216,7 @@
 | Kali Local Demo 정량 API 및 세부 동작 | 목록/집계/Reason/Timeline/Path 수치 원본 및 필터·참조 검증 미제공 | Not Tested |
 | SO_COOKIE / FD 기준값 | 작업자 잠정 보고 전체 True; 원본 stdout 미제공 | Passed (보고 범위) |
 | Socket Cookie Probe 목록 | fexit:vmlinux:__sock_gen_cookie 및 kprobe/kretprobe 확인; kallsyms 이름 2건 | Passed (목록 확인) |
-| Socket Cookie 실제 fexit 관측 | 반환값 및 사용자 공간 SO_COOKIE 대조 필요 | Not Tested |
+| Socket Cookie 실제 fexit 관측 | 첫 시도 child Python SyntaxError; 관측 0/0; 수정 harness 재시험 필요 | Blocked (테스트 실행 오류) |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
