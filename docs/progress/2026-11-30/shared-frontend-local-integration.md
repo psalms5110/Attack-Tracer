@@ -286,6 +286,13 @@
 - 이전 실제 출력의 Suricata iface-list=[tailscale0]와 함께 고려할 때 해당 예시 forwarding 경로의 egress 직접 수집은 확인되지 않았다. Lab 담당자와 관측 지점·중복 수집·자원 및 변경/복구 계획을 검토하기 전 기존 Suricata 설정을 변경하지 않는다.
 - 후속 검증은 기존 DVWA/MariaDB 서비스 및 host 방화벽을 건드리지 않고, 별도 승인된 격리 경로에서 실제 연결의 namespace/tuple/conntrack 및 독립 패킷 관측을 대조하는 방향으로 진행한다. 전체 Host→Outbound 증거 연결은 미완료다.
 
+### 3.44. v0.7 eBPF Socket / Conntrack 통합 대조
+
+- 2026-12-01 KST 작업자는 별도 loopback-only Network Namespace에서 사전 생성한 SO_COOKIE의 단일 blocking IPv4 TCP 연결에 SNAT를 적용한 eBPF/Conntrack/양단 socket 통합 시험이 성공했다고 보고했다. 원본 stdout은 미제공이다.
+- 시험 설계는 sys_enter_connect / tcp_v4_connect fexit / sys_exit_connect 각 1건과 사용자 관측 1건, FD·family·성공 반환·pre-seeded cookie·kernel/client Original Tuple, 양방향 payload, 유일한 conntrack Original Tuple, reverse Reply Tuple과 server 관측, SNAT status 및 출발지 주소 변환, pending map 정리와 진단 오류 부재를 함께 대조한다. 성공은 작업자 보고 범위이며 각 출력값을 독립 확인한 것은 아니다.
+- 실제 Docker bridge/host namespace NAT, 사전 생성하지 않은 cookie의 operation-time 확보, FD 경쟁·비동기 연결·다중 연결, conntrack zone 및 이벤트 누락, audit serial/UTC 대응, Suricata Flow, 실제 동일 Run과 전체 Collector는 미검증이다. 임시 namespace 내부 시험이며 기존 AWS 방화벽·Docker·Suricata·공용 DB 설정 변경은 요청하지 않았다.
+- 다음은 기존 Witness 계약과 검증된 관측 요소를 대조하여 재사용 가능한 제한적 Collector 구현 범위와 실패 시 보류 조건을 정한다. 실제 Docker/Suricata 관측 범위 검증 및 독립 Ground Truth는 별도 gate로 유지한다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
