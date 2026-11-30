@@ -205,6 +205,13 @@
 - 다음 제한적 테스트는 단일 benign Python child의 미연결 IPv4 TCP 소켓, 명시적 fcntl(F_DUPFD_CLOEXEC), close 및 socket FD 재사용에 한정한다. syscall enter/exit 및 SO_COOKIE fexit 관측을 연결하고 사용자 공간 기록과 대조하여 FD 상태를 재구성한다. 실제 전체 lifecycle 관측은 아직 미실행이다.
 - dup2/dup3의 대상 덮어쓰기, close_range flags, 실패/경쟁/상속/손실 및 실제 connect 시점의 cookie는 별도 검증 대상이다. 서버 설정, 패키지, 권한, DB 변경 없음.
 
+### 3.32. v0.7 FD Lifecycle 실측 및 검증 harness 건수 오류
+
+- 작업자 실제 출력: exit=0, kernel/user events=9/9, child completed=true, sequence match=false, duplicated cookie match=true, FD reused=true, new socket cookie differs=true, all tracked FDs released=true, no kernel errors=true, no unexpected diagnostics=true, validation passed=false.
+- 테스트 소스의 명시적 행위 순서는 S/Q/D/Q/C/S/Q/C/C 총 9건이다. 기존 harness는 `len(kernel) == len(user) == 10 and kernel == user`를 요구하여 정확한 9건에서도 항상 false가 되는 오류가 있었다. 현재 출력만으로 실제 kernel/user 목록 내용 및 순서의 일치 여부는 알 수 없다.
+- 수정은 기대 건수를 9로 변경하고 실제 목록 일치 및 기대 operation 순서를 분리 검증하는 것으로 제한한다. 다른 조건을 완화하지 않는다. 수정 harness 재시험 전에는 전체 lifecycle 통과로 기록하지 않는다. 단일 정상 복제/종료/재사용의 나머지 조건은 작업자 출력상 충족했다.
+- dup2/dup3/close_range, 실패·경쟁·상속·손실, 실제 connect 시점 및 audit/EVE 대응은 별도다. 서버 설정/권한/패키지/DB 변경 없음.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -244,7 +251,7 @@
 | FD–Cookie Tracepoint 형식 | 작업자 실제 출력 4/4 확인 | Passed (형식 조회) |
 | FD–Cookie 단일 소켓 연결 | 작업자 보고 예상 결과 일치; 원본 stdout 미제공 | Passed (보고 범위) |
 | FD Lifecycle Tracepoint 형식 | 작업자 실제 출력 12/12 확인 | Passed (형식 조회) |
-| FD Lifecycle 실측 | 제한적 복제/close/reuse 검증 및 전체 lifecycle 미실행 | Not Tested |
+| FD Lifecycle 실측 | 첫 실행 9/9, 나머지 개별 조건 true; harness 기대 건수 10 오류로 sequence/validation false; 수정 재시험 필요 | In Progress (harness 오류) |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 
