@@ -6,15 +6,22 @@
 
 ## 실행
 
-최신 시연 후보 브랜치의 새 clone에서 실행한다. PR에 기록한 정확한 SHA를 확인하고 기존 작업 트리는 변경하지 않는다.
+공통 개발 기준 `develop/v0.7`의 새 clone에서 실행한다. 팀장에게 공지된 정확한 SHA와 일치하는지 먼저 확인한다. 기준 CI가 확인되기 전에는 수정 작업을 시작하지 않는다. 기존 작업 트리는 변경하지 않는다.
+
+Git과 Docker Desktop(Windows/macOS, Linux containers 모드) 또는 Docker Engine + Compose v2(Linux)를 설치하고 Docker를 시작한다. GitHub 비공개 저장소에 접근 가능한 본인 계정으로 인증한다. 비밀번호나 토큰을 명령어 또는 저장소에 기록하지 않는다.
 
 ```bash
-git clone --branch feat/v06-local-demo-20261130 --single-branch https://github.com/psalms5110/2026-fall-semester-capstone.git capstone-local-demo
+git clone --branch develop/v0.7 https://github.com/psalms5110/2026-fall-semester-capstone.git capstone-local-demo
 cd capstone-local-demo
 git rev-parse HEAD
 docker context show
 docker compose version
 docker compose -f demo/compose.yaml config --quiet
+```
+
+위 명령의 SHA와 Docker context를 먼저 확인한 뒤 실행한다. config 오류, 기존 동일 프로젝트, 포트 충돌이 있으면 중단하고 담당자와 협의한다.
+
+```bash
 docker compose -f demo/compose.yaml up --build -d --wait --wait-timeout 180
 docker compose -f demo/compose.yaml ps
 ```
@@ -44,4 +51,8 @@ DB 및 API에는 host port를 게시하지 않고 웹만 127.0.0.1:18080에 게�
 
 ## 검증
 
-새 Compose 전용 GitHub Actions에서 이미지 빌드, 실제 포트 노출 검사, 합성 DB/API 및 Chromium 화면·필터·그래프·새로고침·Evidence gate를 검사하도록 구성했다. 신규 exact-head CI 결과는 PR에서 확인한다. 작성 시 개인 PC Docker 실행은 미검증이며 main은 미병합이다.
+새 Compose 전용 GitHub Actions에서 이미지 빌드, 실제 포트 노출 검사, 합성 DB/API 및 Chromium 화면·필터·그래프·새로고침·Evidence gate를 검사하도록 구성했다. 신규 exact-head CI 결과는 PR에서 확인한다. #181 exact head에서 네 CI가 통과했고 Kali 개인 PC에서 db/api/web healthy 및 주요 UI 8/8 표시가 작업자 보고로 확인됐다. 차트 수치·필터·참조 수동 검증과 다른 OS는 별도다. 새 공통 head의 CI 및 main 병합은 별도다.
+
+## 담당자별 개발 브랜치
+
+기준 Demo 확인 후 [팀 작업 요청서](../docs/roles/v07-team-handoff-20261130.md)의 본인 브랜치로 이동한다. 작업 트리가 깨끗하고 기존 Demo 스택을 정상 종료했는지 먼저 확인한다. 기존 작업 디렉터리나 다른 프로젝트의 Docker 리소스는 삭제하지 않는다. 코드 변경 후 같은 Compose 명령으로 재빌드하여 확인한다.

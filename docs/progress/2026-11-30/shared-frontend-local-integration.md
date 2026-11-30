@@ -231,6 +231,12 @@
 - 작업자는 앞서 안내한 단일 benign child loopback IPv4 TCP connect 시험이 예상 결과와 일치했다고 보고했다. connect entry/kernel tuple/connect exit/user tuple 각 1건, FD 및 family 일치, kernel/syscall 반환 성공, source/destination IP/port 및 loopback 일치, server peer 일치, pending=0, diagnostics=0, validation=true에 해당하는 보고다. 원본 stdout 미제공.
 - 동일 TID connect enter/fexit/exit와 사용자 공간 getsockname/getpeername의 제한적 비교로 기록한다. 실제 connect 시점 cookie, 비동기/경쟁, NAT/Suricata Flow, audit serial/UTC 및 전체 collector는 아직 미검증이다. 외부 접속 또는 설정·DB 변경을 요청하지 않았다.
 
+### 3.36. v0.7 공통 개발 기준 및 역할별 인수 준비
+
+- #181 exact head 20ae3d4 및 main e5ace5e의 전체 Git tree를 대조하여 main 독립 변경 100개가 progress/technical Markdown뿐임을 확인했다. 두 부모 merge abeb740e06b8ad9d5618018977c866f31c4911f1에서 main의 해당 100개 상태 일치, #181 대비 85개 Markdown blob 변경 및 비-Markdown 변경 0개를 확인했다. 중복 기록은 게시된 main 버전으로 선택했으며 기존 후보의 원본 이력은 부모 commit에 보존한다.
+- 공통 브랜치 develop/v0.7 생성 후 README, Local Demo 실행 가이드 및 역할별 인수 요청서를 갱신한다. 기능 코드, CI 설정, AWS, 공용 DB는 변경하지 않는다.
+- 신규 공통 head CI 및 담당자 공지/작업 시작 승인은 별도다. 기존 #181의 성공 결과를 새 head의 실행 결과로 간주하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -274,6 +280,8 @@
 | 작업 재개 환경 | AWS uptime/버전/서비스/NTP/audit 상태 및 Kali Tailscale/SSH 실제 출력 | Passed (조회 시점) |
 | Network Tuple Probe 형식 | 작업자 실제 출력 5/5 확인 | Passed (형식 조회) |
 | Network Tuple 실측 | 작업자 보고 예상 결과 일치; 원본 stdout 미제공 | Passed (단일 loopback 보고 범위) |
+| 공통 개발 기준 | 두 부모 merge, main 변경 100개 일치, 비-Markdown 변경 0 | Passed (tree 검증) |
+| 공통 head CI / 팀 인수 | 신규 PR CI 및 팀장 공지 필요 | Pending |
 | 독립 Witness | operation-time identity/clock/socket/Flow 검증 필요 | Not Tested |
 | 실제 전체 Scenario B / Local 실측 데이터 | 별도 현장 Run·독립 검토 필요 | Not Tested |
 

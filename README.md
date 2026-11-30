@@ -3,12 +3,16 @@
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
-> 현재 단계(2026-11-28 KST): #158 기능 기준 CI 3종/6개 Job 성공, 최신 단일 Release Candidate 팀 검토 준비. 합성 RAW/Mapping→DB/API→Chromium, Attack Path 그래프 및 성능 비교 검증 완료. 실제 Witness 수집·전체 Scenario B·독립 Ground Truth, 운영 인증, 팀 DB 적용 및 main 기능 병합 미완료. [종합 검증 보고서](docs/evaluation/scenario-b-consolidated-validation-20261128.md).  
+> 현재 단계(2026-11-30 KST): #181 (`20ae3d4`) 기능 후보의 4개 CI 성공. 최신 main의 개발 기록과 기능 후보를 `develop/v0.7`에서 통합하여 팀 병렬 개발을 준비한다. Kali 독립 합성 Demo 기동 및 주요 화면 8/8 작업자 보고, AWS의 제한적 Process/FD/Cookie/Tuple 기본 관측 확보. 실제 Witness Collector·전체 Scenario B·독립 Ground Truth·팀 DB 적용·운영 인가 및 main 기능 병합은 미완료. 새 통합 head의 CI는 별도 확인한다.  
 > 공식 진행률 스냅샷 기준일: 2026-11-15 (KST). 최신 검증과 별도 잠정 판단은 [Project Status](docs/project-status-2026-11-25.md) 참조.
+
+## 팀 개발 기준 (v0.7)
+
+공통 개발 브랜치는 `develop/v0.7`이며 담당자별 작업 브랜치와 인수 조건은 [v0.7 팀 작업 요청서](docs/roles/v07-team-handoff-20261130.md)를 따른다. 공통 기준의 신규 CI 및 팀장 확인 전에는 변경 작업을 시작하지 않는다. 기존 Draft PR은 이력으로 보존하며 독립 병합하지 않는다.
 
 ## Local Demo (검토 후보)
 
-AWS나 공유 DB 없이 개인 PC에서 전체 합성 시연을 실행할 수 있는 [Docker Compose 가이드](demo/README.md)를 추가했다. 현재 통합 후보의 실제 DB/API/Frontend를 사용하되 데이터와 검토 근거는 합성이다. 신규 Compose CI 및 개인 PC 검증은 별도이며 main 병합 전이다.
+AWS나 공유 DB 없이 개인 PC에서 전체 합성 시연을 실행할 수 있는 [Docker Compose 가이드](demo/README.md)를 추가했다. 현재 통합 후보의 실제 DB/API/Frontend를 사용하되 데이터와 검토 근거는 합성이다. #181의 Compose CI 성공 및 Kali 기동·주요 화면 확인은 기록되어 있다. 새 통합 head 및 다른 팀원 PC는 별도 검증하며 main 기능 병합 전이다.
 
 ```bash
 docker compose -f demo/compose.yaml up --build -d --wait --wait-timeout 180
