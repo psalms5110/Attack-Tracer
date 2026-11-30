@@ -12,6 +12,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 | Frontend / Visualization | Phase 11-1 Local Demo UI 검증 | nagyeong-lee | Completed | [Log](2026-12-01/phase11-local-demo-verification.md) |
 | 2026-11-30 | Shared | Frontend Local 통합, 독립 시연 환경, 문서 구조 정리 및 v0.7 API 안정화 | L_kkkxn | In Progress | [View log](2026-11-30/shared-frontend-local-integration.md) |
 | 2026-11-29 | Shared | DET-003/004 식별자 및 Flow ID 입력 경계 안정화 | L_kkkxn | Completed | [View log](2026-11-29/README.md) |
 | 2026-11-28 | Frontend / Visualization | Sample/Local 데이터 모드, Dashboard·목록·상세·Timeline·Attack Path·Log Source 연동 | nagyeong-lee | In Progress | [View log](2026-11-28/frontend-local-data-integration.md) |
