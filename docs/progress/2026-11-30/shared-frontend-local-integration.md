@@ -316,6 +316,14 @@
 - 신규 합성 테스트 10개 작성(빈/TCP-only/UDP-only/혼재, 순서/중복, ICMP/기타, malformed, 한계, digest, strict 호환 및 acquisition 실패 경계). 정확한 코드/기술 문서 4개를 다시 조회하여 내용 일치 확인. 테스트 실행 결과는 신규 exact-head CI에서 확인해야 함.
 - Kali 사용 불가로 AWS mixed protocol 격리 실측은 미실행. 연결 수명, event loss, Collector, 실제 Docker/Same-Run 관측 및 운영 승인 모두 미완료. [상세 기술 문서](../../technical/2026-12-01/conntrack-mixed-projection.md). CI 통과만으로 Phase 12 실측 완료 처리하지 않음.
 
+### 3.48. v0.7 Detection Phase 12 CI 확인 및 Phase 13A 오프라인 Lifecycle 구현
+
+- Phase 12 정확한 head edaa098f2e77e276c33b412bf5caf5817db6e3cd의 Detection 46670419354, Local Demo 46670419372, PostgreSQL/API 46670419384 모두 completed/success. AWS mixed protocol 실측은 여전히 대기.
+- Phase 13A 구현 9271833650cf19f2fbb3fd94b87f54d1be6019f5: conntrack_lifecycle.py, 합성 테스트 10개, [기술 문서](../../technical/2026-12-01/conntrack-lifecycle-replay.md). Linux UAPI 및 ctnetlink 커널 소스의 NEW/UPDATE/DESTROY group/type/flags/CTA_ID 정의를 참고했다. 실제 AWS 커널과 수신 group metadata는 미검증.
+- 제한된 offline notification replay: 원본 datagram·수신 그룹·monotonic 관측 시각·scope·명시적 loss 상태를 입력으로 사용. 순서/경계/한계/알려진 구조 검증, NEW/DESTROY 인덱스 대응, UPDATE 및 미관측 시작/종료 분리, non-TCP 제외. 중복 NEW, 경쟁 tuple, ID 재사용, zone/tuple 불일치, loss unknown/reported 시 전체 거부. 수신 순서는 실제 커널 이벤트 시각이 아니며 CTA_ID는 socket cookie가 아니다.
+- 원본 및 digest를 보존하나 수집 완전성, NAT validity interval, operation-time ownership, review, DB 저장을 확정하지 않는다. 기존 snapshot/decoder/transport/mapping 계약 유지. 새 코드 및 문서 재조회 일치 확인. 신규 exact-head CI 및 실제 실행 결과는 별도 확인.
+- Phase 13B는 제한된 listener 및 손실/clock/scope 검증 설계, 이후 승인된 격리 AWS 현장 시험. Kali 이용 불가 상태로 실제 커널 subscription, event loss, startup/dump race, 정리 및 같은 Run 연계는 미실행. main/공통 및 다른 역할 브랜치는 변경하지 않음.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
