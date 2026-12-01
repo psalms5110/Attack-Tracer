@@ -2,6 +2,9 @@
 // Never infer temporal stages, add edges, or render raw labels.
 export const MAX_GRAPH_NODES = 60;
 export const MAX_GRAPH_EDGES = 120;
+// Above this size the seat search is skipped and the plain ID order is kept,
+// so large graphs stay fast. Numbering never depends on this.
+const MAX_REORDER_NODES = 24;
 const NODE_RADIUS = 28;
 const compareId = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const point = (x, y) => ({ x, y });
@@ -11,6 +14,49 @@ const toward = (a, b, distance) => {
     a.y + (b.y - a.y) * distance / length);
 };
 
+// Two straight chords of a circle cross exactly when one endpoint of the
+// second lies strictly inside the arc of the first and the other outside.
+const between = (x, a, b) => (a < b ? a < x && x < b : x > a || x < b);
+function countCrossings(chords, seatOf) {
+  let total = 0;
+  for (let i = 0; i < chords.length; i++) {
+    const a = seatOf[chords[i][0]], b = seatOf[chords[i][1]];
+    for (let j = i + 1; j < chords.length; j++) {
+      const c = seatOf[chords[j][0]], d = seatOf[chords[j][1]];
+      if (a === c || a === d || b === c || b === d) continue;
+      if (between(c, a, b) !== between(d, a, b)) total++;
+    }
+  }
+  return total;
+}
+
+// Chooses where each entity sits on the circle so fewer relationship lines
+// cross. Deterministic: starts from ID order and only accepts strict
+// improvements, scanning pairs in a fixed order. Only positions change; the
+// entity numbers stay in stored ID order.
+export function circleSeats(count, chords) {
+  const seatOf = Array.from({ length: count }, (_, i) => i);
+  if (count < 4 || count > MAX_REORDER_NODES || chords.length < 2) return seatOf;
+  let best = countCrossings(chords, seatOf);
+  for (let pass = 0; pass < 8 && best > 0; pass++) {
+    let improved = false;
+    for (let i = 0; i < count; i++) {
+      for (let j = i + 1; j < count; j++) {
+        [seatOf[i], seatOf[j]] = [seatOf[j], seatOf[i]];
+        const next = countCrossings(chords, seatOf);
+        if (next < best) {
+          best = next;
+          improved = true;
+        } else {
+          [seatOf[i], seatOf[j]] = [seatOf[j], seatOf[i]];
+        }
+      }
+    }
+    if (!improved) break;
+  }
+  return seatOf;
+}
+
 export function layoutAttackPath(graph) {
   if (graph.nodes.length > MAX_GRAPH_NODES || graph.edges.length > MAX_GRAPH_EDGES)
     return { status: 'too-large' };
@@ -19,8 +65,17 @@ export function layoutAttackPath(graph) {
   const radius = Math.max(145, sorted.length * 24);
   const size = 2 * radius + 200;
   const center = size / 2;
+  const indexOf = new Map(sorted.map((n, i) => [n.node_id, i]));
+  // Each unordered pair counts once; self-loops never cross anything.
+  const pairs = new Map();
+  for (const e of graph.edges) {
+    const a = indexOf.get(e.from_node), b = indexOf.get(e.to_node);
+    if (a === undefined || b === undefined || a === b) continue;
+    pairs.set(Math.min(a, b) + ':' + Math.max(a, b), [a, b]);
+  }
+  const seatOf = circleSeats(sorted.length, [...pairs.values()]);
   const nodes = sorted.map((node, i) => {
-    const angle = -Math.PI / 2 + i * 2 * Math.PI / sorted.length;
+    const angle = -Math.PI / 2 + seatOf[i] * 2 * Math.PI / sorted.length;
     return { node_id: node.node_id, entity_type: node.entity_type, number: i + 1,
       x: sorted.length === 1 ? center : center + radius * Math.cos(angle),
       y: sorted.length === 1 ? center : center + radius * Math.sin(angle) };
