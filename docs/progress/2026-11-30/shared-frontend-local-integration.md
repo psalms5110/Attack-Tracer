@@ -340,6 +340,14 @@
 - 자기 자신의 /proc/self/stat, timens_offsets 및 OS identity를 두 번 조회하고 기존 clock bracket과 비교하는 별도 reference 경로 추가. Linux timens_offsets가 time_for_children을 참조하는 점을 고려하여 현재 time namespace와 동등성을 전후 확인. 실제 reference 관측은 operation-time witness가 아니며, supplied reference의 clock bracket 폭/순서도 재검사. PID 단독으로 동일 프로세스라고 판단하지 않음. 원본 보존 및 digest 대조, 일치 여부만 반환하고 authenticity/completeness/operation-time/serial/review 플래그는 False 유지.
 - 신규 테스트 14개는 synthetic/mock이며 실제 trace attach 또는 /proc 현장 검증을 수행하지 않음. 기존 process-socket mapping, snapshot/listener, review 및 persistence 계약 변경 없음. 실제 producer/자식 동기화, clock calibration, fork/exec/exit, nonleader, PID/user namespace 변환, socket lifecycle은 후속 작업. Kali 사용 불가로 실제 AWS 실행 및 설정 변경 없음.
 
+### 3.51. v0.7 Detection Phase 14A-1 CI 확인 및 Phase 14A-2 고정 benign exec Producer 구현
+
+- Phase 14A-1 정확한 head ef950c09f51ec22cd03ce013a1a0b569d4b6a194: Detection 46682562908, Local Demo 46682562881, PostgreSQL/API 46682562929 모두 completed/success. Phase 12/13C 실제 AWS 검증은 대기.
+- Phase 14A-2 구현 6cad683abd1380f29260b98fdb9455db25b32cf1: process_observation_producer.py, synthetic/mock 테스트 10개, [기술 문서](../../technical/2026-12-02/process-observation-producer.md). bpftrace 0.25 공식 stdlib/CLI와 Linux PID 정의를 참고하여 sched_process_exec에서 pid == cpid 조건, nsecs(monotonic), task TGID/TID/real_parent TGID/cred EUID, thread_pid level 및 level-zero PID namespace, user/net/time namespace inode, start_boottime의 P1 레코드 생성 후보 구현. 커널 구조 및 컴파일/attach 실측은 미수행.
+- 고정 /usr/bin/bpftrace 및 /usr/bin/sleep 1 child, wrapper shell=False, 별도 session, 제한 환경, 20초 monotonic budget, stdout 1024 bytes 한계, stderr 전부 거부(-k 진단 활성화), bounded pipe read, tracer exit 0 및 기존 P1 decoder. 실패 시 자신이 시작한 process group에 한정한 cleanup 시도 및 최대 3초 wait, pipe close. 자동 sudo, 임의 PID/command, network, policy change, retry, DB 없음. 실제 child 종료 코드/descendant cleanup은 독립적으로 확인하지 않음.
+- 사전/사후 self reference는 operator scope·zero time offset·identity/tick rate의 안정성 검토용이며 실제 child 독립 기준이 아니다. raw P1 및 probe hash 보존. 무손실·operation-time 검증·독립 child identity·audit binding·review를 확정하지 않는다. 새 테스트 10개 작성 및 구현 파일 재조회 일치. 신규 정확한 head CI와 실제 bpftrace 실행은 별도 검증.
+- Kali 이용 불가로 실제 추적/권한/설정 변경 없음. 다음은 독립 child reference coordination 및 Socket Lifecycle 기반 병행 개발; 실제 AWS에서는 승인된 환경/바이너리/field shape/diagnostics 및 cleanup부터 검증. 기존 mapping 및 persistence 계약 유지, 공통/main/다른 역할 브랜치는 변경하지 않음.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
