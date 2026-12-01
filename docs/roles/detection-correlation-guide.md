@@ -1,5 +1,7 @@
 # Detection / Correlation 담당자 진행 지침서
 
+> v0.7 통합 이후에는 [후속 Phase 지침](v07-followup/detection-correlation.md) 및 [공통 통합 지침](v07-followup/README.md)을 참고한다. 기존 Phase와 미완료 검증은 유지한다.
+
 ## 1. 문서 목적
 
 본 문서는 「침해사고 로그 분석 및 공격 추적 플랫폼」 프로젝트에서 Detection / Correlation 담당자가 프로젝트 시작 단계부터 탐지 규칙을 설계하고, 정규화된 Event를 연관 분석하여 Incident로 재구성하며, 정상·잡음 데이터와 Scenario 기반으로 결과를 검증하기 위한 기준을 정리한 지침서이다.
