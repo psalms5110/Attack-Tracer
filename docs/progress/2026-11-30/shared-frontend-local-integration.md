@@ -356,6 +356,12 @@
 - 통합 진단은 원본 P1/S1/U1/child reference/CT payload/notification replay 재검증, 동일 scope 및 시간 범위, 사용자 reference 이후 순서 및 100ms 잠정 lag, 정확한 single connect, direct/SNAT snapshot 및 NEW/DESTROY 관측 대조. 일치 결과는 관측 진단일 뿐 operation-time ownership/NAT validity/complete capture/actual audit serial/Suricata Flow/review/DB 권한을 부여하지 않음. 실제 cross-namespace Docker NAT 및 일반 lifecycle 지원 아님.
 - 합성/mock 테스트 20개 추가. 새 exact-head CI pending; 실제 S1 producer, 실제 U1 connect producer, 독립 child coordination, 동시 listener/snapshot, real AWS Phase 12/13C/14 및 same-Run/independent review 모두 미완료. 시간 제약에 맞추어 다음은 실제 검증에 필요한 좁은 harness와 회귀 검증 우선, 통합 검증 불가 시 기존 합성 Demo 및 별도 부분 실측의 한계 명시. 공통/main/다른 역할 브랜치 및 기존 mapping/API/DB 계약 변경 없음.
 
+### 3.53. v0.8 Detection — Phase 15A 독립 child FD smoke harness
+
+- #184 1a49983 exact-head Detection / PostgreSQL API / Local Demo 세 workflow success 확인. 기존 work/v07-detection 및 Draft 유지.
+- 고정 자식 프로세스, private bounded pipe, 10초 I/O deadline, 실패 시 kill/reap, 원본 child reference 및 U1 고정 9-operation identity/time/FD/cookie 검증. CLI 명시적 승인 필요; 원본 출력 또는 저장 없음. 신규 [harness 기술 기록](../../technical/2026-12-02/witness-harness-local-fd.md).
+- 테스트 6개 작성. 신규 CI 및 실제 FD smoke 미검증. P1/S1 생산자, 실제 connect, Conntrack 동시 수집, audit/EVE, 실환경 평가 미완료. 기존 mapping/API/DB 및 main/공통/타 역할 변경 없음.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
