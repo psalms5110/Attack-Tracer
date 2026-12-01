@@ -15,17 +15,40 @@ import { eventsResponse } from '../mocks/events';
 import { attackPath } from '../mocks/attackPath';
 import LocalDashboard from './LocalDashboard';
 import LogSourceChart from './LogSourceChart';
-import { sampleSourceCounts } from '../utils/logSource';
+import { LOG_SOURCES, sampleSourceCounts } from '../utils/logSource';
 import { sampleDetectionStatistics } from '../utils/detectionStatistics';
 import DetectionStatisticsCharts from './DetectionStatisticsCharts';
 import { useDataMode } from '../hooks/useDataMode';
 import { LOCAL } from '../utils/dataMode';
+import { ScrollIcon, ShieldWarningIcon, SirenIcon } from '@phosphor-icons/react';
+import AnalysisPipeline from './AnalysisPipeline';
 
 /* ---------- Summary numbers (계약 응답에서 가져온 값만 사용) ---------- */
-const stats = [
-  { label: 'Events', value: eventsResponse.total, note: 'Total in sample', to: '/events' },
-  { label: 'Detections', value: detections.length, note: 'Rule-based findings', to: '/detections' },
-  { label: 'Incidents', value: incidents.length, note: 'Correlated groups', to: '/incidents' },
+// Breakdown chips count the sample records themselves; no trends or scores.
+const countBy = (items, key) => {
+  const counts = new Map();
+  for (const item of items) {
+    const value = item?.[key];
+    if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+};
+
+const sourceCounts = sampleSourceCounts(eventsResponse.items);
+
+const pipelineStages = [
+  {
+    key: 'events', label: 'Events', value: eventsResponse.total, caption: 'Normalized logs', to: '/events', Icon: ScrollIcon,
+    details: LOG_SOURCES.map((src) => ({ label: src.category, value: sourceCounts[src.type] })),
+  },
+  {
+    key: 'detections', label: 'Detections', value: detections.length, caption: 'Rule-based findings', to: '/detections', Icon: ShieldWarningIcon,
+    details: countBy(detections, 'rule_id').map(([rule, count]) => ({ label: rule, value: count })),
+  },
+  {
+    key: 'incidents', label: 'Incidents', value: incidents.length, caption: 'Correlated groups', to: '/incidents', Icon: SirenIcon,
+    details: countBy(incidents, 'status').map(([status, count]) => ({ label: formatLabel(status) ?? 'Unknown', value: count })),
+  },
 ];
 
 /* ---------- Page ---------- */
@@ -51,18 +74,12 @@ function SampleDashboard() {
         </p>
       </div>
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {stats.map((s) => (
-          <Link key={s.label} to={s.to} className="glass-card block p-5 transition hover:bg-white/[0.06]">
-            <div className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              {s.label}
-            </div>
-            <div className="mt-2 text-3xl font-bold tabular-nums text-white">{s.value}</div>
-            <div className="mt-2 text-xs text-slate-500">{s.note}</div>
-          </Link>
-        ))}
-      </div>
+      {/* Summary as the analysis flow: Events -> Detections -> Incidents */}
+      <AnalysisPipeline
+        stages={pipelineStages}
+        links={['Rule matching', 'Correlation']}
+        note="Sample records only. Incidents are candidates, not confirmed attacks."
+      />
 
       {/* Recent lists */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

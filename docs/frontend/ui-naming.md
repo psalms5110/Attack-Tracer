@@ -152,6 +152,16 @@ Scenario B 단계를 고정으로 그리지 않는다. 응답에 있는 항목�
 | Events | Event 목록 / 상세 | |
 
 - Event와 Detection은 **같은 목록으로 합치지 않는다.** (지침서 8.4)
+- 메뉴는 왼쪽 **아이콘 레일**로 표시한다. 마우스를 올리거나 키보드로 들어가면 펼쳐져 이름과 설명이 보인다. 아이콘은 글자를 **대신하지 않고 보조**한다 (링크 이름은 항상 메뉴 이름).
+
+| 메뉴 | 아이콘 (`@phosphor-icons/react`, duotone) |
+|---|---|
+| Dashboard | `Gauge` |
+| Incidents | `Siren` |
+| Detections | `ShieldWarning` |
+| Events | `Scroll` |
+
+- 아이콘 색은 글자색을 따른다 (평소 회색, 선택된 메뉴 흰색). 같은 아이콘을 Dashboard Pipeline 단계에도 쓴다.
 - `Live`, `Real-time`, `Compromised`, `Server Hacked` 같은 표현은 쓰지 않는다. (실시간 모니터링 도구가 아니며, 공격 성공을 단정하지 않음)
 
 ## 9. 상태 화면
@@ -212,9 +222,30 @@ Metadata가 있다는 것은 원본 로그의 진위 인증이나 열람 가능 
 | 모드 전환 | 상세 화면에서 전환하면 해당 목록으로 이동 (Sample과 Local은 ID가 다름) |
 | 실패 | Local 오류 시 Mock으로 대체하지 않고 Error State + `Try again` |
 | 건수 | Dashboard 카드는 목록 API의 `total`. 오류는 `Unavailable` (0으로 표시하지 않음). Incident는 `Incident Records` (공격 건수 아님) |
-| Log Source 차트 | Suricata(Network) / Nginx(Web) / auditd(Host) 건수와 비율. 전체 0건이면 비율 `N/A`, 합계가 전체와 다르면 비율 생략. 0건을 센서 장애로 표시하지 않음 |
+| Log Source 차트 | 분류(Network / Web / Host)를 먼저, 저장된 `source_type` 값(`suricata` / `nginx` / `auditd`)을 그대로 고정폭 글씨로 함께 표시 (도구 이름 대소문자를 바꾸지 않음). 건수와 비율. 전체 0건이면 비율 `N/A`, 합계가 전체와 다르면 비율 생략. 0건을 센서 장애로 표시하지 않음 |
 | Attack Path 미리보기 | Incident를 고르기 전에는 요청하지 않음. `No incidents found.` / `No Attack Path stored for this incident.` / Error State를 구분 |
 | 자유 텍스트 | Local에서 `title`, `reason`, `matched_fields`, Reason `description`, Timeline `label`, Node `label`, Edge `relation`은 표시 계약 전까지 표시하지 않음 |
+
+## 12.2 Dashboard Analysis Pipeline
+
+Dashboard 맨 위 요약은 분석 흐름 `Events → Detections → Incidents`(Local은 `Incident Records`)로 표시한다.
+
+| 항목 | 규칙 |
+|---|---|
+| 숫자 | Sample은 Mock 개수, Local은 목록 API `total`. 오류는 `Unavailable` + `Try again`, 로딩은 `Loading…` (0으로 표시하지 않음) |
+| 단계 사이 문구 | `Rule matching`, `Correlation` (처리 단계 이름일 뿐, 인과관계나 공격 성공을 뜻하지 않음) |
+| 칩 | 저장된 데이터로 센 숫자만. Events = 분류별(Network / Web / Host), Detections = Rule별(0건 숨김), Incidents = 상태별(0건 숨김) |
+| 칩 출처 (Local) | Events: Log Source 차트의 소스별 `total`, Detections: `statistics/detections`의 `by_rule`, Incident Records: Incidents 목록 API의 상태 필터 `total`(`limit=1`). 하나라도 실패하면 해당 칩 전체를 숨김 (일부 숫자만 보여주지 않음) |
+| 비율 막대 | 칩 합계가 단계 숫자와 **같을 때만** 그림 (Log Source 차트와 같은 규칙). 칩 앞 색 점이 막대 색과 짝 |
+| 금지 | 증감률·추세선·점수처럼 계약에 없는 값, 장식용 꺾은선(추세로 오해됨) |
+| 안내 | Sample: `Sample records only. Incidents are candidates, not confirmed attacks.` / Local: `Stored API snapshot. Incident records are candidates, not confirmed attacks.` |
+
+## 12.3 배경·장식 색
+
+- 배경은 본문과 함께 스크롤되는 그라데이션(위: 짙은 검푸른색 → 남색 → 아래: 청록), 유리 카드 테두리는 하늘색 네온이다.
+- 장식에는 **파랑·남색·청록 계열만** 쓴다. 초록(Observed), 보라(Inferred), 노랑·주황(Sample 모드, Severity), 빨강(Severity)은 이미 뜻이 있으므로 장식에 쓰지 않는다.
+- 표 등 넓은 콘텐츠의 스크롤바와 기본 입력 요소는 어두운 색(`color-scheme: dark`)을 쓴다.
+- 긴 ID는 화면에서만 `…`로 줄이고(CSS), 실제 글자와 툴팁(`title`)에는 전체 ID를 유지한다.
 
 ## 13. 변경 이력
 
@@ -223,3 +254,4 @@ Metadata가 있다는 것은 원본 로그의 진위 인증이나 열람 가능 
 | 2026-11-01 | 초안 작성 (Phase 4 공통 UI 기준) | Frontend |
 | 2026-11-20 | 4.3 Severity를 계약 5단계(`critical`, `informational` 추가)로 갱신, 단계 목록·라벨 단일 출처(`utils/severity.js`) 규칙 추가 | Frontend |
 | 2026-11-28 | 6장 Unknown 관계·Attack Path 별칭·Node 선택, 6.1 Timeline(서버 순서), 11장 Local Evidence Metadata, 12.1 데이터 모드 추가 (Dashboard 개선 요청서 반영) | Frontend |
+| 2026-12-01 | 8장 아이콘 레일·메뉴 아이콘, 12.1 Log Source 표기, 12.2 Dashboard Analysis Pipeline, 12.3 배경·장식 색 추가 (Phase 12) | Frontend |

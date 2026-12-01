@@ -70,7 +70,7 @@ export default function EventTable({ items = [], total = 0, offset = 0, detailSo
                     </div>
                     {/* The ID link keeps rows reachable by keyboard */}
                     {path ? (
-                      <Link to={path} className="mt-1 block font-mono text-[10px] text-slate-500 hover:text-white">
+                      <Link to={path} title={e.event_id} className="mt-1 block max-w-[13rem] truncate font-mono text-[10px] text-slate-500 hover:text-white">
                         {e.event_id}
                       </Link>
                     ) : (

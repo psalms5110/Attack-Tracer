@@ -28,14 +28,17 @@ export default function Header() {
   );
 
   return (
-    <header className="mx-8 mt-4 flex h-16 items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-6 text-white backdrop-blur-xl">
-      <div className="text-sm font-semibold text-slate-400">
-        Data Mode:{' '}
-        <span className={local ? 'font-normal text-sky-300' : 'font-normal text-amber-300'}>
-          {local ? '● Local API (read-only)' : '● Mock Data (Sample)'}
-        </span>
+    <header className="mx-8 mt-4 flex h-16 items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.04] px-6 text-white backdrop-blur-xl">
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="hidden whitespace-nowrap font-bold text-white neon-text md:inline">Attack Trace Platform</span>
+        <div className="truncate text-sm font-semibold text-slate-400">
+          Data Mode:{' '}
+          <span className={local ? 'font-normal text-sky-300' : 'font-normal text-amber-300'}>
+            {local ? '● Local API (read-only)' : '● Mock Data (Sample)'}
+          </span>
+        </div>
       </div>
-      <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-black/20 p-1" role="group" aria-label="Data mode">
+      <div className="flex shrink-0 items-center gap-1 rounded-lg border border-white/10 bg-black/20 p-1" role="group" aria-label="Data mode">
         {option(SAMPLE, 'Sample')}
         {option(LOCAL, 'Local API')}
       </div>
