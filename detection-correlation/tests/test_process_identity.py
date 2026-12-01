@@ -91,6 +91,15 @@ class ExecCaptureTests(unittest.TestCase):
                       replace(STATE, scope=replace(S, acquisition=OTHER))):
             self.assertFalse(pi.compare_exec_reference(c, replace(r, state=state)).identity_fields_match)
 
+    def test_reference_sample_width_and_order(self):
+        c = capture(window_end_ns=20_000_000)
+        bad = acq.ClockSample(3000, WALL+3005, 15_000_000)
+        with self.assertRaises(pi.ProcessIdentityError):
+            pi.compare_exec_reference(c, pi.SelfReference(STATE, bad, B))
+        reversed_sample = acq.ClockSample(3000, WALL+3005, 2999)
+        with self.assertRaises(pi.ProcessIdentityError):
+            pi.compare_exec_reference(c, pi.SelfReference(STATE, reversed_sample, B))
+
     def test_reference_order_and_capture_tampering(self):
         c = capture()
         r = pi.SelfReference(STATE, A, B)
@@ -125,6 +134,7 @@ class SelfReferenceTests(unittest.TestCase):
                     else b"monotonic 0 0\nboottime 0 0\n")
         with patch.object(pi, "read_process_scope", return_value=S), \
                 patch.object(pi, "_read_bounded", side_effect=read) as reader, \
+                patch.object(pi, "_namespace", return_value=SCOPE.clock) as ns, \
                 patch.object(pi.os, "getpid", return_value=42), \
                 patch.object(pi.os, "getppid", return_value=7), \
                 patch.object(pi.os, "geteuid", return_value=1000), \
@@ -133,6 +143,10 @@ class SelfReferenceTests(unittest.TestCase):
             self.assertEqual(pi._self_state(S), STATE)
             self.assertEqual([c.args[0] for c in reader.call_args_list],
                              ["/proc/self/timens_offsets", "/proc/self/stat"])
+            ns.return_value = acq.NamespaceIdentity(4, 999)
+            with self.assertRaises(pi.ProcessIdentityError):
+                pi._self_state(S)
+            ns.return_value = SCOPE.clock
             tid.return_value = 43
             with self.assertRaises(pi.ProcessIdentityError):
                 pi._self_state(S)

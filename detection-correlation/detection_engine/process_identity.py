@@ -17,7 +17,7 @@ import threading
 
 from .conntrack_acquisition import (
     AcquisitionError, AcquisitionScope, ClockSample, NamespaceIdentity,
-    read_scope, _namespace, _clock_sample, _check_clock,
+    read_scope, _namespace, _clock_sample, _check_clock, MAX_CLOCK_SAMPLE_NS,
 )
 
 UINT64_MAX = (1 << 64) - 1
@@ -235,7 +235,12 @@ def _self_state(expected_scope):
     scope = read_process_scope()
     if scope != expected_scope:
         raise ProcessIdentityError("Reference scope mismatch")
+    # timens_offsets describes time_for_children, not necessarily current time.
+    if _namespace("time_for_children") != scope.acquisition.clock:
+        raise ProcessIdentityError("Reference child time namespace differs")
     _require_zero_offsets(_read_bounded("/proc/self/timens_offsets"))
+    if _namespace("time_for_children") != scope.acquisition.clock:
+        raise ProcessIdentityError("Reference child time namespace changed")
     pid, ppid, ticks = _parse_stat(_read_bounded("/proc/self/stat"))
     if pid != os.getpid() or pid != threading.get_native_id() or ppid != os.getppid():
         raise ProcessIdentityError("Reference must be the calling process leader")
@@ -281,6 +286,13 @@ def compare_exec_reference(capture: ExecCapture, reference: SelfReference):
         clk_tck=capture.clk_tck, loss_state="none_reported")
     if verified != capture:
         raise ProcessIdentityError("Capture content differs from raw")
+    for sample in (reference.started, reference.finished):
+        if (not isinstance(sample, ClockSample)
+                or not _uint(sample.monotonic_before_ns)
+                or not _uint(sample.monotonic_after_ns)
+                or not _uint(sample.realtime_ns, positive=True)
+                or not 0 <= sample.monotonic_after_ns - sample.monotonic_before_ns <= MAX_CLOCK_SAMPLE_NS):
+            raise ProcessIdentityError("Invalid reference clock sample")
     try:
         _check_clock(reference.started, reference.finished)
     except AcquisitionError as exc:

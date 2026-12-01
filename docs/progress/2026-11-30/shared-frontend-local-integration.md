@@ -333,6 +333,13 @@
 - mock 테스트 13개 작성 및 원본 3개 재조회 일치. 신규 exact-head CI는 별도 확인. 실제 소켓 실행, AWS 설정 변경, 권한 확대, sysctl 변경, 실험 트래픽 발생은 수행하지 않음. 신규 구독의 kernel event-generation 영향은 별도 현장 승인 필요.
 - Phase 13C에서 승인된 격리 환경의 mixed snapshot 및 listener 실측, readiness/동시 benign workload, 이벤트 형식/ID/tuple/그룹/손실·race 및 정리 검증 필요. Kali 이용 불가로 대기. 실제 수명·same-Run 및 Collector 전체 검증 미완료. 다른 역할/공통/main 변경 없음.
 
+### 3.50. v0.7 Detection Phase 13B CI 확인 및 Phase 14A-1 Process Identity 기반 구현
+
+- Phase 13B 정확한 head ec64abf02d0a69e5c148c2f79c8413aaff154777의 Detection 46676107511, Local Demo 46676106592, PostgreSQL/API 46676106521 모두 completed/success. Phase 12/13C 실제 혼합 프로토콜 및 listener AWS 실측은 대기.
+- Phase 14A-1 구현 40c0541957678b1428d5c3497d6b8ba591496750 및 후속 보강: process_identity.py, 합성/mock 테스트 14개, [기술 문서](../../technical/2026-12-02/process-identity-foundation.md). 단일 leader exec의 외부 원본 P1 레코드 검증(새 제안 포맷), scope/boot provenance 및 PID/user/net/time namespace 대조, initial PID/user namespace 및 zero time offset 제한, canonical 숫자/시간/손실/크기 경계, start_boottime→start_ticks 변환. 실제 producer와 audit serial/실행 파일 대응은 미구현.
+- 자기 자신의 /proc/self/stat, timens_offsets 및 OS identity를 두 번 조회하고 기존 clock bracket과 비교하는 별도 reference 경로 추가. Linux timens_offsets가 time_for_children을 참조하는 점을 고려하여 현재 time namespace와 동등성을 전후 확인. 실제 reference 관측은 operation-time witness가 아니며, supplied reference의 clock bracket 폭/순서도 재검사. PID 단독으로 동일 프로세스라고 판단하지 않음. 원본 보존 및 digest 대조, 일치 여부만 반환하고 authenticity/completeness/operation-time/serial/review 플래그는 False 유지.
+- 신규 테스트 14개는 synthetic/mock이며 실제 trace attach 또는 /proc 현장 검증을 수행하지 않음. 기존 process-socket mapping, snapshot/listener, review 및 persistence 계약 변경 없음. 실제 producer/자식 동기화, clock calibration, fork/exec/exit, nonleader, PID/user namespace 변환, socket lifecycle은 후속 작업. Kali 사용 불가로 실제 AWS 실행 및 설정 변경 없음.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |

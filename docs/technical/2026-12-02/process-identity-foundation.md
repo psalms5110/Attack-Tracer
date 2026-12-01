@@ -31,6 +31,9 @@ The second path reads only the calling process leader's /proc/self/stat
 and timens_offsets plus process scope and OS identity calls. It compares
 two bounded state readings inside existing clock brackets; it refuses
 nonzero time offsets, PID/TID/PPID disagreement or state changes.
+Because the Linux timens_offsets view refers to time_for_children, require
+that namespace to equal the current time namespace before and after reading.
+The comparison also validates each supplied clock bracket's width and order.
 The caller must independently approve scope and keep it stable. The self
 reference does not independently prove initial PID/user namespace levels,
 and repeated equal samples do not exclude transient changes. No other PID,
@@ -57,7 +60,7 @@ mapping, snapshot/listener, evaluation and DB contracts remain unchanged.
 
 ## Verification and next gate
 
-13 synthetic/mocked methods cover trace shape, scope/identity/clock limits,
+14 synthetic/mocked methods cover trace shape, scope/identity/clock limits,
 tick conversion, mismatch and tamper/order/clock handling, proc stat comm
 parsing, time offsets, self leader checks, stable double read and read failure.
 No actual /proc access or trace attachment by those new tests. Exact-head CI
@@ -71,6 +74,7 @@ socket FD/cookie lifecycle, and same-Run integration remain separate gates.
 References:
 - [proc_pid_stat(5)](https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html)
 - [time_namespaces(7)](https://man7.org/linux/man-pages/man7/time_namespaces.7.html)
+- [Linux time namespace implementation](https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/c7decec2f2d2ab0366567f9e30c0e1418cece43f/kernel/time/namespace.c)
 - [Linux proc stat implementation](https://github.com/torvalds/linux/blob/master/fs/proc/array.c)
 - [Existing process-socket contract](../2026-11-26/scenario-b-process-socket-mapping.md)
 - [Witness field gates](../2026-11-27/scenario-b-witness-field-gates.md)
