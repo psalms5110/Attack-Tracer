@@ -348,6 +348,14 @@
 - 사전/사후 self reference는 operator scope·zero time offset·identity/tick rate의 안정성 검토용이며 실제 child 독립 기준이 아니다. raw P1 및 probe hash 보존. 무손실·operation-time 검증·독립 child identity·audit binding·review를 확정하지 않는다. 새 테스트 10개 작성 및 구현 파일 재조회 일치. 신규 정확한 head CI와 실제 bpftrace 실행은 별도 검증.
 - Kali 이용 불가로 실제 추적/권한/설정 변경 없음. 다음은 독립 child reference coordination 및 Socket Lifecycle 기반 병행 개발; 실제 AWS에서는 승인된 환경/바이너리/field shape/diagnostics 및 cleanup부터 검증. 기존 mapping 및 persistence 계약 유지, 공통/main/다른 역할 브랜치는 변경하지 않음.
 
+### 3.52. v0.7 Detection 일괄 개발 — Phase 14A-3 / 14B / 14C 오프라인 기반
+
+- Phase 14A-2 정확한 head e6e72c1704b1bb9db661b5e947da0e4c7d069a9d: Detection 46685190087, PostgreSQL/API 46685190119, Local Demo 46685190219 모두 completed/success.
+- 제출 일정 제약에 따라 상호 의존 모듈을 일괄 구현. 06f13fe6b96ba625c5faecd1b4797f2cceaa5ce6 / 358cd0609583ae95f9f62af98f1f735b686a5583 / 788acfd25c1174bd458e0448744aea936e4c2742 / e6f8dfaa848b9bc86053757da64045bcc8161d42. 신규 child_reference.py(독립 self reference binary exchange), socket_identity_replay.py(S1 kernel/U1 user 독립 계약 및 FD generation/cookie/tuple replay), self_socket_reference.py(미연결 benign 자체 FD 9-operation helper), witness_diagnostic.py(원본 재검증 및 child/socket/snapshot/notification 동일 scope 진단 대조). 기술 문서 [Witness foundations batch](../../technical/2026-12-02/witness-foundations-batch.md).
+- S1의 operation-time start_boottime와 U1의 독립 proc start_ticks 및 kernel/user CONNECT 반환 필드 분리. FD generation, cookie 공유/폐기/재사용, 성공한 F_DUPFD_CLOEXEC, CLOSE, 동기 IPv4 TCP CONNECT만 좁게 지원. 원본 보존, 수신 순서·시간 한계·손실 assertion·scope·경쟁 검증; 독립 사용자 FD helper는 실제 자체 SO_COOKIE/dup/close 값 수집 구현 후보이나 이번 작업에서 실행하지 않음. 임의 FD/외부 연결/패킷 I/O 없음.
+- 통합 진단은 원본 P1/S1/U1/child reference/CT payload/notification replay 재검증, 동일 scope 및 시간 범위, 사용자 reference 이후 순서 및 100ms 잠정 lag, 정확한 single connect, direct/SNAT snapshot 및 NEW/DESTROY 관측 대조. 일치 결과는 관측 진단일 뿐 operation-time ownership/NAT validity/complete capture/actual audit serial/Suricata Flow/review/DB 권한을 부여하지 않음. 실제 cross-namespace Docker NAT 및 일반 lifecycle 지원 아님.
+- 합성/mock 테스트 20개 추가. 새 exact-head CI pending; 실제 S1 producer, 실제 U1 connect producer, 독립 child coordination, 동시 listener/snapshot, real AWS Phase 12/13C/14 및 same-Run/independent review 모두 미완료. 시간 제약에 맞추어 다음은 실제 검증에 필요한 좁은 harness와 회귀 검증 우선, 통합 검증 불가 시 기존 합성 Demo 및 별도 부분 실측의 한계 명시. 공통/main/다른 역할 브랜치 및 기존 mapping/API/DB 계약 변경 없음.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
