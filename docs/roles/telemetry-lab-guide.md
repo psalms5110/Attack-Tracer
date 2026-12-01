@@ -3,6 +3,8 @@
 침해사고 로그 분석 및 공격 추적 플랫폼  
 Incident Log Analysis & Attack Trace Platform
 
+> v0.7 통합 이후에는 [후속 Phase 지침](v07-followup/telemetry-lab.md) 및 [공통 통합 지침](v07-followup/README.md)을 참고한다. 기존 Phase와 미완료 검증은 유지한다.
+
 ## 1. 문서 목적
 
 본 문서는 프로젝트의 Telemetry / Lab 담당자가 실습환경을 설계·구축하고, 정상 및 공격 행위를 재현하여 분석에 필요한 로그를 확보하며, 다른 개발 영역과 통합 검증을 수행하기 위한 기준을 정의한다.

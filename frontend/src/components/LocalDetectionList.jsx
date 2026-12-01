@@ -39,7 +39,7 @@ function FilteredList({ filters }) {
   return (
     <div data-testid="local-detection-table">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[900px] text-left text-sm">
+        <table className="w-full min-w-[720px] text-left text-sm">
           <thead>
             <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-500">
               <th className="px-3 py-2 font-medium">Detected</th>
@@ -58,11 +58,12 @@ function FilteredList({ filters }) {
                 <tr key={d.detection_id} onClick={() => navigate(path)} className="cursor-pointer border-b border-white/5 transition hover:bg-white/[0.04]">
                   <td className="px-3 py-3 align-top">
                     <div className="whitespace-nowrap text-xs text-slate-200"><Timestamp value={d.detected_at} /></div>
-                    <Link to={path} className="mt-1 block font-mono text-[10px] text-slate-500 hover:text-white">{d.detection_id}</Link>
+                    {/* Long IDs are clipped on screen only; the full ID stays in the text and the tooltip */}
+                    <Link to={path} title={d.detection_id} className="mt-1 block max-w-[13rem] truncate font-mono text-[10px] text-slate-500 hover:text-white">{d.detection_id}</Link>
                   </td>
-                  <td className="px-3 py-3 align-top text-xs text-slate-300">{formatLabel(d.detection_type) ?? 'Unknown'}</td>
+                  <td className="whitespace-nowrap px-3 py-3 align-top text-xs text-slate-300">{formatLabel(d.detection_type) ?? 'Unknown'}</td>
                   <td className="px-3 py-3 align-top"><SeverityBadge level={d.severity} /></td>
-                  <td className="px-3 py-3 align-top font-mono text-xs text-slate-300">
+                  <td className="whitespace-nowrap px-3 py-3 align-top font-mono text-xs text-slate-300">
                     {d.rule_id}{d.rule_version && <span className="text-slate-500"> v{d.rule_version}</span>}
                   </td>
                   <td className="px-3 py-3 align-top text-xs text-slate-400">{formatLabel(d.assessment)}</td>

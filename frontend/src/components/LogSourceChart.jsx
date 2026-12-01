@@ -23,8 +23,10 @@ export default function LogSourceChart({ total, counts, mode, scopeNote }) {
               aria-label={`${r.label} (${r.category}): ${r.count} events. Open filtered events.`}
             >
               <div className="mb-1 flex items-baseline justify-between gap-3 text-xs">
+                {/* Category first (same names as the dashboard pipeline), then the
+                    stored source_type value as-is, so tool-name casing never varies. */}
                 <span className="text-slate-200">
-                  {r.label} <span className="text-slate-500">· {r.category}</span>
+                  {r.category} <span className="ml-1 font-mono text-[11px] text-slate-500">{r.type}</span>
                 </span>
                 <span className="tabular-nums text-slate-300">
                   {r.count}

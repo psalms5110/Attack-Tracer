@@ -4,6 +4,10 @@ import { layoutAttackPath } from '../utils/attackPathLayout.js';
 
 const colors = { observed: '#6ee7b7', inferred: '#c4b5fd' };
 const ZOOM = [0.5, 0.75, 1, 1.25, 1.5, 2];
+// 100% fits the whole graph inside the box (width and FIT_HEIGHT), so it opens
+// without scrollbars on the dashboard preview and the detail page alike.
+// Zooming in grows past the box and the frame scrolls.
+const FIT_HEIGHT_REM = 33;
 const activate = (event, fn) => {
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault();
@@ -29,6 +33,7 @@ export default function AttackPathGraph({ graph, eventLink }) {
   const selectedEdge = selection?.kind === 'edge' ? layout.edges.find(e => e.number === selection.number) : null;
   const select = (kind, number) => setSelection({ kind, number });
   const marker = kind => prefix + '-' + kind;
+  const scale = ZOOM[zoom];
   return (
     <section data-testid="local-attack-path-graph" className="space-y-3 rounded-xl border border-white/10 bg-black/20 p-3">
       <h3 className="text-sm font-semibold text-slate-100">Stored relationship graph</h3>
@@ -38,7 +43,7 @@ export default function AttackPathGraph({ graph, eventLink }) {
       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
         <button type="button" aria-label="Zoom out" disabled={zoom === 0}
           onClick={() => setZoom(z => Math.max(0, z - 1))} className="rounded border border-white/20 px-3 py-1 disabled:opacity-40">−</button>
-        <output aria-label="Graph zoom">{Math.round(ZOOM[zoom] * 100)}%</output>
+        <output aria-label="Graph zoom">{Math.round(scale * 100)}%</output>
         <button type="button" aria-label="Zoom in" disabled={zoom === ZOOM.length - 1}
           onClick={() => setZoom(z => Math.min(ZOOM.length - 1, z + 1))} className="rounded border border-white/20 px-3 py-1 disabled:opacity-40">+</button>
         <button type="button" onClick={() => { setZoom(2); setSelection(null); }}
@@ -47,11 +52,13 @@ export default function AttackPathGraph({ graph, eventLink }) {
         <span className="text-violet-300">Dashed: Inferred</span>
       </div>
       <div tabIndex={0} role="region" aria-label="Scrollable relationship graph"
-        className="max-h-[34rem] overflow-auto rounded-lg border border-white/10 bg-slate-950/60">
+        className="max-h-[34rem] overflow-auto rounded-lg border border-white/10 bg-slate-950/60 [color-scheme:dark]">
+        {/* Sized relative to the box, not in fixed pixels: the viewBox keeps the
+            aspect ratio and centres the drawing, so nothing is cut at 100%. */}
         <svg role="group" aria-label="Directed stored relationships"
           viewBox={'0 0 ' + layout.size + ' ' + layout.size}
-          width={layout.size * ZOOM[zoom]} height={layout.size * ZOOM[zoom]}
-          className="block max-w-none shrink-0">
+          style={{ width: scale * 100 + '%', height: FIT_HEIGHT_REM * scale + 'rem' }}
+          className="mx-auto block max-w-none shrink-0">
           <defs>
             {Object.entries(colors).map(([kind, color]) => (
               <marker key={kind} id={marker(kind)} viewBox="0 0 10 10" refX="9" refY="5"
