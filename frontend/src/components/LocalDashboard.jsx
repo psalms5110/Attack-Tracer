@@ -15,44 +15,18 @@ import DetectionStatisticsCharts from './DetectionStatisticsCharts';
 import { formatLabel } from '../utils/formatLabel';
 import { getSeverityBar, getSeverityRow } from '../utils/severity';
 import { LOCAL } from '../utils/dataMode';
+import { LOG_SOURCES } from '../utils/logSource';
+import { ScrollIcon, ShieldWarningIcon, SirenIcon } from '@phosphor-icons/react';
+import AnalysisPipeline from './AnalysisPipeline';
+import { fetchIncidentStatusCounts } from '../utils/incidentStatusCounts';
 import { detectionLink, incidentLink, listLink } from '../utils/routes';
 
 const RECENT = 5;
 
-const CARDS = [
-  { collection: 'events', label: 'Events', note: 'Stored events', to: '/events' },
-  { collection: 'detections', label: 'Detections', note: 'Rule-based findings', to: '/detections' },
-  // Total stored Incident records (candidates may share Events), not attack count.
-  { collection: 'incidents', label: 'Incident Records', note: 'Stored correlation records', to: '/incidents' },
-];
-
-function TotalCard({ card }) {
-  const total = useLocalRequest(fetchCollectionTotal, { collection: card.collection });
-  return (
-    <div className="glass-card p-5" data-testid={`local-total-${card.collection}`}>
-      <Link to={listLink(card.to, LOCAL)} className="block transition hover:opacity-90">
-        <div className="text-xs font-medium uppercase tracking-wider text-slate-400">{card.label}</div>
-        <div className="mt-2 text-3xl font-bold tabular-nums text-white">
-          {total.status === 'success' ? total.data : total.status === 'error' ? (
-            <span className="text-base font-medium text-red-300">Unavailable</span>
-          ) : (
-            <span className="text-base font-normal text-slate-500">Loading…</span>
-          )}
-        </div>
-        <div className="mt-2 text-xs text-slate-500">{card.note}</div>
-      </Link>
-      {total.status === 'error' && (
-        <button
-          type="button"
-          onClick={total.retry}
-          className="mt-2 rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-200 hover:bg-white/10"
-        >
-          Try again
-        </button>
-      )}
-    </div>
-  );
-}
+// Breakdown chips reuse data the dashboard already requests (Log Source
+// totals, Detection statistics). Incident Records use per-status totals from
+// the filtered Incidents list API, since there is no Incident statistics API.
+const otherLabel = (rule) => (rule === 'other' ? 'Other' : rule);
 
 function RecentPanel({ title, to, request, empty, children }) {
   return (
@@ -84,6 +58,40 @@ export default function LocalDashboard() {
   const detections = useLocalRequest(fetchDetectionsPage, { limit: RECENT, offset: 0 });
   const sources = useLocalRequest(fetchSourceDistribution, {});
   const statistics = useLocalRequest(fetchDetectionStatistics, {});
+  // Total stored Incident records (candidates may share Events), not attack count.
+  const totals = {
+    events: useLocalRequest(fetchCollectionTotal, { collection: 'events' }),
+    detections: useLocalRequest(fetchCollectionTotal, { collection: 'detections' }),
+    incidents: useLocalRequest(fetchCollectionTotal, { collection: 'incidents' }),
+  };
+  const incidentStatus = useLocalRequest(fetchIncidentStatusCounts, {});
+
+  const stage = (collection, label, to, Icon, details) => ({
+    key: collection,
+    label,
+    to: listLink(to, LOCAL),
+    Icon,
+    testId: `local-total-${collection}`,
+    status: totals[collection].status,
+    value: totals[collection].status === 'success' ? totals[collection].data : null,
+    onRetry: totals[collection].retry,
+    details,
+  });
+
+  const stages = [
+    stage('events', 'Events', '/events', ScrollIcon,
+      sources.status === 'success'
+        ? LOG_SOURCES.map((src) => ({ label: src.category, value: sources.data.counts[src.type] }))
+        : []),
+    stage('detections', 'Detections', '/detections', ShieldWarningIcon,
+      statistics.status === 'success'
+        ? statistics.data.by_rule.filter((r) => r.count > 0).map((r) => ({ label: otherLabel(r.rule_id), value: r.count }))
+        : []),
+    stage('incidents', 'Incident Records', '/incidents', SirenIcon,
+      incidentStatus.status === 'success'
+        ? incidentStatus.data.filter((r) => r.count > 0).map((r) => ({ label: r.label, value: r.count }))
+        : []),
+  ];
 
   return (
     <div className="space-y-6 p-2 text-left text-slate-100" data-testid="local-dashboard">
@@ -99,9 +107,11 @@ export default function LocalDashboard() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {CARDS.map((card) => <TotalCard key={card.collection} card={card} />)}
-      </div>
+      <AnalysisPipeline
+        stages={stages}
+        links={['Rule matching', 'Correlation']}
+        note="Stored API snapshot. Incident records are candidates, not confirmed attacks."
+      />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <RecentPanel title="Recent Incidents" to="/incidents" request={incidents} empty="No incidents found.">
