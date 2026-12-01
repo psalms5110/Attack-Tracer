@@ -47,6 +47,8 @@ def lines(rows=OP_ROWS, source="kernel", lag=0):
         prefix = ["S1" if source == "kernel" else "U1", kind, mono+lag,
                   42, 42, 7, 1000, 301, 401, 101, 102,
                   BIRTH if source == "kernel" else 12]
+        if source == "user" and kind == "CONNECT":
+            args = args[:3] + args[4:]  # U1 has no kernel return field.
         out.append("\t".join(str(x) for x in [*prefix, *args])+"\n")
     return "".join(out).encode("ascii")
 

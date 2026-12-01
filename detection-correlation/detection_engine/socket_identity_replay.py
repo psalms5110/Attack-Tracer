@@ -92,7 +92,7 @@ def _parse(line, observation, source):
         raise SocketReplayError("Socket process identity mismatch")
     op, args = fields[1], fields[12:]
     sizes = {b"SOCKET": 4, b"COOKIE": 3, b"DUP": 2,
-             b"CLOSE": 2, b"CONNECT": 10}
+             b"CLOSE": 2, b"CONNECT": 10 if source == "kernel" else 9}
     if op not in sizes or len(args) != sizes[op]:
         raise SocketReplayError("Unsupported socket operation shape")
     fd = _number(args[0], FD_MAX)
@@ -115,10 +115,14 @@ def _parse(line, observation, source):
             raise SocketReplayError("Unsupported close outcome")
         return SocketOperation(mono, "CLOSE", fd)
     cookie = _number(args[1], positive=True)
-    if args[2:6] != [b"0", b"0", b"2", b"6"]:
+    # The user cannot observe the independent kernel return. Do not require
+    # or allow a fabricated kernel_ret in U1.
+    offset = 6 if source == "kernel" else 5
+    expected = [b"0", b"0", b"2", b"6"] if source == "kernel" else [b"0", b"2", b"6"]
+    if args[2:offset] != expected:
         raise SocketReplayError("Only synchronous successful IPv4 TCP connect supported")
-    key = TcpTuple(_ip(args[6]), _number(args[7], 65535, positive=True),
-                   _ip(args[8]), _number(args[9], 65535, positive=True))
+    key = TcpTuple(_ip(args[offset]), _number(args[offset+1], 65535, positive=True),
+                   _ip(args[offset+2]), _number(args[offset+3], 65535, positive=True))
     return SocketOperation(mono, "CONNECT", fd, cookie=cookie, socket_tuple=key)
 
 
@@ -130,8 +134,8 @@ def replay_socket_operations(raw, *, exec_capture: ExecCapture,
     start_boottime, U1 carries independently read start_ticks.
     Source labels do not authenticate the input. SOCKET returns a new fd; COOKIE is successful SO_COOKIE; DUP only means
     successful F_DUPFD_CLOEXEC (no overwrite); CLOSE successful close;
-    CONNECT successful blocking connect with matching kernel and syscall
-    result and operation-time nonzero cookie. No unsupported operation may
+    CONNECT successful blocking connect, with matching kernel/syscall
+    results in S1 only, and positive previously bound cookie. No unsupported operation may
     be silently projected by the producer. Unknown initial state or loss
     rejects. The empty tracked FD assertion is not independently verified.
     """

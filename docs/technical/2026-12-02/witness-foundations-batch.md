@@ -27,11 +27,26 @@ The kernel source must independently observe operation-time task fields and star
 | COOKIE | fd cookie result | successful SO_COOKIE result 0, positive cookie |
 | DUP | fd newfd | successful F_DUPFD_CLOEXEC only, no overwrite |
 | CLOSE | fd result | successful close result 0 |
-| CONNECT | fd cookie syscall_ret kernel_ret family protocol src_ip src_port dst_ip dst_port | synchronous successful IPv4 TCP, both returns 0, pre-bound nonzero cookie |
+| CONNECT (S1) | fd cookie syscall_ret kernel_ret family protocol src_ip src_port dst_ip dst_port | synchronous successful IPv4 TCP, both returns 0, pre-bound nonzero cookie |
+| CONNECT (U1) | fd cookie result family protocol src_ip src_port dst_ip dst_port | independently observed user success and tuple, no fabricated kernel return |
 
 The source must preserve actual operation membership and separately report failures, unsupported operations and loss; this decoder rejects unsupported input, it cannot prove the source did not omit data. No generic fork, exec chains, inherited/shared FD tables, dup2/dup3 overwrite, close_range, failed/nonblocking connect or unseeded zero cookie. No live trace producer for these S1 records yet. Keep raw bytes/hash private.
 
 Track generations independently of numeric FD; a dup shares the original cookie, close releases a descriptor and the final close retires the cookie. Reused numeric FD must be a new generation; retired cookie reuse, active competing cookie, unknown FD, duplicate overwrite, repeated connect, unknown cookie or failed operations reject. A final open descriptor is reported, not assumed closed. Tuple comparison only uses independently supplied canonical IPv4 addresses and positive ports, no extrapolated local endpoint.
+
+## 14B independent user FD smoke helper
+
+`self_socket_reference.py` performs the fixed unconnected S/Q/D/Q/C/S/Q/C/C
+sequence in the calling authorized child. It reads its own reference first,
+opens an explicit IPv4 TCP socket, queries SO_COOKIE, duplicates only its own
+FD via F_DUPFD_CLOEXEC, queries the duplicate, closes the first, opens a new
+socket, checks the new cookie and closes both remaining descriptors. It records
+actual U1 observations, not S1 records. Numeric FD reuse is reported, not
+forced. No connect, packet I/O, arbitrary FD, listener, tracing, persistence
+or privilege changes. Requires an outer supervised bounded child invocation
+and stable single-thread process; no standalone live supervisor is added.
+The pre/post self state check does not prove continuous identity. No live
+execution here. The independent connect U1 producer remains pending.
 
 ## 14C offline diagnostic join
 
@@ -39,7 +54,7 @@ Track generations independently of numeric FD; a dup shares the original cookie,
 
 ## Verification / handoff
 
-Added one bundled test suite with synthetic and mock cases covering private reference transport, raw hash, scope/ticks/clock, independent source distinction, FD reuse and duplication, cookie competition, synchronous tuple, loss/timing, raw revalidation, direct/SNAT joins, competing/missing records, mismatch and no authority. No actual tracer or network activity is executed in the new suite. Exact-head CI pending.
+Added 20 synthetic/mock test methods across two suites covering private reference transport, raw hash, scope/ticks/clock, independent source distinction, FD reuse and duplication, cookie competition, synchronous tuple, loss/timing, raw revalidation, direct/SNAT joins, competing/missing records, mismatch and no authority. No actual tracer or network activity is executed in the new suite. Exact-head CI pending.
 
 Actual field gates still required: separately approved bounded P1 producer with independently coordinated child reference, real S1 producer and user U1 workload, simultaneous listener/snapshot collection, actual kernel ID/flags/byte-order/namespace/clock/loss/cleanup verification, same-Run audit and EVE original evidence and independently reviewed associations. Previously reported isolated FD/cookie and tuple smoke (development log 3.28–3.37) is not execution of these modules. Keep full field gates pending. No evidence row, NAT interval or actual result may be invented to meet the submission date.
 
