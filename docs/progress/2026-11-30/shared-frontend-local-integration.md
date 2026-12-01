@@ -308,6 +308,14 @@
 - 상세 기록: [Conntrack acquisition foundation](../../technical/2026-12-01/conntrack-acquisition-foundation.md). 실제 Docker NAT, mixed-protocol 수집, event lifetime/loss, operation-time process/socket, audit/EVE same-Run 및 독립 review는 미검증. 원본 식별자/tuple/hash 비공개. 기존 AWS 설정 변경은 요청하지 않았고 사후 정리/상태 확인은 미제공.
 - 후속 구현은 mixed-protocol projection과 원본 payload 보존/명시적 제외 기록, 이후 Conntrack event lifecycle 검증이다. snapshot에서 NAT validity interval 또는 review를 생성하지 않는다.
 
+### 3.47. v0.7 I0 공통 환경 동기화 및 Detection Phase 12 혼합 프로토콜 구현
+
+- 2026-12-01 KST: 공통 기준 1c32c6b CI 4종 success(46664705729 / 46664705750 / 46664705776 / 46664705944). Detection 기존 078e2a6 CI 3종 success. 공통 조상 073aa2b 기준 역할 변경 10개와 공통 변경 33개 충돌 없음. 두 부모 merge 2ef857b55b02571eca793044f896a22470f1be9e 생성 후 전체 파일 SHA/mode/type의 합집합 일치 확인. 작업 브랜치에만 반영. main 및 다른 담당자 브랜치는 변경하지 않음.
+- 동기화 head CI 조회 시점: Ephemeral PostgreSQL to FastAPI Integration 46669862572 in_progress; Detection Correlation Unit and Contract Tests 46669863159 success; Disposable Local Demo 46669862559 success. 별도 Quality workflow는 조회되지 않음.
+- Phase 12 구현 커밋 7f1d0740c998c157a0b1d326b5b5824301b67ee5: 새 conntrack_projection.py 및 opt-in acquire_ipv4_mixed_snapshot 추가, 기존 strict API와 transport/decoder 유지. 공통 구조 및 양방향 protocol 일치 검사, TCP decode, non-TCP 원본 위치 및 제외 사유 보존, 전체 payload digest 유지. 손상된 검증 범위의 구조, transport/clock/scope 실패 시 전체 거부. UDP/ICMP의 필수 tuple 필드 폭 검사, 다른 프로토콜은 공통 구조와 알려진 scalar 폭만 검사; non-TCP의 전체 의미적 유효성을 주장하지 않음.
+- 신규 합성 테스트 10개 작성(빈/TCP-only/UDP-only/혼재, 순서/중복, ICMP/기타, malformed, 한계, digest, strict 호환 및 acquisition 실패 경계). 정확한 코드/기술 문서 4개를 다시 조회하여 내용 일치 확인. 테스트 실행 결과는 신규 exact-head CI에서 확인해야 함.
+- Kali 사용 불가로 AWS mixed protocol 격리 실측은 미실행. 연결 수명, event loss, Collector, 실제 Docker/Same-Run 관측 및 운영 승인 모두 미완료. [상세 기술 문서](../../technical/2026-12-01/conntrack-mixed-projection.md). CI 통과만으로 Phase 12 실측 완료 처리하지 않음.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
