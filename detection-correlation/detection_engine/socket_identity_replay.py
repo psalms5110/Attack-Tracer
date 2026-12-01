@@ -39,6 +39,7 @@ class SocketOperation:
 @dataclass(frozen=True)
 class SocketReplay:
     exec_capture: ExecCapture = field(repr=False)
+    source: str
     raw: bytes = field(repr=False)
     raw_sha256: str = field(repr=False)
     operations: tuple[SocketOperation, ...] = field(repr=False)
@@ -74,10 +75,11 @@ def _ip(raw):
     return text
 
 
-def _parse(line, observation):
-    # Common prefix: S1 OP mono pid tid ppid euid pidns userns netns timens birth.
+def _parse(line, observation, source):
+    # S1 uses raw kernel start_boottime; U1 uses independent proc start_ticks.
     fields = line.split(b"\t")
-    if len(fields) < 13 or fields[0] != b"S1":
+    prefix = b"S1" if source == "kernel" else b"U1"
+    if len(fields) < 13 or fields[0] != prefix:
         raise SocketReplayError("Invalid socket record prefix")
     mono, pid, tid, ppid, euid, pn, un, nn, tn, birth = (
         _number(x) for x in fields[2:12])
@@ -86,7 +88,7 @@ def _parse(line, observation):
             ident.pid, observation.tid, ident.ppid, ident.euid,
             scope.pid_namespace.inode, scope.user_namespace.inode,
             scope.acquisition.network.inode, scope.acquisition.clock.inode,
-            observation.start_boottime_ns):
+            observation.start_boottime_ns if source == "kernel" else ident.start_ticks):
         raise SocketReplayError("Socket process identity mismatch")
     op, args = fields[1], fields[12:]
     sizes = {b"SOCKET": 4, b"COOKIE": 3, b"DUP": 2,
@@ -95,7 +97,10 @@ def _parse(line, observation):
         raise SocketReplayError("Unsupported socket operation shape")
     fd = _number(args[0], FD_MAX)
     if op == b"SOCKET":
-        if tuple(_number(x) for x in args[1:]) != (2, 1, 6):
+        family, kind, protocol = (_number(x) for x in args[1:])
+        # Explicitly allow Linux SOCK_CLOEXEC on the kernel side. No NONBLOCK.
+        if family != 2 or protocol != 6 or kind not in (
+                (1, 1 | 0x80000) if source == "kernel" else (1,)):
             raise SocketReplayError("Only explicit IPv4 TCP socket supported")
         return SocketOperation(mono, "SOCKET", fd)
     if op == b"COOKIE":
@@ -118,17 +123,19 @@ def _parse(line, observation):
 
 
 def replay_socket_operations(raw, *, exec_capture: ExecCapture,
-                             loss_state: str, initial_tracked_fds_empty: bool):
+                             source: str, loss_state: str, initial_tracked_fds_empty: bool):
     """Replay a supplied complete narrow operation list or fail closed.
 
-    SOCKET returns a new fd; COOKIE is successful SO_COOKIE; DUP only means
+    Kernel S1 and user U1 inputs are distinct: S1 carries operation-time
+    start_boottime, U1 carries independently read start_ticks.
+    Source labels do not authenticate the input. SOCKET returns a new fd; COOKIE is successful SO_COOKIE; DUP only means
     successful F_DUPFD_CLOEXEC (no overwrite); CLOSE successful close;
     CONNECT successful blocking connect with matching kernel and syscall
     result and operation-time nonzero cookie. No unsupported operation may
     be silently projected by the producer. Unknown initial state or loss
     rejects. The empty tracked FD assertion is not independently verified.
     """
-    if initial_tracked_fds_empty is not True or loss_state != "none_reported":
+    if source not in ("kernel", "user") or initial_tracked_fds_empty is not True or loss_state != "none_reported":
         raise SocketReplayError("Unknown initial state or loss")
     if (not isinstance(raw, bytes) or not 0 < len(raw) <= MAX_BYTES
             or not raw.endswith(b"\n") or not 0 < raw.count(b"\n") <= MAX_EVENTS):
@@ -140,7 +147,7 @@ def replay_socket_operations(raw, *, exec_capture: ExecCapture,
         for line in raw[:-1].split(b"\n"):
             if not line or len(line) > MAX_LINE:
                 raise SocketReplayError("Invalid socket record length")
-            event = _parse(line, obs)
+            event = _parse(line, obs, source)
             if not previous < event.monotonic_ns <= exec_capture.window_end_ns:
                 raise SocketReplayError("Socket observation order or window mismatch")
             previous = event.monotonic_ns
@@ -197,7 +204,7 @@ def replay_socket_operations(raw, *, exec_capture: ExecCapture,
                 retired_cookies.add(g["cookie"])
                 del cookies[g["cookie"]]
                 del generations[generation]
-    return SocketReplay(exec_capture, raw, hashlib.sha256(raw).hexdigest(),
+    return SocketReplay(exec_capture, source, raw, hashlib.sha256(raw).hexdigest(),
                         tuple(ops), tuple(connects), len(fd_to_generation),
                         created, reused)
 
@@ -206,7 +213,7 @@ def verify_socket_replay(replay):
     if not isinstance(replay, SocketReplay):
         raise SocketReplayError("Explicit socket replay required")
     checked = replay_socket_operations(
-        replay.raw, exec_capture=replay.exec_capture, loss_state="none_reported",
+        replay.raw, exec_capture=replay.exec_capture, source=replay.source, loss_state="none_reported",
         initial_tracked_fds_empty=True)
     if checked != replay:
         raise SocketReplayError("Socket replay differs from raw")

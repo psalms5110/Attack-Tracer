@@ -17,6 +17,9 @@ from .conntrack_projection import project_ipv4_tcp_payloads
 from .conntrack_lifecycle import LifecycleReplay, replay_ipv4_notifications
 
 
+MAX_REFERENCE_LAG_NS = 100_000_000
+
+
 class DiagnosticError(ValueError):
     pass
 
@@ -76,7 +79,7 @@ def compare_witness_diagnostics(*, child_reference, kernel_socket, user_socket,
                                 snapshot, notifications):
     """Exact diagnostic comparison, not a replacement for existing mapping.
 
-    Both socket streams must be independently supplied S1-format observations.
+    Socket streams must be independently supplied S1 (kernel) and U1 (user) observations.
     Compare semantic operation fields, not identical observation timestamps.
     A single synchronous connect and a fully closed tracked lifecycle in each
     stream are required for the narrow test. No descendant, asynchronous
@@ -85,6 +88,8 @@ def compare_witness_diagnostics(*, child_reference, kernel_socket, user_socket,
     try:
         k = verify_socket_replay(kernel_socket)
         u = verify_socket_replay(user_socket)
+        if k.source != "kernel" or u.source != "user":
+            raise DiagnosticError("Independent source types required")
         if k.exec_capture != u.exec_capture:
             raise DiagnosticError("Socket streams refer to different exec captures")
         cap = k.exec_capture
@@ -92,6 +97,7 @@ def compare_witness_diagnostics(*, child_reference, kernel_socket, user_socket,
         scope = cap.observation.scope.acquisition
         # Even blocked matches must validate supplied capture data.
         records = _snapshot(snapshot, scope, cap.window_start_ns, cap.window_end_ns)
+        _check_clock(child_reference.reference.finished, snapshot.started)
         events = _notifications(notifications, scope, cap.window_start_ns, cap.window_end_ns)
     except ValueError as exc:
         raise DiagnosticError("Invalid diagnostic input") from exc
@@ -103,6 +109,12 @@ def compare_witness_diagnostics(*, child_reference, kernel_socket, user_socket,
     same = semantic(k) == semantic(u)
     if not same:
         blockers.append("socket_operation_mismatch")
+    if child_reference.reference.finished.monotonic_after_ns > min(
+            k.operations[0].monotonic_ns, u.operations[0].monotonic_ns):
+        blockers.append("reference_after_socket_start")
+    if same and any(not 0 <= b.monotonic_ns-a.monotonic_ns <= MAX_REFERENCE_LAG_NS
+                    for a,b in zip(k.operations, u.operations)):
+        blockers.append("socket_reference_order_or_lag")
     if k.open_fd_count or u.open_fd_count:
         blockers.append("open_tracked_descriptors")
     one = same and len(k.connect_indices) == len(u.connect_indices) == 1

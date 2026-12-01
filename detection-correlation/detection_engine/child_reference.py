@@ -11,7 +11,7 @@ import struct
 
 from .conntrack_acquisition import AcquisitionScope, NamespaceIdentity, ClockSample
 from .process_identity import (
-    ProcessScope, ProcessIdentity, SelfState, SelfReference, ProcessIdentityError,
+    ProcessScope, ProcessIdentity, SelfState, SelfReference, ProcessIdentityError, ExecCapture,
     read_self_reference, compare_exec_reference, _check_scope, _uint, _tick_rate,
     PID_MAX, EUID_MAX, MAX_WINDOW_NS,
 )
@@ -98,7 +98,7 @@ def decode_child_reference(raw, *, expected_scope: ProcessScope):
 
 
 def compare_child_capture(capture, child):
-    if not isinstance(child, ChildReference):
+    if not isinstance(capture, ExecCapture) or not isinstance(child, ChildReference):
         raise ProcessIdentityError("Explicit child reference required")
     checked = decode_child_reference(child.raw, expected_scope=capture.observation.scope)
     if checked != child:
