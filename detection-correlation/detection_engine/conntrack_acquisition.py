@@ -1,4 +1,4 @@
-"""One bounded IPv4/TCP snapshot in the caller's approved Linux namespace.
+"""One bounded IPv4 snapshot in the caller's approved Linux namespace.
 
 No import-time I/O, setns, privilege escalation, retries, printing or storage.
 Scope equality is a consistency check, not an authorization mechanism.
@@ -18,6 +18,7 @@ import uuid
 
 from .conntrack_decode import ConntrackRecord, decode_ipv4_tcp_record
 from .conntrack_transport import DumpError, read_ipv4_dump
+from .conntrack_projection import TcpProjection, project_ipv4_tcp_payloads
 
 MAX_CLOCK_SAMPLE_NS = 10_000_000
 MAX_CLOCK_SPREAD_NS = 100_000_000
@@ -118,16 +119,33 @@ def _payload_digest(payloads):
     return digest.hexdigest()
 
 
-def acquire_ipv4_tcp_snapshot(*, expected_scope: AcquisitionScope):
-    """Acquire once in the current thread, with caller-approved expected scope.
+@dataclass(frozen=True)
+class MixedConntrackSnapshot:
+    scope: AcquisitionScope = field(repr=False)
+    started: ClockSample
+    finished: ClockSample
+    raw_payloads: tuple[bytes, ...] = field(repr=False)
+    projection: TcpProjection = field(repr=False)
+    payload_sha256: str
 
-    Strict TCP-only projection: any unsupported/malformed payload rejects
-    the entire result. Empty is allowed. No record is silently discarded or
-    deduplicated. Missing zone remains None. Returned raw payloads are private.
-    Scope must remain stable; caller must not switch namespaces during the call.
-    Timestamp brackets bound collection, not individual records' creation
-    times, NAT validity, or alignment with an external kernel/audit clock.
-    """
+    @property
+    def records(self):
+        return self.projection.records
+
+    @property
+    def record_count(self):
+        return self.projection.record_count
+
+    @property
+    def payload_count(self):
+        return self.projection.payload_count
+
+    @property
+    def excluded_count(self):
+        return self.projection.excluded_count
+
+
+def _acquire_raw(expected_scope):
     if not isinstance(expected_scope, AcquisitionScope):
         raise AcquisitionError("Explicit expected scope required")
     if read_scope() != expected_scope:
@@ -145,9 +163,40 @@ def acquire_ipv4_tcp_snapshot(*, expected_scope: AcquisitionScope):
     if read_scope() != expected_scope:
         raise AcquisitionError("Scope mismatch after acquisition")
     _check_clock(started, finished)
+    return started, finished, raw
+
+
+def acquire_ipv4_tcp_snapshot(*, expected_scope: AcquisitionScope):
+    """Acquire once in the current thread, with caller-approved expected scope.
+
+    Strict TCP-only projection: any unsupported/malformed payload rejects
+    the entire result. Empty is allowed. No record is silently discarded or
+    deduplicated. Missing zone remains None. Returned raw payloads are private.
+    Scope must remain stable; caller must not switch namespaces during the call.
+    Timestamp brackets bound collection, not individual records' creation
+    times, NAT validity, or alignment with an external kernel/audit clock.
+    """
+    started, finished, raw = _acquire_raw(expected_scope)
     try:
         records = tuple(decode_ipv4_tcp_record(data) for data in raw)
     except ValueError as exc:
         raise AcquisitionError("Unsupported or invalid Conntrack payload") from exc
     return ConntrackSnapshot(expected_scope, started, finished,
                              raw, records, _payload_digest(raw))
+
+
+def acquire_ipv4_mixed_snapshot(*, expected_scope: AcquisitionScope):
+    """Explicit mixed-protocol path; retain all raw payloads and their digest.
+
+    TCP records have original payload indices; other classified protocols
+    have explicit exclusion entries. Exclusions establish no valid flow,
+    lifetime or ownership. Scope/time/transport guards are identical to the
+    strict TCP-only API, which continues rejecting any non-TCP payload.
+    """
+    started, finished, raw = _acquire_raw(expected_scope)
+    try:
+        projection = project_ipv4_tcp_payloads(raw)
+    except ValueError as exc:
+        raise AcquisitionError("Invalid mixed Conntrack payload") from exc
+    return MixedConntrackSnapshot(expected_scope, started, finished, raw,
+                                  projection, _payload_digest(raw))
