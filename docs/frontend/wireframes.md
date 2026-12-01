@@ -23,6 +23,38 @@ MVP 화면의 레이아웃, 컴포넌트 구성, 사용하는 Mock Data를 정�
 ```
 
 - 메뉴 순서는 분석 흐름 기준으로 `Dashboard → Incidents → Detections → Events`
+- **2026-12-01 갱신:** 메뉴는 왼쪽 아이콘 레일이다. 평소에는 아이콘만 보이고, 마우스를 올리거나 Tab으로 들어가면 본문 위로 펼쳐진다 (본문을 밀지 않음).
+
+```text
+┌──┬───────────────────────────────────────────────────────────┐
+│AT│ Header: Attack Trace Platform   Data Mode   [Sample|Local] │
+├──┼───────────────────────────────────────────────────────────┤
+│◷ │ Page Title  [Sample Data]                                 │
+│⚠ │ ───────────────────────────────────────────────────────── │
+│◈ │   Page Content                                            │
+│▤ │                                                           │
+└──┴───────────────────────────────────────────────────────────┘
+ ↑ 마우스 올림 → [◷ Dashboard / ⚠ Incidents / ◈ Detections / ▤ Events] 펼침
+```
+
+### 2.1 Dashboard (2026-12-01)
+
+```text
+Dashboard  [Sample Data | Local API · Read-only]
+┌─ Analysis Pipeline ───────────────────────────────────────────────────────┐
+│ [▤ EVENTS     8]  ›  [◈ DETECTIONS   5]  ›  [⚠ INCIDENT RECORDS  1]       │
+│  ███████░░░     Rule      ██░████░██░██   Corre-   ██████████              │
+│  Network 6      matching  DET-001 1 ...   lation   Candidate 1             │
+│  Web 1 Host 1                                                             │
+│ Stored API snapshot. Incident records are candidates, not confirmed ...   │
+└───────────────────────────────────────────────────────────────────────────┘
+┌─ Recent Incidents ──────────────┐ ┌─ Recent Detections ─────────────────┐
+└─────────────────────────────────┘ └─────────────────────────────────────┘
+┌─ Detection Rule / Severity Distribution ──────────────────────────────────┐
+┌─ Log Source Distribution ───────┐ ┌─ Attack Path Preview ───────────────┐
+```
+
+- 화면 폭이 좁으면(768px 미만) Pipeline 단계가 위에서 아래로 쌓인다.
 - Mock 사용 중에는 Header와 제목 옆에 Sample 표시 (ui-naming.md 10장)
 
 ## 3. Event List
@@ -160,8 +192,9 @@ src/
 │  ├─ DetectionListPage, DetectionDetailPage
 │  └─ IncidentListPage, IncidentDetailPage (Overview / Timeline / Attack Path 탭)
 ├─ components/
-│  ├─ Layout, Header(모드 전환), Sidebar(모드 유지), PageHeader(모드 배지)
-│  ├─ DashboardContent (Sample) / LocalDashboard (카드 total, Recent 5건)
+│  ├─ Layout(스크롤 배경 그라데이션), Header(모드 전환), Sidebar(아이콘 레일, 모드 유지), PageHeader(모드 배지)
+│  ├─ DashboardContent (Sample) / LocalDashboard (Pipeline total, Recent 5건)
+│  ├─ AnalysisPipeline                                   Dashboard 요약 (Events → Detections → Incidents, 칩·비율 막대)
 │  ├─ LogSourceChart (두 모드), LocalPathPreview      Dashboard 소스 분포 차트, Attack Path 미리보기
 │  ├─ LocalIncidentList, LocalDetectionList, Pager       Local 목록 + 페이지
 │  ├─ LocalIncidentDetail, LocalDetectionDetail, LocalEventDetail   Local 상세
@@ -178,13 +211,16 @@ src/
    ├─ resultsApi, eventsApi                              Local API 읽기 + 안전한 projection
    ├─ timeline, attackPath, evidenceKind                 Timeline·Attack Path 표시 데이터
    ├─ logSource                                         Log Source 분포 (비율·불일치 처리)
+   ├─ attackPathLayout                                  그래프 좌표 (원 배치, 선 교차를 줄이는 자리 배정, 번호는 ID 순서 유지)
+   ├─ incidentStatusCounts                              Local Incident 상태별 total (목록 API 상태 필터)
    ├─ evidenceView, maskSensitive, severity, formatLabel, formatTime
    └─ buildEventsQuery, eventsPagination
 ```
 
 ### 8.2 다음에 추가할 것
 
-- Rule / Severity 차트(요청서 1.3, 1.4): 집계 API 협의 후
+- ~~Rule / Severity 차트(요청서 1.3, 1.4)~~: 집계 API와 함께 구현됨 (2026-11-30 통합 후보)
+- Incident 상태별 집계 API (현재는 상태 필터 `total`로 대신함): Backend 협의 필요
 - 표시 계약 합의 후: Reason 설명, Detection 근거, Event 상세 필드, Node 라벨
 
 ## 9. Mock Data
@@ -227,3 +263,4 @@ Mock은 화면 검증용 가상 데이터이며 실제 탐지나 침해 성공�
 | 2026-11-20 | 초안 작성 (Phase 3 산출물) | Frontend |
 | 2026-11-20 | 8장 Phase 6 기준 구조로 갱신, 4장 Evidence 표시 방식 반영 | Frontend |
 | 2026-11-28 | 8장 데이터 모드·Local 화면 구조, 4장 Evidence 방식, 9장 Mock 대응 갱신 | Frontend |
+| 2026-12-01 | 2장 아이콘 레일 Layout, 2.1 Dashboard Pipeline, 8장 Component 구조 갱신 (Phase 12) | Frontend |

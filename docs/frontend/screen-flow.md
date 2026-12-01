@@ -48,6 +48,7 @@ Detection Detail ──→ Event Detail ──→ Evidence Panel
 > - **Local:** Dashboard 카드(`total`)·Recent 5건·Log Source 분포(클릭 시 `/events?source_type=…` 필터)·Attack Path 미리보기(Incident 선택 시에만 요청), Incident/Detection/Event 목록(페이지)·상세, Incident Timeline·Attack Path(그래프 + 목록), Event Evidence Metadata를 실제 API로 조회한다. 오류 시 Mock으로 대체하지 않는다.
 > - **Sample:** 기존 Mock 화면 유지. Timeline·Attack Path 탭도 Mock으로 표시한다.
 > - Incident 상세 탭은 `?tab=timeline`, `?tab=path`로 URL에 유지된다. 예: `/incidents/:id?tab=path&source=local`
+> - **2026-12-01:** Dashboard 요약 카드 3개를 **Analysis Pipeline**(Events → Detections → Incidents)으로 표시한다. 각 단계는 해당 목록으로 이동한다. Local의 Incident Records 상태별 수는 기존 Incidents 목록 API의 상태 필터 `total`(`limit=1`)로 조회한다. 메뉴는 왼쪽 **아이콘 레일**이며 마우스를 올리거나 Tab으로 들어가면 펼쳐진다.
 
 ## 4. 화면별 데이터 요구사항
 
@@ -105,7 +106,9 @@ Detection Detail ──→ Event Detail ──→ Evidence Panel
 | 출발 | 클릭 대상 | 도착 |
 |---|---|---|
 | Incident List | 행 | Incident Detail |
-| Dashboard | 요약 카드 / Recent 항목 | 각 목록 / 상세 |
+| Dashboard | Pipeline 단계 / Recent 항목 | 각 목록 / 상세 |
+| Dashboard | Log Source / Rule / Severity 항목 | 해당 필터가 적용된 Events / Detections 목록 |
+| Sidebar (아이콘 레일) | 메뉴 아이콘 (마우스 올림·Tab 시 이름 표시) | 각 목록 (현재 모드 유지) |
 | Incident Detail | Detection 항목 | Detection Detail |
 | Incident Detail | Event 항목 / Correlation Reason의 Event | Event Detail |
 | Timeline | 항목 | Event Detail |
@@ -140,6 +143,7 @@ Detection Detail ──→ Event Detail ──→ Evidence Panel
 | 2026-11-20 | 초안 작성 (Phase 1 산출물) | Frontend |
 | 2026-11-20 | Phase 5~6 구현 반영 (라우팅 구현, 샘플 기반 상세, 탭 URL, Evidence 표시 위치) | Frontend |
 | 2026-11-28 | 데이터 모드(Sample/Local) 통합, Local 목록·상세·Timeline·Attack Path·Evidence Metadata 연결 (Dashboard 개선 요청서 반영) | Frontend |
+| 2026-12-01 | Phase 12: Dashboard Analysis Pipeline, 아이콘 레일 Sidebar, Dashboard 이동 규칙 보완 | Frontend |
 
 ## Local API 상세 화면 및 Evidence 변경안 — Draft
 
