@@ -324,6 +324,15 @@
 - 원본 및 digest를 보존하나 수집 완전성, NAT validity interval, operation-time ownership, review, DB 저장을 확정하지 않는다. 기존 snapshot/decoder/transport/mapping 계약 유지. 새 코드 및 문서 재조회 일치 확인. 신규 exact-head CI 및 실제 실행 결과는 별도 확인.
 - Phase 13B는 제한된 listener 및 손실/clock/scope 검증 설계, 이후 승인된 격리 AWS 현장 시험. Kali 이용 불가 상태로 실제 커널 subscription, event loss, startup/dump race, 정리 및 같은 Run 연계는 미실행. main/공통 및 다른 역할 브랜치는 변경하지 않음.
 
+### 3.49. v0.7 Detection Phase 13A CI 확인 및 Phase 13B Notification Listener 구현
+
+- Phase 13A 정확한 head 1aa0dafe9f70f9b72042f38b7c1e601e0f0e31df의 Detection 46672894744, Local Demo 46672894745, PostgreSQL/API 46672895206 모두 completed/success. Phase 12 혼합 프로토콜 AWS 실측은 미실행.
+- Phase 13B 구현 659b83a57c65962920ae8aa6c87363132922025e: conntrack_listener.py, mock 기반 테스트 13개, [기술 문서](../../technical/2026-12-02/conntrack-notification-listener.md). Linux Netlink UAPI, recvmsg 커널 소스, netlink(7)을 참고. 실제 AWS 커널 알림 형식·옵션 동작은 미검증.
+- 명시적 expected_scope와 최대 30초 receiver window, fresh NETLINK_NETFILTER socket, NEW/UPDATE/DESTROY groups(7), NETLINK_PKTINFO 및 sender group mask 대조. NETLINK_NO_ENOBUFS=0 설정/확인, socket-local receive buffer 요청 256 KiB 및 실제 크기 기록. scope 5개 경계 확인, absolute monotonic deadline, 100ms timeout overshoot 허용, 기존 clock bracket 정책 재사용. 준비 시각은 bind 이후 관측일 뿐 실제 구독 시각이 아님.
+- ENOBUFS, pending SO_ERROR, truncation, ancillary 불일치, 시간·scope·크기/개수 제한 및 offline replay 실패 시 전체 거부. 소켓 종료 후 Phase 13A replay 호출. raw datagram 및 digest는 private. 정상 종료의 none_reported는 수신 손실 신호 미관측 의미이지 무손실/완전성 증명이 아님. IPv6 등 미지원 알림은 전체 거부, 구독 자체는 IPv4 필터가 아님. NAT lifetime·ownership·review·DB 미생성.
+- mock 테스트 13개 작성 및 원본 3개 재조회 일치. 신규 exact-head CI는 별도 확인. 실제 소켓 실행, AWS 설정 변경, 권한 확대, sysctl 변경, 실험 트래픽 발생은 수행하지 않음. 신규 구독의 kernel event-generation 영향은 별도 현장 승인 필요.
+- Phase 13C에서 승인된 격리 환경의 mixed snapshot 및 listener 실측, readiness/동시 benign workload, 이벤트 형식/ID/tuple/그룹/손실·race 및 정리 검증 필요. Kali 이용 불가로 대기. 실제 수명·same-Run 및 Collector 전체 검증 미완료. 다른 역할/공통/main 변경 없음.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |

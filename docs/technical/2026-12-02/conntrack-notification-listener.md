@@ -80,5 +80,5 @@ Kali is unavailable; actual AWS tests remain pending.
 - [Linux Netlink UAPI](https://github.com/torvalds/linux/blob/master/include/uapi/linux/netlink.h)
 - [Linux af_netlink recvmsg implementation (source reference)](https://code.googlesource.com/linux/torvalds/linux/+/fdce8bd38037a4a2b2961ca4abffaab195690b30/net/netlink/af_netlink.c)
 - [netlink(7)](https://man7.org/linux/man-pages/man7/netlink.7.html)
-- [Phase 13A replay](conntrack-lifecycle-replay.md)
-- [Phase 12 projection](conntrack-mixed-projection.md)
+- [Phase 13A replay](../2026-12-01/conntrack-lifecycle-replay.md)
+- [Phase 12 projection](../2026-12-01/conntrack-mixed-projection.md)
