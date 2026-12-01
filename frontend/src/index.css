@@ -1,4 +1,5 @@
 @import "tailwindcss";
+:root { color-scheme: dark; }
 
 @theme {
   --color-neon-blue: #3b82f6;

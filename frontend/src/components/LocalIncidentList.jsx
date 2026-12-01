@@ -40,7 +40,7 @@ function FilteredList({ filters }) {
   return (
     <div data-testid="local-incident-table">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[960px] text-left text-sm">
+        <table className="w-full min-w-[760px] text-left text-sm">
           <thead>
             <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-500">
               <th className="px-3 py-2 font-medium">Incident</th>
@@ -59,7 +59,8 @@ function FilteredList({ filters }) {
               return (
                 <tr key={i.incident_id} onClick={() => navigate(path)} className="cursor-pointer border-b border-white/5 transition hover:bg-white/[0.04]">
                   <td className="px-3 py-3 align-top">
-                    <Link to={path} className="font-mono text-xs text-slate-200 hover:text-white">{i.incident_id}</Link>
+                    {/* Long IDs are clipped on screen only; the full ID stays in the text and the tooltip */}
+                    <Link to={path} title={i.incident_id} className="block max-w-[15rem] truncate font-mono text-xs text-slate-200 hover:text-white">{i.incident_id}</Link>
                   </td>
                   <td className="px-3 py-3 align-top"><StatusBadge status={i.status} /></td>
                   <td className="px-3 py-3 align-top text-xs text-slate-300">
