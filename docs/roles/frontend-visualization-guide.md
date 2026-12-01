@@ -1,5 +1,7 @@
 # Frontend / Visualization 담당자 진행 지침서
 
+> v0.7 통합 이후에는 [후속 Phase 지침](v07-followup/frontend-visualization.md) 및 [공통 통합 지침](v07-followup/README.md)을 참고한다. 기존 Phase와 미완료 검증은 유지한다.
+
 ## 1. 문서 목적
 
 본 문서는 「침해사고 로그 분석 및 공격 추적 플랫폼」 프로젝트에서 Frontend / Visualization 담당자가 분석 결과를 사용자가 이해하고 검토할 수 있는 화면으로 구현하기 위한 기준을 정리한 지침서이다.

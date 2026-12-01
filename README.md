@@ -1,5 +1,7 @@
 # Incident Log Analysis & Attack Trace Platform
 
+> v0.7 후속 작업: [통합 개발 및 담당자별 Phase 지침서](docs/roles/v07-followup/README.md). 문서 공유이며 기능 병합·실제 Run 완료를 의미하지 않는다.
+
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
@@ -324,6 +326,7 @@ Task Branch → Commit → Pull Request / Review → main
 - [Backend / Data Guide](docs/roles/backend-data-guide.md)
 - [Detection / Correlation Guide](docs/roles/detection-correlation-guide.md)
 - [Frontend / Visualization Guide](docs/roles/frontend-visualization-guide.md)
+- [v0.7 후속 통합 개발 지침서](docs/roles/v07-followup/README.md) — 담당자별 후속 Phase, 통합 Gate 및 최종 검증 기준
 - [AWS Lab Server Validation](docs/infrastructure/aws-lab-server-validation.md)
 - [Team Access Guide](docs/infrastructure/team-access-guide.md)
 - [Git / GitHub Guide](docs/git-github-guide.md)
