@@ -4,12 +4,12 @@
 
 ## 1. 재개 기준
 
-담당자 지침의 Phase 12–16을 유지한다. v0.8 개발 일지의 세부 Phase는 구현 작업 단위이며 역할 문서 번호를 대체하지 않는다. PR #184는 develop/v0.7 대상 draft. Kali 마지막 확인 HEAD d22f0c8, Lifecycle 11/11 OK (0.006s, 운영자 보고). 수정 후 실제 Lifecycle replay는 미실행. 최신 통합 후보 76c8416 CI 세 가지 모두 성공: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46898889177), [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46898889202), [PostgreSQL/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46898889232). 이번 문서/CLI 커밋의 CI는 작성 시 미확인.
+담당자 지침의 Phase 12–16을 유지한다. v0.8 개발 일지의 세부 Phase는 구현 작업 단위이며 역할 문서 번호를 대체하지 않는다. PR #184는 develop/v0.7 대상 draft. Kali 마지막 확인 HEAD d22f0c8, Lifecycle 11/11 OK (0.006s, 운영자 보고). 수정 후 실제 Lifecycle replay는 2026-12-03 운영자 보고로 제한적 성공 확인. 최신 통합 후보 76c8416 CI 세 가지 모두 성공: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46898889177), [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46898889202), [PostgreSQL/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46898889232). CLI 커밋 4002a44도 Detection/Local Demo/PostgreSQL API CI 성공 확인 (개발 기록 3.65).
 
 | 역할 Phase | 확인된 상태 | 남은 검증 |
 | --- | --- | --- |
 | 12 Mixed | Kali 격리 TCP/UDP 통신·CLI counts·TCP tuple 일치, UDP 제외 확인 | 독립 digest/UDP tuple, AWS mixed 범위 |
-| 13 Lifecycle | 실제 NEW 1/UPDATE 5/DESTROY 1 헤더 수신, 수정 및 단위 테스트 성공 | 수정 후 실제 replay, 경쟁/손실 범위, 자연 만료 |
+| 13 Lifecycle | 수정 후 격리 실측 NEW 1/UPDATE 5/DESTROY 1, 동일 tuple pair 1 성공 | 경쟁/손실 범위, 자연 만료 |
 | 14 Witness | 별도 P1 및 user FD smoke 실측; U1 connect/S1/동일 child/동시 수집 후보 구현, 이전 head CI 성공 | 실제 BTF/attach/cleanup, 동일 child/동시 수집, audit/EVE 및 NAT 경계 |
 | 15 Actual Run | 기존 RAW/mapping/replay/plan 구현 및 합성 CI | 승인된 동일 Run 원본/독립 검토 및 Backend/Frontend 인수 |
 | 16 Evaluation | 기존 8개 target 평가/다중 Run 코드 구현 | 독립 labels, 실제 metrics 또는 N/A, 최종 UI/보고 |
@@ -31,7 +31,7 @@ cd detection-correlation
 python3 -B -m unittest discover -s tests -p 'test_conntrack_lifecycle.py' -v
 ```
 
-먼저 기존 Phase 15D Lifecycle 실험을 재실행한다. 격리된 Network Namespace, namespace-local ct rule, 정확한 test tuple의 명시적 삭제에 대한 별도 승인이 필요하다. 기존 [Listener 기술 기록](../technical/2026-12-02/conntrack-notification-listener.md) 및 [개발 기록](../progress/2026-11-30/shared-frontend-local-integration.md)의 진단 이력을 따른다. NEW/DESTROY 각 1, 같은 tuple pair 1, scope stable, loss none_reported가 목표. UPDATE 수는 환경 의존적. 자연 만료나 완전성 증명이 아니다.
+기존 Phase 15D Lifecycle 수정 후 재실측은 제한적 성공했다(2026-12-03). 환경 또는 코드 변경 시 필요한 범위에서 재실행한다. 격리된 Network Namespace, namespace-local ct rule, 정확한 test tuple의 명시적 삭제에 대한 별도 승인이 필요하다. 기존 [Listener 기술 기록](../technical/2026-12-02/conntrack-notification-listener.md) 및 [개발 기록](../progress/2026-11-30/shared-frontend-local-integration.md)의 진단 이력을 따른다. NEW/DESTROY 각 1, 같은 tuple pair 1, scope stable, loss none_reported가 목표. UPDATE 수는 환경 의존적. 자연 만료나 완전성 증명이 아니다.
 
 ## 3. 독립 단계 Smoke CLI
 

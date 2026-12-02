@@ -427,6 +427,11 @@
 - Added explicit one-stage local smoke CLI (six modes, separate trace approval, aggregate stdout, no automatic chaining/deletion or storage) and five mock/contract test methods. Added v0.8 resume/handoff runbook cross-linked to existing field runbook, preserving historical role Phase 12–16 and G0–G6. Exact latest candidate CI pending. Kali paused at d22f0c8 after 11/11 Lifecycle tests; corrected live replay still pending.
 - Existing Scenario B mapping, raw intake, analysis, persistence and evaluation contracts unchanged. No conversion of local diagnostics into audit/EVE witnesses or review flags. Actual same-Run evidence, independent labels, DB/UI and final evaluation remain pending. No main/shared DB/AWS or team branch changes.
 
+### 3.65. 2026-12-03 KST — corrected Conntrack Lifecycle live replay
+
+- Operator-reported actual Kali rerun at exact d22f0c8d3644ed59394b129482b6cbdb8024f14a (detached witness worktree; clean reported; kernel 7.2.15+kali-amd64, Python 3.14.8, bpftrace 0.27.1, conntrack 1.4.9). Isolated namespace, listener ready before workload, TCP transfer successful, snapshot tuple matches 1, explicit delete exit 0, datagrams/observations 7/7, matched NEW/UPDATE/DESTROY 1/5/1, lifecycle pair 1, scope stable, loss_state none_reported. Corrected live replay passes in this limited test; raw evidence not independently inspected. No completeness, natural expiry, NAT validity, ownership, audit binding or Scenario B claim.
+- 4002a44 exact-head [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46908004205), [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46908004318), [PostgreSQL/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46908004363) completed/success. Next: reviewed exact 4002a44 checkout in existing detached witness worktree, non-root U1 connect, then individually approved S1 FD/connect and same-child field gates. Documentation-only record; no code, main, team branches, AWS or shared DB changes.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
