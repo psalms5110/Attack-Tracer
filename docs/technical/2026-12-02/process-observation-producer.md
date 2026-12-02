@@ -80,3 +80,7 @@ Socket Lifecycle Collector are subsequent work.
 - [bpftrace 0.25 CLI](https://bpftrace.org/docs/release_025/cli)
 - [Linux PID definitions](https://github.com/torvalds/linux/blob/master/include/linux/pid.h)
 - [Phase 14A-1 foundation](process-identity-foundation.md)
+
+## Kali v0.8 transport compatibility follow-up
+
+On bpftrace 0.27.1, operator-reported bounded stdout was 116 bytes: one 113-byte P1 line with 14 tab-separated fields followed by two empty LF lines. The prior strict decoder rejected the transport; no validated P1 capture yet. The producer now accepts exactly one P1 LF-terminated record with either no trailer or exactly two extra LF bytes. Other shapes, additional records, stderr, nonzero exit and bounds remain rejected. Full stdout and its digest are retained privately alongside the unchanged decoder record and record digest. This is an observed transport accommodation, not a claim about all bpftrace versions or losslessness. New CI and actual rerun pending.

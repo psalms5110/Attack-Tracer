@@ -43,12 +43,39 @@ class ProducerTests(unittest.TestCase):
             result = p.capture_benign_exec(expected_scope=S)
         run.assert_called_once_with(START.monotonic_after_ns+p.MAX_RUN_NS)
         self.assertEqual(result.capture.raw, raw())
+        self.assertEqual(result.transport_stdout, raw())
+        self.assertEqual(result.transport_stdout_sha256, hashlib.sha256(raw()).hexdigest())
         self.assertEqual(result.capture.observation.identity, STATE.identity)
         self.assertEqual(result.probe_sha256, hashlib.sha256(p.PROBE.encode("ascii")).hexdigest())
         self.assertFalse(result.capture_completeness_verified)
         self.assertFalse(result.child_identity_verified)
         self.assertFalse(result.operation_time_verified)
         self.assertFalse(result.audit_serial_bound)
+
+    def test_observed_two_empty_trailer_lines_preserve_transport(self):
+        transport = raw() + b"\n\n"
+        with patch.object(p, "read_self_reference", side_effect=[BEFORE, AFTER]), \
+                patch.object(p, "_clock_sample", side_effect=[START, END]), \
+                patch.object(p, "_run_fixed", return_value=transport):
+            result = p.capture_benign_exec(expected_scope=S)
+        self.assertEqual(result.capture.raw, raw())
+        self.assertEqual(result.transport_stdout, transport)
+        self.assertEqual(result.transport_stdout_sha256,
+                         hashlib.sha256(transport).hexdigest())
+        self.assertFalse(result.capture_completeness_verified)
+
+    def test_transport_rejects_other_framing(self):
+        for data in (b"", raw()[:-1], raw() + b"\n", raw() + b"\n\n\n",
+                     b"\n" + raw(), raw() * 2, raw() + raw() + b"\n\n",
+                     raw() + b"warning\n", raw() + b" \n\n",
+                     raw().replace(b"\n", b"\r\n") + b"\n\n",
+                     b"x" * (p.MAX_TRACE_BYTES+1)):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                # The CRLF case must also fail in the unchanged P1 decoder.
+                pi.decode_single_exec_capture(p._extract_exec_record(data),
+                    expected_scope=S, window_start_ns=START.monotonic_after_ns,
+                    window_end_ns=END.monotonic_before_ns,
+                    clk_tck=STATE.clk_tck, loss_state="none_reported")
 
     def test_invalid_output_and_operator_change(self):
         for data, after in ((raw()*2, AFTER), (b"", AFTER),

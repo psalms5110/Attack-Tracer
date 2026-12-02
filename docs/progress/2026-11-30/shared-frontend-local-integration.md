@@ -374,6 +374,11 @@
 - Operator confirmed clean detached 60676cc worktree. Original fixed P1 producer rejected stderr (ProducerError). Separate bounded diagnostic invocation discarded stdout, returned exit code 0 and reported exactly three unnecessary-cast warnings on bpftrace 0.27.1: curtask, nsecs(monotonic), task start_boottime. No P1 raw capture accepted or validated by either invocation.
 - Remove only those three redundant casts; preserve child-only predicate, printf fields, strict stderr rejection, deadline, loss/authority policy. Extend existing probe contract test; new exact-head CI and actual Kali rerun pending. Compatibility with earlier bpftrace versions not revalidated. No shared DB/AWS/main changes.
 
+### 3.56. v0.8 Detection — Phase 15B P1 transport framing
+
+- Operator-reported b8a9c33 actual run passed tracer execution and strict stderr checks but failed exact single-line P1 decoding. Bounded diagnostic stdout: 116 bytes, three LF, first line 113 bytes/14 fields/P1 prefix; remaining two lines empty. No identity/time validation success yet.
+- Narrow producer framing accepts one LF-terminated P1 record or that record followed by exactly two extra LF. No arbitrary stripping, selection from multiple records or stderr relaxation. Preserve full transport stdout/digest privately alongside decoder bytes/digest; unchanged P1 decoder, limits and authority flags. Two synthetic regression methods added. New exact-head CI and actual Kali rerun pending; no AWS/main/shared DB changes.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |

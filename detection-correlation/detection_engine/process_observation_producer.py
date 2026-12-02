@@ -64,6 +64,8 @@ class ProducerCapture:
     finished: ClockSample
     capture: ExecCapture = field(repr=False)
     probe_sha256: str
+    transport_stdout: bytes = field(repr=False)
+    transport_stdout_sha256: str = field(repr=False)
     tracer_exit_code: int = field(default=0, init=False)
     # bpftrace exit alone does not prove child exit status or losslessness.
     capture_completeness_verified: bool = field(default=False, init=False)
@@ -145,6 +147,23 @@ def _run_fixed(deadline):
             proc.stderr.close()
 
 
+def _extract_exec_record(raw):
+    """Accept only one LF-terminated record and the observed two-LF trailer.
+
+    Keep the full bounded transport stdout separately from the decoder input.
+    Do not strip whitespace, ignore diagnostics or select a record from
+    multiple nonempty lines.
+    """
+    if (not isinstance(raw, bytes) or not 0 < len(raw) <= MAX_TRACE_BYTES
+            or not raw.endswith(b"\n")):
+        raise ProducerError("Invalid producer stdout framing")
+    record = raw[:-2] if raw.endswith(b"\n\n\n") else raw
+    if (record.count(b"\n") != 1
+            or not record.startswith(b"P1\tEXEC\t")):
+        raise ProducerError("Unexpected producer stdout records")
+    return record
+
+
 def capture_benign_exec(*, expected_scope: ProcessScope):
     """Run one fixed benign child and validate exactly one P1 EXEC observation.
 
@@ -173,7 +192,7 @@ def capture_benign_exec(*, expected_scope: ProcessScope):
         _check_clock(finished, after.started)
         _check_clock(before.started, after.finished)
         capture = decode_single_exec_capture(
-            raw, expected_scope=expected_scope,
+            _extract_exec_record(raw), expected_scope=expected_scope,
             window_start_ns=started.monotonic_after_ns,
             window_end_ns=finished.monotonic_before_ns,
             clk_tck=before.state.clk_tck, loss_state="none_reported")
@@ -181,4 +200,5 @@ def capture_benign_exec(*, expected_scope: ProcessScope):
             ProcessIdentityError) as exc:
         raise ProducerError("Producer execution or identity validation failed") from exc
     return ProducerCapture(started, finished, capture,
-                           hashlib.sha256(PROBE.encode("ascii")).hexdigest())
+                           hashlib.sha256(PROBE.encode("ascii")).hexdigest(),
+                           raw, hashlib.sha256(raw).hexdigest())
