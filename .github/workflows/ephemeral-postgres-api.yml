@@ -187,6 +187,7 @@ jobs:
           timeout 60s docker exec -i "$CI_POSTGRES_CONTAINER" pg_restore -U capstone_ci \
             -d capstone_ci_restore --no-owner --no-privileges --exit-on-error \
             --single-transaction < "$scratch/synthetic.dump"
+          python -m unittest discover -s backend/tests -p test_ci_backup_restore_guard.py -v
           python backend/tests/verify_ci_backup_restore.py
       - name: Print bounded local service logs on failure
         if: failure()

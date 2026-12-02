@@ -68,6 +68,28 @@ def _snapshot(engine, name):
         return schema, rows
 
 
+def _require_equal_schema(source, restored):
+    # SQLAlchemy reflection can include catalog-specific representation.
+    # First locate the exact differences; do not waive any schema fields.
+    if source == restored:
+        return
+    require(set(source) == set(restored), "Restored schema table set mismatch")
+    differences = []
+    for table in sorted(source):
+        require(set(source[table]) == set(restored[table]), "Schema section mismatch")
+        for section in sorted(source[table]):
+            if source[table][section] != restored[table][section]:
+                differences.append((table, section))
+    # These are fixed application schema names, never row or evidence values.
+    for table, section in differences:
+        print(f"Schema mismatch: {table}.{section}", flush=True)
+        # For this CI-only fabricated schema, DDL reflection details contain
+        # no real records. Bound the diagnostic and restrict to fixed sections.
+        for label, schema in (("source", source), ("restored", restored)):
+            print(f"{label}: {repr(schema[table][section])[:2000]}", flush=True)
+    raise RuntimeError("Restored schema mismatch")
+
+
 def _api_snapshot(engine, rows):
     repos = SimpleNamespace(engine=engine, events=PostgresEventRepository(engine),
                             detections=PostgresDetectionRepository(engine),
@@ -101,7 +123,7 @@ def verify():
     try:
         schema, rows = _snapshot(source, SOURCE)
         restored_schema, restored_rows = _snapshot(target, TARGET)
-        require(schema == restored_schema, "Restored schema mismatch")
+        _require_equal_schema(schema, restored_schema)
         require(rows == restored_rows, "Restored table content or relationship mismatch")
         before = _api_snapshot(source, rows)
         after = _api_snapshot(target, restored_rows)

@@ -14,3 +14,7 @@ Verify actual database identity, exact public table set, column types/nullabilit
 - Logical schema/data/application readback for synthetic fixtures in a fresh database on the same isolated service; not cross-cluster disaster recovery, roles/ACLs (excluded), extensions outside fixture, PITR, encrypted offsite backup, RPO/RTO or actual Lab data. No performance result.
 - Failure of dump/create/restore/schema comparison/readback blocks the candidate. Never retry using shared DB or reuse destination.
 - Backend owner reviews the proposal and exact CI evidence; Phase 14 remains pending until verified. Existing Phase 13 API review and Phase 16 actual handoff are separate. No team approval or merge asserted.
+
+## CI follow-up — 2026-12-03 KST
+
+Exact 7a9d692 [run 46909836386](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46909836386): existing Repository/API and performance jobs passed; browser job reached the new verification step after successful dump/create/restore, then strict schema equality failed. Row and API comparison not reached. Root cause not yet established. Added bounded per-table/section DDL reflection differences for fixed synthetic schema only, keeping equality strict. No field removed or normalized; rerun required. Quality and Local Demo passed. No actual Lab DB involved.
