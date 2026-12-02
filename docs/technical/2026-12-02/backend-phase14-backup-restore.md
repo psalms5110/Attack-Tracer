@@ -18,3 +18,7 @@ Verify actual database identity, exact public table set, column types/nullabilit
 ## CI follow-up — 2026-12-03 KST
 
 Exact 7a9d692 [run 46909836386](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46909836386): existing Repository/API and performance jobs passed; browser job reached the new verification step after successful dump/create/restore, then strict schema equality failed. Row and API comparison not reached. Root cause not yet established. Added bounded per-table/section DDL reflection differences for fixed synthetic schema only, keeping equality strict. No field removed or normalized; rerun required. Quality and Local Demo passed. No actual Lab DB involved.
+
+## CI follow-up — equivalent array casts
+
+Exact 23a80fa [run 46915033250](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46915033250) isolated differences to four CHECK expressions in detections and incidents. PostgreSQL rendered source varchar array cast to text[] and restored individual varchar literals cast to text; same non-null literal lists, operators, null guard and constraint names. No other reflected differences logged. Row/API checks not reached. Allow only the two exact known forms for those four named checks; no general SQL rewriting, missing constraints, changed values/operators/comments/null guards remain failures. Each database's raw reflected schema must remain unchanged across readback. Added three tests for equivalent forms, changed conditions and nullable guard. New CI pending; no real recovery claim.

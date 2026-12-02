@@ -68,9 +68,53 @@ def _snapshot(engine, name):
         return schema, rows
 
 
+# Only the four exact expressions observed in the PostgreSQL 16 CI dump
+# round trip. Casting varchar[] to text[] vs each varchar element to text
+# produces the same non-null text constants. No general SQL normalization.
+_SEVERITIES = ("informational", "low", "medium", "high", "critical")
+_CHECK_FORMS = {
+    ("detections", "ck_detections_assessment"):
+        ("assessment", ("suspicious_activity", "attack_attempt", "confirmed_activity"), False),
+    ("detections", "ck_detections_severity"): ("severity", _SEVERITIES, False),
+    ("incidents", "ck_incidents_severity"): ("severity", _SEVERITIES, True),
+    ("incidents", "ck_incidents_status"):
+        ("status", ("candidate", "under_review", "closed"), False),
+}
+
+
+def _array_check_forms(column, values, nullable):
+    original = ", ".join(f"'{value}'::character varying" for value in values)
+    restored = ", ".join(f"'{value}'::character varying::text" for value in values)
+    a = f"{column}::text = ANY (ARRAY[{original}]::text[])"
+    b = f"{column}::text = ANY (ARRAY[{restored}])"
+    if nullable:
+        a = f"{column} IS NULL OR ({a})"
+        b = f"{column} IS NULL OR ({b})"
+    return a, b
+
+
+def _canonical_checks(table, checks):
+    result = []
+    for check in checks:
+        item = dict(check)
+        spec = _CHECK_FORMS.get((table, item["name"]))
+        if spec is not None:
+            original, restored = _array_check_forms(*spec)
+            if item["sqltext"] == restored:
+                item["sqltext"] = original
+        result.append(item)
+    return result
+
+
+def _section_equal(table, section, left, right):
+    if section == "checks":
+        return _canonical_checks(table, left) == _canonical_checks(table, right)
+    return left == right
+
+
 def _require_equal_schema(source, restored):
-    # SQLAlchemy reflection can include catalog-specific representation.
-    # First locate the exact differences; do not waive any schema fields.
+    # Accept only the explicit equivalent array-cast forms above.
+    # Compare every other reflected field without modification.
     if source == restored:
         return
     require(set(source) == set(restored), "Restored schema table set mismatch")
@@ -78,7 +122,7 @@ def _require_equal_schema(source, restored):
     for table in sorted(source):
         require(set(source[table]) == set(restored[table]), "Schema section mismatch")
         for section in sorted(source[table]):
-            if source[table][section] != restored[table][section]:
+            if not _section_equal(table, section, source[table][section], restored[table][section]):
                 differences.append((table, section))
     # These are fixed application schema names, never row or evidence values.
     for table, section in differences:
@@ -87,7 +131,8 @@ def _require_equal_schema(source, restored):
         # no real records. Bound the diagnostic and restrict to fixed sections.
         for label, schema in (("source", source), ("restored", restored)):
             print(f"{label}: {repr(schema[table][section])[:2000]}", flush=True)
-    raise RuntimeError("Restored schema mismatch")
+    if differences:
+        raise RuntimeError("Restored schema mismatch")
 
 
 def _api_snapshot(engine, rows):
@@ -129,7 +174,7 @@ def verify():
         after = _api_snapshot(target, restored_rows)
         require(before == after, "Restored API readback mismatch")
         require(_snapshot(source, SOURCE) == (schema, rows), "Source snapshot changed")
-        require(_snapshot(target, TARGET) == (schema, rows), "Restored snapshot changed")
+        require(_snapshot(target, TARGET) == (restored_schema, restored_rows), "Restored snapshot changed")
         print("PASS: synthetic logical backup/restore, "
               + str(len(rows)) + " tables, "
               + str(sum(len(v) for v in rows.values())) + " rows, "
