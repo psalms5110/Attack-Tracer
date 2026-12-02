@@ -29,12 +29,12 @@ from .process_identity import (
 PROBE = r'''tracepoint:sched:sched_process_exec
 /pid == cpid/
 {
-    $t = (struct task_struct *)curtask;
+    $t = curtask;
     $p = $t->thread_pid;
     $c = $t->cred;
     $n = $t->nsproxy;
     printf("P1\tEXEC\t%llu\t%llu\t%llu\t%llu\t%llu\t%llu\t%llu\t%llu\t%llu\t%llu\t%llu\t%llu\n",
-        (uint64)nsecs(monotonic),
+        nsecs(monotonic),
         (uint64)$t->tgid, (uint64)$t->pid,
         (uint64)$t->real_parent->tgid, (uint64)$c->euid.val,
         (uint64)$p->level, (uint64)$c->user_ns->level,
@@ -42,7 +42,7 @@ PROBE = r'''tracepoint:sched:sched_process_exec
         (uint64)$c->user_ns->ns.inum,
         (uint64)$n->net_ns->ns.inum,
         (uint64)$n->time_ns->ns.inum,
-        (uint64)$t->start_boottime);
+        $t->start_boottime);
 }
 '''
 # Fixed trusted executable and child. -k requests runtime probe-read

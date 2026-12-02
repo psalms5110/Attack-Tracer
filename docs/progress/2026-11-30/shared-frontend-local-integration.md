@@ -369,6 +369,11 @@
 - `python3 -m detection_engine.witness_harness --approve-local-fd-smoke`: status local_user_fd_smoke_only, operation_count 9, fd_reused true, kernel_witness_verified false, capture_completeness_verified false, database_written false. Operator-reported real user-space smoke succeeds; raw child records not exported, exit code not separately printed. Not independent kernel evidence or AWS/Scenario B validation.
 - Next: existing fixed benign P1 producer actual compatibility smoke on Kali 0.27.1, then independent S1 and coordinated collection. No shared DB/main/AWS modifications. Documentation-only new commit; no new functional test claim.
 
+### 3.55. v0.8 Detection — Phase 15B Kali P1 producer compatibility
+
+- Operator confirmed clean detached 60676cc worktree. Original fixed P1 producer rejected stderr (ProducerError). Separate bounded diagnostic invocation discarded stdout, returned exit code 0 and reported exactly three unnecessary-cast warnings on bpftrace 0.27.1: curtask, nsecs(monotonic), task start_boottime. No P1 raw capture accepted or validated by either invocation.
+- Remove only those three redundant casts; preserve child-only predicate, printf fields, strict stderr rejection, deadline, loss/authority policy. Extend existing probe contract test; new exact-head CI and actual Kali rerun pending. Compatibility with earlier bpftrace versions not revalidated. No shared DB/AWS/main changes.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
