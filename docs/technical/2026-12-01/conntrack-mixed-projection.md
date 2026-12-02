@@ -62,3 +62,7 @@ subscription behavior, NAT lifetime and full same-Run witness are unverified.
 - [Linux UAPI conntrack attribute definitions](https://github.com/torvalds/linux/blob/master/include/uapi/linux/netfilter/nfnetlink_conntrack.h)
 - [Conntrack acquisition foundation](conntrack-acquisition-foundation.md)
 - [Detection follow-up Phase 12](../../roles/v07-followup/detection-correlation.md)
+
+## Kali mixed snapshot smoke — 2026-12-02 KST
+
+Operator-reported isolated namespace loopback trial without a ct rule transferred TCP/UDP successfully but returned zero payloads. After adding a namespace-local nftables output ct state rule, a fresh isolated trial returned baseline 0, TCP/UDP transfer success, conntrack CLI counts TCP 1 and UDP 1, module payloads 2, TCP records 1, UDP exclusion 1, expected original TCP tuple exactly once, direct mapping true, digest recomputation true and stable scope true. No collector code changes were needed. The two sequential counts agree in this limited trial, not an atomic table or losslessness proof. Digest recomputed using the same implementation, not an independent algorithm. No UDP tuple mapping, SNAT mixed trial, listener lifecycle, full field run or host cleanup verification claimed. Raw payloads were not shared. The namespace-local rule is part of the test setup, not a production firewall recommendation.

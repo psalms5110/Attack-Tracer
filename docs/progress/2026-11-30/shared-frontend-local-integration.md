@@ -379,6 +379,13 @@
 - Operator-reported b8a9c33 actual run passed tracer execution and strict stderr checks but failed exact single-line P1 decoding. Bounded diagnostic stdout: 116 bytes, three LF, first line 113 bytes/14 fields/P1 prefix; remaining two lines empty. No identity/time validation success yet.
 - Narrow producer framing accepts one LF-terminated P1 record or that record followed by exactly two extra LF. No arbitrary stripping, selection from multiple records or stderr relaxation. Preserve full transport stdout/digest privately alongside decoder bytes/digest; unchanged P1 decoder, limits and authority flags. Two synthetic regression methods added. New exact-head CI and actual Kali rerun pending; no AWS/main/shared DB changes.
 
+### 3.57. v0.8 Detection — Kali P1 및 mixed Conntrack 실측
+
+- 6ed9391 exact-head [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46867356597), [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46867356579), [PostgreSQL/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46867356709) completed/success. b8a9c33 세 workflow도 success.
+- Operator-reported Kali P1: HEAD 6ed9391, P1_EXEC_CAPTURE_SUCCESS, count 1, tracer exit 0, transport 116 bytes, decoded 114 bytes, trailer 2 bytes. Four authority flags false; raw record not shared. Separate actual P1 and U1 smoke, not same-child witness.
+- Mixed snapshot first isolated loopback trial: TCP/UDP transfer success, baseline and payload counts 0, tuple match 0, direct false. Digest/scope true for empty result only. Rerun with namespace-local nftables output ct state rule: baseline 0, TCP/UDP success, CLI TCP 1/UDP 1, payloads 2, TCP 1/UDP exclusion 1, TCP tuple match 1, direct true, payload digest recomputation and scope true. No collector code change. Exact local HEAD not reprinted in mixed output; procedure used 6ed9391 worktree. Counts from CLI and module are sequential, not atomic. No independent digest implementation, UDP tuple validation, NAT lifetime, full Scenario B or AWS claim.
+- Operator-reported aggregate stdout only; namespace isolation checked, host post-cleanup not independently reported. Temporary rule confined to disposable namespace per procedure; kernel module autoload possible. Next: bounded notification listener in disposable namespace and explicit deletion diagnostic (not natural lifetime), S1 producer and same-child connect coordination remain pending. No main/shared DB/AWS changes; docs-only batch.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |

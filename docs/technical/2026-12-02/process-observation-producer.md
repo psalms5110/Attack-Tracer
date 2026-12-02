@@ -84,3 +84,7 @@ Socket Lifecycle Collector are subsequent work.
 ## Kali v0.8 transport compatibility follow-up
 
 On bpftrace 0.27.1, operator-reported bounded stdout was 116 bytes: one 113-byte P1 line with 14 tab-separated fields followed by two empty LF lines. The prior strict decoder rejected the transport; no validated P1 capture yet. The producer now accepts exactly one P1 LF-terminated record with either no trailer or exactly two extra LF bytes. Other shapes, additional records, stderr, nonzero exit and bounds remain rejected. Full stdout and its digest are retained privately alongside the unchanged decoder record and record digest. This is an observed transport accommodation, not a claim about all bpftrace versions or losslessness. New CI and actual rerun pending.
+
+## Kali P1 smoke result — 2026-12-02 KST
+
+Operator-reported exact HEAD 6ed9391: P1_EXEC_CAPTURE_SUCCESS, one record, tracer exit 0, 116 transport bytes, 114 decoder bytes, two trailing bytes. All completeness, operation-time verification, child identity and audit binding flags false. No raw private values supplied. Exact-head Detection, Local Demo and PostgreSQL/API workflows all completed/success. This is actual bounded producer smoke, not independently authenticated same-child evidence or AWS compatibility.
