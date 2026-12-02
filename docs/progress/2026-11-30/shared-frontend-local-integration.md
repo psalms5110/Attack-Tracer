@@ -421,6 +421,12 @@
 - Added private readiness/NEW envelope signals, child hold/release marker, coordinated bounded local loopback capture and final existing Witness Diagnostic; parent verifies raw P1/S1/U1 before exact test tuple deletion. Require explicitly approved disposable loopback-only netns, outside scope, empty baseline, one direct TCP entry, snapshot while connected, strict clocks/identity/order and full final replay. Explicit deletion not natural expiry. No automatic namespace/rule setup; no main/shared DB/AWS change. Eight new synthetic/mock/private-file test methods; new CI and actual coordination pending.
 - Kali resume corrected Lifecycle, standalone U1/S1, same-child, coordinated candidate. No full Scenario B or NAT/ownership/completeness authority. Actual field run required before review/persistence. Private temp files may remain after abnormal termination; bounded cleanup is not hard real-time.
 
+### 3.64. v0.8 Detection — staged smoke CLI and final field handoff
+
+- 76c8416 exact-head [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46898889177), [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46898889202), [PostgreSQL/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46898889232) completed/success. Actual coordinated capture remains pending.
+- Added explicit one-stage local smoke CLI (six modes, separate trace approval, aggregate stdout, no automatic chaining/deletion or storage) and five mock/contract test methods. Added v0.8 resume/handoff runbook cross-linked to existing field runbook, preserving historical role Phase 12–16 and G0–G6. Exact latest candidate CI pending. Kali paused at d22f0c8 after 11/11 Lifecycle tests; corrected live replay still pending.
+- Existing Scenario B mapping, raw intake, analysis, persistence and evaluation contracts unchanged. No conversion of local diagnostics into audit/EVE witnesses or review flags. Actual same-Run evidence, independent labels, DB/UI and final evaluation remain pending. No main/shared DB/AWS or team branch changes.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |

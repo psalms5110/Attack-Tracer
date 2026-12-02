@@ -1,0 +1,87 @@
+# v0.8 Detection — 실측 재개 및 최종 인수 지침
+
+2026-12-02 KST / 구현 후보 및 실측 준비 / 팀 승인 또는 실제 전체 검증 기록 아님.
+
+## 1. 재개 기준
+
+담당자 지침의 Phase 12–16을 유지한다. v0.8 개발 일지의 세부 Phase는 구현 작업 단위이며 역할 문서 번호를 대체하지 않는다. PR #184는 develop/v0.7 대상 draft. Kali 마지막 확인 HEAD d22f0c8, Lifecycle 11/11 OK (0.006s, 운영자 보고). 수정 후 실제 Lifecycle replay는 미실행. 최신 통합 후보 76c8416 CI 세 가지 모두 성공: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46898889177), [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46898889202), [PostgreSQL/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46898889232). 이번 문서/CLI 커밋의 CI는 작성 시 미확인.
+
+| 역할 Phase | 확인된 상태 | 남은 검증 |
+| --- | --- | --- |
+| 12 Mixed | Kali 격리 TCP/UDP 통신·CLI counts·TCP tuple 일치, UDP 제외 확인 | 독립 digest/UDP tuple, AWS mixed 범위 |
+| 13 Lifecycle | 실제 NEW 1/UPDATE 5/DESTROY 1 헤더 수신, 수정 및 단위 테스트 성공 | 수정 후 실제 replay, 경쟁/손실 범위, 자연 만료 |
+| 14 Witness | 별도 P1 및 user FD smoke 실측; U1 connect/S1/동일 child/동시 수집 후보 구현, 이전 head CI 성공 | 실제 BTF/attach/cleanup, 동일 child/동시 수집, audit/EVE 및 NAT 경계 |
+| 15 Actual Run | 기존 RAW/mapping/replay/plan 구현 및 합성 CI | 승인된 동일 Run 원본/독립 검토 및 Backend/Frontend 인수 |
+| 16 Evaluation | 기존 8개 target 평가/다중 Run 코드 구현 | 독립 labels, 실제 metrics 또는 N/A, 최종 UI/보고 |
+
+## 2. Kali 복귀 시
+
+별도 worktree 사용. 기존 main 작업 트리를 변경하지 않는다. 아래 SHA는 실행 전 검토한 승인된 실제 SHA로 설정한다. 미커밋 변경이 있으면 중단하고 보존한다.
+
+```bash
+cd ~/Projects/capstone-v08-witness
+git status --short
+git fetch origin refs/heads/work/v07-detection
+git log -1 --oneline origin/work/v07-detection
+# 팀이 검토한 exact SHA만 detached checkout
+git switch --detach "${APPROVED_SHA:?}"
+git rev-parse HEAD
+git status --short
+cd detection-correlation
+python3 -B -m unittest discover -s tests -p 'test_conntrack_lifecycle.py' -v
+```
+
+먼저 기존 Phase 15D Lifecycle 실험을 재실행한다. 격리된 Network Namespace, namespace-local ct rule, 정확한 test tuple의 명시적 삭제에 대한 별도 승인이 필요하다. 기존 [Listener 기술 기록](../technical/2026-12-02/conntrack-notification-listener.md) 및 [개발 기록](../progress/2026-11-30/shared-frontend-local-integration.md)의 진단 이력을 따른다. NEW/DESTROY 각 1, 같은 tuple pair 1, scope stable, loss none_reported가 목표. UPDATE 수는 환경 의존적. 자연 만료나 완전성 증명이 아니다.
+
+## 3. 독립 단계 Smoke CLI
+
+새 CLI는 하나의 명시적 stage만 수행한다. 관리자 권한을 자동 요청하지 않으며, root로 실행할 경우 신뢰할 수 있는 정확한 체크아웃과 이미 승인된 권한만 사용한다. 실제 tracer 실행 전 바이너리/BTF/tracepoint/fexit 환경과 승인 범위를 검토한다. 일반 계정 stage와 tracing stage를 분리한다. 실패 시 즉시 중단하고 원인을 진단한다. 모든 명령을 한꺼번에 연결하지 않는다.
+
+```bash
+python3 -B -m detection_engine.witness_smoke_cli user-fd --approve-local-smoke
+python3 -B -m detection_engine.witness_smoke_cli user-connect --approve-local-smoke
+```
+
+커널 추적은 별도 승인된 환경에서만 다음 중 해당 단계를 한 개씩 실행한다. 아래 sudo는 기존 승인된 권한이 있는 경우의 예시이며 권한 부여 지침이 아니다.
+
+```bash
+sudo /usr/bin/python3 -B -m detection_engine.witness_smoke_cli p1 --approve-local-smoke --approve-kernel-trace
+sudo /usr/bin/python3 -B -m detection_engine.witness_smoke_cli s1-fd --approve-local-smoke --approve-kernel-trace
+sudo /usr/bin/python3 -B -m detection_engine.witness_smoke_cli s1-connect --approve-local-smoke --approve-kernel-trace
+sudo /usr/bin/python3 -B -m detection_engine.witness_smoke_cli same-child --approve-local-smoke --approve-kernel-trace
+```
+
+| stage | 최소 기대 집계 |
+| --- | --- |
+| user-fd | operation_count 9, fd_reused 관측값 (재사용 보장 아님) |
+| user-connect | operation_count 4, peer_tuple_match true |
+| p1 | exec_record_count 1, tracer_exit_code 0 |
+| s1-fd | operation_count 9, fd_reused 관측값 |
+| s1-connect | operation_count 4, peer_tuple_match true |
+| same-child | operation_count 4, process_reference_match/socket_operations_match/peer_tuple_match true |
+
+Exit 0은 제한 진단 성공, 2는 잘못된 요청/환경, 3은 진단 차단. stdout은 집계만 반환하며 원본이나 증거 파일을 영구 저장하지 않는다. 실제 독립 검토에 사용할 원본은 별도 승인된 비공개 수집 절차가 필요하다. CLI는 실제 Ground Truth·audit serial·NAT lifetime·ownership을 생성하지 않는다. raw stdout, private tuple, PID, hash, 비공개 경로는 공개 로그에 넣지 않는다.
+
+## 4. Coordinated field gate
+
+위 독립 단계 성공 이후 [통합 수집 계약](../technical/2026-12-02/coordinated-witness.md)에 따라 별도의 승인된 disposable loopback-only Namespace에서만 `capture_coordinated_connect`를 검토·실행한다. outside_scope는 Namespace 진입 전 직접 확보하며, 내부 scope와 구분한다. 별도 ct 활성화, 빈 baseline, 명시적 test tuple 삭제 승인 필요. 신규 CLI에는 삭제를 포함하지 않는다. 목표는 연결 유지 중 snapshot, 동일 child의 P1/S1/U1 대응, NEW/DESTROY pair 및 blockers 없음이다. 실제 통합 실행은 아직 미검증이며 실패하면 승인/저장/리뷰로 승격하지 않는다. 강제 종료 후 임시 파일과 소유한 프로세스 정리 여부는 별도 확인한다.
+
+## 5. Scenario B 실제 Run 인수
+
+공식 [현장 실행서](scenario-b-field-runbook.md), [독립 평가 체크시트](scenario-b-field-evaluation-checksheet.md), [역할 지침](../roles/v07-followup/detection-correlation.md)의 G0–G6을 유지한다. 로컬 smoke를 실제 AWS/Docker Run으로 재사용하지 않는다.
+
+| 단계 | 담당 / 인수 대상 | 통과 기준 |
+| --- | --- | --- |
+| I2 / G0 | Lab + Detection | 실제 승인 범위, 현재 sensor coverage, UTC/clock, 원본 경계 |
+| G1–G4 | Lab + Detection | 실제 대상의 독립 process/socket/tuple 및 NAT/clock 근거, 경쟁/손실 검토 |
+| G5 | Lab + Detection / 독립 검토자 | 동일 Run의 RAW auditd serial/physical line, EVE flow/physical line, 원본 해시, Web–Host 및 Host–Outbound 대응 |
+| Intake / prepare | Detection | 기존 RAW intake 및 prepare, 오류/누락/범위 확인 |
+| Preview / review / analyze / replay | Detection + 독립 검토자 | [기존 mapping workflow](../technical/2026-11-27/scenario-b-mapping-workflow-cli.md), 정확한 membership와 별도 승인. partial 보존 |
+| G6 / evaluate | 독립 평가자 + Detection | 예측 열람 전 고정 labels, 8개 target exact-match, excluded/unmatched/분모 확인 |
+| Plan / DB / UI | Backend + Frontend | complete/unblocked plan, 별도 승인 격리 DB, readback와 동일 Incident/Timeline/Path 대조 |
+
+기존 process/flow witness 스키마에 local diagnostic을 자동 변환하지 않는다. actual mapping에는 별도 실제 원본/독립 검토 근거가 필요하다. 실측 불가 시 partial/inconclusive 및 N/A. 합성 Local Demo의 시연 범위와 실제 성과를 구분한다.
+
+## 6. 최종 보고
+
+기록할 내용: exact SHA/CI, 실제 성공과 실패, raw provenance의 비공개 보존, Run 경계, 독립 평가의 대상별 결과 및 제외 사유, Backend/Frontend 인수 여부. 미확인 사항은 미확인으로 남긴다. 실제 Scenario B 및 독립 Ground Truth는 현재 미확보. 이 문서만으로 Phase 15–16 완료, PR 병합 또는 팀 인수를 선언하지 않는다.
