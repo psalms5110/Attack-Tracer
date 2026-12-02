@@ -69,7 +69,7 @@ def _frame(reference, operations):
     return _MAGIC + _LENGTH.pack(len(operations)) + reference + operations
 
 
-def _capture_self_connect(*, expected_scope, port):
+def _capture_self_connect(*, expected_scope, port, _hold_connected=None):
     """Fixed blocking client; outer supervisor owns the listener/deadline."""
     _port(port)
     if sys.platform != "linux" or socket.getdefaulttimeout() is not None:
@@ -104,6 +104,9 @@ def _capture_self_connect(*, expected_scope, port):
             if dst != (_LOOPBACK, port):
                 raise HarnessError("Unexpected connected endpoint")
             record("CONNECT", fd, cookie, 0, 2, 6, *src, *dst)
+            # Internal coordinator may hold this socket through one snapshot.
+            if _hold_connected is not None:
+                _hold_connected()
             client.close()
             record("CLOSE", fd, 0)
         after = read_self_reference(expected_scope=expected_scope)

@@ -89,6 +89,19 @@ class NotificationListenerTests(unittest.TestCase):
         self.assertNotIn("192.0.2.10", repr(result))
         self.sock.__exit__.assert_called_once()
 
+    def test_internal_ready_and_new_signals(self):
+        import threading
+        ready, new = threading.Event(), threading.Event()
+        self.sock.recvmsg.side_effect = [received(lc.NEW), socket.timeout()]
+        self.now.side_effect = [READY, READY+1, READY+2, READY+3, DEADLINE]
+        result = listener._capture_ipv4_notifications(
+            expected_scope=SCOPE, duration_ns=DURATION,
+            ready_event=ready, new_event=new)
+        self.assertTrue(ready.is_set())
+        self.assertTrue(new.is_set())
+        self.assertEqual(result.observation_count, 1)
+        self.assertFalse(result.capture_completeness_verified)
+
     def test_invalid_request_and_initial_scope(self):
         for duration in (0, -1, True, 1.5, listener.MAX_DURATION_NS+1):
             with self.assertRaises(listener.ListenerError):

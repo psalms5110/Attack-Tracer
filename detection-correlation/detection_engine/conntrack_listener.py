@@ -114,6 +114,20 @@ def capture_ipv4_notifications(*, expected_scope: AcquisitionScope,
             or not 0 < duration_ns <= MAX_DURATION_NS):
         raise ListenerError("Explicit scope and bounded duration required")
 
+    return _capture_ipv4_notifications(expected_scope=expected_scope, duration_ns=duration_ns)
+
+
+def _capture_ipv4_notifications(*, expected_scope, duration_ns,
+                                ready_event=None, new_event=None):
+    """Internal coordinator signals; the public API remains standalone.
+
+    Signals indicate post-bind readiness and receipt of a NEW envelope only.
+    Final replay still validates all records; neither signal proves identity.
+    """
+    if (not isinstance(expected_scope, AcquisitionScope)
+            or type(duration_ns) is not int
+            or not 0 < duration_ns <= MAX_DURATION_NS):
+        raise ListenerError("Explicit scope and bounded duration required")
     rows = []
     total = 0
     try:
@@ -149,6 +163,8 @@ def capture_ipv4_notifications(*, expected_scope: AcquisitionScope,
             if ready >= deadline:
                 raise ListenerError("Subscription consumed capture window")
 
+            if ready_event is not None:
+                ready_event.set()
             previous = ready
             while True:
                 before = _tick(previous)
@@ -173,6 +189,8 @@ def capture_ipv4_notifications(*, expected_scope: AcquisitionScope,
                 if len(rows) >= MAX_DATAGRAMS or total > MAX_BYTES:
                     raise ListenerError("Notification capture limit exceeded")
                 rows.append(frame)
+                if new_event is not None and frame.group == NEW:
+                    new_event.set()
                 previous = received
 
             pending_error = sock.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR)

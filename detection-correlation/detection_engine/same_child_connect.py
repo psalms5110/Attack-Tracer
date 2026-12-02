@@ -102,7 +102,11 @@ def _command(port, path):
 
 
 def _run_fixed(deadline, port, path):
-    proc = subprocess.Popen(_command(port, path), stdin=subprocess.DEVNULL,
+    return _run_command(deadline, _command(port, path))
+
+
+def _run_command(deadline, command):
+    proc = subprocess.Popen(command, stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False,
         start_new_session=True, close_fds=True, cwd="/",
         env={"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"})

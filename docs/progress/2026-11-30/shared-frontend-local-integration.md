@@ -415,6 +415,12 @@
 - Added fixed same-child connect coordinator reusing existing P1/S1 probe and independent U1 child. Kernel stdout and child-owned exclusive mode-0600 temporary frame in supervisor private directory are distinct. Exact raw re-decode, traced parent/EUID, post-exec independent identity, FD/cookie/tuple/sequence and 100ms observation-lag checks; parent accept tuple. Seven synthetic/mock/private-file tests; exact-head CI and actual field run pending. Normal cleanup only, no authenticated transport or lossless/ownership claim; bpftrace direct-parent assumption must be tested.
 - No main/shared DB/AWS change. Kali resume still corrected Lifecycle (d22f0c8), U1 and S1 standalone smokes, then same-child connect. Simultaneous listener readiness and live snapshot while connected remain pending; no full Scenario B.
 
+### 3.63. v0.8 Detection — coordinated loopback witness candidate
+
+- 02495be exact-head [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46895390124), [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46895389433), [PostgreSQL/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46895389805) completed/success. Same-child live validation pending.
+- Added private readiness/NEW envelope signals, child hold/release marker, coordinated bounded local loopback capture and final existing Witness Diagnostic; parent verifies raw P1/S1/U1 before exact test tuple deletion. Require explicitly approved disposable loopback-only netns, outside scope, empty baseline, one direct TCP entry, snapshot while connected, strict clocks/identity/order and full final replay. Explicit deletion not natural expiry. No automatic namespace/rule setup; no main/shared DB/AWS change. Eight new synthetic/mock/private-file test methods; new CI and actual coordination pending.
+- Kali resume corrected Lifecycle, standalone U1/S1, same-child, coordinated candidate. No full Scenario B or NAT/ownership/completeness authority. Actual field run required before review/persistence. Private temp files may remain after abnormal termination; bounded cleanup is not hard real-time.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
