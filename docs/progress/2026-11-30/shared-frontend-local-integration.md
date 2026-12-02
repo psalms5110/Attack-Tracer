@@ -403,6 +403,12 @@
 - Added fixed child-only bpftrace P1 + S1 nine-op unconnected FD candidate, bounded transport/replay and five synthetic/mock tests. SO_COOKIE read at syscall exit from return buffer, not independent sk_cookie lookup; operation-time identity from task fields. No CONNECT tracing, arbitrary target, same-child U1, full sensor coverage or ownership authority. Actual compile/attach, tracepoint field names, map/format syntax, timing and raw behavior unverified; exact-head CI pending. Kali unavailable, corrected Lifecycle rerun still pending.
 - No main/shared DB/AWS modification. Next field: corrected Lifecycle, U1 loopback smoke, S1 compile/attach and bounded fixed FD smoke, then coordinated same-child reference and CONNECT kernel return/tuple.
 
+### 3.61. v0.8 Detection — fixed S1 TCP connect producer candidate
+
+- ce918b3 exact-head [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46887331620), [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46887331809), [PostgreSQL/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46887331634) completed/success. S1 FD live compile/attach pending.
+- Separate fixed loopback S1 TCP connect candidate: P1, SOCKET/COOKIE/CLOSE, K1 typed tcp_v4_connect fexit (struct sock cookie/tuple and kernel return), X1 syscall exit identity/return, bounded ordered K1/X1 join to existing S1 replay, independently accepted parent tuple. No fabricated U1 or kernel return. Five synthetic/mock methods; exact-head CI and actual compile/attach pending.
+- No arbitrary target, payload, DB or main/shared AWS change. Same-child independent U1, coordinated snapshot/lifecycle and Scenario B still pending. Kali resume at d22f0c8 corrected Lifecycle rerun, then approved U1 and S1 smokes on reviewed head. BTF fields, fexit availability, integer casts, map/printf syntax and actual event order unverified.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
