@@ -32,6 +32,10 @@ class KernelFdProducerTests(unittest.TestCase):
         self.assertNotIn("sys_enter_connect", p.PROBE)
         self.assertNotIn(".connect(", p._CHILD)
         self.assertIn("clear(@phase)", p.PROBE)
+        self.assertEqual(p.PROBE.count("@fd = (int64)args.fd;"), 3)
+        self.assertNotIn("@fd = args.fd;", p.PROBE)
+        for name in ("first", "duplicate", "second"):
+            self.assertIn("(int64)args.fd == @" + name, p.PROBE)
 
     def test_replay_and_trailer(self):
         for trailer in (b"", b"\n\n"):

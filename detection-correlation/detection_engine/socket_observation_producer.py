@@ -66,6 +66,8 @@ def _emit(kind, *args):
 def _build_probe():
     # Fixed child-only tracepoints, scalar initialized maps avoid missing-key
     # lookups. Unexpected operation/return emits a record rejected by parser.
+    # FD syscall arguments may be unsigned in tracepoint BTF; use signed
+    # int64 consistently with syscall returns and the -1 sentinel.
     start = "BEGIN {\n" + "\n".join(
         "@" + name + " = " + ("-1" if name in ("first", "duplicate", "second") else "0") + ";"
         for name in _MAPS) + "\n}\n"
@@ -91,7 +93,7 @@ tracepoint:syscalls:sys_exit_socket /pid == cpid && @pending == 1/
 tracepoint:syscalls:sys_enter_getsockopt /pid == cpid && args.level == 1 && args.optname == 57/
 {
     @pending = 2;
-    @fd = args.fd;
+    @fd = (int64)args.fd;
     @optval = (uint64)args.optval;
     @optlen = (uint64)args.optlen;
 }
@@ -112,7 +114,7 @@ tracepoint:syscalls:sys_exit_getsockopt /pid == cpid && @pending == 2/
 tracepoint:syscalls:sys_enter_fcntl /pid == cpid && args.cmd == 1030/
 {
     @pending = 3;
-    @fd = args.fd;
+    @fd = (int64)args.fd;
 }
 tracepoint:syscalls:sys_exit_fcntl /pid == cpid && @pending == 3/
 {
@@ -125,10 +127,10 @@ tracepoint:syscalls:sys_exit_fcntl /pid == cpid && @pending == 3/
 }
 tracepoint:syscalls:sys_enter_close
 /pid == cpid && @phase > 0 &&
- (args.fd == @first || args.fd == @duplicate || args.fd == @second)/
+ ((int64)args.fd == @first || (int64)args.fd == @duplicate || (int64)args.fd == @second)/
 {
     @pending = 4;
-    @fd = args.fd;
+    @fd = (int64)args.fd;
 }
 tracepoint:syscalls:sys_exit_close /pid == cpid && @pending == 4/
 {

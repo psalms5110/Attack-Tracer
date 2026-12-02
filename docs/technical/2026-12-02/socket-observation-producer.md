@@ -19,3 +19,7 @@ Five synthetic/mock methods cover fixed source, replay and trailer, invalid fram
 - https://bpftrace.org/docs/release_027/language
 - https://bpftrace.org/docs/release_027/stdlib
 - https://bpftrace.org/docs/release_025/cli
+
+## Kali signed FD diagnostic — 2026-12-03 KST
+
+Operator-reported first live CLI at 4002a44 blocked; bounded diagnostic showed bpftrace 0.27.1 implicit uint64-to-int64 conversion warnings at FD map comparisons. Keep stderr fail-closed. Cast tracepoint FD arguments to signed int64 at assignments and direct predicates to match syscall returns and -1 sentinel. No cookie or replay rule change. Source assertions added; actual corrected rerun and CI pending. U1 standalone connect already passed separately.

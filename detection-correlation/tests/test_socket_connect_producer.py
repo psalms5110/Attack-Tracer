@@ -40,6 +40,9 @@ class KernelConnectTests(unittest.TestCase):
         self.assertEqual(cmd[0], "/usr/bin/bpftrace")
         self.assertIn("-k", cmd)
         self.assertNotIn("--unsafe", cmd)
+        self.assertEqual(p.PROBE.count("@fd = (int64)args.fd;"), 3)
+        self.assertEqual(p.PROBE.count("(int64)args.fd == @socketfd"), 2)
+        self.assertNotIn("@fd = args.fd;", p.PROBE)
         self.assertIn("45001", cmd[-1])
 
     def test_join_and_transport(self):

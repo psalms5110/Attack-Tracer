@@ -432,6 +432,11 @@
 - Operator-reported actual Kali rerun at exact d22f0c8d3644ed59394b129482b6cbdb8024f14a (detached witness worktree; clean reported; kernel 7.2.15+kali-amd64, Python 3.14.8, bpftrace 0.27.1, conntrack 1.4.9). Isolated namespace, listener ready before workload, TCP transfer successful, snapshot tuple matches 1, explicit delete exit 0, datagrams/observations 7/7, matched NEW/UPDATE/DESTROY 1/5/1, lifecycle pair 1, scope stable, loss_state none_reported. Corrected live replay passes in this limited test; raw evidence not independently inspected. No completeness, natural expiry, NAT validity, ownership, audit binding or Scenario B claim.
 - 4002a44 exact-head [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46908004205), [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46908004318), [PostgreSQL/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46908004363) completed/success. Next: reviewed exact 4002a44 checkout in existing detached witness worktree, non-root U1 connect, then individually approved S1 FD/connect and same-child field gates. Documentation-only record; no code, main, team branches, AWS or shared DB changes.
 
+### 3.66. 2026-12-03 KST — U1 live success and S1 signed FD compatibility
+
+- Operator-reported exact 4002a44 checkout clean; user-connect CLI status local_diagnostic_smoke_passed, operation_count 4, peer_tuple_match true, all authority/persistence flags false. Local U1 connect gate passed; not same-child kernel verification.
+- First actual s1-fd CLI blocked. Bounded diagnostic rerun showed uint64-to-int64 implicit conversion warnings at FD comparisons against first/duplicate/second maps; stderr rejection worked as intended. Explicit signed int64 cast at tracepoint FD assignments and direct FD predicates in both fixed S1 producers to match signed return values and -1 sentinels. Connect producer preventive consistency fix, not independently observed warning. Source-contract assertions extended, strict stderr rejection and replay unchanged. New exact-head CI and actual rerun pending; other tracer failures may remain. No main/team/shared DB/AWS changes.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |

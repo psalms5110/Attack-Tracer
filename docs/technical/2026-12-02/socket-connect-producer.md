@@ -18,3 +18,7 @@ Five synthetic/mock methods for fixed source, join, raw transport/trailer, bad i
 - https://bpftrace.org/docs/release_027/stdlib
 - https://github.com/torvalds/linux/blob/master/net/ipv4/tcp_ipv4.c
 - https://github.com/torvalds/linux/blob/master/include/net/sock.h
+
+## Signed FD consistency — 2026-12-03 KST
+
+Apply the same signed FD argument conversion as the fixed FD producer after operator-reported actual FD warning. This is preventive for connect and dependent same-child/coordinated probes; no observed connect failure yet. Keep strict diagnostics, cookie and tuple validation. New CI and actual execution pending.
