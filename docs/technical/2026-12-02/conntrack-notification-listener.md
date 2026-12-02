@@ -82,3 +82,7 @@ Kali is unavailable; actual AWS tests remain pending.
 - [netlink(7)](https://man7.org/linux/man-pages/man7/netlink.7.html)
 - [Phase 13A replay](../2026-12-01/conntrack-lifecycle-replay.md)
 - [Phase 12 projection](../2026-12-01/conntrack-mixed-projection.md)
+
+## Kali notification header compatibility — 2026-12-02 KST
+
+Operator-reported actual diagnostic in an isolated namespace with local ct rule and explicit deletion: delete exit 0; seven datagrams, NEW 1 (0x100/0x600), UPDATE 5 (0x100/0), DESTROY 1 (0x102/0). All observed sender ports and sequences zero; only DESTROY header port nonzero. Strict replay rejected the header. The decoder now permits a nonzero unsigned header port only for DESTROY; kernel sender, multicast group, flags, sequence, bounded raw datagrams and identity pairing checks remain unchanged. Header port is not authenticated requester identity. Regression includes seven synthetic observations and rejection of wrong sender, sequence, flags, kind or ID; NEW/UPDATE nonzero port still rejected. Actual rerun and exact-head CI pending. No natural expiry, losslessness, or NAT validity claim.

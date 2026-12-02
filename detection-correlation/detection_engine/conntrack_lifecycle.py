@@ -92,8 +92,12 @@ def _decode_datagram(frame, index):
             expected_flags = 0x600 if frame.group == NEW else 0
             # Deliberately narrow unsolicited kernel broadcast subset.
             # Do not apply dump sequence/destination semantics to notifications.
+            # A kernel-originated DESTROY multicast can carry the deleting
+            # requester's port ID in nlmsg_pid. This is not the actual
+            # sender address, which must still be kernel port zero above.
+            # Do not interpret the header port as authenticated attribution.
             if (kind != expected_kind or flags != expected_flags
-                    or seq != 0 or port != 0):
+                    or seq != 0 or (frame.group != DESTROY and port != 0)):
                 raise LifecycleError("Unsupported notification header")
             protocol = classify_ipv4_protocol(data)
             attrs = _attributes(data[4:], {CTA_ID})

@@ -44,6 +44,25 @@ class LifecycleTests(unittest.TestCase):
         self.assertNotIn(SCOPE.boot_id, repr(result))
         self.assertNotIn("192.0.2.10", repr(result))
 
+    def test_kernel_destroy_with_request_port(self):
+        rows = (frame(lc.NEW), *(frame(lc.UPDATE, tick=3000+i)
+                                 for i in range(5)),
+                frame(lc.DESTROY, tick=4000, port=12345))
+        result = replay(*rows)
+        self.assertEqual(result.paired, (lc.ObservedPair(0, 6, (1, 2, 3, 4, 5)),))
+        self.assertEqual(result.datagrams, rows)
+        self.assertFalse(result.capture_completeness_verified)
+        self.assertFalse(result.nat_validity_verified)
+        self.assertNotEqual(result.capture_sha256,
+                            replay(*rows[:-1], frame(lc.DESTROY, tick=4000)).capture_sha256)
+        for bad in (replace(rows[-1], sender_port=12345),
+                    frame(lc.DESTROY, tick=4000, port=12345, seq=1),
+                    frame(lc.DESTROY, tick=4000, port=12345, flags=0x600),
+                    frame(lc.DESTROY, tick=4000, port=12345, kind=lc.CT_NEW),
+                    frame(lc.DESTROY, ident=99, tick=4000, port=12345)):
+            with self.subTest(bad=bad), self.assertRaises(lc.LifecycleError):
+                replay(*rows[:-1], bad)
+
     def test_empty_and_left_censored(self):
         self.assertEqual(replay().observations, ())
         result = replay(frame(lc.UPDATE), frame(lc.DESTROY, tick=3000),
@@ -93,6 +112,7 @@ class LifecycleTests(unittest.TestCase):
         for bad in (
             frame(lc.NEW, flags=0), frame(lc.UPDATE, flags=0x600),
             frame(lc.NEW, seq=1), frame(lc.NEW, port=123),
+            frame(lc.UPDATE, port=123),
             frame(lc.DESTROY, kind=lc.CT_NEW), frame(lc.UPDATE, kind=4),
             frame(lc.NEW, body=payload()), frame(lc.NEW, body=payload(extra=attr(12, b"x"))),
             frame(lc.NEW, body=payload(extra=attr(12, b"\0"*4)*2)),

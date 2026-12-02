@@ -386,6 +386,11 @@
 - Mixed snapshot first isolated loopback trial: TCP/UDP transfer success, baseline and payload counts 0, tuple match 0, direct false. Digest/scope true for empty result only. Rerun with namespace-local nftables output ct state rule: baseline 0, TCP/UDP success, CLI TCP 1/UDP 1, payloads 2, TCP 1/UDP exclusion 1, TCP tuple match 1, direct true, payload digest recomputation and scope true. No collector code change. Exact local HEAD not reprinted in mixed output; procedure used 6ed9391 worktree. Counts from CLI and module are sequential, not atomic. No independent digest implementation, UDP tuple validation, NAT lifetime, full Scenario B or AWS claim.
 - Operator-reported aggregate stdout only; namespace isolation checked, host post-cleanup not independently reported. Temporary rule confined to disposable namespace per procedure; kernel module autoload possible. Next: bounded notification listener in disposable namespace and explicit deletion diagnostic (not natural lifetime), S1 producer and same-child connect coordination remain pending. No main/shared DB/AWS changes; docs-only batch.
 
+### 3.58. v0.8 Detection — Conntrack notification header compatibility
+
+- Actual Kali listener reached replay but rejected header. Operator diagnostic on 6ed9391 worktree in disposable network namespace: explicit test connection delete exit 0, seven datagrams; NEW 1 type 0x100 flags 0x600, UPDATE 5 type 0x100 flags 0, DESTROY 1 type 0x102 flags 0. All actual sender ports and sequence numbers zero; only DESTROY header port nonzero. No accepted lifecycle pair yet.
+- Allow nonzero header port only on DESTROY while keeping actual kernel sender zero, group/flags/sequence/type and identity/loss/limit checks. Preserve raw header in datagram digest; no requester attribution. Synthetic seven-event regression plus negative cases; actual rerun and CI pending. No main/shared DB/AWS changes.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
