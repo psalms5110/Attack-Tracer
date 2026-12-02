@@ -391,6 +391,12 @@
 - Actual Kali listener reached replay but rejected header. Operator diagnostic on 6ed9391 worktree in disposable network namespace: explicit test connection delete exit 0, seven datagrams; NEW 1 type 0x100 flags 0x600, UPDATE 5 type 0x100 flags 0, DESTROY 1 type 0x102 flags 0. All actual sender ports and sequence numbers zero; only DESTROY header port nonzero. No accepted lifecycle pair yet.
 - Allow nonzero header port only on DESTROY while keeping actual kernel sender zero, group/flags/sequence/type and identity/loss/limit checks. Preserve raw header in datagram digest; no requester attribution. Synthetic seven-event regression plus negative cases; actual rerun and CI pending. No main/shared DB/AWS changes.
 
+### 3.59. v0.8 Detection — Kali pause / independent U1 connect harness
+
+- Exact d22f0c8 operator local Lifecycle tests: 11/11 OK (0.006s). Exact-head Detection, Local Demo and PostgreSQL/API CI completed/success. Latest detached Kali worktree d22f0c8. Actual corrected Lifecycle replay rerun still pending; prior diagnostic 7 datagrams is not a validated pair.
+- Kali unavailable again; user requested offline implementation. Added separate fixed loopback parent listener and independent blocking child U1 SOCKET/COOKIE/CONNECT/CLOSE smoke; parent validates private child identity/frame and independently observed accepted tuple. No kernel P1/S1 synthesis, packet payload, remote target, persistence or authority. Existing nine-op FD harness unchanged. Seven synthetic/mock test methods; actual new CI and local smoke pending.
+- Resume: validate corrected Conntrack Lifecycle on Kali first, then local connect smoke at reviewed head, S1 producer and coordinated same-child/Run evidence. This connect smoke does not keep the child connected for a simultaneous snapshot or establish same-child P1, kernel socket ownership, or Scenario B. No main/shared DB/AWS modification.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
