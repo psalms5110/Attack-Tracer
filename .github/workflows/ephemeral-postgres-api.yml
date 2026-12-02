@@ -162,6 +162,32 @@ jobs:
       - name: Verify the same direct-child candidate in Chromium
         working-directory: frontend
         run: node e2e/ci-raw-workflow.mjs direct-child
+      - name: Back up populated synthetic PostgreSQL and restore into a new isolated database
+        env:
+          CI_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          test "$RUN_EPHEMERAL_PG_API_TESTS" = 1
+          test "$DB_NAME" = capstone_ci_ephemeral
+          test "$DB_USER" = capstone_ci
+          test "$DB_HOST" = 127.0.0.1
+          test "$DB_PORT" = 5432
+          [[ "$CI_POSTGRES_CONTAINER" =~ ^[0-9a-f]{64}$ ]]
+          umask 077
+          scratch="$(mktemp -d "$RUNNER_TEMP/capstone-restore.XXXXXXXX")"
+          trap 'rm -f -- "$scratch/synthetic.dump"; rmdir -- "$scratch"' EXIT
+          timeout 60s docker exec "$CI_POSTGRES_CONTAINER" pg_dump -U capstone_ci \
+            -d capstone_ci_ephemeral --format=custom --no-owner --no-privileges \
+            > "$scratch/synthetic.dump"
+          test -s "$scratch/synthetic.dump"
+          timeout 60s docker exec "$CI_POSTGRES_CONTAINER" createdb -U capstone_ci \
+            -T template0 capstone_ci_restore
+          timeout 60s docker exec -i "$CI_POSTGRES_CONTAINER" pg_restore -U capstone_ci \
+            -d capstone_ci_restore --no-owner --no-privileges --exit-on-error \
+            --single-transaction < "$scratch/synthetic.dump"
+          python backend/tests/verify_ci_backup_restore.py
       - name: Print bounded local service logs on failure
         if: failure()
         run: |
