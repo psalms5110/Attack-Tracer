@@ -409,6 +409,12 @@
 - Separate fixed loopback S1 TCP connect candidate: P1, SOCKET/COOKIE/CLOSE, K1 typed tcp_v4_connect fexit (struct sock cookie/tuple and kernel return), X1 syscall exit identity/return, bounded ordered K1/X1 join to existing S1 replay, independently accepted parent tuple. No fabricated U1 or kernel return. Five synthetic/mock methods; exact-head CI and actual compile/attach pending.
 - No arbitrary target, payload, DB or main/shared AWS change. Same-child independent U1, coordinated snapshot/lifecycle and Scenario B still pending. Kali resume at d22f0c8 corrected Lifecycle rerun, then approved U1 and S1 smokes on reviewed head. BTF fields, fexit availability, integer casts, map/printf syntax and actual event order unverified.
 
+### 3.62. v0.8 Detection — same-child P1/S1/U1 connect integration candidate
+
+- 34b0584 exact-head [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46890572741), [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46890572907), [PostgreSQL/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46890572629) completed/success. Actual S1 compile/attach and U1 connect remain pending.
+- Added fixed same-child connect coordinator reusing existing P1/S1 probe and independent U1 child. Kernel stdout and child-owned exclusive mode-0600 temporary frame in supervisor private directory are distinct. Exact raw re-decode, traced parent/EUID, post-exec independent identity, FD/cookie/tuple/sequence and 100ms observation-lag checks; parent accept tuple. Seven synthetic/mock/private-file tests; exact-head CI and actual field run pending. Normal cleanup only, no authenticated transport or lossless/ownership claim; bpftrace direct-parent assumption must be tested.
+- No main/shared DB/AWS change. Kali resume still corrected Lifecycle (d22f0c8), U1 and S1 standalone smokes, then same-child connect. Simultaneous listener readiness and live snapshot while connected remain pending; no full Scenario B.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
