@@ -362,6 +362,13 @@
 - 고정 자식 프로세스, private bounded pipe, 10초 I/O deadline, 실패 시 kill/reap, 원본 child reference 및 U1 고정 9-operation identity/time/FD/cookie 검증. CLI 명시적 승인 필요; 원본 출력 또는 저장 없음. 신규 [harness 기술 기록](../../technical/2026-12-02/witness-harness-local-fd.md).
 - 테스트 6개 작성. 신규 CI 및 실제 FD smoke 미검증. P1/S1 생산자, 실제 connect, Conntrack 동시 수집, audit/EVE, 실환경 평가 미완료. 기존 mapping/API/DB 및 main/공통/타 역할 변경 없음.
 
+### 3.54. v0.8 Detection — Phase 15A Kali local smoke 실측
+
+- #184 60676cc exact-head [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46690598739), [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46690598788), [PostgreSQL/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46690598902) completed/success.
+- 2026-12-02 KST operator-supplied terminal output: Kali x86_64 7.2.15+kali-amd64, previously reported Python 3.14.8, bpftrace 0.27.1, bpftool 7.8.0/libbpf 1.8, conntrack 1.4.9. BTF/module BTF/kprobe_multi reported available. Local detached worktree prepared for 60676cc; exact local HEAD not reprinted with smoke output.
+- `python3 -m detection_engine.witness_harness --approve-local-fd-smoke`: status local_user_fd_smoke_only, operation_count 9, fd_reused true, kernel_witness_verified false, capture_completeness_verified false, database_written false. Operator-reported real user-space smoke succeeds; raw child records not exported, exit code not separately printed. Not independent kernel evidence or AWS/Scenario B validation.
+- Next: existing fixed benign P1 producer actual compatibility smoke on Kali 0.27.1, then independent S1 and coordinated collection. No shared DB/main/AWS modifications. Documentation-only new commit; no new functional test claim.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
