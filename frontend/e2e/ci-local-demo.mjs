@@ -29,6 +29,51 @@ try {
   const table = page.getByTestId('local-detection-table');
   await table.locator('tbody tr').first().waitFor();
   assert.equal(await table.locator('tbody tr').count(), 2);
+  // Phase 13: verify actual per-Reason membership rather than matching the
+  // separate Incident-level Events list. The fixture is synthetic.
+  const incidentApi = '/api/v1/incidents/' + encodeURIComponent(incident.incident_id);
+  const incidentUrl = origin + '/incidents/' + encodeURIComponent(incident.incident_id) + '?source=local';
+  const stored = await get(incidentApi);
+  assert.equal(stored.correlation_reasons.length, 4);
+  await page.goto(incidentUrl);
+  const incidentDetail = page.getByTestId('local-incident-detail');
+  const reasons = incidentDetail.getByRole('heading', { name: 'Correlation Reasons (4)', exact: true }).locator('..');
+  await reasons.waitFor();
+  assert.equal(await reasons.locator('li').count(), stored.correlation_reasons.length);
+  for (const reason of stored.correlation_reasons) {
+    const row = reasons.locator('li').filter({ has: page.getByText(reason.reason_id, { exact: true }) });
+    assert.equal(await row.count(), 1);
+    const links = row.getByRole('link');
+    assert.equal(await links.count(), reason.event_ids.length);
+    const actual = await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+    assert.deepEqual(actual, reason.event_ids.map(id => '/events/' + encodeURIComponent(id) + '?source=local'));
+    for (const id of reason.event_ids) assert.ok(stored.event_ids.includes(id));
+  }
+  const first = stored.correlation_reasons[0];
+  const selected = first.event_ids[0];
+  await reasons.locator('li').filter({ has: page.getByText(first.reason_id, { exact: true }) })
+    .getByRole('link', { name: '↳ ' + selected, exact: true }).click();
+  assert.equal(page.url(), origin + '/events/' + encodeURIComponent(selected) + '?source=local');
+  const linkedEvent = page.getByTestId('local-event-detail');
+  await linkedEvent.getByTestId('controlled-event-action').waitFor();
+  await linkedEvent.getByText(selected, { exact: true }).waitFor();
+  await page.goBack();
+  await reasons.waitFor();
+  assert.equal(page.url(), incidentUrl);
+
+  // Browser-only fault injection: reject a reason outside the Incident
+  // membership. This does not modify PostgreSQL or the actual API response.
+  const invalid = structuredClone(stored);
+  invalid.correlation_reasons[0].event_ids = ['ci-unrelated-event'];
+  await page.route('**' + incidentApi, route => route.fulfill({ status: 200, json: invalid }), { times: 1 });
+  await page.reload();
+  await incidentDetail.getByText('Local Incident API is unavailable, the record was not found, or its response is invalid. No sample data substituted.', { exact: true }).waitFor();
+  assert.equal(await reasons.count(), 0);
+  assert.equal(await incidentDetail.getByText('ci-unrelated-event', { exact: true }).count(), 0);
+  await incidentDetail.getByRole('button', { name: 'Try again', exact: true }).click();
+  await reasons.waitFor();
+  assert.equal(await reasons.locator('li').count(), 4);
+  console.log('PASS: Reason-specific Event links, Local mode, back navigation, invalid membership and retry');
   await page.goto(origin + '/incidents/' + incident.incident_id + '?source=local&tab=path');
   const panel = page.getByTestId('local-attack-path');
   await panel.getByTestId('local-attack-path-graph').waitFor();
