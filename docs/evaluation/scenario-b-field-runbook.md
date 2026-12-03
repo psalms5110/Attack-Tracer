@@ -127,3 +127,7 @@ After actual approved intake and independent external witness acquisition, use [
 ### 2026-11-30 — v0.7 field and evaluation handoff
 
 [실측 Run 및 독립 평가 인수 체크시트](scenario-b-field-evaluation-checksheet.md)를 비공개 작업 공간에 복사해 승인 범위, 기회 정의, 원본·Witness 인수, 독립 labels 고정 및 예측 대조를 기록한다. 최신 검토 후보 #178 `591d52a63ca8cdbd110865a8ae351ddec7310179`의 4개 CI workflow / 7개 job 성공을 조회했다. 실제 실행은 별도 승인된 정확한 SHA를 확인한 후 진행한다. 개인 PC 시연, 실제 attach 및 수집, 독립 정답은 아직 검증되지 않았다. 이전 기준과 기록은 역사적 근거로 유지한다.
+
+### 2026-12-02 — v0.8 local collector resume and final handoff
+
+Use [v0.8 Detection resume and handoff](v08-detection-resume-and-handoff.md) for the staged local smoke sequence, exact-head status and boundary between the local diagnostic and the actual approved Run. Existing G0–G6 and independent review/labels remain in force. Local loopback success does not authorize real mapping, database insert or Scenario B completion.
