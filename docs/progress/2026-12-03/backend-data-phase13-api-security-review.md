@@ -67,6 +67,66 @@ $env:PYTHONPATH = "$(Get-Location);$(Resolve-Path ..\detection-correlation);$(Re
 python -m pytest tests/ -q -rs
 ```
 
+### 3.6 Endpoint-by-Endpoint Response and Access Review
+
+총 14개 GET 엔드포인트를 대상으로 응답 모델, 입력 검증, 레코드 참조 무결성 및 접근 경계를 검토했다. `routes.py`에서 확인한 범위 내에서는 POST/PUT/PATCH/DELETE 엔드포인트가 확인되지 않았다.
+
+| 구분 | Endpoint | Response Model | 검토 결과 |
+|---|---|---|---|
+| Events | `GET /events` | `Page[EventView]` | source_type, 시간 범위, src_ip 검증 및 limit/offset 제한 |
+| Events | `GET /events/{event_id}` | `EventView` | 존재 여부 및 event_id 일치 확인, 명시적 응답 필드 투영 |
+| Events | `GET /events/{event_id}/display` | `EventDisplay` | 제한된 표시 필드 및 코드 allowlist 적용 |
+| Detections | `GET /detections` | `Page[DetectionView]` | rule_id/severity 허용 목록, 페이지네이션 및 Sanitization |
+| Detections | `GET /detections/{detection_id}` | `DetectionView` | 존재 여부 및 detection_id 일치 확인, Sanitization |
+| Detections | `GET /detections/{detection_id}/display` | `DetectionDisplay` | 탐지 유형별 표시 코드 및 메트릭 범위 검증 |
+| Incidents | `GET /incidents` | `Page[IncidentView]` | severity/status 허용 목록, 페이지네이션 및 Sanitization |
+| Incidents | `GET /incidents/{incident_id}` | `IncidentView` | 존재 여부 및 incident_id 일치 확인, Sanitization |
+| Incidents | `GET /incidents/{incident_id}/display` | `IncidentDisplay` | 제목·연관 사유를 제한된 코드로 변환 |
+| Incidents | `GET /incidents/{incident_id}/timeline` | `TimelineView` | Incident/Event 참조 무결성, UTC timestamp 파싱 및 시간순 정렬 |
+| Incidents | `GET /incidents/{incident_id}/attack-path` | `AttackPathView` | Incident 존재 및 Attack Path의 incident_id 일치 확인 |
+| Statistics | `GET /statistics/detections` | `DetectionStatistics` | 규칙·심각도별 분포 순서 및 전체 합계 일치 검증 |
+| Evidence | `GET /events/{event_id}/evidence/metadata` | `EvidenceMetadataView` | 원본 참조 내용 없이 제한된 메타데이터만 반환 |
+| Evidence | `GET /events/{event_id}/evidence` | `EvidenceView` | Bearer Token 의존성 검증 후 Evidence 조회, no-store 적용 |
+
+#### Input and Pagination Validation
+
+- Event 목록: source_type은 nginx/suricata/auditd로 제한한다. from/to는 시간대가 있는 timestamp로 파싱하며 시작 시간이 종료 시간보다 늦으면 422를 반환한다. src_ip는 IP 주소 형식으로 검증한다.
+- Detection 목록: rule_id는 DET-001~DET-004 및 other, severity는 informational~critical 허용값으로 제한한다.
+- Incident 목록: severity 및 status를 정의된 Literal 값으로 제한한다.
+- 목록 API의 limit은 1~100, offset은 0~2,147,483,647 범위다.
+- 잘못된 입력은 FastAPI/Pydantic 검증 또는 명시적 검증을 통해 422로 처리한다.
+
+#### Response Schema and Display Projection
+
+- StrictModel은 `extra="forbid"`를 적용해 선언되지 않은 추가 필드를 거부한다.
+- EventView는 Common Event v0.1.0의 제한된 필드를 반환하며 raw_ref, raw_event, source_fields를 노출하지 않는다.
+- HTTP 요청 Event는 HTTP 요약 정보가 있어야 한다.
+- DetectionView는 confidence 0~1, severity 및 assessment 허용값, event_ids 중복 방지를 검증한다.
+- IncidentView는 status/severity 허용값과 event_ids 중복 방지를 검증한다.
+- TimelineView는 UTC timestamp 및 event category를 제한한다.
+- AttackPathView는 edge의 evidence_kind를 observed/inferred로 구분한다.
+- DetectionStatistics는 규칙 및 심각도 분포 순서와 각 분포의 합계가 total과 일치하는지 검증한다.
+- EventDisplay, DetectionDisplay, IncidentDisplay는 임의의 설명 문자열 대신 제한된 코드와 검증된 메트릭을 반환한다.
+- Page 래퍼는 일반 BaseModel을 사용하므로 StrictModel과 동일한 추가 필드 거부 정책을 적용하지 않는다. 개별 응답 항목 모델의 검증과는 구분한다.
+
+#### Referential Integrity and Evidence Access
+
+- Event, Detection, Incident 상세 조회는 저장소 반환 레코드의 식별자가 요청 식별자와 일치하는지 확인한다.
+- Timeline은 Incident의 event_ids를 기준으로 Event를 조회한다. 참조 Event 누락, ID 불일치 또는 잘못된 timestamp는 빈 결과로 처리하지 않고 500 무결성 오류로 처리한다.
+- Attack Path는 Incident 존재 여부와 반환된 경로의 incident_id를 확인한다.
+- Evidence Metadata는 event_id, source_type, 원본 참조 존재 여부, 마스킹된 레코드 존재 여부, redacted 여부만 반환한다.
+- Full Evidence는 `require_evidence_access`를 통해 Bearer Token을 확인한 다음 저장소에서 Evidence를 조회한다. 인증 실패 시 401, 접근 기능 비활성화 시 503 응답을 정의한다.
+- Evidence 응답에는 Cache-Control: no-store가 적용된다. API 전체에도 no-store 미들웨어가 적용된다.
+
+#### Security Review Findings
+
+- Full Evidence의 공유 Bearer Token은 임시 개발 접근 게이트다. 사용자별 인증·인가, RBAC, 객체별 권한 검증 또는 감사 로그를 대체하지 않는다.
+- Evidence Metadata 및 일반 Event/Detection/Incident API에는 사용자별 인증이 적용되지 않는다. 현재 API 계약의 로컬 폐쇄 환경 전제를 유지해야 한다.
+- Sanitization은 민감 키와 문자열 패턴을 중심으로 동작한다. 모든 자유 형식 로그 문자열의 비밀값 제거를 보장하는 범용 DLP로 간주할 수 없다.
+- DetectionView의 matched_fields는 임의 키/값 구조를 허용하므로 실제 데이터의 민감정보 정책과 Sanitization 동작을 지속적으로 확인해야 한다.
+- Display Projection은 저장된 결과의 제한된 표시를 위한 것으로, 탐지 재실행이나 원본 근거의 진위 검증을 의미하지 않는다.
+- 이번 검토는 코드와 로컬 테스트 범위에 한정된다. 실제 PostgreSQL 통합, Scenario B 원본 데이터, 운영 인증·인가 및 외부 공개 환경의 보안 검증은 포함하지 않는다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -134,7 +194,7 @@ API 테스트에서는 실패가 발생하지 않았다.
 
 ## 7. Next Steps & Dependencies
 
-- 다음 작업: Phase 13 엔드포인트별 응답 필드 및 접근 경계 검토표를 최종 정리한다.
+- 완료: Phase 13 엔드포인트별 응답 필드 및 접근 경계 검토표 작성
 - 다음 작업: 실제 PostgreSQL 통합 테스트를 별도 격리 환경에서 실행한다.
 - 다음 작업: 검토 결과에 따라 필요한 최소 수정 사항이 있는지 판단한다.
 - 다른 담당 영역 전달 사항: Frontend의 Controlled Display 및 Reason-Event 연결 계약은 기존 API 응답 구조와 대조해 확인해야 한다.
