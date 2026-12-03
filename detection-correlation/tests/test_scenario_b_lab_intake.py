@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from detection_engine.scenario_b_lab_intake import DIRECTORIES, FILENAMES, inspect_intake, main
 from test_scenario_b_raw_workflow import ScenarioBRawWorkflowTests
@@ -69,6 +70,60 @@ class LabIntakeTests(unittest.TestCase):
         (self.root / ".git").mkdir()
         with self.assertRaises(ValueError):
             self.inspect()
+
+    def test_hard_link_export_blocks_before_ingestion(self):
+        path = self.files["nginx"]
+        alias = self.root / "nginx-alias.log"
+        os.link(path, alias)
+        with patch("detection_engine.scenario_b_lab_intake.prepare_raw_exports") as prepare:
+            result = self.inspect()
+        prepare.assert_not_called()
+        self.assertEqual(result["status"], "needs_attention")
+        self.assertIsNone(result["source_counts"])
+        self.assertIsNone(result["observation_shape_counts"])
+        self.assertIn({"check": "private_regular_export_required", "source": "nginx"},
+                      result["blockers"])
+
+    def test_symlink_directory_and_noncanonical_root_block_before_ingestion(self):
+        labels = self.root / "labels"
+        target = self.root / "labels-original"
+        labels.rename(target)
+        labels.symlink_to(target, target_is_directory=True)
+        with patch("detection_engine.scenario_b_lab_intake.prepare_raw_exports") as prepare:
+            result = self.inspect()
+            alias = self.root / "workspace-alias"
+            alias.symlink_to(self.root, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                inspect_intake(alias, self.ids, **self.options)
+        prepare.assert_not_called()
+        self.assertEqual(result["status"], "needs_attention")
+        self.assertIn({"check": "private_directory_required", "directory": "labels"},
+                      result["blockers"])
+
+    def test_git_ancestor_and_invalid_source_config_block_before_ingestion(self):
+        with patch("detection_engine.scenario_b_lab_intake.prepare_raw_exports") as prepare:
+            duplicates = dict(self.ids, nginx=self.ids["auditd"])
+            for bad_ids in (duplicates, dict(self.ids, nginx=" "), {"nginx": self.ids["nginx"]}):
+                with self.subTest(source_count=len(bad_ids)), self.assertRaises(ValueError):
+                    inspect_intake(self.root, bad_ids, **self.options)
+            with self.assertRaises(ValueError):
+                self.inspect(start="2026-10-14T00:00:00+00:00")
+            nested = self.root / "nested-workspace"
+            nested.mkdir(mode=0o700)
+            (self.root / ".git").mkdir()
+            with self.assertRaises(ValueError):
+                inspect_intake(nested, self.ids, **self.options)
+        prepare.assert_not_called()
+
+    def test_owner_read_only_exports_accepted_without_modification(self):
+        for path in self.files.values():
+            path.chmod(0o400)
+        before = {p: (p.read_bytes(), p.stat().st_mode) for p in self.files.values()}
+        result = self.inspect()
+        self.assertEqual(result["status"], "ready_for_independent_review")
+        self.assertEqual(before, {p: (p.read_bytes(), p.stat().st_mode) for p in self.files.values()})
+        self.assertFalse(result["ground_truth_verified"])
+        self.assertFalse(result["database_written"])
 
     def test_window_and_invalid_scope(self):
         result = self.inspect(start="2026-10-14T12:49:25Z")

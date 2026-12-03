@@ -131,3 +131,7 @@ After actual approved intake and independent external witness acquisition, use [
 ### 2026-12-02 — v0.8 local collector resume and final handoff
 
 Use [v0.8 Detection resume and handoff](v08-detection-resume-and-handoff.md) for the staged local smoke sequence, exact-head status and boundary between the local diagnostic and the actual approved Run. Existing G0–G6 and independent review/labels remain in force. Local loopback success does not authorize real mapping, database insert or Scenario B completion.
+
+### 2026-12-03 — integrated candidate and sensor intake worksheet
+
+Use [sensor/intake worksheet](v07-lab-sensor-intake-checksheet.md) with the existing field checksheet to distinguish active service, configured capture path and independently observed coverage. The combined synthetic CI at de5f280 passed; see [exact evidence](v07-integrated-validation.md). No current AWS inspection or same-Run approval has occurred. Do not proceed through blocked field gates.

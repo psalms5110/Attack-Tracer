@@ -50,3 +50,7 @@ UTC inputs must end in Z; start before end. As of stabilization Phase 03, summar
 | Frontend | actual Incident/Timeline/Path comparison | distinguish mock, synthetic and real |
 
 After intake, follow [RAW prepare/analyze](../technical/2026-11-26/scenario-b-raw-workflow.md), [RC checklist](../scenario-b-v05-release-candidate.md), [independent labels](scenario-b-prediction-matching.md) and [persistence](../technical/2026-11-26/scenario-b-persistence-workflow.md). The preflight summary is not a preserved prepare package, and does not authorize analyze or insert. Six synthetic regression methods cover local intake, permissions/missing files, symlinks/Git, UTC window, parse/empty coverage, CLI status and privacy. New CI pending. Real Lab host readiness and evidence acquisition remain external.
+
+## 2026-12-03 integrated intake readiness
+
+[Sensor and intake checklist](v07-lab-sensor-intake-checksheet.md) supplements the existing field checksheet without replacing the intake contract. Four regression methods add hard-linked export rejection, symlink directory/noncanonical root, Git ancestor and invalid source/UTC inputs, and read-only file acceptance. Invalid layouts are checked to block before parsing; no new intake behavior or output format. New exact-head CI pending. Immutable exports and actual sensor coverage remain independently required.

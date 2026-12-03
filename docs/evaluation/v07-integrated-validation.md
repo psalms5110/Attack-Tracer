@@ -38,3 +38,14 @@ After the four merges, independently compared the entire recursive leaf tree to 
 ## Decision boundaries
 
 Review candidate only. The S1 warning diagnosis remains on exact Kali 7098088, with A–D minimal test not yet executed. No source changes to the producer in this documentation commit. Lab coverage, same Run RAW evidence, independent labels, actual database/UI handoff, local cross-OS rehearsal and final release approval remain pending. No real log ingestion, AWS changes, public exposure, team/shared DB or main/develop update performed. If field gates remain blocked, use the explicitly synthetic Local Demo and report limited field results separately, subject to team agreement.
+
+## Exact combined verification — 2026-12-03 KST
+
+PR #194 head `de5f280d05d602210982e0a2dcbd90bed9c21647`: four workflows / seven jobs completed successfully. Verified run and job logs:
+
+- [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47127368890): 771 unit tests, 11 and 8 Backend contract tests; bounded synthetic benchmark step succeeded.
+- [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47127369461): Backend 77 passed / 1 warning; Frontend unit, lint and build succeeded.
+- [PG/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47127368862): 23 DB tests passed / 1 warning; performance job succeeded; same-process/direct-child synthetic mapping, tamper, partial rejection, late SQL rollback, commit/readback and Chromium passed. Backup/restore guard 6 tests passed; 10 tables, 247 rows and 21 API responses matched.
+- [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47127369227): actual Compose synthetic DB/API/SPA, chart drill-down, Reason-specific Event links, back navigation, invalid membership/retry, keyboard zoom/selection/reset, 60/120 graph and oversized fallback, metadata gate passed.
+
+Combined CI is verified for de5f280 only. Subsequent Lab intake regression and documentation changes require new exact-head CI. No field collector, actual Run, real evidence, independent Ground Truth, production authorization or team release approval established. Common develop remains 614acd1 at check time.
