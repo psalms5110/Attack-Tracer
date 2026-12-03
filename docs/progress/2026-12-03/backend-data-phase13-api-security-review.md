@@ -10,7 +10,7 @@
 | Task | Phase 13 — API Response Security and Access Boundary Review |
 | Status | In Progress |
 | Related Issue | N/A |
-| Related PR / Commit | `1c32c6b` (`develop/v0.7` 기준 동기화) |
+| Related PR / Commit | `1c32c6b` (reviewed code baseline), `238a61d` (endpoint review documentation) |
 
 ## 2. Objective
 
@@ -24,6 +24,7 @@ v0.7 Backend API의 응답 필드, 민감정보 노출 경계, Evidence 접근 �
 
 - 작업 브랜치: `work/v07-backend`
 - 검증 기준 커밋: `1c32c6b`
+- 문서화 커밋: `e1e1646`, `238a61d`
 - `origin/work/v07-backend` 및 `origin/develop/v0.7`과 동일한 커밋을 기준으로 확인했다.
 - 작업 시작 시 Git working tree는 clean 상태였다.
 - `backend/app/api/routes.py`, `schemas.py`, `evidence_access.py`, `result_display.py`, `main.py`, `sanitization.py` 및 `docs/specs/api-contract.md`를 검토했다.
@@ -60,12 +61,23 @@ Backend 전체 테스트 실행 시 Detection Engine 모듈 경로가 기본 Pyt
 
 동일한 경로를 로컬 PowerShell 세션에 설정한 후 전체 테스트를 다시 실행했다. 프로젝트 파일이나 런타임 코드는 수정하지 않았다.
 
+PostgreSQL Repository 통합 테스트를 위해 로컬 PostgreSQL 18 서비스의 테스트 전용 DB `capstone_test_db`를 사용했다. DB 연결 정보는 현재 PowerShell 세션의 환경 변수로만 설정했으며, 비밀번호는 저장소나 진행 기록에 포함하지 않았다.
+
 실행 명령:
 
 ```powershell
 $env:PYTHONPATH = "$(Get-Location);$(Resolve-Path ..\detection-correlation);$(Resolve-Path ..\detection-correlation\tests)"
 python -m pytest tests/ -q -rs
 ```
+
+PostgreSQL 환경 변수:
+
+- `DB_USER=postgres`
+- `DB_HOST=localhost`
+- `DB_PORT=5432`
+- `DB_NAME=capstone_test_db`
+- `RUN_POSTGRES_TESTS=1`
+- `DB_PASSWORD`는 로컬 PowerShell 세션에서 입력했으며 기록하지 않았다.
 
 ### 3.6 Endpoint-by-Endpoint Response and Access Review
 
@@ -125,7 +137,7 @@ python -m pytest tests/ -q -rs
 - Sanitization은 민감 키와 문자열 패턴을 중심으로 동작한다. 모든 자유 형식 로그 문자열의 비밀값 제거를 보장하는 범용 DLP로 간주할 수 없다.
 - DetectionView의 matched_fields는 임의 키/값 구조를 허용하므로 실제 데이터의 민감정보 정책과 Sanitization 동작을 지속적으로 확인해야 한다.
 - Display Projection은 저장된 결과의 제한된 표시를 위한 것으로, 탐지 재실행이나 원본 근거의 진위 검증을 의미하지 않는다.
-- 이번 검토는 코드와 로컬 테스트 범위에 한정된다. 실제 PostgreSQL 통합, Scenario B 원본 데이터, 운영 인증·인가 및 외부 공개 환경의 보안 검증은 포함하지 않는다.
+- 이번 검토는 코드와 로컬 테스트 범위에 한정된다. 실제 Scenario B 원본 데이터, 운영 인증·인가 및 외부 공개 환경의 보안 검증은 포함하지 않는다.
 
 ## 4. Verification & Results
 
@@ -133,10 +145,11 @@ python -m pytest tests/ -q -rs
 | --- | --- | --- |
 | 기준 브랜치 및 작업 트리 | `git status -sb`, `git log -1` | Passed |
 | API 테스트 | `python -m pytest tests/test_api.py -q` | Passed — 41 tests |
-| Backend 전체 테스트 | `python -m pytest tests/ -q -rs` | Passed — 161 passed |
+| PostgreSQL Repository 테스트 파일 | `python -m pytest tests/test_postgres_repository.py -q -rs` | Passed — 11 tests |
+| Backend 전체 테스트 | `python -m pytest tests/ -q -rs` (PostgreSQL 환경 변수 설정) | Passed — 178 passed, 23 skipped |
 | Backend subtests | 전체 테스트 실행 결과 | Passed — 62 subtests |
-| PostgreSQL Repository 통합 테스트 | 전체 테스트 실행 결과 | Not Tested — 환경 변수 미설정으로 Skip |
-| Ephemeral PostgreSQL API 통합 테스트 | 전체 테스트 실행 결과 | Not Tested — GitHub Actions 전용 환경으로 Skip |
+| PostgreSQL 연결 및 DB 확인 | PostgreSQL 18, `capstone_test_db` | Passed |
+| Ephemeral PostgreSQL API 통합 테스트 | 전체 테스트 실행 결과 | Not Run Locally — GitHub Actions 전용 환경으로 23 skipped |
 | API 응답 내부 필드 제한 | `test_event_view_excludes_internal_fields` 등 | Passed |
 | Detection / Incident 민감값 처리 | `test_detection_apis_redact_sensitive_values`, `test_incident_apis_redact_sensitive_values` | Passed |
 | Evidence 접근 통제 | 토큰 설정·인증·인증 전 DB 조회 관련 테스트 | Passed |
@@ -149,15 +162,32 @@ python -m pytest tests/ -q -rs
 ### Backend 전체 테스트 결과
 
 ```text
-161 passed, 40 skipped, 1 warning, 62 subtests passed in 5.60s
+178 passed, 23 skipped, 1 warning, 62 subtests passed in 5.49s
 ```
 
-Skip 40건은 다음과 같이 구분된다.
+이전 PostgreSQL 환경 변수 미설정 실행에서는 161 passed, 40 skipped였다. 이번에는 `RUN_POSTGRES_TESTS=1` 및 로컬 PostgreSQL 접속 환경을 설정해 전체 테스트를 다시 실행했으며, 통과 테스트가 17건 증가하고 Skip이 17건 감소했다.
 
-- Ephemeral GitHub Actions PostgreSQL 환경 전용 테스트: 23건
-- `RUN_POSTGRES_TESTS=1` 설정이 필요한 PostgreSQL 통합 테스트: 17건
+Skip 23건은 모두 `tests/test_ci_postgres_api_integration.py`의 GitHub Actions 전용 Ephemeral PostgreSQL 서비스 테스트다. 해당 테스트는 로컬 실행 환경에서 수행하지 않았다.
 
-경고 1건은 Starlette TestClient와 httpx 사용 관련 Deprecation Warning이다. 테스트 실패는 발생하지 않았다.
+경고 1건은 Starlette TestClient와 httpx 사용 관련 Deprecation Warning이다. 전체 테스트에서 실패는 발생하지 않았다.
+
+### PostgreSQL Repository 테스트 결과
+
+```text
+11 passed in 2.02s
+```
+
+실제 로컬 PostgreSQL 18의 `capstone_test_db`에 연결해 다음 항목을 검증했다.
+
+- 테이블 생성 및 이벤트 저장·조회
+- Timestamp UTC 정규화
+- 이벤트 필터링, 정렬 및 페이지네이션
+- 중복 event_id 저장 거부 및 최초 데이터 보존
+- 잘못된 timestamp 및 페이지네이션 입력 거부
+- Evidence 조회 및 민감정보 마스킹
+- 마스킹 과정에서 저장된 원본 raw_event가 변경되지 않는지 확인
+
+테스트 데이터 정리는 해당 테스트 파일에서 지정한 세 개의 테스트 event_id로 한정된다. `create_tables()`는 `metadata.create_all()`을 사용하며 테스트 종료 시 DB 연결을 닫는다.
 
 ### API 테스트 결과
 
@@ -177,16 +207,21 @@ API 테스트에서는 실패가 발생하지 않았다.
   - `backend/app/main.py`
   - `backend/app/normalizers/sanitization.py`
   - `docs/specs/api-contract.md`
-- 테스트 결과: Backend API 41건 통과, 전체 Backend 161건 통과
+- 테스트 결과:
+  - Backend API 41건 통과
+  - PostgreSQL Repository 테스트 파일 11건 통과
+  - Backend 전체 테스트 178건 통과
+  - Backend subtests 62건 통과
+  - GitHub Actions 전용 테스트 23건 로컬 Skip
 - 진행 기록: `docs/progress/2026-12-03/backend-data-phase13-api-security-review.md`
-- PR / Commit: 문서 작성 및 커밋 전이므로 N/A
+- 관련 문서 커밋: `e1e1646`, `238a61d`
 
 ## 6. Issues & Limitations
 
 - Issue: 최초 전체 테스트 실행 시 `detection_engine` 모듈 import 오류가 발생했다.
 - Resolution: GitHub Actions와 동일한 모듈 경로를 `PYTHONPATH`에 설정해 해결했다.
-- Limitation: 실제 PostgreSQL Repository 및 API 통합 테스트는 이번 로컬 실행에서 수행하지 않았다.
-- Limitation: Ephemeral PostgreSQL 테스트는 GitHub Actions 전용 환경이 필요하다.
+- Resolution: 로컬 PostgreSQL 18의 테스트 전용 DB `capstone_test_db`에 연결해 PostgreSQL Repository 테스트 파일 11건을 통과시켰다.
+- Limitation: GitHub Actions 전용 Ephemeral PostgreSQL API 통합 테스트 23건은 로컬에서 실행하지 않았다. CI 실행 결과를 별도로 확인해야 한다.
 - Limitation: Full Evidence Bearer Token은 임시 접근 게이트다. 사용자별 인증·인가, RBAC, 감사 로그 및 운영 배포 보안은 별도 과제다.
 - Limitation: 일반 Event, Detection, Incident API는 사용자별 인증으로 보호되는 구조가 아니다. 현재 API 계약의 로컬 폐쇄 환경 전제를 유지해야 한다.
 - Limitation: Sanitization은 민감 키 및 문자열 패턴을 중심으로 처리하므로 모든 임의 문자열에 포함된 비밀값을 완벽히 제거하는 범용 DLP로 간주할 수 없다.
@@ -195,10 +230,11 @@ API 테스트에서는 실패가 발생하지 않았다.
 ## 7. Next Steps & Dependencies
 
 - 완료: Phase 13 엔드포인트별 응답 필드 및 접근 경계 검토표 작성
-- 다음 작업: 실제 PostgreSQL 통합 테스트를 별도 격리 환경에서 실행한다.
-- 다음 작업: 검토 결과에 따라 필요한 최소 수정 사항이 있는지 판단한다.
+- 완료: 로컬 PostgreSQL 18 Repository 통합 테스트 실행 및 11건 통과 확인
+- 다음 작업: GitHub Actions Ephemeral PostgreSQL API 통합 테스트 23건의 실행 결과를 확인한다.
+- 다음 작업: CI 결과와 현재 코드 기준을 대조하고 Phase 13의 남은 검증 항목을 판단한다.
 - 다른 담당 영역 전달 사항: Frontend의 Controlled Display 및 Reason-Event 연결 계약은 기존 API 응답 구조와 대조해 확인해야 한다.
-- 선행 조건: 실제 PostgreSQL 검증은 공유 DB가 아닌 격리된 테스트 DB를 사용한다.
+- 선행 조건: PostgreSQL Repository 테스트는 공유 DB가 아닌 로컬 테스트 전용 DB `capstone_test_db`에서 수행했다.
 - 선행 조건: 운영 인증·인가를 구현했다고 표현하지 않으며 임시 Evidence 접근 게이트의 한계를 유지한다.
 
 ## 8. References
@@ -209,9 +245,10 @@ API 테스트에서는 실패가 발생하지 않았다.
 - `backend/tests/test_api.py`
 - `backend/tests/test_postgres_repository.py`
 - `backend/tests/test_result_repository_integration.py`
+- `backend/tests/test_ci_postgres_api_integration.py`
 - `.github/workflows/ephemeral-postgres-api.yml`
 - `.github/workflows/detection-correlation-tests.yml`
 
 ---
 
-본 기록의 `Passed`는 명시된 로컬 테스트 및 코드 검토 범위에 한정한다. PostgreSQL 통합, 실제 Scenario B 데이터, 사용자별 운영 인증·인가 및 외부 공개 환경의 보안 검증을 완료했다는 의미가 아니다.
+본 기록의 `Passed`는 명시된 로컬 테스트 및 코드 검토 범위에 한정한다. 실제 Scenario B 데이터, 사용자별 운영 인증·인가 및 외부 공개 환경의 보안 검증을 완료했다는 의미가 아니다.
