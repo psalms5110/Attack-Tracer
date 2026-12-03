@@ -2,7 +2,7 @@
 import unittest
 
 from app.api.schemas import EvidenceMetadataView
-from benchmark_ci_db_api import check_public_response, PRIVATE_KEYS
+from benchmark_response_guard import check_public_response, PRIVATE_KEYS
 
 
 class BenchmarkResponseGuardTests(unittest.TestCase):
