@@ -49,3 +49,7 @@ PR #194 head `de5f280d05d602210982e0a2dcbd90bed9c21647`: four workflows / seven 
 - [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47127369227): actual Compose synthetic DB/API/SPA, chart drill-down, Reason-specific Event links, back navigation, invalid membership/retry, keyboard zoom/selection/reset, 60/120 graph and oversized fallback, metadata gate passed.
 
 Combined CI is verified for de5f280 only. Subsequent Lab intake regression and documentation changes require new exact-head CI. No field collector, actual Run, real evidence, independent Ground Truth, production authorization or team release approval established. Common develop remains 614acd1 at check time.
+
+## Lab intake regression verification — 2026-12-03 KST
+
+Exact `01a0868ff6b565a3dd919054f288fdcd927ec79c` passed [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47130492705), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47130492780), [PG/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47130492829), [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47130493059). Detection job log confirms all four added Lab tests passed and 775 tests ran (7.717s), plus 11 and 8 Backend contract tests. No intake runtime change. The following user guide/presentation documentation update does not alter runtime or tests, but any new head's CI is distinct. No actual Lab inspection or rehearsal.

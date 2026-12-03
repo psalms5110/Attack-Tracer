@@ -7,6 +7,12 @@
 > 화면은 `react-router-dom` 기반의 Dashboard / Incidents / Detections / Events 페이지로 구성되며, 모든 페이지가 **Sample(Mock, 기본)** 과 **Local API(`?source=local`)** 두 데이터 모드로 동작한다. Header의 `Sample` / `Local API` 버튼으로 전환하고, 메뉴·목록·상세·탭 링크가 같은 모드를 유지한다. Local 모드는 로컬 FastAPI의 읽기 전용 GET만 사용하며, 실패해도 Mock으로 대체하지 않는다. Sample 모드의 Dashboard에는 기존 **Local Detection / Incident API Preview**(Load local results)도 그대로 남아 있다.
 > Mock은 `docs/specs/examples`의 API Contract v0.1 예제 구조를 따르며, 실제 수집·탐지 결과가 아닙니다.
 
+## 최신 사용 기준 (v0.7 통합 후보, 2026-12-03)
+
+[사용자 가이드](../docs/user-guide-v07.md)는 #194 `01a0868`의 성공한 통합 CI 및 실제 컴포넌트/라우팅을 기준으로 작성했다. 독립 합성 [Local Demo](../demo/README.md)로 Dashboard, 서버 필터/페이지, Detection/Event 상세, Incident Reason 링크, Timeline, SVG 관계 그래프 및 metadata를 조회할 수 있다. Local 오류 시 Sample로 자동 대체하지 않는다. 현재 표준 화면은 제어된 표시 코드·HTTP method/status 등 허용 필드만 보여주며 원문 Evidence 및 임의 자유 텍스트는 일반 UI에 표시하지 않는다. #194는 미병합 검토 후보이며 운영 인증 및 실제 Run 화면 대조는 미완료.
+
+아래 날짜별 과거 구현/Preview 설명은 당시의 기록이다. 특히 선택적 Local Preview만 지원하던 시기의 설명을 현재 전체 Local 모드 제약으로 읽지 않는다. 최신 실행 방법과 화면 흐름은 위 사용자 가이드를 우선한다.
+
 ## 최신 통합 검증 (2026-11-25)
 
 main의 선택적 Event/Detection/Incident/Timeline 조회와 별개로 [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95)에서 Local Incident 상세 및 Attack Path 관계 목록을 포함한 전체 합성 Scenario B 브라우저 검증이 통과했다 ([CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427638459)). 기존 Mock과 실제 데이터는 분리하며, 전체 후보는 8 Event/5 Detection/4 Reason, 9 Node/11 Edge(Observed 8 / Inferred 3)인 합성 fixture다. 그래프 캔버스나 실제 Event/Evidence drill-down은 이 PR의 구현 범위가 아니다. [#82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82) Evidence metadata/접근 보호는 별도 검토가 필요하다. 아직 main 미병합이며, 아래 설명은 기존 main 구현 기준이다. [전체 기준선](../docs/project-status-2026-11-25.md).
@@ -49,8 +55,6 @@ npm run build
 
 ## 화면 구성 / 라우팅
 
-| 경로 | 화면 | 내용 |
-|---|---|---|
 | 경로 | Sample (기본) | Local API (`?source=local`) |
 |---|---|---|
 | `/` | 요약 카드, Recent 목록, Log Source 분포(Sample 목록 기준), Local API Preview, Relationships (Mock) | 카드 3개 = 목록 API `total` (오류 시 `Unavailable`), Recent 5건, Log Source 분포(소스별 `total`, 클릭 시 필터된 Events), Attack Path 미리보기 |

@@ -5,7 +5,7 @@
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
-> 현재 단계(2026-12-03 KST): 공통 개발 기준 `614acd1` CI 4종 성공. Backend Phase 13–15 담당자 작업이 develop에 반영되었으며, Detection 및 Backend/Frontend 지원 후보의 별도 CI도 성공했다. 별도 통합 검증 브랜치에서 #184/#187/#188/#193의 결합 호환성을 점검한다. 실제 Kali의 Conntrack Lifecycle 및 U1 TCP Connect는 제한적 성공, S1 FD는 Addrspace mismatch 진단 대기. 실제 동일 Run·독립 Ground Truth·실제 DB/UI 인수·운영 인가·main 최종 병합은 미완료. [최종 통합 준비](docs/evaluation/v07-final-readiness-20261203.md) · [통합 검증 후보](docs/evaluation/v07-integrated-validation.md).
+> 현재 단계(2026-12-03 KST): 공통 개발 기준 `614acd1` CI 4종 성공. 별도 통합 후보 #194의 `01a0868`에서 Detection·Backend·Frontend 및 Lab 인수 회귀를 결합한 CI 4종 성공. 실제 Kali Conntrack Lifecycle 및 U1 TCP Connect는 제한적 성공, S1 FD는 Addrspace mismatch 진단 대기. 실제 동일 Run·독립 Ground Truth·실제 DB/UI 인수·운영 인가·main 최종 병합은 미완료. [통합 검증 근거](docs/evaluation/v07-integrated-validation.md) · [사용자 가이드](docs/user-guide-v07.md) · [발표 검증 자료](docs/evaluation/v07-presentation-evidence.md).
 > 공식 진행률 스냅샷 기준일: 2026-11-15 (KST). 최신 검증과 별도 잠정 판단은 [Project Status](docs/project-status-2026-11-25.md) 참조.
 
 ## 팀 개발 기준 (v0.7)
@@ -13,6 +13,8 @@
 공통 개발 브랜치는 `develop/v0.7`이며 담당자별 작업 브랜치와 인수 조건은 [v0.7 팀 작업 요청서](docs/roles/v07-team-handoff-20261130.md)를 따른다. 공통 기준의 신규 CI 및 팀장 확인 전에는 변경 작업을 시작하지 않는다. 기존 Draft PR은 이력으로 보존하며 독립 병합하지 않는다.
 
 ## Local Demo (독립 합성 시연)
+
+처음 실행하는 팀원과 평가자는 [v0.7 사용자 가이드](docs/user-guide-v07.md)를 사용한다. 발표·질의응답의 검증 범위는 [발표 검증 자료](docs/evaluation/v07-presentation-evidence.md)와 구분한다. 승인된 정확한 head를 사용하며 #194는 아직 검토 후보이다.
 
 AWS나 공유 DB 없이 개인 PC에서 전체 합성 시연을 실행할 수 있는 [Docker Compose 가이드](demo/README.md)를 제공한다. 실제 PostgreSQL/FastAPI/React를 사용하되 데이터와 검토 근거는 합성이다. `develop/v0.7`의 614acd1에서 Local Demo CI 성공을 확인했다. 기대 기준은 Events 8 / Detections 5 / Incidents 1, Rule 분포 1/2/1/1, Reasons 4, Timeline 8, Attack Path 9 Nodes / 11 Edges다. 기존 #181 Kali 기동 기록과 별도 #188 UI 검증을 보존하되 새로운 통합 head 및 팀 리허설은 별도 확인한다. 실제 공격 성공·탐지 정확도·운영 인증을 의미하지 않는다. 실행 전 가이드의 승인 SHA, 로컬 Docker context 및 격리 조건을 확인한다.
 

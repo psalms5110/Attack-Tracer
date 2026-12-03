@@ -30,6 +30,8 @@ Docker context가 개인 PC의 로컬 엔진임을 먼저 확인한다. 프로�
 
 ## 시연 순서
 
+[v0.7 사용자 가이드](../docs/user-guide-v07.md)에서 화면별 사용 방법, 정확한 SHA 확인, 오류 대응 및 종료 조건을 확인한다. #194 통합 후보의 01a0868 CI 4종은 성공했으나 공통 develop에 병합되지 않았다. 별도 후보를 시연할 경우 팀 승인 후 새 clone에서 해당 브랜치와 정확한 SHA를 확인한다. 기존 공통 실행 명령을 임의 변경하지 않는다.
+
 1. Dashboard의 Events 8, Detections 5, Incidents 1 및 Rule 분포 1/2/1/1을 확인한다.
 2. DET-002 분포를 선택하여 필터된 2개 Detection으로 이동하고 상세 및 관련 Event를 확인한다.
 3. Incidents에서 candidate를 열어 4 Reasons, 8 Events, 5 Detections, Timeline, Attack Path(9 Nodes, 11 Edges)를 확인한다. 관계는 관측/추론으로 구분한다.
