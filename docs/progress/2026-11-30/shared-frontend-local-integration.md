@@ -437,6 +437,11 @@
 - Operator-reported exact 4002a44 checkout clean; user-connect CLI status local_diagnostic_smoke_passed, operation_count 4, peer_tuple_match true, all authority/persistence flags false. Local U1 connect gate passed; not same-child kernel verification.
 - First actual s1-fd CLI blocked. Bounded diagnostic rerun showed uint64-to-int64 implicit conversion warnings at FD comparisons against first/duplicate/second maps; stderr rejection worked as intended. Explicit signed int64 cast at tracepoint FD assignments and direct FD predicates in both fixed S1 producers to match signed return values and -1 sentinels. Connect producer preventive consistency fix, not independently observed warning. Source-contract assertions extended, strict stderr rejection and replay unchanged. New exact-head CI and actual rerun pending; other tracer failures may remain. No main/team/shared DB/AWS changes.
 
+### 3.67. 2026-12-03 KST — Kali paused at scalar Addrspace diagnostic
+
+- 7098088 unit tests 5/5 (0.006s) operator report; actual s1-fd still blocked. Second diagnostic reports Addrspace mismatch at args.ret, args.level/optname and args.cmd scalar comparisons; truncated stderr, precise cause not verified. No warning bypass or probe edit. A–D minimal comparison dry-run not executed; exact resume command saved in [v0.8 handoff section 7](../../evaluation/v08-detection-resume-and-handoff.md#7-kali-pause-checkpoint--2026-12-03-kst).
+- Exact 7098088 Detection, Local Demo and PostgreSQL/API CI succeeded. Field S1/ownership/completeness/NAT/Scenario B still pending. Worktree remains detached at 7098088. Documentation-only checkpoint.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |

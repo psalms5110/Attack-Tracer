@@ -85,3 +85,37 @@ Exit 0은 제한 진단 성공, 2는 잘못된 요청/환경, 3은 진단 차단
 ## 6. 최종 보고
 
 기록할 내용: exact SHA/CI, 실제 성공과 실패, raw provenance의 비공개 보존, Run 경계, 독립 평가의 대상별 결과 및 제외 사유, Backend/Frontend 인수 여부. 미확인 사항은 미확인으로 남긴다. 실제 Scenario B 및 독립 Ground Truth는 현재 미확보. 이 문서만으로 Phase 15–16 완료, PR 병합 또는 팀 인수를 선언하지 않는다.
+
+## 7. Kali pause checkpoint — 2026-12-03 KST
+
+Operator pauses before executing the minimal bpftrace A–D comparison. Last reported detached witness worktree head 7098088dc556b68d80bd06d816d8033347501e18; source tests 5/5 passed (0.006s), S1 FD smoke still blocked. First unsigned FD warnings were replaced in the diagnostic output by Addrspace mismatch warnings on args.ret comparisons and args.level/optname/cmd predicates. Diagnostic truncated to 1024 bytes; no complete compiler output or proof that all previous warnings disappeared. Strict stderr rejection remains enabled. U1 standalone connect at 4002a44 passed; corrected Lifecycle at d22f0c8 passed within isolated direct explicit deletion scope. Exact 7098088 CI [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46937158888), [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46937158859), [PostgreSQL/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46937159504) success. No live S1 success.
+
+Resume on the same clean detached worktree; confirm exact SHA and bpftrace version first. No fetch or package change required for this diagnostic. Run the pending four-case test below, capture exit code and stderr for each case; the empty branch is only a minimal compiler probe, not a real capture. If dry-run unsupported or the compiler optimizes away the comparison, record that limitation and design a second controlled diagnostic before any source changes. Do not suppress warnings or treat dry-run success as live witness proof.
+
+```bash
+sudo /usr/bin/python3 -I -B - <<'PY'
+import subprocess
+cases = {
+    "A_original": "args.ret >= 0",
+    "B_cast_argument": "(int64)args.ret >= 0",
+    "C_cast_constant": "args.ret >= (int64)0",
+    "D_cast_both": "(int64)args.ret >= (int64)0",
+}
+for name, expression in cases.items():
+    probe = ("tracepoint:syscalls:sys_exit_socket /pid == cpid/ "
+             "{ if (" + expression + ") { } }")
+    print("\\n[TEST]", name, flush=True)
+    print("EXPRESSION:", expression, flush=True)
+    try:
+        result = subprocess.run(
+            ["/usr/bin/bpftrace", "-q", "-k", "--dry-run", "-e", probe,
+             "-c", "/usr/bin/true"],
+            capture_output=True, text=True, timeout=10)
+        print("EXIT_CODE:", result.returncode)
+        print("STDERR:", result.stderr.strip() or "(empty)")
+    except subprocess.TimeoutExpired:
+        print("STATUS: TIMEOUT")
+PY
+```
+
+Next: use actual output to isolate scalar address-space issue; then repeat S1 FD, S1 TCP Connect, Same-Child and coordinated capture individually. No source modifications while Kali unavailable for this issue. No shared DB/AWS, independent labels or actual Scenario B claim.
