@@ -5,16 +5,16 @@
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
-> 현재 단계(2026-11-30 KST): #181 (`20ae3d4`) 기능 후보의 4개 CI 성공. 최신 main의 개발 기록과 기능 후보를 `develop/v0.7`에서 통합하여 팀 병렬 개발을 준비한다. Kali 독립 합성 Demo 기동 및 주요 화면 8/8 작업자 보고, AWS의 제한적 Process/FD/Cookie/Tuple 기본 관측 확보. 실제 Witness Collector·전체 Scenario B·독립 Ground Truth·팀 DB 적용·운영 인가 및 main 기능 병합은 미완료. 새 통합 head의 CI는 별도 확인한다.  
+> 현재 단계(2026-12-03 KST): 공통 개발 기준 `614acd1` CI 4종 성공. Backend Phase 13–15 담당자 작업이 develop에 반영되었으며, Detection 및 Backend/Frontend 지원 후보의 별도 CI도 성공했다. 별도 통합 검증 브랜치에서 #184/#187/#188/#193의 결합 호환성을 점검한다. 실제 Kali의 Conntrack Lifecycle 및 U1 TCP Connect는 제한적 성공, S1 FD는 Addrspace mismatch 진단 대기. 실제 동일 Run·독립 Ground Truth·실제 DB/UI 인수·운영 인가·main 최종 병합은 미완료. [최종 통합 준비](docs/evaluation/v07-final-readiness-20261203.md) · [통합 검증 후보](docs/evaluation/v07-integrated-validation.md).
 > 공식 진행률 스냅샷 기준일: 2026-11-15 (KST). 최신 검증과 별도 잠정 판단은 [Project Status](docs/project-status-2026-11-25.md) 참조.
 
 ## 팀 개발 기준 (v0.7)
 
 공통 개발 브랜치는 `develop/v0.7`이며 담당자별 작업 브랜치와 인수 조건은 [v0.7 팀 작업 요청서](docs/roles/v07-team-handoff-20261130.md)를 따른다. 공통 기준의 신규 CI 및 팀장 확인 전에는 변경 작업을 시작하지 않는다. 기존 Draft PR은 이력으로 보존하며 독립 병합하지 않는다.
 
-## Local Demo (검토 후보)
+## Local Demo (독립 합성 시연)
 
-AWS나 공유 DB 없이 개인 PC에서 전체 합성 시연을 실행할 수 있는 [Docker Compose 가이드](demo/README.md)를 추가했다. 현재 통합 후보의 실제 DB/API/Frontend를 사용하되 데이터와 검토 근거는 합성이다. #181의 Compose CI 성공 및 Kali 기동·주요 화면 확인은 기록되어 있다. 새 통합 head 및 다른 팀원 PC는 별도 검증하며 main 기능 병합 전이다.
+AWS나 공유 DB 없이 개인 PC에서 전체 합성 시연을 실행할 수 있는 [Docker Compose 가이드](demo/README.md)를 제공한다. 실제 PostgreSQL/FastAPI/React를 사용하되 데이터와 검토 근거는 합성이다. `develop/v0.7`의 614acd1에서 Local Demo CI 성공을 확인했다. 기대 기준은 Events 8 / Detections 5 / Incidents 1, Rule 분포 1/2/1/1, Reasons 4, Timeline 8, Attack Path 9 Nodes / 11 Edges다. 기존 #181 Kali 기동 기록과 별도 #188 UI 검증을 보존하되 새로운 통합 head 및 팀 리허설은 별도 확인한다. 실제 공격 성공·탐지 정확도·운영 인증을 의미하지 않는다. 실행 전 가이드의 승인 SHA, 로컬 Docker context 및 격리 조건을 확인한다.
 
 ```bash
 docker compose -f demo/compose.yaml up --build -d --wait --wait-timeout 180
@@ -125,6 +125,13 @@ DVWA는 공격 및 정상 트래픽을 재현하기 위한 의도적으로 취�
 Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으며, auditd 서비스의 기본 기록 기능도 확인했다. 다만 Docker 내부의 특정 공격 행위가 auditd의 어떤 Host Event로 기록되는지는 추가 검증 대상이다.
 
 ## Current Progress
+
+### 2026-12-03 통합 준비 현황
+
+- 공통 develop `614acd1` CI 4종 성공. Backend 담당자의 Phase 13–15 검토 및 성능 기록 병합 완료.
+- Detection #184: 별도 CI 성공, 실제 Conntrack Lifecycle/U1 진단 성공. S1 및 동일 child 실측 미완료. [Kali 재개 체크포인트](docs/evaluation/v08-detection-resume-and-handoff.md#7-kali-pause-checkpoint--2026-12-03-kst).
+- Backend #187: 합성 PostgreSQL logical restore 10개 테이블/247행/21 API 응답 일치. Frontend #188: Reason 링크, 오류 복구, 키보드·그래프 규모 합성 검증 성공. 두 지원 PR은 미병합 상태에서 통합 후보로만 결합했다.
+- [통합 검증 후보](docs/evaluation/v07-integrated-validation.md): 개별 PR의 정확한 소스와 병합 부모 및 검증 범위. 새 통합 후보 CI·팀 승인·리허설은 미확정. 기존 공식 진행률 스냅샷은 갱신하지 않는다.
 
 ### 최신 검증 요약 (2026-11-29, KST)
 
