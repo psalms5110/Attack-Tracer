@@ -8,7 +8,7 @@
 | Author | somm3122 |
 | Work Area | Backend / Data |
 | Task | Phase 13 — API Response Security and Access Boundary Review |
-| Status | In Progress |
+| Status | Completed |
 | Related Issue | N/A |
 | Related PR / Commit | `1c32c6b` (reviewed code baseline), `238a61d` (endpoint review documentation) |
 
@@ -149,7 +149,9 @@ PostgreSQL 환경 변수:
 | Backend 전체 테스트 | `python -m pytest tests/ -q -rs` (PostgreSQL 환경 변수 설정) | Passed — 178 passed, 23 skipped |
 | Backend subtests | 전체 테스트 실행 결과 | Passed — 62 subtests |
 | PostgreSQL 연결 및 DB 확인 | PostgreSQL 18, `capstone_test_db` | Passed |
-| Ephemeral PostgreSQL API 통합 테스트 | 전체 테스트 실행 결과 | Not Run Locally — GitHub Actions 전용 환경으로 23 skipped |
+| Ephemeral PostgreSQL API 통합 테스트 | GitHub Actions Workflow #167, commit 586a5f3, develop/v0.7 | Passed — Workflow Success |
+| Chromium Browser E2E | GitHub Actions Workflow #167 | Passed |
+| PostgreSQL / ASGI API Performance Job | GitHub Actions Workflow #167 | Passed |
 | API 응답 내부 필드 제한 | `test_event_view_excludes_internal_fields` 등 | Passed |
 | Detection / Incident 민감값 처리 | `test_detection_apis_redact_sensitive_values`, `test_incident_apis_redact_sensitive_values` | Passed |
 | Evidence 접근 통제 | 토큰 설정·인증·인증 전 DB 조회 관련 테스트 | Passed |
@@ -197,6 +199,27 @@ Skip 23건은 모두 `tests/test_ci_postgres_api_integration.py`의 GitHub Actio
 
 API 테스트에서는 실패가 발생하지 않았다.
 
+### GitHub Actions Ephemeral PostgreSQL 통합 검증
+
+- Workflow: Ephemeral PostgreSQL to FastAPI Integration
+- Run ID: #167
+- Trigger: workflow_dispatch
+- Branch: develop/v0.7
+- Commit: 586a5f3
+- Overall Result: Success
+- Duration: 2m 54s
+
+세 Job 모두 성공했다.
+
+1. Disposable PostgreSQL, Repository and FastAPI
+2. Chromium browser + Vite + FastAPI + disposable PostgreSQL
+3. Bounded synthetic PostgreSQL and ASGI API performance
+
+- Annotation: Node.js 20 deprecation warning 1건
+- 실패한 Job: 없음
+
+본 결과는 일회용 PostgreSQL 및 합성 데이터 기반 CI 검증이며, 실제 Scenario B 원본 데이터의 검증을 의미하지 않는다.
+
 ## 5. Deliverables
 
 - 검토 대상:
@@ -213,6 +236,8 @@ API 테스트에서는 실패가 발생하지 않았다.
   - Backend 전체 테스트 178건 통과
   - Backend subtests 62건 통과
   - GitHub Actions 전용 테스트 23건 로컬 Skip
+  - GitHub Actions Ephemeral PostgreSQL Workflow #167 전체 성공
+  - Disposable PostgreSQL, FastAPI, Chromium E2E 및 성능 검증 Job 3개 통과
 - 진행 기록: `docs/progress/2026-12-03/backend-data-phase13-api-security-review.md`
 - 관련 문서 커밋: `e1e1646`, `238a61d`
 
@@ -221,7 +246,8 @@ API 테스트에서는 실패가 발생하지 않았다.
 - Issue: 최초 전체 테스트 실행 시 `detection_engine` 모듈 import 오류가 발생했다.
 - Resolution: GitHub Actions와 동일한 모듈 경로를 `PYTHONPATH`에 설정해 해결했다.
 - Resolution: 로컬 PostgreSQL 18의 테스트 전용 DB `capstone_test_db`에 연결해 PostgreSQL Repository 테스트 파일 11건을 통과시켰다.
-- Limitation: GitHub Actions 전용 Ephemeral PostgreSQL API 통합 테스트 23건은 로컬에서 실행하지 않았다. CI 실행 결과를 별도로 확인해야 한다.
+- Resolution: GitHub Actions Workflow #167에서 Ephemeral PostgreSQL API, Chromium E2E, PostgreSQL/ASGI 성능 검증 Job 3개가 모두 성공했다.
+- Limitation: CI 검증은 합성 데이터 및 일회용 PostgreSQL 환경에 한정된다. 실제 Scenario B 원본 데이터와 운영 인증·인가 검증은 별도 범위다.
 - Limitation: Full Evidence Bearer Token은 임시 접근 게이트다. 사용자별 인증·인가, RBAC, 감사 로그 및 운영 배포 보안은 별도 과제다.
 - Limitation: 일반 Event, Detection, Incident API는 사용자별 인증으로 보호되는 구조가 아니다. 현재 API 계약의 로컬 폐쇄 환경 전제를 유지해야 한다.
 - Limitation: Sanitization은 민감 키 및 문자열 패턴을 중심으로 처리하므로 모든 임의 문자열에 포함된 비밀값을 완벽히 제거하는 범용 DLP로 간주할 수 없다.
@@ -230,12 +256,11 @@ API 테스트에서는 실패가 발생하지 않았다.
 ## 7. Next Steps & Dependencies
 
 - 완료: Phase 13 엔드포인트별 응답 필드 및 접근 경계 검토표 작성
-- 완료: 로컬 PostgreSQL 18 Repository 통합 테스트 실행 및 11건 통과 확인
-- 다음 작업: GitHub Actions Ephemeral PostgreSQL API 통합 테스트 23건의 실행 결과를 확인한다.
-- 다음 작업: CI 결과와 현재 코드 기준을 대조하고 Phase 13의 남은 검증 항목을 판단한다.
-- 다른 담당 영역 전달 사항: Frontend의 Controlled Display 및 Reason-Event 연결 계약은 기존 API 응답 구조와 대조해 확인해야 한다.
-- 선행 조건: PostgreSQL Repository 테스트는 공유 DB가 아닌 로컬 테스트 전용 DB `capstone_test_db`에서 수행했다.
-- 선행 조건: 운영 인증·인가를 구현했다고 표현하지 않으며 임시 Evidence 접근 게이트의 한계를 유지한다.
+- 완료: 로컬 PostgreSQL 18 Repository 통합 테스트 11건 통과
+- 완료: GitHub Actions Ephemeral PostgreSQL Workflow #167 전체 성공 확인
+- 완료: API 보안 및 PostgreSQL 통합 검증 결과 문서화
+- 후속 작업: Frontend Controlled Display 및 Reason-Event 연결 계약의 추가 검토
+- 후속 작업: 실제 Scenario B 원본 데이터 및 운영 인증·인가 검증은 별도 승인과 범위에 따라 진행
 
 ## 8. References
 
