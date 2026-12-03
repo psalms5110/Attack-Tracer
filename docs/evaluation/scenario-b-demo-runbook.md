@@ -128,7 +128,3 @@ C 근거: [#159 Chromium job](https://github.com/psalms5110/2026-fall-semester-c
 ## v0.7 후속 시연 기준 — 2026-12-03 KST
 
 위 v0.5 기록과 fixture 수치는 역사적 검증 근거로 보존한다. 최신 공통 v0.7의 독립 합성 [Local Demo](../../demo/README.md)는 AWS·Tailscale·공유 DB 없이 개인 PC Docker에서 실행할 수 있다. 해당 Compose fixture 기준은 Events 8 / Detections 5 / Incidents 1, rule 1/2/1/1, Reason 4, Timeline 8, graph 9/11이다. 위 RAW/mapping fixture의 7/4/3 membership과 혼합하지 않는다. 공통 614acd1의 CI 4개 및 별도 지원 PR의 검증 결과, 아직 필요한 승인과 리허설은 [최종 통합·시연 준비 현황](v07-final-readiness-20261203.md)을 따른다. 실제 동일 Run과 독립 평가가 확보되지 않으면 합성 시연과 제한 실측을 분리한다. 이 갱신은 리허설 수행이나 실제 시연 승인 기록이 아니다.
-
-### 2026-12-03 — user guide and presentation evidence
-
-Use [v0.7 user guide](../user-guide-v07.md) for the current Compose and UI workflow and [presentation evidence](v07-presentation-evidence.md) for the proposed 10-minute sequence, test evidence, Q&A and rehearsal checklist. Exact 01a0868 integrated CI succeeded; actual rehearsal and field evidence remain pending. The older v0.5 modes and fixture membership above are preserved as historical records, not current Compose totals.
