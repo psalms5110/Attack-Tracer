@@ -1,5 +1,7 @@
 # BASE-001 offline consistency checker
 
+> v0.7 integrated candidate update (2026-12-05): restores the missing implementation and regression tests from historical PR #20 with conservative unique matching and fixed diagnostics. The checker refuses ambiguous candidate assignments instead of selecting the closest record. It checks the committed sanitized BASE-001 sample only; no new live evidence or independent labels. Exact new CI pending. The historical note below remains a record of the earlier documentation-only integration.
+
 > **문서 통합 주석 (2026-11-25 KST):** [PR #20](https://github.com/psalms5110/2026-fall-semester-capstone/pull/20)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/333f9b050617cb1e9f0cc4d391ef04c0071ebf65/lab/tools/README.md)를 보존한다. 이번 문서 통합에서는 해당 초기 코드의 실행이나 CI를 재검증하지 않았다. 구현 코드는 이 문서 반영으로 main에 병합되지 않는다. 아래 본문은 작성 당시의 계획·상태·실행 예시다. 초기 BASE-001 검사기 제안이다. 아래 예상 출력은 실측 결과가 아니며 현재 main에 검사기가 존재한다는 뜻도 아니다.
 
 
@@ -24,7 +26,7 @@ python3 lab/tools/verify_baseline.py \
   --tolerance-seconds 2
 ```
 
-**Matching rules:** HTTP method and original raw URL path/query must match the Ground Truth exactly. Timestamps must be within the configured tolerance of each recorded Ground Truth time (default 2 seconds, since Nginx and Suricata record times at different precision/observation points). Each input HTTP event may match at most one recorded action. The two log sources' HTTP status codes must agree for the action. Other EVE event types (such as `alert`, `flow`, `fileinfo`) are counted as ignored, not interpreted as HTTP requests. Duplicate legitimate requests need distinct Ground Truth rows to avoid "extra" results.
+**Matching rules:** HTTP method and original raw URL path/query must match the Ground Truth exactly. Timestamps must be within the configured tolerance of each recorded Ground Truth time (default 2 seconds, since Nginx and Suricata record times at different precision/observation points). Each recorded action and observed event must have a unique mutual candidate within the tolerance; ambiguous assignments fail rather than choosing the nearest or first observation. Each input HTTP event may match at most one recorded action. The two log sources' HTTP status codes must agree for the action. Other EVE event types (such as `alert`, `flow`, `fileinfo`) are counted as ignored, not interpreted as HTTP requests. Duplicate legitimate requests need distinct Ground Truth rows to avoid "extra" results.
 
 **Exit codes:** `0` means all checks passed, `1` means mismatches were found, and `2` means an input file/format/configuration error.
 
