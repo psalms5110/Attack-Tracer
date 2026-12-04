@@ -15,6 +15,7 @@ import stat
 import sys
 
 from .recon_web import _utc
+from .identity_text import valid_identity_text
 from .host_outbound import _flow_interval
 from .scenario_b_raw_workflow import SOURCES, prepare_raw_exports
 
@@ -84,7 +85,7 @@ def inspect_intake(run_dir, source_ids, *, auditd_host, start, end, capture_end=
     if set(source_ids) != set(SOURCES):
         raise ValueError("explicit three source identifiers required")
     values = [source_ids[s] for s in SOURCES] + [auditd_host]
-    if (any(not isinstance(v, str) or not v.strip() or v != v.strip() for v in values)
+    if (any(not valid_identity_text(v) for v in values)
             or len(set(values[:3])) != 3):
         raise ValueError("invalid source configuration")
     root = Path(run_dir)

@@ -115,6 +115,16 @@ class LabIntakeTests(unittest.TestCase):
                 inspect_intake(nested, self.ids, **self.options)
         prepare.assert_not_called()
 
+    def test_invalid_utf8_or_nul_source_config_blocks_before_ingestion(self):
+        with patch("detection_engine.scenario_b_lab_intake.prepare_raw_exports") as prepare:
+            for bad in ("bad\x00source", "\ud800", "\udfff"):
+                with self.subTest(value=repr(bad)):
+                    with self.assertRaises(ValueError):
+                        inspect_intake(self.root, dict(self.ids, nginx=bad), **self.options)
+                    with self.assertRaises(ValueError):
+                        self.inspect(auditd_host=bad)
+        prepare.assert_not_called()
+
     def test_owner_read_only_exports_accepted_without_modification(self):
         for path in self.files.values():
             path.chmod(0o400)

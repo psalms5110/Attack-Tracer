@@ -115,6 +115,22 @@ class PredictionMatchingTests(unittest.TestCase):
                 evaluate_reviewed_opportunities(self.events, self.review, self.report,
                                                 self.receipt, labels)
 
+    def test_invalid_review_text_rejected(self):
+        for field in ("reviewer", "ground_truth_basis"):
+            for bad in ("", " ", " padded ", "bad\x00text", "\ud800", 7):
+                with self.subTest(field=field, value=repr(bad)):
+                    row = dict(self.all_rows()[0], **{field: bad})
+                    with self.assertRaises(ValueError):
+                        self.run_eval([row])
+
+    def test_unicode_review_text_accepted_without_disclosure(self):
+        row = dict(self.all_rows()[0], reviewer="검토자", ground_truth_basis="독립 근거")
+        result = self.run_eval([row])
+        self.assertEqual(result["evaluation"]["evaluated_cases"], 1)
+        self.assertFalse(result["ground_truth_authenticated"])
+        self.assertNotIn("검토자", json.dumps(result, ensure_ascii=False))
+        self.assertNotIn("독립 근거", json.dumps(result, ensure_ascii=False))
+
     def test_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
