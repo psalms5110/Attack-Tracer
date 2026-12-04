@@ -1,5 +1,7 @@
 # WEB-001 / WEB-002 sanitized HTTP candidate export
 
+> 2026-12-05 integrated candidate: restores the historical offline exporter and adds private POSIX path/file checks, strict UTF-8 and gzip failure handling, duplicate physical-file rejection, input metadata stability checks and cleanup of newly created partial outputs. Only use existing authorized immutable exports outside Git. The output parent must already be owned mode 0700 and the destination must not exist. This is not atomic publication or protection against concurrent malicious path changes/ACLs; no actual historical original has been inspected. Flow IDs in the supported EVE input are positive uint64 JSON integers. New CI pending. Historical integration note below describes the earlier state.
+
 > **문서 통합 주석 (2026-11-25 KST):** [PR #21](https://github.com/psalms5110/2026-fall-semester-capstone/pull/21)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/60a2e08ec10f852198d534066ed281b6c185f2c3/lab/tools/WEB-EXPORT.md)를 보존한다. 이번 문서 통합에서는 해당 초기 코드의 실행이나 CI를 재검증하지 않았다. 구현 코드는 이 문서 반영으로 main에 병합되지 않는다. 아래 본문은 작성 당시의 계획·상태·실행 예시다. 초기 WEB 샘플 정제 도구 제안이다. 당시 기록이며 실제 로그 보존 상태나 현재 .gitignore 보장을 뜻하지 않는다. 승인된 비공개 저장소에서만 검토하고 원문/민감정보를 커밋하지 않는다.
 
 
@@ -43,10 +45,10 @@ Copy raw files only to an authorized, access-restricted workspace, not to the Gi
 python3 lab/tools/export_web_samples.py \
   --nginx /PRIVATE/INPUT/access.log /PRIVATE/INPUT/access.log.1.gz \
   --suricata /PRIVATE/INPUT/eve.json /PRIVATE/INPUT/eve.json.1.gz \
-  --output-dir lab/private/web-20261024
+  --output-dir /PRIVATE/OUTPUT/web-20261024
 ```
 
-Use **only the actual existing source paths**. It is fine to supply just one file per source, or multiple rotated files; `.gz` files are supported. The output directory must not already exist. The tool does not copy original logs into the output.
+Use **only the actual existing source paths**. It is fine to supply just one file per source, or multiple rotated files; `.gz` files are supported. Input files must be canonical absolute, regular, single-link, owner-readable, owner-only files outside Git. The output directory must not already exist and its existing parent must be private. Unsupported nonblank Nginx lines or malformed EVE envelopes block export; do not silently repair the original. Plain/gzip files are supported; file metadata comparison is not a completeness or authenticity proof. The tool does not copy original logs into the output.
 
 Expected success message (only when all observations really match):
 

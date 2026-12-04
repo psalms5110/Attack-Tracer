@@ -24,4 +24,4 @@ jobs:
       - name: Check committed sanitized baseline
         run: python lab/tools/verify_baseline.py
       - name: Offline Lab regression tests
-        run: python -m unittest discover -s lab/tools -p 'test_verify_baseline.py' -v
+        run: python -m unittest discover -s lab/tools -p 'test_*.py' -v

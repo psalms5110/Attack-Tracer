@@ -31,3 +31,7 @@ python3 lab/tools/verify_baseline.py \
 **Exit codes:** `0` means all checks passed, `1` means mismatches were found, and `2` means an input file/format/configuration error.
 
 **Limitations:** This is a *consistency test*, not an attack detector. Neither HTTP 200 nor a matched Nginx/Suricata record proves exploitation, identical application sessions, or a causal link. BASE-001 is a small normal-traffic sample. The timestamp tolerance is a validation aid, not a universal event correlation rule. This tool is intentionally scoped to BASE-001; don't apply its normal-only Ground Truth assumptions to the attack scenarios without adapting the validator.
+
+## WEB candidate export
+
+The restored historical exporter has separate offline tests and a private-input contract in [WEB-EXPORT.md](WEB-EXPORT.md). It does not retrieve historical originals, execute experiments, or establish Ground Truth.
