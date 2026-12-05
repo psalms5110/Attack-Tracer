@@ -12,6 +12,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-05 | Frontend / Visualization | Phase 13 화면 연결·오류 경계, Phase 14 사용성·접근성·그래프 규모 검증 (Docker 합성 데이터) | nagyeong-lee | Completed | [View log](2026-12-05/ui-stability-verification.md) |
 | 2026-12-03 | Backend / Data | Phase 15 데이터 품질·성능 재측정 및 API 계약·Incident 통계 검토 | somm3122 | Completed | [View log](2026-12-03/backend-data-phase15-api-performance-review.md) |
 | 2026-12-03 | Backend / Data | Phase 14 PostgreSQL 백업·복구 및 데이터 무결성 검증 (개인 로컬 테스트 DB) | somm3122 | Completed | [View log](2026-12-03/backend-data-phase14-postgres-backup-restore.md) |
 | 2026-12-03 | Backend / Data | Phase 13 API 응답 보안 및 접근 경계 검토 (로컬 PostgreSQL 및 Ephemeral PostgreSQL CI 검증 완료) | somm3122 | Completed | [View log](2026-12-03/backend-data-phase13-api-security-review.md) |

@@ -199,16 +199,19 @@ frontend/
 | 7 | Attack Timeline (두 모드, 서버 순서 유지, Event 링크) | 완료 |
 | 8 | Reconstructed Attack Path (SVG 그래프, Node / Edge 선택, 별칭 라벨) | 완료 |
 | 9 | Evidence Review (Sample Evidence Panel, Local Evidence Metadata) | 완료 (전체 Evidence 열람은 권한 계약 후) |
-| 10 | Backend API 연동 (데이터 모드, Dashboard·목록·상세·Timeline·Attack Path·Evidence Metadata) | 1차 완료 (Local 실데이터 화면·E2E 확인 필요) |
+| 10 | Backend API 연동 (데이터 모드, Dashboard·목록·상세·Timeline·Attack Path·Evidence Metadata) | 완료 (Docker 합성 데이터로 Local 화면 확인, 실데이터는 11-2) |
 | - | Dashboard Log Source 분포 차트, Attack Path 미리보기 | 완료 |
 | - | Dashboard Rule / Severity 차트 | 구현 후보 (신규 CI 확인 필요) |
 | 11-1 | Docker 로컬 데모(합성 데이터)에서 Local 화면 검증 | 완료 (2026-12-01, `develop/v0.7` 073aa2b) |
 | 11-2 | 실제 AWS 로그 기반 재검증 | 대기 (실데이터 검증 완료 후) |
-| 12 | 사용성 개선 (아이콘 레일, Analysis Pipeline, 그래프 맞춤·교차 감소, 표 ID 줄임, 어두운 스크롤바, 배경) | 진행 중 |
+| 12 | 사용성 개선 (아이콘 레일, Analysis Pipeline, 그래프 맞춤·교차 감소, 표 ID 줄임, 어두운 스크롤바, 배경) | 완료 (#186) |
+| 13 | 화면 연결·오류 경계 (Reason→Event 재현, Loading/Empty/Error/Retry, 상태 수 실패 처리) | 완료 (2026-12-05, 합성 데이터) |
+| 14 | 해상도·키보드·그래프 규모(24 / 60·120) 검증 | 완료 (2026-12-05, Chrome, 터치 미검증) |
+| 15 | 시연 순서·문서 정리, 최종 head 재확인 | 시연 가이드 초안 완료, 최종 확인은 마감 전 |
 
 ## 알려진 제한
 
-- 2026-11-28 데이터 모드·Local 화면은 단위 테스트, lint, build, Sample 화면과 Local 오류 상태로 확인했다. Local 실데이터 화면과 Chromium E2E는 아직 확인하지 않았다.
+- 2026-11-28 데이터 모드·Local 화면은 단위 테스트, lint, build, Sample 화면과 Local 오류 상태로 확인했다. Local 화면은 2026-12-01·2026-12-05 Docker 로컬 데모(합성 데이터)로 확인했다. Chromium E2E·CI는 공통 head `e6310bb`에서 성공했다. 실데이터 화면은 아직 확인하지 않았다.
 - Sample `EvidencePanel`은 Mock Event의 `raw_event`, `raw_ref`를 읽는다. Local은 Evidence Metadata만 조회하며, 전체 Evidence 열람 UI는 권한·정제 계약 전까지 만들지 않는다.
 - Detection Rule/Severity 집계 및 차트는 통합 후보에 구현했다. Incident Status별 집계 API는 없으며, Dashboard Pipeline은 Incidents 목록 API의 상태 필터 `total`로 상태별 수를 표시한다 (상태 수만큼 `limit=1` 요청). Incident `total`은 저장된 기록 수이며 독립적인 공격 건수가 아니다.
 - Attack Path 그래프의 다수 노드 배치는 Docker 로컬 데모의 합성 Incident(9 Node / 11 Edge)로 브라우저 확인했다 (2026-12-01). 실데이터 규모는 미확인.
@@ -267,3 +270,13 @@ Detection Rule/Severity 및 Incident Severity/Status를 서버에서 필터링�
 - **Log Source 표기**: 분류 먼저, 저장된 `source_type` 값을 그대로 함께 표시. 링크 이름(접근성·E2E)은 그대로다.
 
 로컬 확인: `npm run lint`(기존 경고 3건, 오류 0), `npm test`, Docker 데모 화면. Chromium E2E·신규 CI는 별도 확인이 필요하다.
+
+## 2026-12-05 — Phase 13·14 검증
+
+[v0.7 후속 지침](../docs/roles/v07-followup/frontend-visualization.md)의 Phase 13·14를 Docker 로컬 데모(합성 데이터, head `b28c4cd`)로 수행했다. [진행 기록](../docs/progress/2026-12-05/ui-stability-verification.md), [시연 가이드](../docs/frontend/demo-guide.md).
+
+- **Reason → Event 링크**: 재현되지 않음. 현재·당시(`073aa2b`) 코드 모두 링크를 그리며 API `correlation_reasons[].event_ids`와 화면이 일치한다. 링크로 인지하기 어려웠던 칩 스타일만 수정했다.
+- **오류 경계**: API 일시정지(Loading), 정지(Error), 복구(Retry)에서 0·Sample 대체 없이 `Loading…` / `Unavailable` + `Try again`을 표시한다. Pipeline 카드에서 상태 문구가 단계 이름과 겹치던 문제를 수정했다.
+- **테스트**: Incident 상태 수 실패 처리(`incidentStatusCounts.test.js`), 그래프 규모·의미 보존(`attackPathScale.test.js`: 24 / 25 Nodes, 60 / 120 상한, 초과 시 목록 대체). 전체 125건 통과.
+- **해상도·키보드**: Chrome 일반 창과 667px 폭, Tab/Enter·포커스 표시 확인. 터치 기기는 미검증.
+- 데모 API는 `stop` 후 `start`로 재시작되지 않는다(seed 안전장치). 복구 확인은 `pause` / `unpause`, 재시작은 `down` 후 `up --build --force-recreate`.
