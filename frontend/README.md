@@ -255,7 +255,7 @@ Detection Rule/Severity 및 Incident Severity/Status를 서버에서 필터링�
 
 ## 2026-12-01 — Phase 11-1 검증 및 Phase 12 사용성 개선
 
-`develop/v0.7`(073aa2b)의 Docker 로컬 데모(합성 데이터)로 Local 화면을 검증했다 (Dashboard 8 / 5 / 1, Rule 1 / 2 / 1 / 1, Attack Path 9 Node / 11 Edge, Evidence Metadata, 모드 유지). [검증 기록](../docs/progress/2026-12-01/phase11-local-demo-verification.md).
+`develop/v0.7`(073aa2b)의 Docker 로컬 데모(합성 데이터)로 Local 화면을 검증했다 (Dashboard 8 / 5 / 1, Rule 1 / 2 / 1 / 1, Attack Path 9 Node / 11 Edge, Evidence Metadata, 모드 유지). [검증 기록](../docs/progress/2026-12-01/local-demo-verification.md).
 
 검증에서 찾은 문제를 바탕으로 다음을 개선했다. 표시 규칙은 [ui-naming.md](../docs/frontend/ui-naming.md) 8장, 12.1~12.3장을 따른다.
 
