@@ -12,11 +12,12 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-05 | Frontend / Visualization | Phase 13 화면 연결·오류 경계, Phase 14 사용성·접근성·그래프 규모 검증 (Docker 합성 데이터) | nagyeong-lee | Completed | [View log](2026-12-05/ui-stability-verification.md) |
 | 2026-12-03 | Backend / Data | Phase 15 데이터 품질·성능 재측정 및 API 계약·Incident 통계 검토 | somm3122 | Completed | [View log](2026-12-03/backend-data-phase15-api-performance-review.md) |
 | 2026-12-03 | Backend / Data | Phase 14 PostgreSQL 백업·복구 및 데이터 무결성 검증 (개인 로컬 테스트 DB) | somm3122 | Completed | [View log](2026-12-03/backend-data-phase14-postgres-backup-restore.md) |
 | 2026-12-03 | Backend / Data | Phase 13 API 응답 보안 및 접근 경계 검토 (로컬 PostgreSQL 및 Ephemeral PostgreSQL CI 검증 완료) | somm3122 | Completed | [View log](2026-12-03/backend-data-phase13-api-security-review.md) |
 | 2026-12-01 | Frontend / Visualization | Phase 12 사용성 개선 | nagyeong-lee | Completed | [Log](2026-12-01/phase12-usability-improvements.md) |
-| 2026-12-01 | Frontend / Visualization | Phase 11-1 Local Demo UI 검증 | nagyeong-lee | Completed | [Log](2026-12-01/phase11-local-demo-verification.md) |
+| 2026-12-01 | Frontend / Visualization | Phase 11-1 Local Demo UI 검증 | nagyeong-lee | Completed | [Log](2026-12-01/local-demo-verification.md) |
 | 2026-11-30 | Shared | Frontend Local 통합, 독립 시연 환경, 문서 구조 정리 및 v0.7 API 안정화 | L_kkkxn | In Progress | [View log](2026-11-30/shared-frontend-local-integration.md) |
 | 2026-11-29 | Shared | DET-003/004 식별자 및 Flow ID 입력 경계 안정화 | L_kkkxn | Completed | [View log](2026-11-29/README.md) |
 | 2026-11-28 | Frontend / Visualization | Sample/Local 데이터 모드, Dashboard·목록·상세·Timeline·Attack Path·Log Source 연동 | nagyeong-lee | In Progress | [View log](2026-11-28/frontend-local-data-integration.md) |

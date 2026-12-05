@@ -35,10 +35,11 @@ export default function AnalysisPipeline({ stages, links = [], note }) {
   );
 }
 
-function StageValue({ status, value }) {
-  if (status === 'error') return <span className="text-base font-medium text-red-300">Unavailable</span>;
-  if (status !== 'success') return <span className="text-base font-normal text-slate-500">Loading…</span>;
-  return value;
+// Shown on its own line under the stage name: a long word next to the name
+// in the narrow card would overlap it.
+function StageStatus({ status }) {
+  if (status === 'error') return <div className="mt-3 text-sm font-medium text-red-300">Unavailable</div>;
+  return <div className="mt-3 text-sm text-slate-500">Loading…</div>;
 }
 
 function StageCard({ stage }) {
@@ -60,10 +61,9 @@ function StageCard({ stage }) {
             <Icon size={22} weight="duotone" aria-hidden="true" />
           </span>
           <div className="min-w-0 text-xs font-medium uppercase tracking-wide text-slate-400">{label}</div>
-          <div className="ml-auto text-3xl font-bold tabular-nums text-white">
-            <StageValue status={status} value={value} />
-          </div>
+          {ok && <div className="ml-auto text-3xl font-bold tabular-nums text-white">{value}</div>}
         </div>
+        {!ok && <StageStatus status={status} />}
 
         {showBar && (
           <div className="mt-4 flex h-1.5 overflow-hidden rounded-full bg-white/5" aria-hidden="true">
