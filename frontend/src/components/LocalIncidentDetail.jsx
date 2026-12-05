@@ -208,7 +208,7 @@ export default function LocalIncidentDetail({ incidentId }) {
                             <Link
                               key={id}
                               to={localEventLink(id)}
-                              className="rounded border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-slate-300 hover:text-white"
+                                                            className="rounded border border-sky-400/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] text-sky-300 underline-offset-2 transition hover:border-sky-300/60 hover:bg-sky-500/20 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300"
                             >
                               ↳ {id}
                             </Link>
