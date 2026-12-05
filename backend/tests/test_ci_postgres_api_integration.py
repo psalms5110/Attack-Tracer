@@ -352,6 +352,147 @@ def test_existing_schema_migration_constraints_and_repeat_failure(api):
     assert _legacy_api_snapshot(api) == api_before
 
 
+def _commit_between_queries(engine, table, operation, write, *, count=True):
+    """Deterministic interleaving on two connections without sleeps."""
+    from sqlalchemy import event
+    fired = []
+
+    def after_execute(conn, cursor, statement, parameters, context, executemany):
+        sql = " ".join(statement.lower().split())
+        if fired or not sql.startswith("select ") or f"from {table} " not in sql + " ":
+            return
+        if count != sql.startswith("select count("):
+            return
+        fired.append(True)
+        write()
+
+    event.listen(engine, "after_cursor_execute", after_execute)
+    try:
+        result = operation()
+        assert fired == [True], "expected query interleaving did not occur"
+        return result
+    finally:
+        event.remove(engine, "after_cursor_execute", after_execute)
+
+
+@pytest.mark.parametrize("kind", ["events", "detections", "incidents"])
+def test_multi_statement_page_snapshot_during_committed_insert(api, kind):
+    from sqlalchemy import delete
+    from app.repositories.postgres import (
+        events_table, detections_table, detection_events_table, incidents_table,
+        incident_events_table, incident_detections_table, correlation_reasons_table,
+        correlation_reason_events_table,
+    )
+    repos = api.app.state.repositories
+    engine = repos.engine
+    _assert_disposable_ci_database()
+    route = f"/api/v1/{kind}?limit=100&offset=0"
+    def page():
+        response = api.get(route)
+        assert response.status_code == 200
+        return response.json()
+    before = page()
+    assert before["total"] == len(before["items"])
+    identity = f"ci_snapshot_{kind}_new"
+    if kind == "events":
+        record = _event(98, timestamp="2026-10-14T12:52:00Z",
+                        source="nginx", ip="192.0.2.98")
+        record["event_id"] = identity
+        key = "event_id"
+        cleanup = [(events_table, events_table.c.event_id == identity)]
+    elif kind == "detections":
+        record = repos.detections.get_by_id("ci_pg_api_detection_01")
+        record["detection_id"] = identity
+        key = "detection_id"
+        cleanup = [(detection_events_table, detection_events_table.c.detection_id == identity),
+                   (detections_table, detections_table.c.detection_id == identity)]
+    else:
+        record = repos.incidents.get_by_id("ci_pg_api_incident_01")
+        record["incident_id"] = identity
+        reason = "ci_snapshot_reason_new"
+        record["correlation_reasons"][0]["reason_id"] = reason
+        key = "incident_id"
+        cleanup = [(correlation_reason_events_table, correlation_reason_events_table.c.reason_id == reason),
+                   (correlation_reasons_table, correlation_reasons_table.c.reason_id == reason),
+                   (incident_events_table, incident_events_table.c.incident_id == identity),
+                   (incident_detections_table, incident_detections_table.c.incident_id == identity),
+                   (incidents_table, incidents_table.c.incident_id == identity)]
+    assert identity not in {item[key] for item in before["items"]}
+    try:
+        during = _commit_between_queries(
+            engine, kind, page, lambda: getattr(repos, kind).save(record))
+        assert during == before
+        after = page()
+        assert after["total"] == before["total"] + 1
+        assert len(after["items"]) == len(before["items"]) + 1
+        assert identity in {item[key] for item in after["items"]}
+    finally:
+        with engine.begin() as connection:
+            for table, predicate in cleanup:
+                connection.execute(delete(table).where(predicate))
+    assert page() == before
+
+
+@pytest.mark.parametrize("kind", ["detections", "incidents"])
+def test_detail_snapshot_during_committed_membership_change(api, kind):
+    from sqlalchemy import insert, delete
+    from app.repositories.postgres import detection_events_table, incident_events_table
+    repos = api.app.state.repositories
+    engine = repos.engine
+    _assert_disposable_ci_database()
+    if kind == "detections":
+        table = detection_events_table
+        key, identity = "detection_id", "ci_pg_api_detection_01"
+    else:
+        table = incident_events_table
+        key, identity = "incident_id", "ci_pg_api_incident_01"
+    added = "ci_pg_api_event_05"
+    route = f"/api/v1/{kind}/{identity}"
+    def detail():
+        response = api.get(route)
+        assert response.status_code == 200
+        return response.json()
+    before = detail()
+    assert added not in before["event_ids"]
+    def write():
+        with engine.begin() as connection:
+            connection.execute(insert(table).values(**{key: identity, "event_id": added}))
+    try:
+        during = _commit_between_queries(engine, kind, detail, write, count=False)
+        assert during == before
+        after = detail()
+        assert set(after["event_ids"]) == set(before["event_ids"]) | {added}
+    finally:
+        with engine.begin() as connection:
+            connection.execute(delete(table).where(
+                table.c[key] == identity, table.c.event_id == added))
+    assert detail() == before
+
+
+def test_read_snapshot_transaction_options_do_not_leak(api):
+    from sqlalchemy import text
+    from app.repositories.read_snapshot import read_snapshot
+    engine = api.app.state.repositories.engine
+    # Single-slot pool forces the same physical connection to be reused.
+    from sqlalchemy import create_engine
+    isolated = create_engine(engine.url, pool_size=1, max_overflow=0)
+    try:
+        with isolated.connect() as connection:
+            default_level = connection.get_isolation_level()
+            default_readonly = connection.execute(text("SHOW transaction_read_only")).scalar_one()
+            pid = connection.execute(text("SELECT pg_backend_pid()")).scalar_one()
+        with read_snapshot(isolated) as connection:
+            assert connection.execute(text("SELECT pg_backend_pid()")).scalar_one() == pid
+            assert connection.execute(text("SHOW transaction_isolation")).scalar_one() == "repeatable read"
+            assert connection.execute(text("SHOW transaction_read_only")).scalar_one() == "on"
+        with isolated.connect() as connection:
+            assert connection.get_isolation_level() == default_level
+            assert connection.execute(text("SELECT pg_backend_pid()")).scalar_one() == pid
+            assert connection.execute(text("SHOW transaction_read_only")).scalar_one() == default_readonly
+    finally:
+        isolated.dispose()
+
+
 def test_real_pg_api_paging_and_stable_equal_timestamp_order(api):
     first = _get_page(api, "limit=2&offset=0")
     assert (first["total"], first["limit"], first["offset"]) == (5, 2, 0)
