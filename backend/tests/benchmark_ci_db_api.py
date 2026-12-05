@@ -30,6 +30,7 @@ from seed_ci_raw_workflow import _counts
 from seed_ci_mapping_workflow import _snapshot, require
 from benchmark_ci_batch_pages import compare_pages
 from benchmark_ci_detail_reads import compare_detail
+from benchmark_ci_concurrent import run_concurrent
 
 SIZES = (1, 8, 32)
 READ_REPEATS = 20
@@ -279,13 +280,14 @@ def run():
                                   mapping_insert=summarize(writes),mapping_readback=summarize(verifies),
                                   read_operations=reads,paired_pages=paired,paired_details=details))
                 previous=target
+            concurrent=run_concurrent(engine,client,repos)
         return dict(schema_version="1.0",dataset_kind="synthetic",database_written=True,
                     disposable_ci_only=True,real_lab_measured=False,api_transport="in_process_ASGI_TestClient",
                     sql_count_scope="SQLAlchemy_before_cursor_execute",
                     read_repeats=READ_REPEATS,warmups_per_read=WARMUPS,
                     environment=dict(python=platform.python_version(),os=platform.system(),
                                      machine=platform.machine(),logical_cpu_count=os.cpu_count(),
-                                     postgres=pg_version),tiers=tiers)
+                                     postgres=pg_version),tiers=tiers,concurrent_workload=concurrent)
     finally:
         if meter is not None:
             meter.close()
@@ -293,4 +295,6 @@ def run():
 
 
 if __name__=="__main__":
-    print("PERF_DB_API="+json.dumps(run(),sort_keys=True,allow_nan=False))
+    result=run()
+    print("PERF_DB_API="+json.dumps(result,sort_keys=True,allow_nan=False))
+    print("PERF_CONCURRENT="+json.dumps(result["concurrent_workload"],sort_keys=True,allow_nan=False))
