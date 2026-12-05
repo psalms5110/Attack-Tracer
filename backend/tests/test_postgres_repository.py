@@ -66,6 +66,33 @@ class TestPostgresEventRepository(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
+        expected_config = {
+            "DB_NAME": "capstone_test_db",
+            "DB_HOST": ("localhost", "127.0.0.1"),
+            "DB_PORT": "5432",
+        }
+
+        actual_name = os.getenv("DB_NAME")
+        actual_host = os.getenv("DB_HOST")
+        actual_port = os.getenv("DB_PORT")
+
+        if actual_name != expected_config["DB_NAME"]:
+            raise RuntimeError(
+                "PostgreSQL integration tests require "
+                "DB_NAME=capstone_test_db."
+            )
+
+        if actual_host not in expected_config["DB_HOST"]:
+            raise RuntimeError(
+                "PostgreSQL integration tests require "
+                "DB_HOST=localhost or 127.0.0.1."
+            )
+
+        if actual_port != expected_config["DB_PORT"]:
+            raise RuntimeError(
+                "PostgreSQL integration tests require DB_PORT=5432."
+            )
+
         cls.engine = create_database_engine()
         cls.repository = PostgresEventRepository(cls.engine)
         cls.repository.create_tables()

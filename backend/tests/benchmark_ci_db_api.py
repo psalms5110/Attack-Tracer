@@ -12,7 +12,7 @@ import os
 import platform
 from statistics import median
 from time import perf_counter_ns
-
+from benchmark_response_guard import check_public_response
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.engine import URL
@@ -34,48 +34,6 @@ from benchmark_ci_detail_reads import compare_detail
 SIZES = (1, 8, 32)
 READ_REPEATS = 20
 WARMUPS = 1
-# Exact field names, not substrings of legitimate summary keys.
-PRIVATE_KEYS = frozenset((
-    "binding_sha256", "canonical_stage_records", "canonical_recon_provenance",
-    "raw_event", "raw_ref", "redacted_raw_event", "record_locator",
-    "mapping_preview_sha256", "approval_sha256", "process_evidence_sha256",
-    "flow_evidence_sha256", "lineage_evidence_sha256", "socket_cookie",
-    "witness_refs", "socket_ref", "nat_ref", "creation_ref", "boot_id",
-    "monotonic_ns", "start_ticks", "network_namespace", "pid_namespace",
-))
-PRIVATE_MARKERS = (
-    "PRIVATE-", "synthetic-independent-approval", "synthetic-ref-",
-    "tuple-ref", "nat-ref", "synthetic-birth",
-)
-METADATA_KEYS = frozenset(("event_id", "source_type", "has_raw_reference",
-                           "has_redacted_record", "redacted"))
-
-
-def check_public_response(body, *, metadata=False):
-    """Fixture regression guard, not a general-purpose redaction/security audit.
-
-    Walk nested JSON by exact key; retain string-value substring checks for
-    private field names and known synthetic witness markers. The evidence
-    metadata booleans are permitted only by the explicit metadata contract.
-    Never include response values in failure messages.
-    """
-    if metadata:
-        require(isinstance(body, dict) and set(body) == METADATA_KEYS
-                and all(type(body[key]) is bool for key in
-                        ("has_raw_reference", "has_redacted_record", "redacted")),
-                "Invalid Evidence metadata projection")
-    pending = [body]
-    while pending:
-        value = pending.pop()
-        if isinstance(value, dict):
-            require(not PRIVATE_KEYS.intersection(value), "Private benchmark field in API response")
-            pending.extend(value.values())
-        elif isinstance(value, list):
-            pending.extend(value)
-        elif isinstance(value, str):
-            require(not any(marker in value for marker in PRIVATE_KEYS)
-                    and not any(marker in value for marker in PRIVATE_MARKERS),
-                    "Private benchmark marker in API response")
 
 
 def guarded_engine():
