@@ -54,7 +54,7 @@ A–D 비교식 및 E–H local/map 변형에서 exit 0이어도 Addrspace misma
 
 기존 CI가 1/8/32개 합성 Incident의 mapping persistence 및 순차 API 조회를 측정하는 구조를 유지한다. Phase 15의 미검증 범위인 대규모 단일 행 저장 및 제한적 동시 조회를 추가한다. Worker 1/4의 Event 저장 각 512건, Worker 1/4/8의 API 조회 각 64건으로 고정한다. 두 저장 tier는 서로 다른 ID를 사용하고 각 tier 전후 모든 테이블의 기존 행을 비교하며 신규 저장 행의 모든 컬럼을 기대값과 비교한다. 읽기 workload는 1280 Event/128 Detection/32 Incident의 고정 DB에서 순차 baseline과 byte 단위로 응답을 대조하고 알려진 private marker/field 및 no-store를 검사한다. 읽기 후 DB snapshot 불변을 확인한다.
 
-측정값은 처리량, mean/P50/P95/max 및 전체 wall time으로 기록한다. 기존 guarded CI의 disposable DB 이외 실행은 차단한다. 실제 성능값은 새 CI 로그 확인 후 추가할 것이며 이 작성 시점에는 미측정이다. 자세한 측정 방법 및 제약은 [기술 문서](../../technical/2026-12-05/backend-concurrent-workload.md) 참조.
+측정값은 처리량, mean/P50/P95/max 및 전체 wall time으로 기록한다. 기존 guarded CI의 disposable DB 이외 실행은 차단한다. 최초 구현 당시에는 미측정이었으며, 2026-12-06 후속 조회로 exact 6c73288의 성공 결과를 확보했다. 아래 §4에 기록한다. 자세한 측정 방법 및 제약은 [기술 문서](../../technical/2026-12-05/backend-concurrent-workload.md) 참조.
 
 ## 4. Verification & Results
 
@@ -68,8 +68,22 @@ A–D 비교식 및 E–H local/map 변형에서 exit 0이어도 Addrspace misma
 | ff618ca 통합 검증 | [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47529180373), [Lab](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47529180436), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47529180393), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47529180387), 상기 PG/API | Passed |
 | 동일 Run 동시 저장 | [175312a PG/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47530261725); 30개 통과, 경고 1개 (신규 1개) | Passed |
 | 175312a 통합 검증 | [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47530261693), [Lab](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47530261705), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47530261680), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47530261668), 상기 PG/API | Passed (5개 workflow) |
-| 신규 동시 저장 및 API 성능 측정 | 512건×2 저장, 64건×3 조회; exact-head performance CI 대기 | Not Tested |
+| 신규 동시 저장 및 API 성능 측정 | [6c73288 PG/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47532803257), 저장 1,024/1,024, 조회 192/192, 무결성 일치 | Passed |
 | 실제 AWS/Kali Run, 독립 Ground Truth, Phase 16 | 별도 승인 현장 작업 | Not Tested |
+
+### 4.1 신규 성능 측정 결과
+
+exact 6c73288, [PG/API performance CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47532803257), job 145713526019, 2026-12-05 14:53:08 UTC (23:53:08 KST). Linux x86_64, 논리 CPU 2개, Python 3.11.18, PostgreSQL 16.16. PERF_CONCURRENT 집계에서 확인.
+
+| 작업 | Worker | 성공/실패 | Wall (ms) | 처리량 (/s) | Mean (ms) | P50 (ms) | P95 (ms) | Max (ms) |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Event 저장 | 1 | 512/0 | 534.563 | 957.79 | 1.042 | 0.998 | 1.146 | 8.741 |
+| Event 저장 | 4 | 512/0 | 416.361 | 1229.70 | 3.200 | 2.983 | 4.445 | 23.056 |
+| API 조회 | 1 | 64/0 | 990.486 | 64.61 | 13.663 | 13.193 | 24.530 | 33.317 |
+| API 조회 | 4 | 64/0 | 948.219 | 67.49 | 50.060 | 50.422 | 68.817 | 82.294 |
+| API 조회 | 8 | 64/0 | 1056.437 | 60.58 | 110.060 | 104.907 | 169.146 | 226.065 |
+
+최종 Event 1,280 / Detection 128 / Incident 32. 기존 행 보존·응답 계약·읽기 전후 DB 불변 모두 true. 다른 초기 DB 규모에서 진행한 저장 tier이므로 직접적인 속도 개선율을 확정하지 않는다. 동시 조회 수 증가에 따른 지연 증가와 처리량 포화 양상은 관측됐지만 실제 병목이나 운영 최대 용량은 미확정이다. [상세 측정 기록](../../technical/2026-12-05/backend-concurrent-workload.md#7-실제-ci-측정-결과-2026-12-06-기록).
 
 ## 5. Deliverables
 
@@ -91,7 +105,7 @@ A–D 비교식 및 E–H local/map 변형에서 exit 0이어도 Addrspace misma
 
 ## 7. Next Steps & Dependencies
 
-신규 exact-head CI 성능 결과, 오류 및 환경을 확인한 후 본 일지에 수치를 보완한다. 이전 175312a 성공 기록과 신규 후보 검증 상태를 구분한다. Backend 추가 안정화와 Frontend 요청/오류 경계를 필요한 범위에서 검토한다. 실제 I2/I3 Run, 독립 Label, 별도 격리 DB 승인 및 Phase 16은 여전히 대기한다. main/develop 병합 또는 팀원 브랜치 변경, 실제 AWS/공유 DB 작업은 수행하지 않는다.
+신규 exact-head 6c73288 CI 성능 결과와 환경을 §4에 추가했다. 이전 175312a 성공 기록과 신규 후보 검증 상태를 구분한다. Backend 추가 안정화와 Frontend 요청/오류 경계를 필요한 범위에서 검토한다. 실제 I2/I3 Run, 독립 Label, 별도 격리 DB 승인 및 Phase 16은 여전히 대기한다. main/develop 병합 또는 팀원 브랜치 변경, 실제 AWS/공유 DB 작업은 수행하지 않는다.
 
 ## 8. References
 

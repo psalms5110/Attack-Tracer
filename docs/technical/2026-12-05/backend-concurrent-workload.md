@@ -41,3 +41,17 @@
 ## 6. 한계 및 후속 검증
 
 단기 합성 워크로드이며 실제 Scenario B, 운영 환경 SLA, 네트워크, 지속적 부하, 최대 DB capacity, mixed read/write 부하, bulk loader의 성능은 미검증이다. Phase 15 개인 DB와 버전/하드웨어/데이터 규모가 달라 직접 비교하지 않는다. 동시성 회귀의 원자성 보장은 기존 별도 PG/API 테스트 결과에 근거한다. 신규 기능·스키마 변경이나 Phase 16 진행은 아니다.
+
+## 7. 실제 CI 측정 결과 (2026-12-06 기록)
+
+exact 6c73288, [PG/API performance CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47532803257), job 145713526019, 2026-12-05 14:53:08 UTC (23:53:08 KST). Linux x86_64, 논리 CPU 2개, Python 3.11.18, PostgreSQL 16.16. PERF_CONCURRENT 집계에서 확인.
+
+| 작업 | Worker | 성공/실패 | Wall (ms) | 처리량 (/s) | Mean (ms) | P50 (ms) | P95 (ms) | Max (ms) |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Event 저장 | 1 | 512/0 | 534.563 | 957.79 | 1.042 | 0.998 | 1.146 | 8.741 |
+| Event 저장 | 4 | 512/0 | 416.361 | 1229.70 | 3.200 | 2.983 | 4.445 | 23.056 |
+| API 조회 | 1 | 64/0 | 990.486 | 64.61 | 13.663 | 13.193 | 24.530 | 33.317 |
+| API 조회 | 4 | 64/0 | 948.219 | 67.49 | 50.060 | 50.422 | 68.817 | 82.294 |
+| API 조회 | 8 | 64/0 | 1056.437 | 60.58 | 110.060 | 104.907 | 169.146 | 226.065 |
+
+저장 1,024건, 조회 192건 모두 성공. 각 512건 전체 컬럼 대조, 기존 행 보존, 최종 1,280 Event/128 Detection/32 Incident, 응답 계약 및 읽기 전후 DB 불변 플래그 true. Worker 4 저장은 높은 aggregate throughput과 높은 개별 지연을 함께 보였다. 두 tier 초기 DB 크기는 256/768 Event로 달라 원인이나 개선율을 확정하지 않는다. 고정 데이터셋 API에서는 Worker 4의 처리량이 Worker 1보다 소폭 높았고 Worker 8에서는 낮아졌다. P95는 24.530→68.817→169.146 ms로 증가했다. CPU 2개 환경의 scheduling, ASGI thread/DB connection 경쟁 등을 원인 후보로 둘 수 있으나 별도 profiling을 수행하지 않았고 route별 지연 분리도 미실행이다. 단회 bounded 측정으로 운영 SLA/최대 동시 사용자 수 또는 실제 Scenario B 성능을 산출하지 않는다. 동일 head의 5개 CI 성공. 이전 대기 문구는 이 exact head의 결과로 갱신한다.

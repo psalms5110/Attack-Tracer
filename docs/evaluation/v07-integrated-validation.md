@@ -77,3 +77,7 @@ Exact 175312a9062cd66737770dd19063249d07399e6e includes owner PR #195 common 377
 ## 2026-12-05 — bounded concurrent performance extension
 
 Retain existing 1/8/32 synthetic mapping benchmark, append two 512-Event single-row transaction workloads (1/4 workers) and three fixed 64-request ASGI workloads (1/4/8 workers). Compare full new rows, all pre-existing rows, stable baseline responses and read-only snapshots. See [technical record](../technical/2026-12-05/backend-concurrent-workload.md) and dated PROGRESS. Not a bulk insert implementation, live workload or SLA. Exact new CI pending; no runtime API/schema or actual DB changes.
+
+## 2026-12-06 — performance checkpoint and scalar query boundary
+
+Exact 6c73288 all five workflows passed, PG/API https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47532803257 includes successful PERF_CONCURRENT: 1024 writes, 192 reads, zero errors, existing rows/response/read-only checks true. Actual results in [technical record](../technical/2026-12-05/backend-concurrent-workload.md). New API list duplicate known scalar query keys reject 422 before repository reads; legitimate single keys and unknown keys retain behavior. Two new regression methods, exact CI pending. No general auth or public deployment claim, no Phase 16. [PROGRESS](../progress/2026-12-06/shared-backend-api-boundary-review.md).

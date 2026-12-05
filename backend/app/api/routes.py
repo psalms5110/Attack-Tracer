@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from typing import Literal
 
 from app.normalizers.sanitization import sanitize_data
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from app.api.dependencies import ApiRepositories, get_repositories
 from app.api.evidence_access import require_evidence_access
@@ -47,6 +47,12 @@ ERROR_422_RESPONSE = {
     "model": ErrorResponse,
     "description": "Request validation or parameter validation failed",
 }
+
+
+def _reject_duplicate_query_values(request: Request, names: tuple[str, ...]) -> None:
+    """Do not silently choose between multiple values for a scalar filter."""
+    if any(len(request.query_params.getlist(name)) > 1 for name in names):
+        raise HTTPException(422, "Duplicate request parameters")
 
 
 def _not_found() -> HTTPException:
@@ -123,6 +129,7 @@ def _parse_time(value: str | None, field: str) -> datetime | None:
     },
 )
 def list_events(
+    request: Request,
     source_type: Literal["nginx", "suricata", "auditd"] | None = None,
     from_: str | None = Query(default=None, alias="from"),
     to: str | None = None,
@@ -131,6 +138,7 @@ def list_events(
     offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
     repos: ApiRepositories = Depends(get_repositories),
 ):
+    _reject_duplicate_query_values(request, ("source_type", "from", "to", "src_ip", "limit", "offset"))
     timestamp_from = _parse_time(from_, "from")
     timestamp_to = _parse_time(to, "to")
 
@@ -213,12 +221,14 @@ def get_event_display(
     },
 )
 def list_detections(
+    request: Request,
     rule_id: Literal["DET-001", "DET-002", "DET-003", "DET-004", "other"] | None = None,
     severity: Literal["informational", "low", "medium", "high", "critical"] | None = None,
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
     repos: ApiRepositories = Depends(get_repositories),
 ):
+    _reject_duplicate_query_values(request, ("rule_id", "severity", "limit", "offset"))
     filters = {key: value for key, value in {"rule_id": rule_id, "severity": severity}.items()
                if value is not None}
     records, total = repos.detections.list_page(limit=limit, offset=offset, **filters)
@@ -307,12 +317,14 @@ def get_detection_statistics(
     },
 )
 def list_incidents(
+    request: Request,
     severity: Literal["informational", "low", "medium", "high", "critical", "unknown"] | None = None,
     status: Literal["candidate", "under_review", "closed"] | None = None,
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
     repos: ApiRepositories = Depends(get_repositories),
 ):
+    _reject_duplicate_query_values(request, ("severity", "status", "limit", "offset"))
     filters = {key: value for key, value in {"severity": severity, "status": status}.items()
                if value is not None}
     records, total = repos.incidents.list_page(limit=limit, offset=offset, **filters)
