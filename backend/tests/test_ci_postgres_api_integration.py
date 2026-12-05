@@ -1572,3 +1572,135 @@ def test_zzzz_verified_reuse_preserves_partial_candidate(api, monkeypatch):
                 conn.execute(delete(table).where(column.in_(values)))
     assert counts() == baseline
 
+
+
+def test_concurrent_same_run_insert_has_one_winner_and_no_partial_visibility(api, monkeypatch):
+    """Two real PostgreSQL transactions contend on the same new Run IDs."""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier, local
+    from dataclasses import asdict
+    from sqlalchemy import delete, text
+    from sqlalchemy.exc import IntegrityError
+    from detection_engine.scenario_b_runner import analyze_reviewed_run
+    from detection_engine.scenario_b_persistence import (
+        persist_new_scenario_b, verify_persisted_scenario_b_binding,
+    )
+    from app.repositories.scenario_b_provenance_repository import PostgresScenarioBProvenanceRepository
+    from app.repositories.postgres import (
+        events_table, detections_table, detection_events_table, incidents_table,
+        incident_events_table, incident_detections_table, correlation_reasons_table,
+        correlation_reason_events_table, incident_attack_paths_table, scenario_b_reason_bindings_table,
+    )
+    from test_scenario_b import ScenarioBTests, BASE
+
+    _assert_disposable_ci_database()
+    repos = api.app.state.repositories
+    engine = repos.engine
+    sample = ScenarioBTests()
+    sample.setUp()
+    review = dict(verified_run=sample.manifest, identity=asdict(sample.identity),
+                  endpoint=asdict(sample.endpoint), web_host_links=[sample.wh],
+                  host_outbound_links=[sample.ho], http_candidate=sample.http)
+    report = analyze_reviewed_run(sample.events, review, detected_at=BASE)
+    bundle = report["unpersisted_storage_handoff"]
+    incident = bundle["incident"]
+    iid = incident["incident_id"]
+    eids = [row["event_id"] for row in sample.events]
+    dids = [row["detection_id"] for row in report["detections"]]
+    rids = [row["reason_id"] for row in incident["correlation_reasons"]]
+    cleanup = (
+        (scenario_b_reason_bindings_table, scenario_b_reason_bindings_table.c.incident_id, [iid]),
+        (incident_attack_paths_table, incident_attack_paths_table.c.incident_id, [iid]),
+        (correlation_reason_events_table, correlation_reason_events_table.c.reason_id, rids),
+        (correlation_reasons_table, correlation_reasons_table.c.reason_id, rids),
+        (incident_detections_table, incident_detections_table.c.incident_id, [iid]),
+        (incident_events_table, incident_events_table.c.incident_id, [iid]),
+        (incidents_table, incidents_table.c.incident_id, [iid]),
+        (detection_events_table, detection_events_table.c.detection_id, dids),
+        (detections_table, detections_table.c.detection_id, dids),
+        (events_table, events_table.c.event_id, eids),
+    )
+
+    def snapshot():
+        # Entire small disposable database, all columns, stable PK order.
+        from app.repositories.read_snapshot import read_snapshot
+        with read_snapshot(engine) as conn:
+            return {table.name: [dict(row) for row in conn.execute(
+                select(table).order_by(*table.primary_key.columns)
+            ).mappings()] for table, _, _ in cleanup}
+
+    with engine.connect() as conn:
+        for table, column, ids in cleanup:
+            assert conn.execute(select(column).where(column.in_(ids))).first() is None
+    before = snapshot()
+    barrier = Barrier(2)
+    state = local()
+    writer_pids = []
+    before_commit = []
+    original_event = PostgresEventRepository._save_on_connection
+    original_binding = PostgresScenarioBProvenanceRepository._insert_on_connection
+
+    def first_insert(self, connection, event):
+        if not getattr(state, "started", False):
+            state.started = True
+            # Keep all waits bounded on the disposable service.
+            connection.execute(text("SET LOCAL lock_timeout = '10s'"))
+            connection.execute(text("SET LOCAL statement_timeout = '15s'"))
+            writer_pids.append(connection.execute(text("SELECT pg_backend_pid()")).scalar_one())
+            barrier.wait(timeout=15)
+        return original_event(self, connection, event)
+
+    def inspect_before_commit(connection, binding):
+        original_binding(connection, binding)
+        # Independent reader while all ten tables have uncommitted writes.
+        before_commit.append(snapshot())
+
+    def contender():
+        try:
+            receipt = persist_new_scenario_b(engine, events=sample.events, review=review, report=report)
+            return "committed", receipt
+        except IntegrityError as exc:
+            return "conflict", exc.orig.sqlstate
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(PostgresEventRepository, "_save_on_connection", first_insert)
+            patch.setattr(PostgresScenarioBProvenanceRepository, "_insert_on_connection",
+                          staticmethod(inspect_before_commit))
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                futures = [pool.submit(contender) for _ in range(2)]
+                outcomes = [future.result(timeout=45) for future in futures]
+        assert len(set(writer_pids)) == 2
+        assert sorted(status for status, _ in outcomes) == ["committed", "conflict"]
+        assert next(value for status, value in outcomes if status == "conflict") == "23505"
+        receipt = next(value for status, value in outcomes if status == "committed")
+        assert receipt["incident_id"] == iid and receipt["database_written"] is True
+        assert before_commit == [before]
+        after = snapshot()
+        expected_counts = {
+            "events": len(eids), "detections": len(dids),
+            "detection_events": sum(len(d["event_ids"]) for d in report["detections"]),
+            "incidents": 1, "incident_events": len(incident["event_ids"]),
+            "incident_detections": len(incident["detection_ids"]),
+            "correlation_reasons": len(rids),
+            "correlation_reason_events": sum(len(r["event_ids"]) for r in incident["correlation_reasons"]),
+            "incident_attack_paths": 1, "scenario_b_reason_bindings": 1,
+        }
+        for table, _, _ in cleanup:
+            old, new = before[table.name], after[table.name]
+            assert all(row in new for row in old)
+            assert len(new) - len(old) == expected_counts[table.name]
+        assert verify_persisted_scenario_b_binding(engine, events=sample.events, review=review, report=report)
+        from detection_engine.scenario_b_storage import verify_loaded_scenario_b_storage
+        url = "/api/v1/incidents/" + iid
+        detail, graph = api.get(url), api.get(url + "/attack-path")
+        assert detail.status_code == graph.status_code == 200
+        assert verify_loaded_scenario_b_storage(
+            detail.json(), graph.json(), bundle=bundle,
+            preview=report["canonical_preview"],
+            **sample.inputs(detections=report["detections"], http_candidate=sample.http))
+    finally:
+        with engine.begin() as conn:
+            for table, column, ids in cleanup:
+                conn.execute(delete(table).where(column.in_(ids)))
+    assert snapshot() == before

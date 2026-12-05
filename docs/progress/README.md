@@ -8,10 +8,11 @@
 
 > 문서 공개 기준: 2026-11-30, 개발 후보 [#181 / 20ae3d4](https://github.com/psalms5110/2026-fall-semester-capstone/pull/181). 이 Index와 개발 기록·기술 자료만 main에 반영하며 기능 구현은 각 PR의 후보 상태를 유지한다. 후보에서만 존재하는 코드·문서는 해당 정확한 커밋 링크로 확인한다. 실제 전체 Scenario B 및 개인 PC 검증은 미완료다.
 
-날짜·작업 영역·작성자·상태를 기준으로 개발 이력을 관리한다. 2026-11-23 이후 같은 작성자가 연속적으로 수행한 관련 Scenario B 작업은 날짜별 통합 기록으로 연결한다. 개별 PR·Commit·CI 및 실행 세부 내용은 각 기록의 본문과 연결된 상세 기록에서 확인한다. `Completed`는 기록에 명시된 작업 범위의 완료이며 main 병합·전체 실측·운영 배포를 의미하지 않는다. `In Progress`는 남은 구현 또는 검증 조건이 있는 상태다.
+최신 지원 후보 #194의 2026-12-05 기록은 후보 브랜치에서 작성되었으며 main 반영 여부와 별개다. 날짜·작업 영역·작성자·상태를 기준으로 개발 이력을 관리한다. 2026-11-23 이후 같은 작성자가 연속적으로 수행한 관련 Scenario B 작업은 날짜별 통합 기록으로 연결한다. 개별 PR·Commit·CI 및 실행 세부 내용은 각 기록의 본문과 연결된 상세 기록에서 확인한다. `Completed`는 기록에 명시된 작업 범위의 완료이며 main 병합·전체 실측·운영 배포를 의미하지 않는다. `In Progress`는 남은 구현 또는 검증 조건이 있는 상태다.
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-05 | Shared | Lab 오프라인 안정화, RAW 인수 및 Backend Snapshot·동시 저장 회귀 검증 (지원 브랜치; 실제 Run 대기) | psalms5110 | In Progress | [View log](2026-12-05/shared-lab-backend-stabilization.md) |
 | 2026-12-03 | Backend / Data | Phase 15 데이터 품질·성능 재측정 및 API 계약·Incident 통계 검토 | somm3122 | Completed | [View log](2026-12-03/backend-data-phase15-api-performance-review.md) |
 | 2026-12-03 | Backend / Data | Phase 14 PostgreSQL 백업·복구 및 데이터 무결성 검증 (개인 로컬 테스트 DB) | somm3122 | Completed | [View log](2026-12-03/backend-data-phase14-postgres-backup-restore.md) |
 | 2026-12-03 | Backend / Data | Phase 13 API 응답 보안 및 접근 경계 검토 (로컬 PostgreSQL 및 Ephemeral PostgreSQL CI 검증 완료) | somm3122 | Completed | [View log](2026-12-03/backend-data-phase13-api-security-review.md) |
@@ -109,7 +110,10 @@ docs/
 │   ├── 2026-11-27/ (2 Markdown records)
 │   ├── 2026-11-28/ (2 Markdown records)
 │   ├── 2026-11-29/ (1 Markdown records)
-│   └── 2026-11-30/ (1 Markdown records)
+│   ├── 2026-11-30/ (1 Markdown records)
+│   ├── 2026-12-01/ (2 Markdown records)
+│   ├── 2026-12-03/ (3 Markdown records)
+│   └── 2026-12-05/ (1 Markdown records)
 └── technical/
     ├── README.md
     └── YYYY-MM-DD/ (historical technical details)
