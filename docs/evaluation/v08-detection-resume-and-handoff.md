@@ -119,3 +119,7 @@ PY
 ```
 
 Next: use actual output to isolate scalar address-space issue; then repeat S1 FD, S1 TCP Connect, Same-Child and coordinated capture individually. No source modifications while Kali unavailable for this issue. No shared DB/AWS, independent labels or actual Scenario B claim.
+
+## 8. Subsequent minimal diagnostic checkpoint (recorded 2026-12-05 KST)
+
+After the section 7 pause, operator-reported A–D and E–H (local variable, typed local, map, local zero) comparisons returned exit 0 with Addrspace warnings; do not treat compilation exit 0 as acceptance. Comparison-free syscall return probe dry-run exit 0 with empty stderr. First inline Python child live invocation produced SyntaxError and zero records despite tracer exit 0. Operator later reported expected PASS for the private temporary script child invocation; final stdout/HEAD not independently verified. A separate Socket Cookie comparison probe was supplied, result not reported. No S1 producer source changes. The exact local diagnostic SHA must be reconfirmed before resuming; S1 FD, S1 TCP, same-child, coordinated and real Run remain blocked or pending. Keep strict stderr rejection and independent evidence/approval requirements. See [dated development log](../progress/2026-12-05/shared-lab-backend-stabilization.md).

@@ -308,6 +308,8 @@
 - 상세 기록: [Conntrack acquisition foundation](../../technical/2026-12-01/conntrack-acquisition-foundation.md). 실제 Docker NAT, mixed-protocol 수집, event lifetime/loss, operation-time process/socket, audit/EVE same-Run 및 독립 review는 미검증. 원본 식별자/tuple/hash 비공개. 기존 AWS 설정 변경은 요청하지 않았고 사후 정리/상태 확인은 미제공.
 - 후속 구현은 mixed-protocol projection과 원본 payload 보존/명시적 제외 기록, 이후 Conntrack event lifecycle 검증이다. snapshot에서 NAT validity interval 또는 review를 생성하지 않는다.
 
+2026-12-05 소급 정리: 아래 §3.47–3.67 상세 이력은 보존하며, 날짜별 탐색은 [12월 1일](../2026-12-01/detection-correlation-conntrack-foundations.md), [12월 2일](../2026-12-02/detection-correlation-witness-collectors.md), [12월 3일](../2026-12-03/shared-witness-integration-validation.md)을 참고한다. 이후 [12월 4일](../2026-12-04/shared-correlation-identity-hardening.md) 및 [12월 5일](../2026-12-05/shared-lab-backend-stabilization.md) 작업은 별도 기록에 남긴다.
+
 ### 3.47. v0.7 I0 공통 환경 동기화 및 Detection Phase 12 혼합 프로토콜 구현
 
 - 2026-12-01 KST: 공통 기준 1c32c6b CI 4종 success(46664705729 / 46664705750 / 46664705776 / 46664705944). Detection 기존 078e2a6 CI 3종 success. 공통 조상 073aa2b 기준 역할 변경 10개와 공통 변경 33개 충돌 없음. 두 부모 merge 2ef857b55b02571eca793044f896a22470f1be9e 생성 후 전체 파일 SHA/mode/type의 합집합 일치 확인. 작업 브랜치에만 반영. main 및 다른 담당자 브랜치는 변경하지 않음.
