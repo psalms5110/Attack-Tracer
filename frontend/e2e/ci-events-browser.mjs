@@ -103,6 +103,69 @@ async function run() {
     await recent.getByText('Sample Events').waitFor();
     await page.waitForTimeout(150);
     assert.equal(apiRequests.length, beforeSwitch, 'Sample switch caused an API request');
+    const evidenceUrl = /\/api\/v1\/events\/ci_browser_event_25\/evidence\/metadata$/;
+    const evidenceRequests = [];
+    const rawRequests = [];
+    page.on('request', (request) => {
+      if (evidenceUrl.test(request.url())) evidenceRequests.push(request.url());
+      if (/\/api\/v1\/events\/[^/]+\/evidence$/.test(request.url())) rawRequests.push(request.url());
+    });
+    // The earlier retry was on page 2. Reset the query back to offset 0
+    // while in sample mode before starting a new opt-in session.
+    await form.getByRole('button', { name: 'Reset' }).click();
+    // A Live Event link must open a real detail and request Evidence only on
+    // a second, explicit click. No raw reference or record is rendered.
+    await recent.getByRole('button', { name: 'Load local API' }).click();
+    await recent.getByText('Page 1 · 25 matching Events').waitFor();
+    await recent.getByRole('link', { name: 'ci_browser_event_25' }).click();
+    const detail = page.getByTestId('local-event-detail');
+    await detail.getByRole('heading', { name: 'Local Event Detail' }).waitFor();
+    await detail.getByText('ci_browser_event_25').waitFor();
+    assert.match(page.url(), /\/events\/ci_browser_event_25\?source=local/);
+    await detail.getByTestId('controlled-event-action').waitFor();
+    const displayResponse = await page.request.get(origin + '/api/v1/events/ci_browser_event_25/display');
+    assert.equal(displayResponse.status(), 200);
+    const eventDisplay = await displayResponse.json();
+    assert.deepEqual(Object.keys(eventDisplay).sort(), [
+      'event_id', 'timestamp', 'source_type', 'event_category', 'action_code', 'http_method', 'http_status',
+    ].sort());
+    const evidencePanel = detail.getByTestId('local-evidence-metadata');
+    assert.equal(evidenceRequests.length, 0, 'Evidence fetched without clicking metadata button');
+
+    await page.route(evidenceUrl, (route) => route.fulfill({
+      status: 503, contentType: 'application/json',
+      body: JSON.stringify({ detail: 'PRIVATE-SERVICE-ERROR' }),
+    }));
+    await evidencePanel.getByRole('button', { name: 'Load evidence metadata' }).click();
+    await evidencePanel.getByText(
+      'Evidence API unavailable, Event mismatch or response invalid. No sample substituted.'
+    ).waitFor();
+    await page.unroute(evidenceUrl);
+    await evidencePanel.getByRole('button', { name: 'Try again' }).click();
+    await evidencePanel.getByText('Raw reference exists').waitFor();
+    await evidencePanel.getByText('Sanitized record available').waitFor();
+    await evidencePanel.getByText('Server redaction applied').waitFor();
+    const content = await evidencePanel.innerText();
+    assert.ok(!content.includes('fabricated:25'), 'Private raw_ref locator leaked');
+    // This must be guaranteed by the HTTP response itself, not only by UI
+    // masking after a browser has already downloaded the protected fields.
+    const safeResponse = await page.request.get(
+      origin + '/api/v1/events/ci_browser_event_25/evidence/metadata',
+    );
+    assert.equal(safeResponse.status(), 200);
+    const safeBody = await safeResponse.json();
+    assert.equal(safeBody.has_raw_reference, true);
+    assert.equal(safeBody.has_redacted_record, true);
+    assert.equal(Object.hasOwn(safeBody, 'raw_ref'), false);
+    assert.equal(Object.hasOwn(safeBody, 'redacted_raw_event'), false);
+    assert.equal(rawRequests.length, 0, 'UI requested the protected full Evidence endpoint');
+    assert.equal(safeResponse.headers()['cache-control'], 'no-store');
+    const gated = await page.request.get(origin + '/api/v1/events/ci_browser_event_25/evidence');
+    assert.equal(gated.status(), 503, 'Unconfigured full Evidence endpoint was not blocked');
+    assert.ok(!content.includes('PRIVATE-'), 'Unsafe Evidence value leaked');
+    assert.ok(evidenceRequests.length >= 2, 'Evidence API was not loaded on opt-in/retry');
+    console.log('PASS: local Event/Evidence metadata opts in, rejects 503 and hides raw values');
+
     assert.deepEqual(pageErrors, [], 'Unhandled frontend browser exceptions');
     console.log('PASS: Return to Mock without more DB requests or browser errors');
     console.log('BROWSER E2E PASSED: actual Chromium + Vite + FastAPI + disposable PostgreSQL');

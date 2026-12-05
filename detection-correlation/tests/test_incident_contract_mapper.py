@@ -115,6 +115,40 @@ class IncidentContractMapperTests(unittest.TestCase):
             "2026-11-25T10:00:00Z",
         )
 
+    def test_reject_empty_events_and_invalid_timestamp(self) -> None:
+        with self.assertRaises(ValueError):
+            build_incident_contract(events=[], title="Empty")
+        for timestamp in ("2026-11-25T10:00Z", "2026-11-31T10:00:00Z",
+                          "2026-11-25 10:00:00Z", "invalidZ"):
+            with self.subTest(timestamp=timestamp):
+                with self.assertRaises(ValueError):
+                    build_incident_contract(events=[_event("evt_1", timestamp)], title="Invalid")
+                with self.assertRaises(ValueError):
+                    to_utc_z_timestamp(timestamp)
+
+    def test_duplicate_reason_identity_and_invalid_container_rejected(self) -> None:
+        for reasons in ([self.reasons[0], dict(self.reasons[0], reason_id=" reason_1 ")], {}, ""):
+            with self.subTest(reasons=reasons):
+                with self.assertRaises(ValueError):
+                    build_incident_contract(events=self.events, title="Reasons",
+                                            correlation_reasons=reasons)
+
+    def test_supplied_detection_must_belong_to_incident(self) -> None:
+        detection = dict(schema_version="0.1.0", detection_id="det_1", event_ids=["evt_1"])
+        args = dict(events=self.events, title="Membership", event_ids=["evt_1"],
+                    detection_ids=["det_1"])
+        self.assertEqual(build_incident_contract(**args, detections=[detection])["detection_ids"],
+                         ["det_1"])
+        for refs in ([], ["evt_2"], ["unknown"], ["evt_1", "evt_2"], ["evt_1", "evt_1"], "evt_1"):
+            with self.subTest(refs=refs):
+                with self.assertRaises(ValueError):
+                    build_incident_contract(**args, detections=[dict(detection, event_ids=refs)])
+
+    def test_invalid_status_and_severity_are_validation_errors(self) -> None:
+        for fields in ({"status": []}, {"severity": {}}):
+            with self.assertRaises(ValueError):
+                build_incident_contract(events=self.events, title="Invalid", **fields)
+
     def test_does_not_mutate_input_events(self) -> None:
         snapshot = copy.deepcopy(self.events)
         build_incident_contract(events=self.events, title="Immutability check")

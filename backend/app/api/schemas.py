@@ -223,3 +223,84 @@ class EvidenceMetadataView(StrictModel):
     has_raw_reference: bool
     has_redacted_record: bool
     redacted: bool
+
+
+class DetectionRuleCount(StrictModel):
+    rule_id: Literal["DET-001", "DET-002", "DET-003", "DET-004", "other"]
+    count: int = Field(ge=0, strict=True)
+
+
+class DetectionSeverityCount(StrictModel):
+    severity: Literal["informational", "low", "medium", "high", "critical", "unknown"]
+    count: int = Field(ge=0, strict=True)
+
+
+class DetectionStatistics(StrictModel):
+    total: int = Field(ge=0, strict=True)
+    by_rule: list[DetectionRuleCount]
+    by_severity: list[DetectionSeverityCount]
+
+    @model_validator(mode="after")
+    def validate_distribution(self):
+        if [item.rule_id for item in self.by_rule] != [
+            "DET-001", "DET-002", "DET-003", "DET-004", "other",
+        ]:
+            raise ValueError("Invalid Rule distribution")
+        if [item.severity for item in self.by_severity] != [
+            "informational", "low", "medium", "high", "critical", "unknown",
+        ]:
+            raise ValueError("Invalid Severity distribution")
+        if (sum(item.count for item in self.by_rule) != self.total
+                or sum(item.count for item in self.by_severity) != self.total):
+            raise ValueError("Detection statistics do not match total")
+        return self
+
+
+class DetectionDisplay(StrictModel):
+    detection_id: NonEmpty
+    basis_code: Literal["recon", "web", "host", "outbound"] | None
+    unique_dst_port_count: int | None = Field(ge=2, le=65536, strict=True)
+    observed_span_seconds: float | None = Field(ge=0, le=600)
+    time_window_seconds: float | None = Field(gt=0, le=600)
+
+    @model_validator(mode="after")
+    def validate_metrics(self):
+        metrics = (self.unique_dst_port_count, self.observed_span_seconds, self.time_window_seconds)
+        if self.basis_code == "recon":
+            if any(value is None for value in metrics) or self.observed_span_seconds > self.time_window_seconds:
+                raise ValueError("Invalid recon display metrics")
+        elif any(value is not None for value in metrics):
+            raise ValueError("Unexpected display metrics")
+        return self
+
+
+class ReasonDisplay(StrictModel):
+    reason_id: NonEmpty
+    reason_code: Literal["http_pair", "recon_web", "web_host", "host_outbound", "host_outbound_flow_start"] | None
+
+
+class IncidentDisplay(StrictModel):
+    incident_id: NonEmpty
+    title_code: Literal["http_pair", "recon_web", "full_scenario"] | None
+    reasons: list[ReasonDisplay]
+
+    @model_validator(mode="after")
+    def validate_reasons(self):
+        reject_duplicate_ids([reason.reason_id for reason in self.reasons], "reason_id")
+        return self
+
+
+class EventDisplay(StrictModel):
+    event_id: NonEmpty
+    timestamp: UtcTimestamp
+    source_type: Literal["nginx", "suricata", "auditd"]
+    event_category: Literal["web", "network", "host", "authentication"]
+    action_code: Literal["http_request", "access_log", "flow", "dns", "suricata_alert", "process_exec"] | None
+    http_method: Literal["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "CONNECT", "TRACE"] | None
+    http_status: int | None = Field(ge=100, le=599, strict=True)
+
+    @model_validator(mode="after")
+    def validate_http_display(self):
+        if self.action_code != "http_request" and (self.http_method is not None or self.http_status is not None):
+            raise ValueError("Unexpected HTTP display fields")
+        return self

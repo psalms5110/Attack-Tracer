@@ -1,7 +1,15 @@
 # Scenario B 실측 평가 및 Demo 검증 계획
 
+> 2026-11-28 최신 발표 실행 순서는 [최종 시연 실행서](evaluation/scenario-b-demo-runbook.md)를 우선한다. 기존 #95 수량은 역사적 fixture이며 최신 RAW/Mapping fixture와 구분한다. 10분은 제안, 리허설/실측 미실행.
+
+> 2026-11-28 후속 기준: #159 exact CI 3종/6 jobs 성공. [설치·실행 재현 가이드](reproduction-guide.md) 및 [종합 검증](evaluation/scenario-b-consolidated-validation-20261128.md) 참조. Sample 화면과 disposable CI 전체 합성 통합 결과, 실제 Run을 구분한다. 현재 전체 실제 Run 미확보이며 합성 시연은 실제 공격 검증이 아니다.
+
 기준일: 2026-11-25. 계획서이며 새 실험이나 정량 결과를 기록한 문서가 아니다.
 [현재 검증 기준선](project-status-2026-11-25.md) 및 [통합 계획](release-readiness.md)과 함께 사용한다.
+
+## 2026-11-26 v0.5 시연 기준 갱신
+
+#119 기능 기준 `e9f496e`의 3종 CI 성공 ([Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926801) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926942) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926778)). 최신 단일 검토 후보 및 실제 실행 순서는 [v0.5 RC 체크리스트](scenario-b-v05-release-candidate.md)를 사용한다. 기존 합성 UI 회귀와 RAW→Workflow 회귀, Workflow→DB/API 회귀는 서로 연결되는 계약을 검증하지만, 동일 RAW 파일에서 브라우저까지 단일 실측 Run을 끝낸 기록은 아니다. UI 합성 seed는 별도 경로이며 신규 persistence CLI를 직접 실행하는 브라우저 시나리오는 아니다. 이 제한을 발표에서 명시한다. 실측 미확보 시 합성 결과와 기존 실측 Recon-Web을 분리하여 시연한다.
 
 ## 1. 목적과 안전 경계
 

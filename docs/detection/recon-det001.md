@@ -5,13 +5,15 @@
 Detection Phase 3~4의 Network Recon 후보 탐지 규칙. Phase 5~6 다단계 Correlation에 필요한 **입력 Detection을 준비하는 작업**이다. 원본 로그/포트 스캔 Ground Truth, Recon→Web 연결, Incident 자동 생성은 별도 검증 대상이다.
 
 - 입력: Backend Common Event v0.1.0 중 `source_type=suricata`, `event_category=network`, `event_action=flow`인 레코드
-- 요구 필드: Event ID, UTC 관측 timestamp, `src_ip`, `dst_ip`, `dst_port`, `source_fields.proto=TCP`, `source_fields.flow_id`, `raw_ref.source_id`
+- 요구 필드: Event ID, UTC 관측 timestamp, `src_ip`, `dst_ip`, `dst_port`, `source_fields.proto=TCP`, `source_fields.flow_id`, `raw_ref.source_id`, `raw_ref.record_locator`
 - 기본 규칙: 같은 `raw_ref.source_id` 수집 구획·출발지·목적지에서 **60초 이내 서로 다른 TCP 목적지 포트 4개 이상**, 각각 서로 다른 flow_id로 관측
 - 같은 flow_id 또는 같은 목적지 포트를 중복 집계하지 않는다. 순서가 달라져도 결과 식별자는 일관되게 생성한다.
 - 결과: `rule_id=DET-001`, `detection_type=network_recon`, `assessment=suspicious_activity`, `severity=low`, `confidence=null`; 실제 근거 Event ID만 연결
 - 기본 시간창 60초/4개 포트는 **초기 실습 후보값**이며 충분한 정상 트래픽과 Ground Truth 평가로 조정해야 한다.
 
 ## 2. 관측·검증 경계
+
+v0.6 Phase 02 후보는 `raw_ref.record_locator`가 누락되거나 문자열이 아니거나 공백뿐인 Flow를 집계에서 제외한다. Common Event 계약 및 Recon-Web의 추적 가능성 검사와 일치시키는 변경이다. 참조 문자열이 있다는 사실만으로 원본의 존재·진위·수집 완전성이 확인되는 것은 아니다. 신규 회귀 및 CI 상태는 [통합·규칙 안정화 기록](../technical/2026-11-28/v06-main-sync-det001-traceability.md) 참조.
 
 Suricata `flow` 레코드의 `timestamp`는 패킷 최초 시각이 아니라 Flow 종료/보고 시각일 수도 있다. 이 규칙의 시간창은 **정규화된 레코드 시각 간 차이**일 뿐 포트 스캔 실행 시간의 독립적 확증이 아니다.
 

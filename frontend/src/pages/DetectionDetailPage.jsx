@@ -12,6 +12,9 @@ import { findById } from '../utils/lookup';
 import { maskSensitive } from '../utils/maskSensitive';
 import { eventPath } from '../utils/routes';
 import { sampleDetections, sampleEvents } from '../mocks/sampleData';
+import LocalDetectionDetail from '../components/LocalDetectionDetail';
+import { useDataMode } from '../hooks/useDataMode';
+import { LOCAL } from '../utils/dataMode';
 
 function Field({ label, children }) {
   return (
@@ -22,8 +25,7 @@ function Field({ label, children }) {
   );
 }
 
-export default function DetectionDetailPage() {
-  const { detectionId } = useParams();
+function SampleDetectionDetail({ detectionId }) {
   const detection = findById(sampleDetections, 'detection_id', detectionId);
 
   if (!detection) {
@@ -117,4 +119,12 @@ export default function DetectionDetailPage() {
       </div>
     </div>
   );
+}
+
+export default function DetectionDetailPage() {
+  const { detectionId } = useParams();
+  const local = useDataMode() === LOCAL;
+  return local
+    ? <LocalDetectionDetail key={detectionId} detectionId={detectionId} />
+    : <SampleDetectionDetail detectionId={detectionId} />;
 }

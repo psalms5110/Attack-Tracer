@@ -7,8 +7,9 @@ import { fetchEventsPage } from '../utils/eventsApi';
 
 // Defaults to the existing mock response. A network call happens only after
 // the user explicitly selects the local API; no sample/real records are mixed.
-export default function EventsApiPreview({ sample, query, onPageChange }) {
-  const [source, setSource] = useState('sample');
+export default function EventsApiPreview({ sample, query, onPageChange, initialSource = 'sample', allowSample = true }) {
+  // Local data mode starts on the API and hides the switch back to samples.
+  const [source, setSource] = useState(initialSource === 'api' ? 'api' : 'sample');
   const [retry, setRetry] = useState(0);
   // Couple every result to the exact request query: changing filters/pages
   // cannot display an older page while the next request is still loading.
@@ -48,25 +49,29 @@ export default function EventsApiPreview({ sample, query, onPageChange }) {
         <span className={showingSample ? 'text-amber-300' : 'text-sky-300'}>
           {showingSample ? 'Sample Events' : 'Local API Events (Events only)'}
         </span>
-        <button
-          type="button"
-          className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200 hover:bg-white/10"
-          disabled={!showingSample}
-          onClick={() => {
-            setRequest({ query, status: 'loading', page: null });
-            setSource('api');
-          }}
-        >
-          Load local API
-        </button>
-        <button
-          type="button"
-          className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200 hover:bg-white/10"
-          disabled={showingSample}
-          onClick={() => setSource('sample')}
-        >
-          Use sample
-        </button>
+        {allowSample && (
+          <>
+            <button
+              type="button"
+              className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200 hover:bg-white/10"
+              disabled={!showingSample}
+              onClick={() => {
+                setRequest({ query, status: 'loading', page: null });
+                setSource('api');
+              }}
+            >
+              Load local API
+            </button>
+            <button
+              type="button"
+              className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200 hover:bg-white/10"
+              disabled={showingSample}
+              onClick={() => setSource('sample')}
+            >
+              Use sample
+            </button>
+          </>
+        )}
       </div>
       {!showingSample && active.status === 'loading' ? (
         <LoadingState message="Loading local API events..." />
@@ -80,6 +85,7 @@ export default function EventsApiPreview({ sample, query, onPageChange }) {
           items={currentPage.items}
           total={currentPage.total}
           offset={currentPage.offset}
+          detailSource={showingSample ? 'sample' : 'local'}
         />
       ) : null}
       {navigation && (

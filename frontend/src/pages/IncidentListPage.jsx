@@ -8,10 +8,13 @@ import Confidence from '../components/Confidence';
 import Timestamp from '../components/Timestamp';
 import { incidentPath } from '../utils/routes';
 import { sampleIncidents } from '../mocks/sampleData';
+import LocalIncidentList from '../components/LocalIncidentList';
+import { useDataMode } from '../hooks/useDataMode';
+import { LOCAL } from '../utils/dataMode';
 
 const count = (list) => (Array.isArray(list) ? list.length : 0);
 
-export default function IncidentListPage() {
+function SampleIncidentList() {
   const navigate = useNavigate();
 
   return (
@@ -87,5 +90,23 @@ export default function IncidentListPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function IncidentListPage() {
+  const local = useDataMode() === LOCAL;
+  return local ? (
+    <div className="space-y-6 p-2 text-left text-slate-100">
+      <PageHeader
+        title="Incidents"
+        mode={LOCAL}
+        description="Stored correlation records from the local API. A candidate is not a confirmed incident."
+      />
+      <div className="glass-card p-6">
+        <LocalIncidentList />
+      </div>
+    </div>
+  ) : (
+    <SampleIncidentList />
   );
 }

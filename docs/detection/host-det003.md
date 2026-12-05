@@ -46,6 +46,10 @@ raw reference or arguments are copied into Detection output. Severity low,
 confidence null, assessment suspicious_activity. One stable ID per rule,
 version and Event ID. No change to existing CLI or aggregate rule behavior.
 
+## v0.6 Phase 04 — identity text boundary (review candidate)
+
+ServiceIdentity의 source_id/host, 원본 record_locator 및 matching event_id는 기존 비공백·경계 공백 제한에 더해 NUL과 UTF-8로 인코딩할 수 없는 고립 surrogate를 허용하지 않는다. 잘못된 설정 및 matching Event ID는 ValueError, 잘못된 locator는 후보 제외로 처리한다. 식별자를 정규화하거나 자동 치환하지 않으며 정상 유니코드와 기존 UID 범위는 유지한다. [개발 기록](../technical/2026-11-29/v06-det003-identity-text.md). 실제 서비스 계정·컨테이너 대응 및 요청-프로세스 연결 검증과는 별개이다.
+
 ## Next gates
 
 Lab and Backend confirm actual audit mapping and service/container identity;

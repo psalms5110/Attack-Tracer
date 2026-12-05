@@ -51,6 +51,87 @@ async function run() {
     assert.ok(requests.some((url) => url.includes('/api/v1/incidents/ci_browser_incident_01/timeline')));
     console.log('PASS: Incident Timeline contains the two persisted referenced Events');
 
+    // The live Incident detail is an explicit route from the loaded preview,
+    // not an implicit replacement for sample /incidents/:id pages.
+    await preview.getByRole('link', { name: 'View local detail' }).click();
+    const detail = page.getByTestId('local-incident-detail');
+    await detail.getByRole('heading', { name: 'Local Incident Detail' }).waitFor();
+    await detail.getByText('ci_browser_incident_01').waitFor();
+    assert.match(page.url(), /\/incidents\/ci_browser_incident_01\?source=local/);
+    await detail.getByText('Correlation Reasons (1)').waitFor();
+    assert.ok(!((await detail.innerText()).includes('Fabricated same-request relationship')),
+      'Free-text correlation reason leaked in local detail');
+    assert.ok(!((await detail.innerText()).includes('PRIVATE-')),
+      'Private fields leaked in local detail');
+    assert.ok(requests.some((url) => url.endsWith('/api/v1/incidents/ci_browser_incident_01')),
+      'Real Incident detail API request was not made');
+    await detail.getByRole('button', { name: 'Timeline' }).click();
+    await detail.getByTestId('local-detail-timeline').locator('li').first().waitFor();
+    assert.equal(await detail.getByTestId('local-detail-timeline').locator('li').count(), 2);
+    await detail.getByRole('button', { name: 'Attack Path' }).click();
+    const pathPanel = detail.getByTestId('local-attack-path');
+    const edges = pathPanel.getByTestId('local-attack-path-edges');
+    await edges.locator('li').first().waitFor();
+    assert.equal(await edges.locator('li').count(), 2);
+    await edges.getByText('Observed', { exact: true }).waitFor();
+    await edges.getByText('Inferred', { exact: true }).waitFor();
+    await edges.getByText('ci_browser_reason_01').waitFor();
+    assert.ok(requests.some((url) =>
+      url.endsWith('/api/v1/incidents/ci_browser_incident_01/attack-path')),
+    'Stored Attack Path was not requested from FastAPI');
+    const visiblePath = await pathPanel.innerText();
+    assert.ok(!visiblePath.includes('PRIVATE-'),
+      'Untrusted Backend entity label or relation leaked into local Attack Path');
+    assert.ok(!visiblePath.includes('Synthetic browser E2E candidate'),
+      'Backend free-text title leaked into path');
+    console.log('PASS: Local Attack Path displays stored Observed/Inferred edges, safe references');
+
+    await detail.getByRole('button', { name: 'Overview' }).click();
+    const pathPattern = /\/api\/v1\/incidents\/ci_browser_incident_01\/attack-path$/;
+    await page.route(pathPattern, (route) => route.fulfill({
+      status: 404, contentType: 'application/json',
+      body: JSON.stringify({ error: { message: 'PRIVATE-MISSING-PATH' } }),
+    }));
+    await detail.getByRole('button', { name: 'Attack Path' }).click();
+    await pathPanel.getByText('No Attack Path has been stored for this Incident.').waitFor();
+    assert.equal(await pathPanel.getByTestId('local-attack-path-graph').count(), 0);
+    await page.unroute(pathPattern);
+    await detail.getByRole('button', { name: 'Overview' }).click();
+
+    await page.route(pathPattern, (route) => route.fulfill({
+      status: 503, contentType: 'application/json',
+      body: JSON.stringify({ error: 'PRIVATE-BACKEND-PATH-ERROR' }),
+    }));
+    await detail.getByRole('button', { name: 'Attack Path' }).click();
+    await pathPanel.getByText(
+      'Local Attack Path API is unavailable or returned invalid references. No sample data substituted.'
+    ).waitFor();
+    assert.equal(await pathPanel.getByTestId('local-attack-path-edges').count(), 0);
+    assert.equal(await pathPanel.getByTestId('local-attack-path-graph').count(), 0);
+    await page.unroute(pathPattern);
+    await pathPanel.getByRole('button', { name: 'Try again' }).click();
+    await edges.locator('li').first().waitFor();
+    assert.equal(await edges.locator('li').count(), 2);
+    console.log('PASS: Local Attack Path missing/503 states fail closed and retry recovers');
+
+    await detail.getByRole('button', { name: 'Overview' }).click();
+    await page.route(/\/api\/v1\/incidents\/ci_browser_incident_01$/, (route) => route.fulfill({
+      status: 503, contentType: 'application/json',
+      body: JSON.stringify({ error: 'test-private-error' }),
+    }));
+    await page.reload({ waitUntil: 'networkidle' });
+    await detail.getByText(
+      'Local Incident API is unavailable, the record was not found, or its response is invalid. No sample data substituted.'
+    ).waitFor();
+    await page.unroute(/\/api\/v1\/incidents\/ci_browser_incident_01$/);
+    await detail.getByRole('button', { name: 'Try again' }).click();
+    await detail.getByText('Correlation Reasons (1)').waitFor();
+    console.log('PASS: Local Incident detail 503 fails closed; retry restores live data');
+
+    await page.goto(origin, { waitUntil: 'networkidle' });
+    await preview.getByRole('button', { name: 'Load local results' }).click();
+    await preview.getByText('Local API · 1 Incident candidates / records').waitFor();
+
     // HTTP 503 must be shown and never silently converted to Mock data.
     await preview.getByRole('button', { name: 'Hide local results' }).click();
     await page.route(pagesPattern, (route) => route.fulfill({

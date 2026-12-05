@@ -53,7 +53,8 @@ def detect_det002(
         raise TypeError("event must be a mapping")
     if event.get("schema_version") != "0.1.0":
         raise ValueError("expected Common Event schema_version 0.1.0")
-    if event.get("source_type") not in {"nginx", "suricata"}:
+    source_type = event.get("source_type")
+    if not isinstance(source_type, str) or source_type not in {"nginx", "suricata"}:
         return None
     if event.get("event_category") != "web" or event.get("event_action") != "http_request":
         return None
@@ -63,6 +64,12 @@ def detect_det002(
         return None
     url_path = http.get("url_path")
     if not isinstance(url_path, str):
+        return None
+
+    # urlsplit strips ASCII tabs/newlines (and, on newer Python versions,
+    # leading C0 controls/spaces). Do not match a rewritten request target.
+    # Percent-encoded characters remain data for the existing single decode.
+    if any(ord(char) <= 32 or ord(char) == 127 for char in url_path):
         return None
 
     # Match only the explicitly authorized DVWA exercise route.

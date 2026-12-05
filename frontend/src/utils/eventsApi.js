@@ -1,3 +1,5 @@
+import { readEventDisplay } from './observationDisplay.js';
+
 // Read-only Events API adapter. Never forwards the raw Event/Evidence fields
 // into the dashboard, even if an upstream response includes them unexpectedly.
 const EVENT_FIELDS = [
@@ -86,4 +88,98 @@ export async function fetchEventsPage({
     throw new Error('Invalid Events API JSON');
   }
   return validateEventsPage(data);
+}
+
+
+/**
+ * Explicit local Event detail: project only the EventView fields.
+ * Does not return raw_event, raw_ref, source_fields or extra API keys.
+ */
+export async function fetchLocalEventDetail({
+  eventId, signal, fetchImpl = globalThis.fetch,
+} = {}) {
+  if (!isNonEmpty(eventId)) throw new Error('Invalid selected Event ID');
+  const body = await fetchLocalJson(
+    '/api/v1/events/' + encodeURIComponent(eventId),
+    { signal, fetchImpl },
+  );
+  if (!isObject(body) || body.event_id !== eventId) {
+    throw new Error('Local Event identity mismatch');
+  }
+  const validated = readEvent(body);
+  // Unlike the Event list adapter, the detail component receives only the
+  // four fields it actually renders. No network identifiers or HTTP paths.
+  return {
+    event_id: validated.event_id,
+    timestamp: validated.timestamp,
+    source_type: validated.source_type,
+    event_category: validated.event_category,
+  };
+}
+
+/**
+ * Read only the dedicated metadata projection; the full Evidence endpoint
+ * now requires a separate server-side access gate. No raw_ref/record leaves
+ * this endpoint (including network response and browser state).
+ */
+export async function fetchLocalEvidenceMetadata({
+  event, signal, fetchImpl = globalThis.fetch,
+} = {}) {
+  if (!isObject(event) || !isNonEmpty(event.event_id)
+    || !SOURCE_TYPES.has(event.source_type)) {
+    throw new Error('Invalid Event for Evidence lookup');
+  }
+  const body = await fetchLocalJson(
+    '/api/v1/events/' + encodeURIComponent(event.event_id) + '/evidence/metadata',
+    { signal, fetchImpl },
+  );
+  const safeFields = [
+    'event_id', 'source_type', 'redacted',
+    'has_raw_reference', 'has_redacted_record',
+  ];
+  if (!isObject(body) || body.event_id !== event.event_id
+    || body.source_type !== event.source_type
+    || typeof body.redacted !== 'boolean'
+    || typeof body.has_raw_reference !== 'boolean'
+    || typeof body.has_redacted_record !== 'boolean'
+    || Object.keys(body).length !== safeFields.length
+    || !safeFields.every((field) => Object.hasOwn(body, field))) {
+    throw new Error('Invalid Evidence API response');
+  }
+  return {
+    event_id: body.event_id,
+    source_type: body.source_type,
+    redacted: body.redacted,
+    has_raw_reference: body.has_raw_reference,
+    has_redacted_record: body.has_redacted_record,
+  };
+}
+
+async function fetchLocalJson(path, { signal, fetchImpl }) {
+  if (typeof fetchImpl !== 'function') throw new Error('Local Event API unavailable');
+  const response = await fetchImpl(path, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+    credentials: 'same-origin',
+    cache: 'no-store',
+    signal,
+  });
+  if (!response.ok) throw new Error('Local Event API request failed');
+  const contentType = response.headers?.get('content-type') ?? '';
+  if (!/^application\/(?:[\w.+-]+\+)?json(?:\s*;|\s*$)/i.test(contentType)) {
+    throw new Error('Invalid Local Event API content type');
+  }
+  try {
+    return await response.json();
+  } catch {
+    throw new Error('Invalid Local Event API JSON');
+  }
+}
+
+
+/** Local detail uses the server-side non-content projection, not EventView. */
+export async function fetchControlledEventDetail({ eventId, signal, fetchImpl = globalThis.fetch } = {}) {
+  if (!isNonEmpty(eventId)) throw new Error('Invalid selected Event ID');
+  const body = await fetchLocalJson('/api/v1/events/' + encodeURIComponent(eventId) + '/display', { signal, fetchImpl });
+  return readEventDisplay(body, eventId);
 }

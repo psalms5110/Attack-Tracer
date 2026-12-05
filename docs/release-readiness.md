@@ -4,11 +4,47 @@
 지시나 승인 기록이 아니다. 초기 기준선은 `main` 4b2ff58 및 Draft PR 25건이었다.
 [검증 기준선](project-status-2026-11-25.md)을 먼저 확인한다.
 
-## 최신 통합 후보 (2026-11-25)
+## 2026-11-28 — v0.6 main 동기화 후보 (팀 검토 전)
+
+#163 `3e3086c`와 #164 병합 main `be53779`의 두 부모 merge `2dd9543`를 검증했다. #163 대비 Lab 기록 하나만 변경되고 main 대비 behind 0, Lab blob 동일. 후속 DET-001 추적 가능성 수정과 회귀 및 문서 추가를 포함하는 [신규 통합 후보 기록](technical/2026-11-28/v06-main-sync-det001-traceability.md). 신규 head CI 및 팀 승인 전 병합/배포 금지. #159 이전 검토 후보와 누적 PR은 보존하며 실제 단일 Run·Witness·DB 인수는 미완료.
+
+## 2026-11-28 — v0.6 후속 개발 검증 (팀 검토 전)
+
+[#162](https://github.com/psalms5110/2026-fall-semester-capstone/pull/162) `db45d8253b642659a64cc814459719d74cec15db`는 #161 후속 평가 입력 무결성 수정이다. main 대비 ahead 76 / behind 0, [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46038349886) 및 [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46038349857) 2 workflows / 4 jobs success. [중간 개발 현황](project-status-2026-11-28.md)에서 각 head 검증 및 남은 Gate를 구분한다. #159의 main 대상 검토 후보 지위를 자동 변경하지 않으며, 실제 현장·DB·팀 승인 및 병합은 미완료이다.
+
+## 2026-11-28 — v0.5 통합 검토 후보
+
+기능 기준 [#158](https://github.com/psalms5110/2026-fall-semester-capstone/pull/158) `de23033532d7cc07fbfc69c6f267936d110c4190`. main `75a3382ca7e3db9b0001625a2a921ff3a826447d` 포함, ahead 66 / behind 0, 190 files (+16872/-255). 정확한 기능 head CI 3종 및 6개 Job 모두 성공: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422565) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422618) · [PG/API/Chromium + benchmark](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422564). 합성 RAW 및 same-process/direct-child mapping → PostgreSQL → FastAPI → Chromium, 그래프, 탐지·상관·DB/API 성능 비교 검증. 새 단일 검토 브랜치 `release/scenario-b-v05-final-review-20261128`는 이 기능 기준에서 Markdown만 수정/추가한다. 새 PR head의 별도 CI 및 팀 승인 대기. [종합 검증 보고서](evaluation/scenario-b-consolidated-validation-20261128.md) · [통합 검토 기록](technical/2026-11-28/scenario-b-final-integration-candidate.md).
+
+이전 #139–158 누적 작업은 개별 병합/종료하지 않는다. #13/#14/#20/#21은 조회 시 모두 open Draft, main과 충돌; 별도 담당자 검토 대상이며 이 후보에 추가 병합하지 않는다. 실제 Witness Collector, 단일 실제 Scenario B, 독립 Ground Truth, 공용 DB migration/복구, 운영 인증·인가·TLS, 최종 시연·병합/배포는 미완료. 실제 실험 없이 합성 시연만 진행할 경우 반드시 합성임을 표시한다.
+
+## 2026-11-27 — 이전 안정화 Release Candidate (역사적 기록)
+
+기능 기준 [#148](https://github.com/psalms5110/2026-fall-semester-capstone/pull/148) `ee80a5f26bb983b88cf687a9e42ee529128a364f`, main `75a3382ca7e3db9b0001625a2a921ff3a826447d` 포함(ahead 54 / behind 0, 157 files, +15464/-170). 정확한 기능 head의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46000125307), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46000125354), [PostgreSQL/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46000125926) 모두 completed/success. #147 direct-child E2E도 성공. 신규 검토 브랜치 `release/scenario-b-v05-stabilized-20261127`는 위 기준에서 Markdown 문서만 추가/수정하며 기존 코드/SQL/테스트/workflow를 유지한다. #139–148은 누적 이력이며 별도 병합/종료하지 않는다. 최신 main을 다시 확인하고 새 RC head CI 및 팀 승인 후 병합을 결정한다.
+
+[통합 검토 기록 및 승인 Gate](technical/2026-11-27/scenario-b-stabilized-release-candidate.md). 실제 Witness Collector 및 전체 단일 Scenario B/독립 Ground Truth는 Kali 미사용으로 보류; 별도 과거 probe를 결합하지 않는다. Mapping 증거는 외부 비공개 보존, 기존 경로에 새 정책 강제하지 않음. 운영 사용자 인증/RBAC/audit/TLS 미완료로 폐쇄형 개발 환경만 검토한다. 팀 DB migration/backup/restore 및 실제 배포/병합은 미승인·미수행. #13/#14/#20/#21 독립 Draft PR은 충돌 상태로 담당자 별도 확인 대상이며 이 RC에 독립 변경을 추가 병합하지 않는다.
+
+## 2026-11-27 — 이전 안정화 통합 검토 기준 (#139, 역사적 기록)
+
+`integration/scenario-b-v05-stabilization-20261127`는 #137 `939405b`와 main `75a3382`의 실제 두 부모 merge `bb40da9`를 포함한다. 병합 직전 비교: ahead 43 / behind 2, 139 files; main 독립 변경 2문서, 공통 변경 경로는 progress index 하나. merge 결과 main 대비 ahead 44 / behind 0, 139 files; #137 대비 변경은 Lab 인수 문서와 progress index뿐이다. Lab 문서 blob 동일 검증 완료. 이후 통합 검토 문서만 추가한다. 기능 기준 #135 Detection 및 PG/API/Chromium CI 성공 ([Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45744790831), [Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45744790796)); #136–137 문서만 변경. 새 통합 head의 세 CI는 별도 확인해야 한다. [통합·안정화 기록](technical/2026-11-27/scenario-b-v05-stabilization-integration.md).
+
+이 브랜치를 다음 단일 검토 대상으로 제안한다. 아래 이전 기준과 개별 PR은 역사적 기록이다. 이전 PR의 독립 병합/종료 금지(팀 합의 전). main 직접 병합, 팀 DB migration, 실제 전체 Scenario B 및 eBPF/NAT 수집 미완료. 우선 Mapping evidence→persistence 재검증, Flow 시작/종료·보고 시각의 intake 정책, clock consistency, audit 불완전 기록 처리, 선택적 Mapping CLI를 안정화한다. 신규 기능 범위 확대보다 실제 단일 Run 및 팀 인수 우선.
+
+## 2026-11-26 — 실측 인수 포함 이전 통합 검토 제안 (역사적 기록)
+
+기능 기준 [#122](https://github.com/psalms5110/2026-fall-semester-capstone/pull/122) `eea0b30ab3be5fb4b69583263196d6302753489d`는 main `3d7b2fe` 대비 ahead 27 / behind 0, 106 files (+10385/-148). #121 동일 합성 RAW→Workflow→DB/API→Chromium CI 최종 성공 ([Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914065) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45666914073)). #122 현재 CI: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329544) success · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45667329515) in_progress (조회 시점). 최신 통합 검토 브랜치 `release/scenario-b-v05-lab-20261126`는 #122 위의 문서 변경만 포함한다. 정확한 신규 head CI 및 담당자 승인 필요. 이전 #120은 역사적 기준이며 별도 독립 병합을 제안하지 않는다. [현장 검증 실행서](evaluation/scenario-b-field-runbook.md). 실제 Lab, Ground Truth, 팀 DB 적용·병합·배포는 미완료.
+
+## 2026-11-26 — 이전 v0.5 단일 Release Candidate (역사적 기록)
+
+기능 기준: [#119](https://github.com/psalms5110/2026-fall-semester-capstone/pull/119) `e9f496e594f47bf4f14fa4ee4353597d3157ff9b`, main `3d7b2fee63600b8c922dcfd960bd5a6f0f25701a` 포함. 비교 결과 ahead 24, behind 0, 변경 93개 (+9598/-141). 기능 기준 CI 3종 최종 성공: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926801) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926942) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45657926778). 신규 RC는 해당 head 위에 문서만 추가하며 기능·테스트·workflow·SQL blob은 유지한다. RC head의 별도 CI와 팀 검토는 아직 미완료다.
+
+팀 검토 브랜치: `release/scenario-b-v05-20261126`. [RC 인수·실행 체크리스트](./scenario-b-v05-release-candidate.md). #114–119는 누적 검토 이력이며 독립 병합을 제안하지 않는다. 과거 #106 및 이전 통합 계획은 아래의 역사적 기록으로 보존한다. 실제 단일 Run, 독립 Ground Truth, 공용 DB migration/배포, 운영 Evidence 인증·인가 및 최종 시연 승인은 미완료다.
+
+## 이전 통합 후보 (2026-11-25, 역사적 기록)
 
 최신 단일 팀 검토 후보: [PR #106](https://github.com/psalms5110/2026-fall-semester-capstone/pull/106) (`a07c7d4`, base `b35dc85`). #99–105의 기능 파일 67개를 #105 head `a5e13a1`와 동일한 blob으로 통합하고 main에서 변경된 Markdown 24개를 보존했다. #105 Quality 및 PostgreSQL/API/Chromium 최종 성공, #104 Detection CI 성공( #105는 test-only 변경으로 별도 Detection 실행 없음). #106 새 CI 조회: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619180672): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619180665): success; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619180549): success. 기능 main 병합·실측·팀 DB 적용은 미수행. 이전 PR은 독립 병합하지 않고 팀 합의 전까지 기록으로 보존한다. Dashboard 개선은 Frontend 담당자의 별도 작업으로 유지한다.
 
-이후 리뷰는 #106을 기준으로 진행하고, 하단 초기 계획 및 개별 PR 상태는 역사적 기록으로 해석한다. [팀 검토 및 인수 체크리스트](scenario-b-final-review.md).
+당시 리뷰 기준은 #106이었다. 현재는 위 v0.5 RC를 기준으로 하며 하단 초기 계획 및 개별 PR 상태는 역사적 기록으로 해석한다. [팀 검토 및 인수 체크리스트](scenario-b-final-review.md).
 
 
 #104 head 8d8fb7a의 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211760), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211702), [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45600211715) 모두 성공. [PR #105](https://github.com/psalms5110/2026-fall-semester-capstone/pull/105) (`a5e13a1`)에서 기존 9개 테이블에 seed를 저장한 뒤 실제 001 SQL migration을 적용하는 CI fixture를 추가했다. 모든 기존 행 및 9개 API 응답의 전후 동일성, 신규 제약 조건·반복 적용 거부, 기존 저장/재사용 회귀를 검사한다. Chromium은 새 DB 생성 경로 유지. 새 CI 조회: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45601722006): in_progress; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45601721796): success. 실제 팀 DB 적용 및 기능 병합은 미수행. #99–105 팀 리뷰·기능 통합, 실제 DB 운영 절차 및 실측 평가를 진행해야 한다.
@@ -27,7 +63,7 @@
 [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) `a6c968a`의 Detection ([CI 45588490368](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490368)), Quality ([CI 45588490359](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490359)), PostgreSQL/API/Chromium ([CI 45588490315](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45588490315)) 모두 성공. main의 후속 변경은 문서 8개뿐임을 확인했다. PR은 Ready for review로 전환했으며 팀 승인·기능 병합은 미완료다. [PR #100](https://github.com/psalms5110/2026-fall-semester-capstone/pull/100) `21894d6`에는 선택적 RAW auditd 수집 CLI 및 JSONL→DET-003 테스트를 추가했다. 신규 CI 결과 및 실제 RAW/전체 실측은 미확인이다.
 
 
-[PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) — main cc14cb1 기반, 기존 25개 Draft의 핵심 최신 기능을 단일 검토 후보로 구성했다. #95/#96/#77/#75 및 #82의 Local Event UI와 테스트를 포함하고, main의 Backend Evidence Gate/metadata 구현을 그대로 보존한다. 기존 Draft를 일괄 병합 또는 종료하지 않는다. 새 head CI와 담당자 검토 후 중복 여부를 확정한다. 초기 Lab 도구 #13/#14/#20/#21은 제외했다. [작업 기록](progress/2026-11-25/team-scenario-b-release-candidate.md).
+[PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) — main cc14cb1 기반, 기존 25개 Draft의 핵심 최신 기능을 단일 검토 후보로 구성했다. #95/#96/#77/#75 및 #82의 Local Event UI와 테스트를 포함하고, main의 Backend Evidence Gate/metadata 구현을 그대로 보존한다. 기존 Draft를 일괄 병합 또는 종료하지 않는다. 새 head CI와 담당자 검토 후 중복 여부를 확정한다. 초기 Lab 도구 #13/#14/#20/#21은 제외했다. [작업 기록](technical/2026-11-25/team-scenario-b-release-candidate.md).
 
 ## 1. PR 의존 관계 및 중복 방지 (초기 계획)
 

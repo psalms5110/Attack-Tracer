@@ -1,0 +1,11 @@
+**
+!frontend/
+!frontend/**
+!demo/
+!demo/nginx.conf
+**/node_modules
+**/dist
+**/.env*
+**/.git
+**/*.log
+**/coverage

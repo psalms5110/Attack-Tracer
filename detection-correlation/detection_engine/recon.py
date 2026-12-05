@@ -7,7 +7,7 @@ run association, or a multi-stage Incident.
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime
 import hashlib
 import ipaddress
@@ -67,6 +67,9 @@ def _flow_record(event: dict[str, Any]) -> tuple | None:
     source_id = ref.get("source_id")
     if not isinstance(source_id, str) or not source_id.strip():
         return None
+    locator = ref.get("record_locator")
+    if not isinstance(locator, str) or not locator.strip():
+        return None
     src = _ip(event.get("src_ip"))
     dst = _ip(event.get("dst_ip"))
     port = event.get("dst_port")
@@ -104,6 +107,39 @@ def _detection(events: list[tuple[datetime, str, int]], min_ports: int) -> dict[
         },
         "assessment": "suspicious_activity",
     }
+
+
+def _eligible_starts(records, min_ports, window_seconds):
+    """Necessary cardinality bound, not a replacement for greedy selection.
+
+    For each sorted start, maintain the exact original inclusive window.
+    A successful greedy result must use distinct ports AND flow IDs, so
+    either cardinality below the threshold makes success impossible.
+    A positive bound does not prove a valid greedy result.
+    """
+    size = len(records)
+    eligible = bytearray(size)
+    if (size < min_ports
+            or len({row[2] for row in records}) < min_ports
+            or len({row[3] for row in records}) < min_ports):
+        return eligible
+    ports, flows = Counter(), Counter()
+    end = 0
+    for start, (first, _, port, flow_id) in enumerate(records):
+        while (end < size
+               and (records[end][0] - first).total_seconds() <= window_seconds):
+            ports[records[end][2]] += 1
+            flows[records[end][3]] += 1
+            end += 1
+        eligible[start] = len(ports) >= min_ports and len(flows) >= min_ports
+        # Every start is in its own positive-duration window.
+        ports[port] -= 1
+        flows[flow_id] -= 1
+        if not ports[port]:
+            del ports[port]
+        if not flows[flow_id]:
+            del flows[flow_id]
+    return eligible
 
 
 def detect_det001(
@@ -148,8 +184,17 @@ def detect_det001(
     output: list[dict[str, Any]] = []
     for key in sorted(groups):
         records = sorted(groups[key], key=lambda item: (item[0], item[1]))
+        # The eager bound penalizes quickly successful positive workloads.
+        # Start with the exact legacy greedy search and construct the bound
+        # at most once, only after a failed start that has enough remaining
+        # records to justify another attempt.
+        eligible = None
+        bound_offset = 0
         start = 0
-        while start < len(records):
+        while len(records) - start >= min_ports:
+            if eligible is not None and not eligible[start - bound_offset]:
+                start += 1
+                continue
             first = records[start][0]
             selected: list[tuple[datetime, str, int]] = []
             ports: set[int] = set()
@@ -169,6 +214,9 @@ def detect_det001(
                     break
             if last_used is None:
                 start += 1
+                if eligible is None and len(records) - start >= min_ports:
+                    bound_offset = start
+                    eligible = _eligible_starts(records[start:], min_ports, window_seconds)
                 continue
             result = _detection(selected, min_ports)
             result["detected_at"] = effective_detected_at

@@ -3,8 +3,8 @@
 
 from datetime import datetime, timezone
 
-from sqlalchemy import insert, select
-from sqlalchemy.engine import Engine
+from sqlalchemy import asc, desc, func, insert, select
+from sqlalchemy.engine import Connection, Engine
 
 from app.repositories.postgres import (
     detections_table,
@@ -15,6 +15,64 @@ from app.repositories.postgres import (
     correlation_reasons_table,
     correlation_reason_events_table,
 )
+
+
+RULE_IDS = ("DET-001", "DET-002", "DET-003", "DET-004")
+SEVERITIES = ("informational", "low", "medium", "high", "critical")
+INCIDENT_STATUSES = ("candidate", "under_review", "closed")
+
+
+def _filter_value(column, value, allowed, *, other=None, null_only=None):
+    if value is None:
+        return []
+    if other is not None and value == other:
+        return [column.not_in(allowed)]
+    if null_only is not None and value == null_only:
+        return [column.is_(None)]
+    if value not in allowed:
+        raise ValueError("Invalid result filter")
+    return [column == value]
+
+
+def _page_rows(connection, table, timestamp, identity, limit, offset, predicates=()):
+    if type(limit) is not int or not 1 <= limit <= 100:
+        raise ValueError("limit must be between 1 and 100")
+    if type(offset) is not int or offset < 0:
+        raise ValueError("offset must be nonnegative")
+    total = connection.execute(select(func.count()).select_from(table).where(*predicates)).scalar_one()
+    rows = connection.execute(
+        select(table).where(*predicates).order_by(desc(timestamp), asc(identity)).limit(limit).offset(offset)
+    ).mappings().all()
+    return rows, total
+
+
+def _group_links(connection, parent, child, ids):
+    """Sorted, separate relationship query; no Cartesian product joins."""
+    groups = {identity: [] for identity in ids}
+    if ids:
+        for identity, value in connection.execute(
+            select(parent, child).where(parent.in_(ids)).order_by(parent, child)
+        ):
+            groups[identity].append(value)
+    return groups
+
+
+def _reason_links(connection, ids):
+    result = {}
+    for start in range(0, len(ids), 1000):
+        result.update(_group_links(connection, correlation_reason_events_table.c.reason_id,
+                                   correlation_reason_events_table.c.event_id,
+                                   ids[start:start + 1000]))
+    return result
+
+
+def _result_row(row, timestamps):
+    result = dict(row)
+    for name in timestamps:
+        result[name] = result[name].astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    if result["confidence"] is not None:
+        result["confidence"] = float(result["confidence"])
+    return result
 
 
 class PostgresDetectionRepository:
@@ -145,6 +203,14 @@ class PostgresDetectionRepository:
 
     def save(self, detection: dict[str, object]) -> None:
         """Save one Detection and its Event relationships atomically."""
+        prepared = self._prepare_detection(detection)
+        with self.engine.begin() as connection:
+            self._insert_detection(connection, *prepared)
+
+    def _save_on_connection(self, connection: Connection, detection: dict[str, object]) -> None:
+        self._insert_detection(connection, *self._prepare_detection(detection))
+
+    def _prepare_detection(self, detection: dict[str, object]):
         event_ids = self._validate_detection(detection)
 
         detected_at = self._parse_utc_timestamp(
@@ -166,21 +232,24 @@ class PostgresDetectionRepository:
             "assessment": detection["assessment"],
         }
 
-        with self.engine.begin() as connection:
-            connection.execute(
-                insert(detections_table).values(**values)
-            )
+        return values, event_ids
 
-            connection.execute(
-                insert(detection_events_table),
-                [
-                    {
-                        "detection_id": detection["detection_id"],
-                        "event_id": event_id,
-                    }
-                    for event_id in event_ids
-                ],
-            )
+    @staticmethod
+    def _insert_detection(connection: Connection, values, event_ids) -> None:
+        connection.execute(
+            insert(detections_table).values(**values)
+        )
+
+        connection.execute(
+            insert(detection_events_table),
+            [
+                {
+                    "detection_id": values["detection_id"],
+                    "event_id": event_id,
+                }
+                for event_id in event_ids
+            ],
+        )
 
     def get_by_id(
         self,
@@ -226,6 +295,68 @@ class PostgresDetectionRepository:
         result["event_ids"] = list(event_ids)
 
         return result
+
+
+    def list_page(self, *, limit: int, offset: int, rule_id=None, severity=None):
+        """Fetch a filtered page and memberships, in at most three executions."""
+        predicates = (
+            _filter_value(detections_table.c.rule_id, rule_id, RULE_IDS, other="other")
+            + _filter_value(detections_table.c.severity, severity, SEVERITIES)
+        )
+        with self.engine.connect() as connection:
+            rows, total = _page_rows(connection, detections_table,
+                                     detections_table.c.detected_at,
+                                     detections_table.c.detection_id, limit, offset, predicates)
+            ids = [row["detection_id"] for row in rows]
+            links = _group_links(connection, detection_events_table.c.detection_id,
+                                 detection_events_table.c.event_id, ids)
+        items = []
+        for row in rows:
+            result = _result_row(row, ("detected_at",))
+            result["event_ids"] = links[row["detection_id"]]
+            items.append(result)
+        return items, total
+
+
+    def statistics(self) -> dict:
+        """Count stored Detection records in one statement and one DB snapshot.
+
+        Keep chart labels fixed to the current rule catalog. Other rule IDs
+        are counted without returning potentially sensitive arbitrary strings.
+        No Event/Incident joins, pagination, or record content is read.
+        """
+        rules = RULE_IDS
+        severities = SEVERITIES
+        columns = [
+            *(func.count().filter(detections_table.c.rule_id == rule)
+              for rule in rules),
+            *(func.count().filter(detections_table.c.severity == severity)
+              for severity in severities),
+        ]
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                select(func.count(), *columns).select_from(detections_table)
+            ).one()
+        total = row[0]
+        rule_counts = list(row[1:1 + len(rules)])
+        severity_counts = list(row[1 + len(rules):])
+        return {
+            "total": total,
+            "by_rule": [
+                {"rule_id": key, "count": count}
+                for key, count in zip(
+                    (*rules, "other"),
+                    (*rule_counts, total - sum(rule_counts)),
+                )
+            ],
+            "by_severity": [
+                {"severity": key, "count": count}
+                for key, count in zip(
+                    (*severities, "unknown"),
+                    (*severity_counts, total - sum(severity_counts)),
+                )
+            ],
+        }
 
 
 class PostgresIncidentRepository(PostgresDetectionRepository):
@@ -394,6 +525,14 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
 
     def save(self, incident: dict[str, object]) -> None:
         """Save an Incident and all relationships atomically."""
+        prepared = self._prepare_incident(incident)
+        with self.engine.begin() as connection:
+            self._insert_incident(connection, *prepared)
+
+    def _save_on_connection(self, connection: Connection, incident: dict[str, object]) -> None:
+        self._insert_incident(connection, *self._prepare_incident(incident))
+
+    def _prepare_incident(self, incident: dict[str, object]):
         event_ids, detection_ids, reasons = self._validate_incident(
             incident
         )
@@ -424,53 +563,56 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
             "confidence": incident["confidence"],
         }
 
-        with self.engine.begin() as connection:
-            connection.execute(
-                insert(incidents_table).values(**values)
-            )
+        return values, event_ids, detection_ids, reasons
 
+    @staticmethod
+    def _insert_incident(connection: Connection, values, event_ids, detection_ids, reasons) -> None:
+        connection.execute(
+            insert(incidents_table).values(**values)
+        )
+
+        connection.execute(
+            insert(incident_events_table),
+            [
+                {
+                    "incident_id": values["incident_id"],
+                    "event_id": event_id,
+                }
+                for event_id in event_ids
+            ],
+        )
+
+        if detection_ids:
             connection.execute(
-                insert(incident_events_table),
+                insert(incident_detections_table),
                 [
                     {
-                        "incident_id": incident["incident_id"],
-                        "event_id": event_id,
+                        "incident_id": values["incident_id"],
+                        "detection_id": detection_id,
                     }
-                    for event_id in event_ids
+                    for detection_id in detection_ids
                 ],
             )
 
-            if detection_ids:
-                connection.execute(
-                    insert(incident_detections_table),
-                    [
-                        {
-                            "incident_id": incident["incident_id"],
-                            "detection_id": detection_id,
-                        }
-                        for detection_id in detection_ids
-                    ],
+        for reason in reasons:
+            connection.execute(
+                insert(correlation_reasons_table).values(
+                    reason_id=reason["reason_id"],
+                    incident_id=values["incident_id"],
+                    description=reason["description"],
                 )
+            )
 
-            for reason in reasons:
-                connection.execute(
-                    insert(correlation_reasons_table).values(
-                        reason_id=reason["reason_id"],
-                        incident_id=incident["incident_id"],
-                        description=reason["description"],
-                    )
-                )
-
-                connection.execute(
-                    insert(correlation_reason_events_table),
-                    [
-                        {
-                            "reason_id": reason["reason_id"],
-                            "event_id": event_id,
-                        }
-                        for event_id in reason["event_ids"]
-                    ],
-                )
+            connection.execute(
+                insert(correlation_reason_events_table),
+                [
+                    {
+                        "reason_id": reason["reason_id"],
+                        "event_id": event_id,
+                    }
+                    for event_id in reason["event_ids"]
+                ],
+            )
 
     def get_by_id(
         self,
@@ -516,25 +658,12 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
                 .order_by(correlation_reasons_table.c.reason_id)
             ).mappings().all()
 
-            reasons = []
-
-            for reason_row in reason_rows:
-                reason_event_ids = connection.execute(
-                    select(correlation_reason_events_table.c.event_id)
-                    .where(
-                        correlation_reason_events_table.c.reason_id
-                        == reason_row["reason_id"]
-                    )
-                    .order_by(correlation_reason_events_table.c.event_id)
-                ).scalars().all()
-
-                reasons.append(
-                    {
-                        "reason_id": reason_row["reason_id"],
-                        "description": reason_row["description"],
-                        "event_ids": list(reason_event_ids),
-                    }
-                )
+            reason_events = _reason_links(connection, [r["reason_id"] for r in reason_rows])
+            reasons = [
+                {"reason_id": r["reason_id"], "description": r["description"],
+                 "event_ids": reason_events[r["reason_id"]]}
+                for r in reason_rows
+            ]
 
         result = dict(row)
 
@@ -554,3 +683,54 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
         result["correlation_reasons"] = reasons
 
         return result
+
+
+    def list_page(self, *, limit: int, offset: int, severity=None, status=None):
+        """Fetch page, memberships and reasons with bounded parameter batches.
+
+        Parent page and each child collection remain separate to avoid a
+        multiplicative join. READ COMMITTED is not a repeatable snapshot.
+        """
+        predicates = (
+            _filter_value(incidents_table.c.severity, severity, SEVERITIES, null_only="unknown")
+            + _filter_value(incidents_table.c.status, status, INCIDENT_STATUSES)
+        )
+        with self.engine.connect() as connection:
+            rows, total = _page_rows(connection, incidents_table,
+                                     incidents_table.c.start_time,
+                                     incidents_table.c.incident_id, limit, offset, predicates)
+            ids = [row["incident_id"] for row in rows]
+            if not ids:
+                return [], total
+            events = _group_links(connection, incident_events_table.c.incident_id,
+                                  incident_events_table.c.event_id, ids)
+            detections = _group_links(connection, incident_detections_table.c.incident_id,
+                                      incident_detections_table.c.detection_id, ids)
+            reason_rows = connection.execute(
+                select(correlation_reasons_table.c.incident_id,
+                       correlation_reasons_table.c.reason_id,
+                       correlation_reasons_table.c.description)
+                .where(correlation_reasons_table.c.incident_id.in_(ids))
+                .order_by(correlation_reasons_table.c.incident_id,
+                          correlation_reasons_table.c.reason_id)
+            ).mappings().all()
+            reason_ids = [row["reason_id"] for row in reason_rows]
+            # Bounded parent page does not bound children; use chunks for
+            # bind-parameter safety. Typical small reason sets use one query.
+            reason_events = _reason_links(connection, reason_ids)
+        reasons = {identity: [] for identity in ids}
+        for reason in reason_rows:
+            reasons[reason["incident_id"]].append({
+                "reason_id": reason["reason_id"],
+                "description": reason["description"],
+                "event_ids": reason_events[reason["reason_id"]],
+            })
+        items = []
+        for row in rows:
+            identity = row["incident_id"]
+            result = _result_row(row, ("start_time", "end_time"))
+            result["event_ids"] = events[identity]
+            result["detection_ids"] = detections[identity]
+            result["correlation_reasons"] = reasons[identity]
+            items.append(result)
+        return items, total

@@ -5,6 +5,8 @@ on:
     paths:
       - ".github/workflows/ephemeral-postgres-api.yml"
       - "backend/**"
+      - "detection-correlation/detection_engine/**"
+      - "detection-correlation/tests/**"
       - "frontend/src/**"
       - "frontend/e2e/**"
       - "docs/specs/**"
@@ -44,7 +46,7 @@ jobs:
       DB_HOST: 127.0.0.1
       DB_PORT: "5432"
       DB_NAME: capstone_ci_ephemeral
-      PYTHONPATH: ${{ github.workspace }}/backend
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/detection-correlation:${{ github.workspace }}/detection-correlation/tests
     steps:
       - name: Check out proposed code without persistent credentials
         uses: actions/checkout@v7
@@ -57,7 +59,7 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - name: Install API and integration test dependencies
-        run: python -m pip install -r backend/requirements.txt pytest
+        run: python -m pip install -r backend/requirements.txt pytest jsonschema
       - name: Test disposable DB round trip through FastAPI
         run: python -m pytest -q backend/tests/test_ci_postgres_api_integration.py
 
@@ -87,7 +89,7 @@ jobs:
       DB_HOST: 127.0.0.1
       DB_PORT: "5432"
       DB_NAME: capstone_ci_ephemeral
-      PYTHONPATH: ${{ github.workspace }}/backend
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/detection-correlation:${{ github.workspace }}/detection-correlation/tests
     steps:
       - name: Check out code without persistent credentials
         uses: actions/checkout@v7
@@ -99,8 +101,8 @@ jobs:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: backend/requirements.txt
-      - name: Install Backend runtime dependencies
-        run: python -m pip install -r backend/requirements.txt
+      - name: Install Backend runtime and RAW workflow test dependencies
+        run: python -m pip install -r backend/requirements.txt jsonschema
       - name: Seed an empty and temporary PostgreSQL service
         run: python backend/tests/seed_ci_browser_events.py
       - name: Set up Node.js
@@ -135,8 +137,78 @@ jobs:
       - name: Verify opt-in Detection Incident and Timeline panels in Chromium
         working-directory: frontend
         run: node e2e/ci-results-browser.mjs
+      - name: Append generated Recon-Web graph after existing regressions
+        run: python backend/tests/seed_ci_generated_attack_path.py
+      - name: Verify generated Recon-Web Attack Path in Chromium
+        working-directory: frontend
+        run: node e2e/ci-generated-attack-path.mjs
+      - name: Append full Scenario B candidate using shared synthetic evidence
+        run: python backend/tests/seed_ci_scenario_b.py
+      - name: Verify full Scenario B in Chromium
+        working-directory: frontend
+        run: node e2e/ci-scenario-b.mjs
+      - name: Append new candidate through the RAW and persistence CLI entrypoints
+        run: python backend/tests/seed_ci_raw_workflow.py
+      - name: Verify the same RAW-derived candidate in Chromium
+        working-directory: frontend
+        run: node e2e/ci-raw-workflow.mjs
+      - name: Append mapping CLI candidate and test real PostgreSQL rollback
+        run: python backend/tests/seed_ci_mapping_workflow.py
+      - name: Verify the same mapping-derived candidate in Chromium
+        working-directory: frontend
+        run: node e2e/ci-raw-workflow.mjs mapping
+      - name: Append direct-child mapping candidate and test lineage rejection and rollback
+        run: python backend/tests/seed_ci_mapping_workflow.py direct-child
+      - name: Verify the same direct-child candidate in Chromium
+        working-directory: frontend
+        run: node e2e/ci-raw-workflow.mjs direct-child
       - name: Print bounded local service logs on failure
         if: failure()
         run: |
           if [ -f "$RUNNER_TEMP/ci-api.log" ]; then tail -n 35 "$RUNNER_TEMP/ci-api.log"; fi
           if [ -f "$RUNNER_TEMP/ci-vite.log" ]; then tail -n 35 "$RUNNER_TEMP/ci-vite.log"; fi
+
+  performance-db-api:
+    name: Bounded synthetic PostgreSQL and ASGI API performance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: capstone_ci_ephemeral
+          POSTGRES_USER: capstone_ci
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U capstone_ci -d capstone_ci_ephemeral"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      RUN_EPHEMERAL_PG_API_TESTS: "1"
+      RUN_CI_PERFORMANCE_BENCHMARK: "1"
+      DB_USER: capstone_ci
+      DB_PASSWORD: ${{ github.run_id }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_NAME: capstone_ci_ephemeral
+      PYTHONPATH: ${{ github.workspace }}/backend:${{ github.workspace }}/detection-correlation:${{ github.workspace }}/detection-correlation/tests
+    steps:
+      - name: Check out proposed code without persistent credentials
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install existing runtime and validation dependencies
+        run: python -m pip install -r backend/requirements.txt jsonschema
+      - name: Verify benchmark response guard against Evidence metadata contract
+        run: python -m unittest discover -s backend/tests -p test_ci_db_api_benchmark_guard.py -v
+      - name: Measure verified mapping persistence and repository and ASGI reads
+        run: python backend/tests/benchmark_ci_db_api.py

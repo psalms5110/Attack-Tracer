@@ -1,5 +1,11 @@
 # Technical Document Index — 2026-11-25
 
+> 2026-11-28 v0.6: [중간 개발 현황 및 통합 검증 보고서](project-status-2026-11-28.md) · [평가 Case ID 무결성](technical/2026-11-28/evaluation-case-id-integrity.md). #162 CI 2종/4 jobs 성공; 실측 및 팀 인수 별도.
+
+> 2026-11-28 Phase 07-J: [최종 시연 실행서](evaluation/scenario-b-demo-runbook.md) 추가. 기존 기술/검증 문서와 연결하여 사용한다.
+
+> 2026-11-28 후속: [설치·실행 재현 가이드](reproduction-guide.md) · [종합 검증 및 인수](evaluation/scenario-b-consolidated-validation-20261128.md). #159 정확한 head CI 3종 성공; 아래 기존 색인은 당시 기준이다.
+
 이 문서는 이전 개발 PR에만 존재하던 상세 기술 문서와 검증 이력을 main에서 확인하기 위한 색인이다. 원본 문서의 설계, 입력 계약, 제한 사항과 작성 당시의 상태는 보존하고, 상단에 출처와 후속 검증 상태를 추가했다.
 
 **문서 반영 ≠ 기능 코드 병합.** 아래 구현안은 원본 PR 기준이다. main의 실행 가능한 기능 및 최신 검증 상태는 [Project Status](project-status-2026-11-25.md), 각 모듈 README, [Release Readiness](release-readiness.md)를 따른다. 서로 다른 브랜치의 성공한 합성 CI는 통합된 실측 성공을 뜻하지 않는다.
@@ -25,7 +31,7 @@
 | 문서 | 원본 | 범위 |
 | --- | --- | --- |
 | [RAW auditd 입력·정규화](data/auditd-execution-ingestion.md) | [PR #96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96) | 독립 합성 RAW → DET-003 |
-| [Reason–Event 무결성](progress/2026-11-24/attack-path-reason-event-integrity.md) | [PR #85](https://github.com/psalms5110/2026-fall-semester-capstone/pull/85) | Backend 저장 참조 검증 |
+| [Reason–Event 무결성](technical/2026-11-24/attack-path-reason-event-integrity.md) | [PR #85](https://github.com/psalms5110/2026-fall-semester-capstone/pull/85) | Backend 저장 참조 검증 |
 | [Evidence API 보안 변경안](specs/api-contract.md) | [PR #82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82) | metadata-only, 임시 fail-closed Gate |
 | [Local 상세 및 화면 흐름 변경안](frontend/screen-flow.md) | [PR #76](https://github.com/psalms5110/2026-fall-semester-capstone/pull/76), [PR #79](https://github.com/psalms5110/2026-fall-semester-capstone/pull/79), [PR #80](https://github.com/psalms5110/2026-fall-semester-capstone/pull/80), [PR #82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82), [PR #95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95) | 선택적 Local API·관계 목록 |
 | [Backend README](../backend/README.md) / [Frontend README](../frontend/README.md) | 관련 Draft | 현행 사용법과 추가 구현안 분리 |
@@ -34,11 +40,11 @@
 
 | 문서 | 원본 |
 | --- | --- |
-| [Recon-Web 합성 PostgreSQL/API](progress/2026-11-23/recon-web-synthetic-postgres-api-roundtrip.md) | [PR #78](https://github.com/psalms5110/2026-fall-semester-capstone/pull/78) |
-| [11/23 당시 병합·시연 계획](progress/2026-11-23/merge-review-and-demo-checklist.md) | [PR #80](https://github.com/psalms5110/2026-fall-semester-capstone/pull/80) |
-| [Recon-Web Attack Path 저장·브라우저](progress/2026-11-24/attack-path-postgres-api-roundtrip.md) | [PR #86](https://github.com/psalms5110/2026-fall-semester-capstone/pull/86) |
-| [전체 Scenario B PostgreSQL/API 및 UTC 오류 수정](progress/2026-11-24/scenario-b-postgres-api-roundtrip.md) | [PR #94](https://github.com/psalms5110/2026-fall-semester-capstone/pull/94) |
-| [전체 Scenario B Chromium 및 Detection 비교 오류 수정](progress/2026-11-25/scenario-b-browser-roundtrip.md) | [PR #95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95) |
+| [Recon-Web 합성 PostgreSQL/API](technical/2026-11-23/recon-web-synthetic-postgres-api-roundtrip.md) | [PR #78](https://github.com/psalms5110/2026-fall-semester-capstone/pull/78) |
+| [11/23 당시 병합·시연 계획](technical/2026-11-23/merge-review-and-demo-checklist.md) | [PR #80](https://github.com/psalms5110/2026-fall-semester-capstone/pull/80) |
+| [Recon-Web Attack Path 저장·브라우저](technical/2026-11-24/attack-path-postgres-api-roundtrip.md) | [PR #86](https://github.com/psalms5110/2026-fall-semester-capstone/pull/86) |
+| [전체 Scenario B PostgreSQL/API 및 UTC 오류 수정](technical/2026-11-24/scenario-b-postgres-api-roundtrip.md) | [PR #94](https://github.com/psalms5110/2026-fall-semester-capstone/pull/94) |
+| [전체 Scenario B Chromium 및 Detection 비교 오류 수정](technical/2026-11-25/scenario-b-browser-roundtrip.md) | [PR #95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95) |
 
 요약 개발 일지와 상세 기술 기록은 [Development Progress](progress/README.md)에서 함께 확인한다. 과거 병합 계획은 당시의 판단이며 최신 통합 순서는 Release Readiness를 우선한다.
 

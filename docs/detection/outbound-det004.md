@@ -41,6 +41,10 @@ The service identity, initiating process, actual transmission or preceding
 Host activity cannot be derived from the Flow alone. No correlation,
 Incident promotion, CLI change, automatic DB write or schema change.
 
+## v0.6 Phase 05 — input boundary (review candidate)
+
+Flow ID는 독립 Socket–Flow 검증의 uint64 범위와 일치하도록 1~2^64-1만 허용한다. 기존 양의 ASCII 십진 문자열 및 선행 0 표기는 유지하되, 값을 바꾸거나 무제한 길이 정수 변환을 하지 않는다. DET-003과 동일한 식별자 문자열 검증을 공통 모듈로 사용해 NUL 및 UTF-8 인코딩 불가 고립 surrogate를 거부한다. 기존 IP, 프로토콜, 포트, 방향 및 중복 처리 정책은 유지한다. [개발 기록](../technical/2026-11-29/v06-det004-flow-boundary.md).
+
 ## Verification
 
 Ten synthetic unit tests include a positive case through the existing

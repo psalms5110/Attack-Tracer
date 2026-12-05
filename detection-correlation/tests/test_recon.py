@@ -112,6 +112,22 @@ class Det001ReconTests(unittest.TestCase):
         missing["source_fields"].pop("flow_id")
         self.assertEqual(self.detect(self.flows[:3] + [missing]), [])
 
+    def test_untraceable_flow_cannot_supply_fourth_port(self):
+        for locator in (None, "", " \t ", 42):
+            with self.subTest(locator=locator):
+                records = [dict(item, raw_ref=dict(item["raw_ref"])) for item in self.flows]
+                records[-1]["raw_ref"]["record_locator"] = locator
+                self.assertEqual(self.detect(records), [])
+        records = [dict(item, raw_ref=dict(item["raw_ref"])) for item in self.flows]
+        del records[-1]["raw_ref"]["record_locator"]
+        self.assertEqual(self.detect(records), [])
+        # An independently traceable observation can still complete the window.
+        replacement = flow(8000, 4, 9)
+        findings = self.detect(records + [replacement])
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0]["event_ids"],
+                         [e["event_id"] for e in self.flows[:3]] + [replacement["event_id"]])
+
     def test_no_ip_or_port_no_match(self):
         for attr, bad_value in (("src_ip", None), ("dst_ip", "invalid"), ("dst_port", None), ("dst_port", True)):
             with self.subTest(attr=attr):

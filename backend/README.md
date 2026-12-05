@@ -1,5 +1,7 @@
 # Backend / Data — Parser, Normalizer & Repository
 
+> 2026-11-28 최신 통합 후보 #159: CI 3종/6 jobs 성공. [설치 및 실행 재현 가이드](../docs/reproduction-guide.md)가 최신 코드 기준, 환경, DB 없는 검증 및 격리 CI/현장 실행의 구분을 안내한다. 아래 날짜가 명시된 설명은 기존 시점의 역사적 기록이며 현재 기능 상태는 최신 가이드와 [종합 검증](../docs/evaluation/scenario-b-consolidated-validation-20261128.md)을 우선한다. main 미병합, 실제 Lab 및 운영 승인 별도.
+
 본 디렉터리는 `Nginx Access Log`와 `Suricata EVE JSON`을 정규화하고, Common Event와 이후 분석 결과를 PostgreSQL에 저장·조회하는 구현 영역이다.
 
 > 기존 구현표 기준: 2026-11-15. 최신 검증(2026-11-25)은 아래 별도 요약 및 [Project Status](../docs/project-status-2026-11-25.md)를 따른다. 운영 배포와 합성 CI는 별개다.
@@ -102,8 +104,8 @@ PYTHONPATH=backend python3 -m pytest -q backend/tests/test_api.py backend/tests/
 | 대상 | 문서 | 검증 범위 |
 | --- | --- | --- |
 | RAW auditd | [입력·정규화 계약](../docs/data/auditd-execution-ingestion.md) | #96 독립 합성 CI; 기존 ingestion CLI에 자동 연결되지 않음 |
-| Attack Path 무결성 | [Reason–Event 참조 검증](../docs/progress/2026-11-24/attack-path-reason-event-integrity.md) | #85 같은 Incident 소속 및 Reason Event 부분집합 검사 |
-| Full Scenario B | [저장 인계](../docs/correlation/scenario-b-storage-handoff.md), [PG/API 검증](../docs/progress/2026-11-24/scenario-b-postgres-api-roundtrip.md) | #93/#94 합성 ID 충돌 방지·rollback·조회 |
+| Attack Path 무결성 | [Reason–Event 참조 검증](../docs/technical/2026-11-24/attack-path-reason-event-integrity.md) | #85 같은 Incident 소속 및 Reason Event 부분집합 검사 |
+| Full Scenario B | [저장 인계](../docs/correlation/scenario-b-storage-handoff.md), [PG/API 검증](../docs/technical/2026-11-24/scenario-b-postgres-api-roundtrip.md) | #93/#94 합성 ID 충돌 방지·rollback·조회 |
 | 초기 Nginx Parser | [초기 Vertical Slice 기록](../docs/history/nginx-parser-first-vertical-slice.md) | #14의 역사적 제안, 현행 실행법 아님 |
 
 ### Evidence 접근 통제 — [PR #82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82)

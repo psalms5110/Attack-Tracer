@@ -6,15 +6,19 @@ from typing import Literal
 
 from app.normalizers.sanitization import sanitize_data
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from sqlalchemy import asc, desc, func, select
 
 from app.api.dependencies import ApiRepositories, get_repositories
 from app.api.evidence_access import require_evidence_access
+from app.api.result_display import detection_display, incident_display, event_display
 from app.api.schemas import (
     AttackPathView,
     DetectionView,
+    DetectionDisplay,
+    IncidentDisplay,
+    DetectionStatistics,
     ErrorResponse,
     EventView,
+    EventDisplay,
     EvidenceView,
     EvidenceMetadataView,
     IncidentView,
@@ -22,10 +26,12 @@ from app.api.schemas import (
     TimelineView,
 )
 from app.repositories.event_repository import EventFilters
-from app.repositories.postgres import detections_table, incidents_table
 
 
 router = APIRouter(prefix="/api/v1")
+
+# Explicit signed 32-bit bound; keep client and SQL parameter ranges portable.
+MAX_PAGE_OFFSET = 2_147_483_647
 
 
 # ---------------------------------------------------------------------
@@ -45,6 +51,12 @@ ERROR_422_RESPONSE = {
 
 def _not_found() -> HTTPException:
     return HTTPException(status_code=404, detail="Resource not found")
+
+
+def _require_record_identity(record: dict, key: str, requested: str, kind: str) -> None:
+    """Reject a wrong repository record before projecting or following references."""
+    if record.get(key) != requested:
+        raise HTTPException(500, f"{kind} reference mismatch")
 
 
 # ---------------------------------------------------------------------
@@ -93,7 +105,10 @@ def _parse_time(value: str | None, field: str) -> datetime | None:
     if parsed.tzinfo is None:
         raise HTTPException(422, f"{field} must include a timezone")
 
-    return parsed.astimezone(timezone.utc)
+    try:
+        return parsed.astimezone(timezone.utc)
+    except (ValueError, OverflowError) as exc:
+        raise HTTPException(422, f"Invalid {field} timestamp") from exc
 
 
 # ---------------------------------------------------------------------
@@ -113,7 +128,7 @@ def list_events(
     to: str | None = None,
     src_ip: str | None = None,
     limit: int = Query(default=20, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
+    offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
     repos: ApiRepositories = Depends(get_repositories),
 ):
     timestamp_from = _parse_time(from_, "from")
@@ -165,8 +180,25 @@ def get_event(
 
     if record is None:
         raise _not_found()
+    _require_record_identity(record, "event_id", event_id, "Event")
 
     return _event_view(record)
+
+
+# ---------------------------------------------------------------------
+# Controlled Event detail
+# ---------------------------------------------------------------------
+
+@router.get("/events/{event_id}/display", response_model=EventDisplay)
+def get_event_display(
+    event_id: str,
+    repos: ApiRepositories = Depends(get_repositories),
+):
+    record = repos.events.get_by_id(event_id)
+    if record is None:
+        raise _not_found()
+    _require_record_identity(record, "event_id", event_id, "Event")
+    return event_display(record)
 
 
 # ---------------------------------------------------------------------
@@ -181,28 +213,16 @@ def get_event(
     },
 )
 def list_detections(
+    rule_id: Literal["DET-001", "DET-002", "DET-003", "DET-004", "other"] | None = None,
+    severity: Literal["informational", "low", "medium", "high", "critical"] | None = None,
     limit: int = Query(default=20, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
+    offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
     repos: ApiRepositories = Depends(get_repositories),
 ):
-    with repos.engine.connect() as connection:
-        total = connection.execute(
-            select(func.count()).select_from(detections_table)
-        ).scalar_one()
-
-        ids = connection.execute(
-            select(detections_table.c.detection_id)
-            .order_by(
-                desc(detections_table.c.detected_at),
-                asc(detections_table.c.detection_id),
-            )
-            .limit(limit).offset(offset)
-        ).scalars().all()
-
-    items = [
-        sanitize_data(repos.detections.get_by_id(item_id))
-        for item_id in ids
-    ]
+    filters = {key: value for key, value in {"rule_id": rule_id, "severity": severity}.items()
+               if value is not None}
+    records, total = repos.detections.list_page(limit=limit, offset=offset, **filters)
+    items = [sanitize_data(record) for record in records]
 
     return {
         "items": items,
@@ -228,8 +248,51 @@ def get_detection(
 
     if record is None:
         raise _not_found()
+    _require_record_identity(record, "detection_id", detection_id, "Detection")
 
     return sanitize_data(record)
+
+
+# ---------------------------------------------------------------------
+# Controlled display projections (no arbitrary stored text)
+# ---------------------------------------------------------------------
+
+@router.get("/detections/{detection_id}/display", response_model=DetectionDisplay)
+def get_detection_display(
+    detection_id: str,
+    repos: ApiRepositories = Depends(get_repositories),
+):
+    record = repos.detections.get_by_id(detection_id)
+    if record is None:
+        raise _not_found()
+    _require_record_identity(record, "detection_id", detection_id, "Detection")
+    return detection_display(record)
+
+
+@router.get("/incidents/{incident_id}/display", response_model=IncidentDisplay)
+def get_incident_display(
+    incident_id: str,
+    repos: ApiRepositories = Depends(get_repositories),
+):
+    record = repos.incidents.get_by_id(incident_id)
+    if record is None:
+        raise _not_found()
+    _require_record_identity(record, "incident_id", incident_id, "Incident")
+    return incident_display(record)
+
+
+# ---------------------------------------------------------------------
+# Aggregate APIs (read-only stored record counts)
+# ---------------------------------------------------------------------
+
+@router.get(
+    "/statistics/detections",
+    response_model=DetectionStatistics,
+)
+def get_detection_statistics(
+    repos: ApiRepositories = Depends(get_repositories),
+):
+    return repos.detections.statistics()
 
 
 # ---------------------------------------------------------------------
@@ -244,28 +307,16 @@ def get_detection(
     },
 )
 def list_incidents(
+    severity: Literal["informational", "low", "medium", "high", "critical", "unknown"] | None = None,
+    status: Literal["candidate", "under_review", "closed"] | None = None,
     limit: int = Query(default=20, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
+    offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
     repos: ApiRepositories = Depends(get_repositories),
 ):
-    with repos.engine.connect() as connection:
-        total = connection.execute(
-            select(func.count()).select_from(incidents_table)
-        ).scalar_one()
-
-        ids = connection.execute(
-            select(incidents_table.c.incident_id)
-            .order_by(
-                desc(incidents_table.c.start_time),
-                asc(incidents_table.c.incident_id),
-            )
-            .limit(limit).offset(offset)
-        ).scalars().all()
-
-    items = [
-        sanitize_data(repos.incidents.get_by_id(item_id))
-        for item_id in ids
-    ]
+    filters = {key: value for key, value in {"severity": severity, "status": status}.items()
+               if value is not None}
+    records, total = repos.incidents.list_page(limit=limit, offset=offset, **filters)
+    items = [sanitize_data(record) for record in records]
 
     return {
         "items": items,
@@ -291,6 +342,7 @@ def get_incident(
 
     if record is None:
         raise _not_found()
+    _require_record_identity(record, "incident_id", incident_id, "Incident")
 
     return sanitize_data(record)
 
@@ -315,11 +367,13 @@ def get_timeline(
 
     if incident is None:
         raise _not_found()
+    _require_record_identity(incident, "incident_id", incident_id, "Incident")
 
     items = []
+    events = repos.events.get_timeline_events(incident["event_ids"])
 
     for event_id in incident["event_ids"]:
-        event = repos.events.get_by_id(event_id)
+        event = events.get(event_id)
 
         if event is None:
             # A broken stored reference is an integrity error, not an empty timeline.
@@ -327,6 +381,9 @@ def get_timeline(
                 500,
                 "Incident references a missing Event",
             )
+
+        if event.get("event_id") != event_id:
+            raise HTTPException(500, "Incident references a mismatched Event")
 
         items.append({
             "event_id": event_id,
@@ -337,12 +394,21 @@ def get_timeline(
             "event_category": event["event_category"],
         })
 
-    items.sort(
-        key=lambda item: (
-            item["observed_at"],
-            item["event_id"],
-        )
-    )
+    # UTC strings can have optional fractional seconds: ".200000Z"
+    # sorts before "Z" lexically, despite being later in the same second.
+    def timeline_key(item):
+        try:
+            stamp = item["observed_at"]
+            if not isinstance(stamp, str) or not stamp.endswith("Z"):
+                raise ValueError("expected UTC timestamp")
+            parsed = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                raise ValueError("expected timezone-aware timestamp")
+        except (ValueError, TypeError) as exc:
+            raise HTTPException(500, "Incident references an invalid Event timestamp") from exc
+        return parsed, item["event_id"]
+
+    items.sort(key=timeline_key)
 
     return {
         "incident_id": incident_id,
@@ -370,11 +436,13 @@ def get_attack_path(
 
     if incident is None:
         raise _not_found()
+    _require_record_identity(incident, "incident_id", incident_id, "Incident")
 
     path = repos.attack_paths.get_by_incident_id(incident_id)
 
     if path is None:
         raise _not_found()
+    _require_record_identity(path, "incident_id", incident_id, "Attack Path")
 
     return path
 
@@ -401,8 +469,7 @@ def get_evidence_metadata(
     evidence = repos.events.get_evidence_by_event_id(event_id)
     if evidence is None:
         raise _not_found()
-    if evidence.get("event_id") != event_id:
-        raise HTTPException(500, "Evidence reference mismatch")
+    _require_record_identity(evidence, "event_id", event_id, "Evidence")
     response.headers["Cache-Control"] = "no-store"
     return {
         "event_id": event_id,
@@ -451,6 +518,7 @@ def get_evidence(
 
     if evidence is None:
         raise _not_found()
+    _require_record_identity(evidence, "event_id", event_id, "Evidence")
 
     response.headers["Cache-Control"] = "no-store"
     return evidence
