@@ -19,6 +19,7 @@ main의 선택적 Event/Detection/Incident/Timeline 조회와 별개로 [#95](ht
 | 라우팅 | React Router (`react-router-dom`) |
 | 번들러 / 개발 서버 | Vite 8 |
 | 스타일 | Tailwind CSS v4 (`@tailwindcss/vite` 플러그인) |
+| 아이콘 | Phosphor Icons (`@phosphor-icons/react`, duotone) |
 
 ## 실행 방법
 
@@ -33,6 +34,8 @@ npm run dev
 터미널에 표시되는 주소(보통 `http://localhost:5173`)를 브라우저로 엽니다.
 
 > 2026-11-20에 `react-router-dom`이 추가되었습니다. 이전에 받은 저장소라면 `npm install`(또는 `npm ci`)을 다시 실행해야 합니다.
+>
+> 2026-12-01에 `@phosphor-icons/react`가 추가되었습니다. 마찬가지로 `npm install`(또는 `npm ci`)을 다시 실행해야 합니다. Docker 데모는 `package-lock.json`으로 설치하므로 별도 조치가 필요 없습니다.
 
 개발 중 검증:
 
@@ -53,7 +56,7 @@ npm run build
 |---|---|---|
 | 경로 | Sample (기본) | Local API (`?source=local`) |
 |---|---|---|
-| `/` | 요약 카드, Recent 목록, Log Source 분포(Sample 목록 기준), Local API Preview, Relationships (Mock) | 카드 3개 = 목록 API `total` (오류 시 `Unavailable`), Recent 5건, Log Source 분포(소스별 `total`, 클릭 시 필터된 Events), Attack Path 미리보기 |
+| `/` | Analysis Pipeline(Mock 개수), Recent 목록, Log Source 분포(Sample 목록 기준), Local API Preview, Relationships (Mock) | Analysis Pipeline = 목록 API `total` (오류 시 `Unavailable`) + 칩(소스별·Rule별·상태별), Recent 5건, Log Source 분포(소스별 `total`, 클릭 시 필터된 Events), Attack Path 미리보기 |
 | `/events` | EventFilter, Event 표 (Sample / Load local API 선택) | API 조회로 시작, 필터·페이지 동일 |
 | `/events/:eventId` | 관련 Detection, Event 필드 + Evidence (Mock) | Event 요약 + `Load evidence metadata` |
 | `/detections` | Detection 표 (Mock) | Detection 표 + Previous / Next |
@@ -65,7 +68,7 @@ npm run build
 - **데이터 모드**는 URL(`?source=local`)에 있어서 새로고침·뒤로가기에도 유지된다 (`src/utils/dataMode.js`). 상세 화면에서 모드를 바꾸면 해당 목록으로 이동한다 (Sample과 Local은 ID가 다름).
 - ID는 URL 인코딩만 하고 의미를 해석하지 않는다 (`src/utils/routes.js`). Sample에서 참조 대상이 Mock에 없으면 링크를 만들지 않는다.
 - **Timeline**은 응답 순서와 정밀도를 그대로 보여주며 클라이언트에서 다시 정렬하지 않는다. 항목을 누르면 같은 모드의 Event 상세로 이동한다.
-- **Attack Path**는 응답의 Node / Edge만 SVG로 그린다. Observed 초록 실선, Inferred 보라 점선, 알 수 없는 값은 회색 점선(Observed처럼 그리지 않음). 라벨 없는 Node는 `Host 1`, `Activity 2` 같은 타입별 별칭을 쓰고, Node·Edge를 선택하면 연결 관계와 참조 Event 링크를 보여준다. 화살표는 저장된 관계 방향이며 인과관계·공격 성공을 확정하지 않는다. Local은 기존 관계 목록도 함께 표시한다.
+- **Attack Path**는 응답의 Node / Edge만 SVG로 그린다. Observed 초록 실선, Inferred 보라 점선, 알 수 없는 값은 회색 점선(Observed처럼 그리지 않음). 라벨 없는 Node는 `Host 1`, `Activity 2` 같은 타입별 별칭을 쓰고, Node·Edge를 선택하면 연결 관계와 참조 Event 링크를 보여준다. 화살표는 저장된 관계 방향이며 인과관계·공격 성공을 확정하지 않는다. Local은 기존 관계 목록도 함께 표시한다. 100% 줌은 그래프 전체를 상자 크기에 맞춰 스크롤 없이 보여주고, 확대할 때만 스크롤된다. 원 위의 자리는 선 교차가 줄어들도록 정하되(노드 24개 이하, 같은 입력이면 항상 같은 배치) 번호는 저장된 ID 순서를 유지한다.
 - Local 모드는 안전한 표시 계약 전까지 Incident 제목, Reason 설명, Detection `reason`·`matched_fields`, Event 네트워크·HTTP·Host 필드, Timeline·Node 라벨, Edge relation을 표시하지 않는다.
 
 화면 흐름과 Wireframe은 [`docs/frontend/screen-flow.md`](../docs/frontend/screen-flow.md), [`docs/frontend/wireframes.md`](../docs/frontend/wireframes.md)를 참고한다.
@@ -151,7 +154,8 @@ frontend/
 
 | 구분 | Component |
 |---|---|
-| 틀 | `Layout`, `Sidebar`(URL 기준 메뉴 강조, 모드 유지), `Header`(데이터 모드 전환), `PageHeader`(모드 배지) |
+| 틀 | `Layout`(스크롤 배경 그라데이션), `Sidebar`(아이콘 레일, 마우스 올림·Tab 시 펼침, URL 기준 메뉴 강조, 모드 유지), `Header`(데이터 모드 전환), `PageHeader`(모드 배지) |
+| Dashboard | `AnalysisPipeline`(Events → Detections → Incidents, 칩·비율 막대), `LogSourceChart`, `DetectionStatisticsCharts`, `LocalPathPreview` |
 | 값 표시 | `SeverityBadge`, `StatusBadge`, `Confidence`, `Timestamp`, `EntityLabel`, `EvidenceKindBadge` |
 | 목록 / 상세 | `EventTable`, `EvidencePanel`, `RelationshipList`, `Pager`, `AttackTimeline`, `AttackPathGraph` |
 | Local 화면 | `LocalDashboard`, `LocalIncidentList`, `LocalDetectionList`, `LocalIncidentDetail`, `LocalDetectionDetail`, `LocalEventDetail`, `LocalAttackPathPanel` |
@@ -198,13 +202,16 @@ frontend/
 | 10 | Backend API 연동 (데이터 모드, Dashboard·목록·상세·Timeline·Attack Path·Evidence Metadata) | 1차 완료 (Local 실데이터 화면·E2E 확인 필요) |
 | - | Dashboard Log Source 분포 차트, Attack Path 미리보기 | 완료 |
 | - | Dashboard Rule / Severity 차트 | 구현 후보 (신규 CI 확인 필요) |
+| 11-1 | Docker 로컬 데모(합성 데이터)에서 Local 화면 검증 | 완료 (2026-12-01, `develop/v0.7` 073aa2b) |
+| 11-2 | 실제 AWS 로그 기반 재검증 | 대기 (실데이터 검증 완료 후) |
+| 12 | 사용성 개선 (아이콘 레일, Analysis Pipeline, 그래프 맞춤·교차 감소, 표 ID 줄임, 어두운 스크롤바, 배경) | 진행 중 |
 
 ## 알려진 제한
 
 - 2026-11-28 데이터 모드·Local 화면은 단위 테스트, lint, build, Sample 화면과 Local 오류 상태로 확인했다. Local 실데이터 화면과 Chromium E2E는 아직 확인하지 않았다.
 - Sample `EvidencePanel`은 Mock Event의 `raw_event`, `raw_ref`를 읽는다. Local은 Evidence Metadata만 조회하며, 전체 Evidence 열람 UI는 권한·정제 계약 전까지 만들지 않는다.
-- Detection Rule/Severity 집계 및 차트는 통합 후보에 구현했다. Incident Status별 집계와 Detection·Incident 목록 필터는 미구현이다. Incident `total`은 저장된 기록 수이며 독립적인 공격 건수가 아니다.
-- Attack Path 그래프의 다수 노드 배치는 Mock(노드 2개)으로만 브라우저 확인했다.
+- Detection Rule/Severity 집계 및 차트는 통합 후보에 구현했다. Incident Status별 집계 API는 없으며, Dashboard Pipeline은 Incidents 목록 API의 상태 필터 `total`로 상태별 수를 표시한다 (상태 수만큼 `limit=1` 요청). Incident `total`은 저장된 기록 수이며 독립적인 공격 건수가 아니다.
+- Attack Path 그래프의 다수 노드 배치는 Docker 로컬 데모의 합성 Incident(9 Node / 11 Edge)로 브라우저 확인했다 (2026-12-01). 실데이터 규모는 미확인.
 - Mock Incident의 `correlation_reasons`가 빈 배열이라, Sample 모드에서 Correlation Reason이 있는 화면은 확인하지 못했다.
 - `EventFilter`의 Apply/Reset은 Local API Events 모드에서만 실제 요청을 보내며, Sample 모드에서는 여전히 쿼리 미리보기만 갱신합니다. 인증 및 브라우저 E2E는 미검증입니다.
 - `EventsApiPreview`, `LocalResultsApiPreview`에 기존 lint 경고(set-state-in-effect) 3건이 남아 있다.
@@ -245,3 +252,18 @@ Local Dashboard는 `GET /api/v1/statistics/detections`의 한 응답으로 Rule/
 ## 2026-11-30 — Local 목록 필터
 
 Detection Rule/Severity 및 Incident Severity/Status를 서버에서 필터링한다. Local Dashboard Rule 및 유효 Severity 링크는 해당 필터가 설정된 Detection 목록으로 이동한다. URL로 필터 상태를 유지하고 변경 시 offset을 0으로 되돌린다. Incident Unknown은 미산정(NULL)이며 Detection Unknown은 방어용 통계 버킷이라 링크 없음. Sample 모드는 이번 필터 기능의 대상이 아니다. [계약](../docs/specs/api-contract.md) 참조.
+
+## 2026-12-01 — Phase 11-1 검증 및 Phase 12 사용성 개선
+
+`develop/v0.7`(073aa2b)의 Docker 로컬 데모(합성 데이터)로 Local 화면을 검증했다 (Dashboard 8 / 5 / 1, Rule 1 / 2 / 1 / 1, Attack Path 9 Node / 11 Edge, Evidence Metadata, 모드 유지). [검증 기록](../docs/progress/2026-12-01/phase11-local-demo-verification.md).
+
+검증에서 찾은 문제를 바탕으로 다음을 개선했다. 표시 규칙은 [ui-naming.md](../docs/frontend/ui-naming.md) 8장, 12.1~12.3장을 따른다.
+
+- **Sidebar → 아이콘 레일**: 평소 아이콘만 보이고, 마우스를 올리거나 Tab으로 들어가면 본문 위로 펼쳐진다. 링크 이름·모드 유지는 그대로다.
+- **Dashboard Analysis Pipeline**: 요약 카드 3개를 `Events → Detections → Incidents` 흐름으로 표시한다. 칩과 비율 막대는 이미 조회하는 Log Source·Detection 통계를 재사용하고, Local Incident 상태별 수만 상태 필터 `total`을 추가로 요청한다. 실패 시 `Unavailable` + `Try again`, 기존 `local-total-*` testid 유지.
+- **Attack Path 그래프**: 100% = 상자에 맞춤, 선 교차를 줄이는 원 배치 (`attackPathSeats.test.js`). E2E가 확인하는 줌 표시(`125%`, `100%`)·testid는 유지.
+- **표**: 긴 ID는 화면에서만 줄이고 툴팁·실제 글자에는 전체 ID 유지, 최소 너비 축소.
+- **스타일**: 어두운 스크롤바(`color-scheme: dark`), 스크롤 배경 그라데이션, 하늘색 네온 유리 테두리. 장식에는 보라·초록·노랑·빨강을 쓰지 않는다.
+- **Log Source 표기**: 분류 먼저, 저장된 `source_type` 값을 그대로 함께 표시. 링크 이름(접근성·E2E)은 그대로다.
+
+로컬 확인: `npm run lint`(기존 경고 3건, 오류 0), `npm test`, Docker 데모 화면. Chromium E2E·신규 CI는 별도 확인이 필요하다.
