@@ -75,3 +75,7 @@ Verify exact new candidate CI before claiming the new persistence regression pas
 - [Development Log Index](../README.md)
 - [Common follow-up gates](../../roles/v07-followup/README.md)
 - [Field runbook](../../evaluation/scenario-b-field-runbook.md)
+
+### Common branch synchronization
+
+The common `develop/v0.7` advanced to [377f652](https://github.com/psalms5110/2026-fall-semester-capstone/commit/377f652193f5b033e0178191e8739c058e1b4f83) through owner PR #195 while the support work was in progress. Merge into the support candidate only; preserve both documentation histories and all owner code changes. The owner’s `ui-stability-verification.md` is an empty blob at that exact common commit despite its index entry; preserve it without inventing the owner's log. The owner README contains their reported verification summary. New combined exact-head CI remains pending.
