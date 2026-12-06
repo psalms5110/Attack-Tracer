@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import asc, desc, func, insert, select
 from sqlalchemy.engine import Connection, Engine
+from app.repositories.read_snapshot import read_snapshot
 
 from app.repositories.postgres import (
     detections_table,
@@ -260,7 +261,7 @@ class PostgresDetectionRepository:
             detections_table.c.detection_id == detection_id
         )
 
-        with self.engine.connect() as connection:
+        with read_snapshot(self.engine) as connection:
             row = connection.execute(
                 statement
             ).mappings().first()
@@ -303,7 +304,7 @@ class PostgresDetectionRepository:
             _filter_value(detections_table.c.rule_id, rule_id, RULE_IDS, other="other")
             + _filter_value(detections_table.c.severity, severity, SEVERITIES)
         )
-        with self.engine.connect() as connection:
+        with read_snapshot(self.engine) as connection:
             rows, total = _page_rows(connection, detections_table,
                                      detections_table.c.detected_at,
                                      detections_table.c.detection_id, limit, offset, predicates)
@@ -623,7 +624,7 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
             incidents_table.c.incident_id == incident_id
         )
 
-        with self.engine.connect() as connection:
+        with read_snapshot(self.engine) as connection:
             row = connection.execute(
                 statement
             ).mappings().first()
@@ -689,13 +690,13 @@ class PostgresIncidentRepository(PostgresDetectionRepository):
         """Fetch page, memberships and reasons with bounded parameter batches.
 
         Parent page and each child collection remain separate to avoid a
-        multiplicative join. READ COMMITTED is not a repeatable snapshot.
+        multiplicative join. All reads use a single repeatable snapshot.
         """
         predicates = (
             _filter_value(incidents_table.c.severity, severity, SEVERITIES, null_only="unknown")
             + _filter_value(incidents_table.c.status, status, INCIDENT_STATUSES)
         )
-        with self.engine.connect() as connection:
+        with read_snapshot(self.engine) as connection:
             rows, total = _page_rows(connection, incidents_table,
                                      incidents_table.c.start_time,
                                      incidents_table.c.incident_id, limit, offset, predicates)

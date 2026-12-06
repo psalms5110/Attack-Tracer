@@ -1,5 +1,14 @@
 # Integration & Release Readiness — review proposal
 
+## 2026-12-07 — 제출 우선 통합 기준
+
+[최신 제출 준비 체크포인트](project-status-2026-12-07.md). #200은 검증된 `eb1bc06` 소스 트리를 통합 후보에 병합했다(`14ea99e`). AWS 제한 Witness 10/10, 수정 모듈 4/4, Host Outbound HTTP/Flow 대응과 Kali 회귀 797/797은 작업자 보고이며, #200 CI 3/3은 조회 확인이다. 기존 기능과 검증 정책을 유지하고 실제 전체 Run/독립 평가/실제 DB 인수는 후속 과제로 제안한다. 제출용 시연은 격리 합성 E2E로 명시한다. #194만 통합 검토하고 기존 중복 PR을 개별 병합하지 않는다. 최종 head CI 및 팀 승인 전 develop/main 병합이나 배포를 진행하지 않는다. 아래 12월 6일 이전 기록은 역사적 상태다.
+
+## 2026-12-06 — 최신 통합 후보 및 제출 준비 (팀 검토 전)
+
+[중간점검 보고서](project-status-2026-12-06.md)를 최신 상태의 진입점으로 사용한다. Kali 제한 로컬 Witness 9/9 및 Detection 777/777 PASS(작업자 보고, `4f71b93`); #198 `96b9b72` CI 3/3 성공 및 Detection 병합 `9d0a712`. #199 통합 후보 반영/신규 CI 대기. 실제 동일 Run, 독립 Ground Truth, DB/UI 인수, 운영 배포는 미검증. #194와 기존 Draft의 중복 병합 금지, 최신 main/develop 대조 및 팀 승인 필요. I2/G0~G6, 동일 Run, 독립 평가, 실제 DB/UI 인수와 운영 배포는 대기. 이하 기존 검토 기록은 역사로 보존한다.
+
+
 기준일: 2026-11-25 (KST). 이 문서는 팀 합의 전 병합 계획이며 실제 병합
 지시나 승인 기록이 아니다. 초기 기준선은 `main` 4b2ff58 및 Draft PR 25건이었다.
 [검증 기준선](project-status-2026-11-25.md)을 먼저 확인한다.
@@ -140,3 +149,7 @@ CI는 새 변경에 따른 자동 실행을 활용하며 동일 실패의 무의
 ### 2026-11-25 — 원자적 저장 회귀 수정
 
 #102 최초 head `83585d9`의 Detection 단위 테스트 427개는 통과했으나 Repository 회귀에서 기존 잘못된 Incident 입력을 DB 연결 전에 거부하는 동작이 깨졌다 ([실패 기록](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191888)). 최초 PG/API job은 성공했으며 새 원자적 저장·rollback 테스트를 포함했다 ([실행](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596191651)). 수정 head `6f65f95`에서는 입력 준비/검증과 connection-bound INSERT를 분리하여 공개 save의 사전 검증을 복구하고 2개 회귀 테스트를 추가했다. 변경 범위 8개 파일 (+382/-128). 수정 head CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596459580): pending; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596459542): in_progress; [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45596459600): in_progress. 기능 미병합.
+
+## 2026-12-03 — v0.7 combined review candidate
+
+[#194](https://github.com/psalms5110/2026-fall-semester-capstone/pull/194) on support/v07-integrated-validation combines #184/#187/#188/#193 with common 614acd1, plus Lab intake regressions. Exact 01a0868 four workflows succeeded; [verification record](evaluation/v07-integrated-validation.md). [User guide](user-guide-v07.md) accompanies the candidate. New documentation head CI remains separate. Team review before merge; no approval to merge main/develop, enable external access, use shared DB, or treat isolated Kali diagnostics as actual Scenario B. Actual independent labels/Run/UI, live S1 and rehearsal pending. Keep original drafts until team chooses one integration path.

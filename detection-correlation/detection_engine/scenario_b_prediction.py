@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 from .evaluation_report import SCENARIO_B_TARGETS, build_report
+from .identity_text import valid_identity_text
 from .host import ServiceIdentity
 from .outbound import ReviewedOutboundEndpoint
 from .recon_web import correlate_recon_web
@@ -122,7 +123,7 @@ def _evaluate_verified_opportunities(events, review, report, verified, labels):
         target, status = row["target"], row["status"]
         if not isinstance(target, str) or target not in emitted:
             raise ValueError("unknown target")
-        if not isinstance(row["reviewer"], str) or not row["reviewer"].strip():
+        if not valid_identity_text(row["reviewer"]):
             raise ValueError("reviewer required")
         if status not in ("evaluated", "excluded"):
             raise ValueError("invalid opportunity status")
@@ -134,8 +135,7 @@ def _evaluate_verified_opportunities(events, review, report, verified, labels):
         case = {field: row[field] for field in ("target", "case_id", "status")}
         if status == "evaluated":
             if (set(row) != common | {"actual_positive", "ground_truth_basis"}
-                    or not isinstance(row["ground_truth_basis"], str)
-                    or not row["ground_truth_basis"].strip()):
+                    or not valid_identity_text(row["ground_truth_basis"])):
                 raise ValueError("independent ground truth required")
             case.update(actual_positive=row["actual_positive"],
                         predicted_positive=key in emitted[target])

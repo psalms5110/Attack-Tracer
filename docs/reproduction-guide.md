@@ -1,5 +1,8 @@
 # Scenario B v0.5 — 설치 및 실행 재현 가이드
 
+> 2026-12-06: [최신 중간점검](project-status-2026-12-06.md)에서 승인 전 통합 후보 SHA/CI 및 실측 한계를 확인한다. 최종 시연은 팀이 승인한 정확한 SHA로 재실행하고 합성 Demo와 실제 증거를 구분한다. 기존 버전별 실행 결과는 유지한다.
+
+
 2026-11-28 KST · Phase 07-I · 팀 검토용
 
 검증된 기준: [PR #159](https://github.com/psalms5110/2026-fall-semester-capstone/pull/159), `113b4389719fd15e7976d8b82191d0123e8fe7bd`. main에 아직 병합하지 않았다. 정확한 head의 CI 3종 / 6 jobs 성공: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194739) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194901) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194915). 이 문서는 최신 통합 후보의 사용법을 우선하며 각 모듈 README의 날짜가 표시된 이전 기록을 대체하거나 삭제하지 않는다. 새 가이드 작성자가 로컬/Codespaces/Windows에서 명령을 재실행한 결과는 아니다.

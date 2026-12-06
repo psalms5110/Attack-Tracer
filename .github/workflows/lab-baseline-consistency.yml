@@ -1,0 +1,27 @@
+name: Lab BASE-001 Offline Consistency
+on:
+  pull_request:
+    paths:
+      - "lab/tools/**"
+      - "lab/scenarios/baseline/**"
+      - "lab/samples/nginx/baseline-001.log"
+      - "lab/samples/suricata/baseline-001.jsonl"
+      - ".github/workflows/lab-baseline-consistency.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Check committed sanitized baseline
+        run: python lab/tools/verify_baseline.py
+      - name: Offline Lab regression tests
+        run: python -m unittest discover -s lab/tools -p 'test_*.py' -v

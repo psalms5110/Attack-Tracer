@@ -14,6 +14,8 @@ import json
 from typing import Any
 from urllib.parse import parse_qsl, urlsplit
 
+from .identity_text import valid_identity_text
+
 RULE_ID = "DET-002"
 RULE_VERSION = "0.1.0"
 SQLI_LAB_PATH = "/vulnerabilities/sqli/"
@@ -88,8 +90,8 @@ def detect_det002(
         return None
 
     event_id = event.get("event_id")
-    if not isinstance(event_id, str) or not event_id.strip():
-        raise ValueError("matching event must have a non-empty event_id")
+    if not valid_identity_text(event_id):
+        raise ValueError("matching event must have a valid event_id")
 
     return {
         "schema_version": "0.1.0",

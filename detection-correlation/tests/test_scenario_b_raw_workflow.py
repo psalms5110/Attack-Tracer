@@ -8,6 +8,7 @@ from pathlib import Path
 import stat
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from detection_engine.scenario_b_raw_workflow import prepare_raw_exports, analyze_raw_exports, main
 from detection_engine.scenario_b_workflow import build_run_package
@@ -159,6 +160,29 @@ class ScenarioBRawWorkflowTests(unittest.TestCase):
             prepare_raw_exports(self.paths, dict(self.ids, nginx=self.ids["auditd"]), auditd_host=self.host)
         with self.assertRaises(ValueError):
             prepare_raw_exports(dict(self.paths, nginx=self.paths["auditd"]), self.ids, auditd_host=self.host)
+
+    def test_invalid_source_text_rejected_before_read(self):
+        for bad in ("bad\x00source", "\ud800", " source "):
+            with self.subTest(value=repr(bad)), patch(
+                    "detection_engine.scenario_b_raw_workflow._file_digest") as digest:
+                with self.assertRaises(ValueError):
+                    prepare_raw_exports(self.paths, dict(self.ids, nginx=bad), auditd_host=self.host)
+                with self.assertRaises(ValueError):
+                    prepare_raw_exports(self.paths, self.ids, auditd_host=bad)
+                digest.assert_not_called()
+
+    def test_same_bytes_replacement_during_ingestion_rejected(self):
+        from detection_engine import scenario_b_raw_workflow as workflow
+        original = workflow.ingest_nginx_file
+        def replace_after_read(path, **options):
+            result = original(path, **options)
+            replacement = path.with_suffix(".replacement")
+            replacement.write_bytes(path.read_bytes())
+            replacement.replace(path)
+            return result
+        with patch.object(workflow, "ingest_nginx_file", side_effect=replace_after_read):
+            with self.assertRaisesRegex(ValueError, "raw export changed"):
+                self.prepare()
 
     def test_missing_reviewed_link_stays_partial(self):
         prepared = self.prepare()

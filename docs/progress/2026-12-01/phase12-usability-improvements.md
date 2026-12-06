@@ -14,7 +14,7 @@
 
 ## 2. Objective
 
-Phase 11-1 Docker 로컬 데모 검증([기록](phase11-local-demo-verification.md))에서 찾은 사용성 문제를 고치고, Dashboard를 분석 흐름이 한눈에 보이도록 개선한다.
+Phase 11-1 Docker 로컬 데모 검증([기록](local-demo-verification.md))에서 찾은 사용성 문제를 고치고, Dashboard를 분석 흐름이 한눈에 보이도록 개선한다.
 
 완료 조건:
 
@@ -106,7 +106,7 @@ Phase 11-1 개선 후보 처리:
 
 ## 8. References
 
-- [Phase 11-1 검증 기록](phase11-local-demo-verification.md)
+- [Phase 11-1 검증 기록](local-demo-verification.md)
 - `docs/frontend/ui-naming.md` 8장, 12.1~12.3장
 - `docs/frontend/screen-flow.md`, `docs/frontend/wireframes.md`, `frontend/README.md`
 

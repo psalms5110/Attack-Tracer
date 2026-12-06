@@ -50,3 +50,11 @@ UTC inputs must end in Z; start before end. As of stabilization Phase 03, summar
 | Frontend | actual Incident/Timeline/Path comparison | distinguish mock, synthetic and real |
 
 After intake, follow [RAW prepare/analyze](../technical/2026-11-26/scenario-b-raw-workflow.md), [RC checklist](../scenario-b-v05-release-candidate.md), [independent labels](scenario-b-prediction-matching.md) and [persistence](../technical/2026-11-26/scenario-b-persistence-workflow.md). The preflight summary is not a preserved prepare package, and does not authorize analyze or insert. Six synthetic regression methods cover local intake, permissions/missing files, symlinks/Git, UTC window, parse/empty coverage, CLI status and privacy. New CI pending. Real Lab host readiness and evidence acquisition remain external.
+
+## 2026-12-03 integrated intake readiness
+
+[Sensor and intake checklist](v07-lab-sensor-intake-checksheet.md) supplements the existing field checksheet without replacing the intake contract. Four regression methods add hard-linked export rejection, symlink directory/noncanonical root, Git ancestor and invalid source/UTC inputs, and read-only file acceptance. Invalid layouts are checked to block before parsing; no new intake behavior or output format. New exact-head CI pending. Immutable exports and actual sensor coverage remain independently required.
+
+## 2026-12-05 — offline handoff boundary reinforcement
+
+Reuse shared identity text validation for RAW source IDs/host in prepare and intake, rejecting NUL, lone surrogates and outer whitespace before file reading. RAW prepare now compares dev/inode/size/mtime/ctime/mode/owner/link count in addition to existing SHA-256; even ordinary same-byte replacement during parsing is rejected. This is not race-proof or source authentication. Independent opportunity reviewer and basis text must be valid nonempty trimmed UTF-8 without NUL; no new labels, review approval or metric definitions. Five regression methods added across RAW, intake and prediction modules; exact CI pending. No sensor, actual original, or database change.

@@ -14,6 +14,7 @@ from .scenario_b_runner import _publish, _validator, _validate
 from .scenario_b_replay import _canonical, _digest
 from .scenario_b_workflow import build_run_package, _read_object
 from .recon_web import _utc
+from .identity_text import valid_identity_text
 
 SOURCES = ("nginx", "suricata", "auditd")
 
@@ -29,22 +30,32 @@ def _file_digest(path):
     return digest.hexdigest()
 
 
+def _file_stamp(path):
+    info = path.stat()
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError("regular export required")
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+            info.st_ctime_ns, info.st_mode, info.st_uid, info.st_nlink)
+
+
 def prepare_raw_exports(paths, source_ids, *, auditd_host):
     """Preserve all normalized observations and aggregate ingestion limitations.
 
     No review assertions, detections, ground truth or database operations.
-    Hash before/after ingestion detects ordinary changes, not adversarial races.
+    Hash and file metadata before/after ingestion detect ordinary changes,
+    including same-byte inode replacement, not adversarial races.
     Use only stable, immutable, single-Run exports from approved private storage.
     """
     if set(paths) != set(SOURCES) or set(source_ids) != set(SOURCES):
         raise ValueError("three explicit sources required")
     values = [source_ids[source] for source in SOURCES] + [auditd_host]
-    if any(not isinstance(v, str) or not v.strip() or v != v.strip() for v in values):
+    if any(not valid_identity_text(v) for v in values):
         raise ValueError("explicit trimmed source IDs and host required")
     if len(set(values[:3])) != 3:
         raise ValueError("source IDs must be distinct")
     files = {source: Path(paths[source]).resolve(strict=True) for source in SOURCES}
-    identities = [(p.stat().st_dev, p.stat().st_ino) for p in files.values()]
+    stamps = {source: _file_stamp(path) for source, path in files.items()}
+    identities = [stamp[:2] for stamp in stamps.values()]
     if len(set(identities)) != 3:
         raise ValueError("distinct source exports required")
     before = {source: _file_digest(files[source]) for source in SOURCES}
@@ -53,7 +64,8 @@ def prepare_raw_exports(paths, source_ids, *, auditd_host):
         "suricata": ingest_suricata_file(files["suricata"], source_id=source_ids["suricata"]),
         "auditd": ingest_auditd_file(files["auditd"], source_id=source_ids["auditd"], host=auditd_host),
     }
-    if before != {source: _file_digest(files[source]) for source in SOURCES}:
+    if (before != {source: _file_digest(files[source]) for source in SOURCES}
+            or stamps != {source: _file_stamp(path) for source, path in files.items()}):
         raise ValueError("raw export changed during ingestion")
     events, counts, seen = [], {}, set()
     validator = _validator("common-event")

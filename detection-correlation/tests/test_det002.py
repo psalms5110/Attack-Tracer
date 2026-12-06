@@ -148,6 +148,20 @@ class TestDet002(unittest.TestCase):
         self.assertEqual(a["detection_id"], b["detection_id"])
         self.assertNotEqual(a["detected_at"], b["detected_at"])
 
+    def test_matching_event_rejects_invalid_identity_text(self):
+        for bad in ("", " ", " event", "event ", "a\x00b", "\ud800", "\udfff", None, 7):
+            with self.subTest(identity=repr(bad)):
+                event = dict(sample_event(), event_id=bad)
+                with self.assertRaisesRegex(ValueError, "valid event_id"):
+                    detect_det002(event, detected_at=UTC_TEST_TIME)
+
+    def test_matching_unicode_identity_is_preserved(self):
+        event = dict(sample_event(), event_id="evt_관측_α")
+        first = detect_det002(event, detected_at=UTC_TEST_TIME)
+        second = detect_det002(event, detected_at=UTC_TEST_TIME)
+        self.assertEqual(first["event_ids"], ["evt_관측_α"])
+        self.assertEqual(first, second)
+
     def test_different_event_ids_produce_different_detection_ids(self):
         a = sample_event()
         b = sample_event()

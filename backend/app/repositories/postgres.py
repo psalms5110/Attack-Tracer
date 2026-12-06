@@ -27,6 +27,7 @@ from sqlalchemy.engine import Connection, Engine
 
 from app.normalizers.sanitization import sanitize_raw_event
 from app.repositories.event_repository import EventFilters, EventRecord
+from app.repositories.read_snapshot import read_snapshot
 
 
 metadata = MetaData()
@@ -361,7 +362,7 @@ class PostgresEventRepository:
         if not ids:
             return {}
         result = {}
-        with self.engine.connect() as connection:
+        with read_snapshot(self.engine) as connection:
             for start in range(0, len(ids), 1000):
                 rows = connection.execute(
                     select(events_table.c.event_id, events_table.c.timestamp,
@@ -412,7 +413,7 @@ class PostgresEventRepository:
                 events_table.c.timestamp <= filters.timestamp_to
             )
 
-        with self.engine.connect() as connection:
+        with read_snapshot(self.engine) as connection:
             total_statement = (
                 select(func.count())
                 .select_from(events_table)

@@ -246,6 +246,7 @@ Dashboard 맨 위 요약은 분석 흐름 `Events → Detections → Incidents`(
 - 장식에는 **파랑·남색·청록 계열만** 쓴다. 초록(Observed), 보라(Inferred), 노랑·주황(Sample 모드, Severity), 빨강(Severity)은 이미 뜻이 있으므로 장식에 쓰지 않는다.
 - 표 등 넓은 콘텐츠의 스크롤바와 기본 입력 요소는 어두운 색(`color-scheme: dark`)을 쓴다.
 - 긴 ID는 화면에서만 `…`로 줄이고(CSS), 실제 글자와 툴팁(`title`)에는 전체 ID를 유지한다.
+- 다른 상세로 이동하는 ID 링크 칩(예: Correlation Reason의 `↳ <event_id>`)은 하늘색 글자·배경, hover 밑줄, 키보드 포커스 테두리로 일반 태그와 구분한다.
 
 ## 13. 변경 이력
 
@@ -255,3 +256,4 @@ Dashboard 맨 위 요약은 분석 흐름 `Events → Detections → Incidents`(
 | 2026-11-20 | 4.3 Severity를 계약 5단계(`critical`, `informational` 추가)로 갱신, 단계 목록·라벨 단일 출처(`utils/severity.js`) 규칙 추가 | Frontend |
 | 2026-11-28 | 6장 Unknown 관계·Attack Path 별칭·Node 선택, 6.1 Timeline(서버 순서), 11장 Local Evidence Metadata, 12.1 데이터 모드 추가 (Dashboard 개선 요청서 반영) | Frontend |
 | 2026-12-01 | 8장 아이콘 레일·메뉴 아이콘, 12.1 Log Source 표기, 12.2 Dashboard Analysis Pipeline, 12.3 배경·장식 색 추가 (Phase 12) | Frontend |
+| 2026-12-05 | 12.3 링크 칩 표시 규칙 추가 (Phase 13 Reason 링크 재현 결과) | Frontend |
