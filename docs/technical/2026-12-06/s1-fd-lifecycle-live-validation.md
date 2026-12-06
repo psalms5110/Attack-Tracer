@@ -38,7 +38,7 @@ Observed rejection counts:
 | S1 records | 9 | 9 |
 | REJECT records | 26 | 0 |
 | Nonempty records | 36 | 10 |
-| Transport bytes | 1372 | 1187 |
+| Transport bytes | Not recorded | 1187 |
 | Final status | BLOCKED | PASS |
 
 The committed probe compiled without diagnostics.
