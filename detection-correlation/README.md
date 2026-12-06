@@ -1,5 +1,7 @@
 # Detection / Correlation
 
+> 최종 기능 통합(2026-12-07): main `439b98b`. DET-001~004, 검토 기반 Scenario B 후보 조합, Witness 및 독립 평가 도구, 저장/API/UI 연계가 통합됐다. #200 회귀 797/797 및 AWS 제한 진단 10/10(실행자 보고), #194와 #183 CI 각각 5/5. 실제 전체 Run 및 독립 평가·운영 배포 미검증. [최종 검증 기록](../docs/project-status-2026-12-07.md). 이하 날짜가 붙은 이전 상태는 역사적 기록이다.
+
 > 2026-12-06 최신 체크포인트: Kali 제한 로컬 Witness 9/9 및 Detection 777/777 PASS(작업자 보고, `4f71b93`); #198 `96b9b72` CI 3/3 성공 및 Detection 병합 `9d0a712`. #199 통합 후보 반영/신규 CI 대기. 실제 동일 Run, 독립 Ground Truth, DB/UI 인수, 운영 배포는 미검증. 패치 bpftrace 및 고정 child 실험에 한정하며 capture completeness, ownership, NAT validity, stock CLI는 미검증. [중간점검](../docs/project-status-2026-12-06.md) · [재개 지침](../docs/evaluation/v08-detection-resume-and-handoff.md). 아래 이전 기록은 보존한다.
 
 
@@ -7,7 +9,7 @@
 
 이 디렉터리는 Backend가 생성한 **Common Event v0.1.0**을 해석하여 Detection Result를 생성하고, 서로 다른 로그 소스의 관측 관계를 설명 가능한 후보로 연결하는 구현을 관리한다.
 
-## 최신 검증 상태 (2026-11-25)
+## 검증 상태 (2026-11-25, 역사적 기록)
 
 | 범위 | 검증 | 근거 |
 | --- | --- | --- |

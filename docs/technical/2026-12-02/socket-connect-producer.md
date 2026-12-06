@@ -22,3 +22,18 @@ Five synthetic/mock methods for fixed source, join, raw transport/trailer, bad i
 ## Signed FD consistency — 2026-12-03 KST
 
 Apply the same signed FD argument conversion as the fixed FD producer after operator-reported actual FD warning. This is preventive for connect and dependent same-child/coordinated probes; no observed connect failure yet. Keep strict diagnostics, cookie and tuple validation. New CI and actual execution pending.
+
+## Follow-up — committed TCP diagnostic (2026-12-07 KST)
+
+The final implementation retains distinct K1 and X1 observations. K1 establishes the typed kernel connect return and socket tuple; X1 establishes the corresponding syscall return. Both successful returns and the earlier SO_COOKIE binding must agree before canonical CONNECT is reconstructed. The six native records are P1=1, S1=3, K1=1, X1=1; replay produces four operations (SOCKET, COOKIE, CONNECT, CLOSE). The final TCP producer uses the same AF_INET/TCP filter and private script launcher as the FD producer.
+
+| Check | AWS stock bpftrace at #200 |
+| --- | --- |
+| Native transport bytes | 673 |
+| Replay operations | 4 |
+| Connect indices | [2] |
+| Open tracked FD count | 0 |
+| Peer tuple match | true |
+| REJECT | 0 |
+
+Source: [TCP producer](../../../detection-correlation/detection_engine/socket_connect_producer.py), [AWS validation](../2026-12-07/aws-witness-child-launch-validation.md). The original Kali and later AWS runs are separate diagnostics; neither alone establishes request-to-process binding or general socket ownership.
