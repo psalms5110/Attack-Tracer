@@ -12,6 +12,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 | Detection / Correlation | Socket Cookie 진단 차단 및 upstream Addrspace 수정 조사 | psalms5110 | Blocked | [View log](2026-12-06/detection-correlation-socket-cookie-diagnostic.md) |
 | 2026-12-06 | Shared | Backend 동시 성능 실측 결과 정리 및 API 입력 경계 보완 | psalms5110 | In Progress | [View log](2026-12-06/shared-backend-api-boundary-review.md) |
 | 2026-12-05 | Shared | Lab 오프라인 안정화, RAW 인수 및 Backend Snapshot·동시 저장 회귀 검증 (지원 브랜치; 실제 Run 대기) | psalms5110 | In Progress | [View log](2026-12-05/shared-lab-backend-stabilization.md) |
 | 2026-12-05 | Frontend / Visualization | Phase 13 화면 연결·오류 경계, Phase 14 사용성·접근성·그래프 규모 검증 (Docker 합성 데이터) | nagyeong-lee | Completed | [View log](2026-12-05/ui-stability-verification.md) |
@@ -122,7 +123,7 @@ docs/
 │   ├── 2026-12-03/ (4 Markdown records)
 │   ├── 2026-12-04/ (1 Markdown records)
 │   ├── 2026-12-05/ (2 Markdown records)
-│   └── 2026-12-06/ (1 Markdown records)
+│   └── 2026-12-06/ (2 Markdown records)
 └── technical/
     ├── README.md
     └── YYYY-MM-DD/ (historical technical details)
