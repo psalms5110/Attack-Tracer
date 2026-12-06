@@ -1,6 +1,6 @@
 # Scenario B 실측 평가 및 Demo 검증 계획
 
-> 2026-11-28 최신 발표 실행 순서는 [최종 시연 실행서](evaluation/scenario-b-demo-runbook.md)를 우선한다. 기존 #95 수량은 역사적 fixture이며 최신 RAW/Mapping fixture와 구분한다. 10분은 제안, 리허설/실측 미실행.
+> 2026-12-07 최종 기능 통합: #194/#183 CI 각 5종 성공, main `439b98b`. 합성 Local Demo와 개별 AWS/Kali 실측은 구분한다. 실제 전체 Scenario B 동일 Run, 독립 labels 및 정량 정확도는 미검증이다. 현재 시연은 [최종 시연 실행서](evaluation/scenario-b-demo-runbook.md), 결과 및 한계는 [최종 상태](project-status-2026-12-07.md)를 따른다. 아래 11월 계획은 당시의 목표와 검증 조건을 보존한다.
 
 > 2026-11-28 후속 기준: #159 exact CI 3종/6 jobs 성공. [설치·실행 재현 가이드](reproduction-guide.md) 및 [종합 검증](evaluation/scenario-b-consolidated-validation-20261128.md) 참조. Sample 화면과 disposable CI 전체 합성 통합 결과, 실제 Run을 구분한다. 현재 전체 실제 Run 미확보이며 합성 시연은 실제 공격 검증이 아니다.
 
