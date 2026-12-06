@@ -31,6 +31,17 @@ Recon-Web에서 Host·Outbound까지 분석 범위를 확장하고 Incident와 A
 - Full Scenario B 사건 재구성·Attack Path·저장 인계 (#91, #92, #93; [상세 기록](../../technical/2026-11-24/scenario-b-reconstruction-path-and-storage-handoff.md))
 - Scenario B PostgreSQL·FastAPI 통합 및 UTC 오류 수정 (#94; [상세 기록](../../technical/2026-11-24/full-scenario-b-backend-verification-summary.md))
 
+### 3.3. 전체 후보 조합과 저장 참조
+
+관계 후보는 Recon→Web, Web→Host, Host→Outbound의 공유 anchor가 동일할 때만 하나의 체인으로 조합한다. 각 연결이 개별적으로 유효하더라도 Web 또는 Host 참조가 다르면 하나의 Incident를 구성하지 않는다. 초기 전체 합성 후보와 Nginx 복수 관측을 포함한 확장 후보의 계약은 다음과 같다.
+
+| 합성 입력 | Events | Detections | Reasons | Path Nodes | Path Edges |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 기본 Scenario B | 7 | 4 | 3 | 8 | 10 |
+| Nginx HTTP 관측 포함 | 8 | 5 | 4 | 9 | 11 |
+
+#93은 전역 Reason PK 충돌을 피하기 위해 Incident ID, canonical Reason ID와 정책 버전에 기반한 저장 ID를 구성하고 Path의 참조도 함께 변환한다. 원래 ID와 binding은 별도로 유지한다. 이 단계의 저장 인계는 실제 저장 자체가 아니다. [#91–93 상세 기록](../../technical/2026-11-24/scenario-b-reconstruction-path-and-storage-handoff.md).
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |

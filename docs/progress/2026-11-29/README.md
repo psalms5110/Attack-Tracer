@@ -25,6 +25,12 @@
 - v0.6 Phase 04 — DET-003 서비스 계정·원본 참조의 NUL/UTF-8 검증, UID 경계 회귀 3개 (#167; [상세 기록](../../technical/2026-11-29/v06-det003-identity-text.md))
 - v0.6 Phase 05 — DET-004 uint64 Flow ID 경계, DET-003/004 식별자 검증 공통화 및 회귀 3개 (#168; [상세 기록](../../technical/2026-11-29/v06-det004-flow-boundary.md))
 
+### 3.2. Flow ID 입력 계약
+
+후속 Socket–Flow 검증이 양의 uint64를 요구하는데 DET-004가 그보다 큰 정수나 십진 문자열을 허용하면, 앞 단계에서 생성된 Detection을 뒤 단계가 정상적으로 연결할 수 없다. 유효 범위를 1 ≤ Flow ID ≤ 2^64−1(18,446,744,073,709,551,615)로 일치시켰다. ASCII 십진 문자열은 선행 0을 비교에만 제거하고 길이와 사전순 비교로 상한을 검사하므로 지나치게 긴 문자열을 int로 변환할 필요가 없다. 원본 Event의 표현, Rule version, 기존 유효 Detection ID는 유지한다.
+
+공통 문자열 검증은 NUL·고립 surrogate를 거부하고 유효한 Unicode를 유지한다. #168의 회귀 3개는 경계값 및 초과, 긴 문자열과 선행 0, 비ASCII, 잘못된 참조 및 정상 Unicode를 포함한다. Detection 619개 및 Backend 계약 11+8개 OK. [DET-004 상세 구현·재현 명령](../../technical/2026-11-29/v06-det004-flow-boundary.md). 실제 Flow 소유권 또는 악성 여부를 새로 입증한 변경은 아니다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |

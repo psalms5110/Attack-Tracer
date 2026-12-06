@@ -1,6 +1,6 @@
 # Backend / Data — Parser, Normalizer & Repository
 
-> 2026-12-06 최신 체크포인트: #194 `5b969e0` Quality/PG/API 등 CI 5종 성공. 이전 exact 6c73288의 합성 동시 저장/조회 및 보존 검사 결과와 신규 scalar query 중복 거부 경계를 [통합 검증](../docs/evaluation/v07-integrated-validation.md) 및 [중간점검](../docs/project-status-2026-12-06.md)에서 구분한다. 실제 Run 인수·운영 인증·공용 DB 적용 미완료. 아래 이전 기록은 역사적 범위를 유지한다.
+> 2026-12-07 최종 기능 통합: #194 및 #183의 정확한 head CI 각 5종 성공, main `439b98b`에 통합 완료. PostgreSQL/FastAPI의 합성 검증과 동시 저장·조회 결과는 [통합 검증](../docs/evaluation/v07-integrated-validation.md), 실행 기준은 [사용자 가이드](../docs/user-guide-v07.md)를 따른다. 실제 Run 인수·운영 인증·공용 DB 적용은 미검증이다. 아래 날짜별 기록 및 구현표는 작성 당시의 상태를 보존한다.
 
 
 > 2026-11-28 최신 통합 후보 #159: CI 3종/6 jobs 성공. [설치 및 실행 재현 가이드](../docs/reproduction-guide.md)가 최신 코드 기준, 환경, DB 없는 검증 및 격리 CI/현장 실행의 구분을 안내한다. 아래 날짜가 명시된 설명은 기존 시점의 역사적 기록이며 현재 기능 상태는 최신 가이드와 [종합 검증](../docs/evaluation/scenario-b-consolidated-validation-20261128.md)을 우선한다. main 미병합, 실제 Lab 및 운영 승인 별도.
@@ -9,14 +9,14 @@
 
 > 기존 구현표 기준: 2026-11-15. 최신 검증(2026-11-25)은 아래 별도 요약 및 [Project Status](../docs/project-status-2026-11-25.md)를 따른다. 운영 배포와 합성 CI는 별개다.
 
-## 최신 통합 검증 (2026-11-25)
+## 이전 통합 검증 (2026-11-25)
 
 - main의 [Backend Phase 12 기록](../docs/progress/2026-11-24/backend-data-phase12-data-quality-performance.md): BASE-001 18건 정상 처리, 별도 성능 측정 및 회귀 결과.
 - [#94](https://github.com/psalms5110/2026-fall-semester-capstone/pull/94): 합성 전체 Incident/Attack Path 저장, 부분 사건 공존 및 rollback, UTC Timeline 정렬 검증. [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95)에서 실제 일회용 DB/API/Chromium 확인. 둘 다 Draft.
 - [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96): RAW auditd 실행 기록 Parser/Normalizer/파일 ingestion 독립 CI 통과. 기존 CLI에는 미연동, 실제 RAW 확인 필요.
 - 기존 Reason Binding/Provenance 영속화와 결합 트랜잭션은 미확정. [#82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82) Raw Evidence 보호 제안과 상당 부분 일치하는 Backend 구현이 main dfa5688에 반영되었다. Local UI 통합 및 전체 CI는 별도이며 운영 공개하지 않는다.
 
-## 1. 현재 구현 범위
+## 1. 기존 구현 범위 (2026-11-15 기준)
 
 | 단계 | 실제 코드 | 현재 상태 |
 | --- | --- | --- |

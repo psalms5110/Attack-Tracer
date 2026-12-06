@@ -1,4 +1,8 @@
-# Integration & Release Readiness — review proposal
+# Integration & Release Readiness
+
+## 2026-12-07 — 최종 통합 결과
+
+#200 → #194 → #183 순서로 호환성 수정, 공통 develop, main을 병합했다. #194와 #183은 정확한 각 head의 CI 5/5를 확인했으며 최종 main `439b98b`의 Git tree는 검증된 후보 `74615df`와 동일하다. 프로젝트 책임자의 진행 승인에 따른 병합이며 별도 팀원 GitHub Review는 기록되지 않았다. [최종 검증 현황](project-status-2026-12-07.md). 실제 동일 Run, 독립 평가, 운영 배포는 미검증으로 유지한다. 이하 제안 및 대기 기록은 당시 상태를 보존한 역사적 자료다.
 
 ## 2026-12-07 — 제출 우선 통합 기준
 

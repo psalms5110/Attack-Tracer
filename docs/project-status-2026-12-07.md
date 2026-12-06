@@ -1,6 +1,6 @@
 # Capstone 제출 준비 및 최종 검증 범위 — 2026-12-07 (KST)
 
-제출 우선 체크포인트. 사용자 요청에 따라 신규 기능을 동결하고 실제 전체 Scenario B/독립 평가를 후속 검증으로 분리한다. 교수자의 별도 필수 제출 조건을 확인해야 하며, 팀 승인이나 공식 릴리스 선언을 대신하지 않는다.
+최종 기능 통합 및 검증 범위 기록. 신규 기능을 동결하고 실제 전체 Scenario B와 독립 평가를 후속 검증으로 분리했다. #194와 #183은 프로젝트 책임자의 진행 승인에 따라 병합했으며 별도 팀원 GitHub Review는 없었다. 운영 배포 또는 공식 버전 선언을 의미하지 않는다.
 
 ## 1. 코드 기준과 검증 근거
 
@@ -10,9 +10,21 @@
 | #194 이전 통합 후보 | `7230bfc0d688354c0cdb0b4e8718dd7ab11219a6` | 기존 CI 5/5 |
 | #200 Child Launch Fix | `eb1bc06a9a39cda775bd95cafcaca2ef7877cc3e` | Kali 회귀 797/797, 11.473초, CI 3/3, AWS 4/4 (실행자 보고) |
 | #200 통합 병합 | `14ea99ee5a2846f99d7e80f14a470cc6f9669967` | #200 exact tree 동일, support 후보에만 병합 |
-| 최종 제출 문서 포함 후보 | [PR #194](https://github.com/psalms5110/2026-fall-semester-capstone/pull/194)의 최신 head | 정확한 신규 CI 및 리허설 별도 확인 |
+| 최종 통합 후보 #194 | `74615df5fdca87e5df9eaf2751c20c9148b25e22` | CI 5/5, Local Demo 기대 결과 확인(실행자 보고) |
+| develop/v0.7 병합 | `7e5d9242389e04edf34c9c31406002fdd8f83dc1` | #194 Merged, #183 CI 5/5 |
+| 최종 main | `439b98b817060e458ae657dfc4bacb0cca9466a0` | #183 Merged, 검증 후보와 동일 tree |
 
 #200 CI: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47669496952) · [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47669496949) · [PostgreSQL/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47669496944). #194 이전 CI: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47661174912) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47661175000) · [Lab](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47661174921) · [Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47661174943) · [PG/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47661175009). 이전 head 성공을 신규 head 실행 결과로 바꾸어 표현하지 않는다.
+
+| Workflow | #194 exact head | #183 exact head |
+| --- | --- | --- |
+| Detection | [success](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47677197253) | [success](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47683013008) |
+| Quality | [success](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47677197252) | [success](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47683013089) |
+| Lab BASE-001 | [success](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47677197174) | [success](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47683013106) |
+| Local Demo | [success](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47677197214) | [success](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47683013122) |
+| PostgreSQL/API | [success](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47677197165) | [success](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47683013140) |
+
+최종 main은 #194/#183의 검증 트리와 동일하다. 병합 후 새 runtime CI를 실행했다고 주장하지 않는다.
 
 ## 2. 실제 개별 검증과 합성 통합 검증 구분
 
@@ -31,7 +43,7 @@
 
 [실행 가이드](../demo/README.md) · [화면 사용법](user-guide-v07.md) · [발표 실행서](evaluation/scenario-b-demo-runbook.md).
 
-개인 PC 로컬 Docker에서 승인된 정확한 #194 head로 실행한다. 기존 동일 프로젝트 및 포트 18080 충돌이 없음을 확인한 후 `docker compose -f demo/compose.yaml up --build -d --wait --wait-timeout 180` 실행. 브라우저 `http://127.0.0.1:18080/?source=local`. 실제 DB/API를 사용하지만 fixture와 review는 합성이다.
+최종 main 또는 동일 소스 트리의 승인된 고정 커밋으로 개인 PC 로컬 Docker에서 실행한다. 기존 동일 프로젝트 및 포트 18080 충돌이 없음을 확인한 후 `docker compose -f demo/compose.yaml up --build -d --wait --wait-timeout 180` 실행. 브라우저 `http://127.0.0.1:18080/?source=local`. 실제 DB/API를 사용하지만 fixture와 review는 합성이다.
 
 | 화면 | 기대 결과 (합성 계약) |
 | --- | --- |
@@ -42,13 +54,13 @@
 | Attack Path | 9 Nodes, 11 Edges (Observed / Inferred 구분) |
 | Evidence | metadata 조회, 미설정 Full Evidence 거부 |
 
-최종 리허설의 화면·수치를 직접 확인하고 발표 자료를 만든다. 종료는 본인이 시작한 스택만 `docker compose -f demo/compose.yaml down`. 임시 합성 DB는 종료 시 소멸한다. 팀 DB, AWS, 실제 비밀값 불필요.
+Kali 최종 리허설은 실행자가 기대 결과와 같다고 확인했다. 개별 브라우저 캡처/API 원문은 독립 열람하지 않았다. 종료는 본인이 시작한 스택만 `docker compose -f demo/compose.yaml down`. 임시 합성 DB는 종료 시 소멸한다. 팀 DB, AWS, 실제 비밀값 불필요.
 
 ## 4. 남은 제출 작업 및 후속 연구
 
-- [ ] 최종 #194 exact-head CI 확인, 로컬 합성 리허설 및 화면 확인.
-- [ ] 팀 승인 후 단일 #194를 develop/v0.7에 반영하고 최종 develop→main PR #183의 head/base 및 CI를 새로 검증한다. #184/#187/#188/#193 등 중복 후보는 별도 병합하지 않는다.
-- [ ] README와 제출/시연 자료에서 개별 실측과 합성 시연의 구분을 확인한다.
+- [x] 최종 #194 exact-head CI 5/5, 로컬 합성 리허설 실행자 확인.
+- [x] #194 develop 병합, #183 exact-head CI 5/5 및 main 병합. 검증 트리 동일 확인. #184/#187/#188/#193 등 중복 후보는 별도 병합하지 않는다.
+- README와 시연 가이드에서 개별 실측과 합성 시연의 구분을 유지한다.
 
 후속 검증으로 남기는 항목: 승인된 실제 동일 Run과 독립 Web–Host/Host–Outbound 근거, 실제 Ground Truth 및 Precision/Recall/F1, 실제 operation-time/일반 socket ownership/수집 완전성/NAT·Flow 매핑, 실제 DB/API/UI 인수 및 운영 배포. 미측정 지표는 N/A로 유지한다. 검증 Gate를 제거하거나 미검증 플래그를 true로 설정하지 않는다.
 

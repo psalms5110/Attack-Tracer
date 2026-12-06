@@ -51,6 +51,19 @@ DET-001~004 분석을 RAW 수집부터 Incident 구성, 검증 기반 PostgreSQL
 - #105 검증 기준의 단일 기능 검토 후보, 저장/평가·실측 승인 경계 (#106; [상세 기록](../../technical/2026-11-25/scenario-b-final-review.md))
 - #113까지의 누적 평가 기능과 최신 main의 통합 검토 후보 (#114; [상세 기록](../../technical/2026-11-25/scenario-b-v05-integration.md))
 
+### 3.5. 원자적 저장의 실패 경계
+
+저장 전에 offline report를 재생성하고 검토된 후보와 대조한다. 신규 Run은 하나의 트랜잭션에서 관계 레코드까지 저장한다. #102의 초기 원자적 저장은 9개 테이블을 대상으로 했고, #103에서 Reason binding을 10번째 테이블로 추가했다.
+
+```text
+입력 및 참조 검증
+  → 단일 트랜잭션 시작
+  → Event / Detection / Incident / Reason / Path 저장
+  → 성공 시 commit, 충돌·예외 시 rollback
+```
+
+#102 최초 head의 Detection 427개는 통과했으나 공개 Repository가 잘못된 Incident를 DB 연결 전에 거부해야 하는 회귀에 실패했다. 입력 준비·검증과 connection-bound INSERT를 분리하고 회귀 2개를 추가한 `6f65f95`에서 CI 3종이 통과했다. 의도적으로 PK 충돌을 발생시킨 격리 PostgreSQL 테스트에서 부분 저장이 남지 않는지 확인했다. [실패 및 수정 기록](../../technical/2026-11-25/scenario-b-atomic-persistence.md). 실제 공유 DB migration이나 저장은 수행하지 않았다.
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
@@ -96,5 +109,5 @@ DET-001~004 분석을 RAW 수집부터 Incident 구성, 검증 기반 PostgreSQL
 - kimmi: Incident v0.1.0 계약 매퍼 점검 — 예제 5개, RAW→Incident 6건, Preflight 43건 — [View log](telemetry-lab-contract-and-preflight-check.md)
 - somm3122: Evidence API 임시 접근 게이트 및 메타데이터 API 구현·로컬 테스트 — [View log](backend-data-evidence-access-boundary.md)
 - somm3122: Ephemeral PostgreSQL → FastAPI → Chromium E2E CI 재검증 (Run #54) — [View log](ephemeral-postgres-api-ci-verification.md)
-- 작성자 미기재 (문서 통합): 이전 Draft 기술 문서·상세 검증 기록 통합 — [View log](team-technical-document-reconciliation.md)
-- 작성자 미기재 (릴리스 문서): 최신 검증 기준선, PR 통합 및 실측 평가·Demo 계획 문서화 — [View log](team-documentation-release-readiness.md)
+- L_kkkxn (문서 통합): 이전 Draft 기술 문서·상세 검증 기록 통합 — [View log](team-technical-document-reconciliation.md)
+- L_kkkxn (릴리스 문서): 최신 검증 기준선, PR 통합 및 실측 평가·Demo 계획 문서화 — [View log](team-documentation-release-readiness.md)

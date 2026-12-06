@@ -23,3 +23,18 @@ Five synthetic/mock methods cover fixed source, replay and trailer, invalid fram
 ## Kali signed FD diagnostic — 2026-12-03 KST
 
 Operator-reported first live CLI at 4002a44 blocked; bounded diagnostic showed bpftrace 0.27.1 implicit uint64-to-int64 conversion warnings at FD map comparisons. Keep stderr fail-closed. Cast tracepoint FD arguments to signed int64 at assignments and direct predicates to match syscall returns and -1 sentinel. No cookie or replay rule change. Source assertions added; actual corrected rerun and CI pending. U1 standalone connect already passed separately.
+
+## Follow-up — FD selection and replay (2026-12-06/07 KST)
+
+The first Kali lifecycle execution exposed a defect: an unrelated AF_UNIX socket could enter the fixed TCP workload's tracking state. Restricting only the child PID was insufficient. The final [producer](../../../detection-correlation/detection_engine/socket_observation_producer.py) also limits the socket-enter tracepoint predicate to the expected family, protocol and type:
+
+```text
+/pid == cpid &&
+ args.family == 2 &&
+ args.protocol == 6 &&
+ (args.type == 1 || args.type == 524289)/
+```
+
+These numeric fields represent AF_INET (2), IPPROTO_TCP (6), SOCK_STREAM (1), and SOCK_STREAM | SOCK_CLOEXEC (1 + 524288). This restriction defines the supported fixed workload, not general socket collection. Nested non-null checks protect the option buffer and length pointers; the cookie read still requires the successful syscall and expected eight-byte return length.
+
+The expected sequence is SOCKET → COOKIE → DUP → COOKIE → CLOSE → SOCKET → COOKIE → CLOSE → CLOSE. Reuse of a numeric FD after close is not reuse of the same socket identity. Replay must distinguish the new socket generation and confirm that all tracked descriptors are closed. Original Kali output contained 26 REJECT records; corrected output was P1=1, S1=9, REJECT=0, with FD reuse confirmed. AWS stock bpftrace at committed #200 produced the same record counts without runtime source overrides. [Kali validation](../2026-12-06/s1-fd-lifecycle-live-validation.md) · [AWS validation](../2026-12-07/aws-witness-child-launch-validation.md). Strict stderr and decoder rejection remain enabled.

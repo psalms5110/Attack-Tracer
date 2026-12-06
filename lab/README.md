@@ -1,19 +1,19 @@
 # Telemetry / Lab — 실험 환경, 로그, Ground Truth
 
-> 2026-12-06 최신 체크포인트: main #196 Lab PR 병합, 기존 #194 `5b969e0` CI 5종 성공. Kali 제한 로컬 Witness 9/9 성공과 #198 병합은 실제 AWS 동일 Run 또는 독립 현장 증거가 아니다. 센서 범위·Run 승인·원본·독립 labels 대기. [중간점검](../docs/project-status-2026-12-06.md) · [재개 지침](../docs/evaluation/v08-detection-resume-and-handoff.md).
+> 2026-12-07 최종 기능 통합: main `439b98b`, #194/#183 CI 각 5종 성공. AWS 제한 Witness 10/10과 Kali 제한 Witness 9/9는 작업자 보고에 근거한 개별 실측이다. 동일 Run 전체 수집, 독립 Ground Truth, 실제 DB/UI 인수와 운영 배포는 미검증이다. [최종 상태](../docs/project-status-2026-12-07.md) · [현장 검증 실행서](../docs/evaluation/scenario-b-field-runbook.md). 아래 날짜별 인계 상태는 당시 기록이다.
 
 
 이 디렉터리는 침해사고 로그 분석 및 공격 추적 플랫폼의 **통제된 실습 환경**에서 생성한 로그와 시나리오 자료를 관리한다. DVWA는 공격 트래픽을 관찰하기 위한 취약 실험 대상이며, 최종 보안 분석 웹 애플리케이션 자체가 아니다.
 
 > 2026-11-04 기준. 이전 날짜에 작성한 실험 기록은 당시의 관측 상태를 보존한다. 이후 진행 상황은 [개발 기록](../docs/progress/README.md)을 참고한다.
 
-## 최신 인계 준비 (2026-12-03)
+## 이전 인계 준비 (2026-12-03)
 
 - 통합 후보 #194 de5f280의 네 CI/일곱 Job 모두 성공. [정확한 검증 근거](../docs/evaluation/v07-integrated-validation.md). 합성 DB/API/UI와 실제 원본 검증은 별개다.
 - [센서 관측 범위 및 RAW 인수 체크표](../docs/evaluation/v07-lab-sensor-intake-checksheet.md)를 [실측 체크시트](../docs/evaluation/scenario-b-field-evaluation-checksheet.md)와 함께 사용한다. 현재 AWS 상태, Run 승인, 실제 원본, 독립 Ground Truth는 미확인이다.
 - Kali의 S1 FD 실제 수집은 Addrspace mismatch에서 차단되었으며 [재개 지점](../docs/evaluation/v08-detection-resume-and-handoff.md#7-kali-pause-checkpoint--2026-12-03-kst)을 보존한다. 제한적 U1/Conntrack 성공을 Lab Witness로 대체하지 않는다.
 
-## 최신 인계 상태 (2026-11-26)
+## 이전 인계 상태 (2026-11-26)
 
 - #121 동일 합성 RAW→Workflow→DB/API→Chromium 통합 CI 성공. #122는 비공개 RAW 인수 preflight를 추가했고 Detection CI 성공, PG/API/Chromium 확인 중. 아직 main 병합 및 실제 전체 실측은 미수행.
 - [현장 검증 실행서](../docs/evaluation/scenario-b-field-runbook.md)를 팀 협의 후 사용한다. 현재 센서 설정·서비스 실행·수집 범위는 현장에서 재확인하며 기존 실험 자료와 설정을 변경하지 않는다.

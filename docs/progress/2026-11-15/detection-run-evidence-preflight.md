@@ -6,7 +6,7 @@
 | --- | --- |
 | Date | 2026-11-15 (KST) |
 | Work Area | Detection / Correlation |
-| Responsible Area | L_kkkxn |
+| Author | L_kkkxn |
 | Status | Completed — 오프라인 구조 검사·합성 테스트 / 실제 단일 Run 검증 미완료 |
 | Related PR | [#46](https://github.com/psalms5110/2026-fall-semester-capstone/pull/46) |
 | CI | [GitHub Actions — 43710130004](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/43710130004) |

@@ -7,7 +7,7 @@
 | Field | Value |
 | --- | --- |
 | Date | 2026-12-03 KST |
-| Author | psalms5110 |
+| Author | L_kkkxn |
 | Work Area | Shared |
 | Task | Witness 제한 실측, Backend/Frontend 지원 및 통합 검증 |
 | Status | In Progress |
@@ -35,6 +35,12 @@
 
 - 공통 614acd1 기준 #184/#187/#188/#193 네 개의 실제 두 부모 merge, 전체 628 leaf 및 68 변경 경로 비교 일치. [de5f280](https://github.com/psalms5110/2026-fall-semester-capstone/commit/de5f280d05d602210982e0a2dcbd90bed9c21647)에서 4 workflow/7 jobs 통과.
 - [01a0868](https://github.com/psalms5110/2026-fall-semester-capstone/commit/01a0868ff6b565a3dd919054f288fdcd927ec79c): RAW intake hardlink, symlink/경로, Git ancestor/식별자/UTC 입력 및 0400 파일 회귀 네 개 추가. 실제 AWS 파일 조사 없음.
+
+### 통합의 검사 기준
+
+기존 네 후보의 변경 경로를 공통 base의 Git tree와 비교했다. 비교 단위는 파일 경로뿐 아니라 blob SHA, mode, type이다. 후보에서 독립적으로 추가된 파일이 병합에서 사라지거나 의도하지 않은 다른 변경으로 대체되지 않는지 검사한다. 628개 leaf와 68개 변경 경로의 일치는 소스 구성 보존에 대한 결과이며, 실행 검증은 별도 4개 workflow/7개 job으로 수행했다.
+
+복구 시험은 table count만 검사하지 않는다. 합성 10개 테이블의 247개 행 전체와 21개 API 응답의 대응을 비교한다. RAW intake는 symlink, hardlink, Git ancestor, 비정상 UTC/식별자 및 read-only 0400 export의 수용 여부를 독립 회귀 대상으로 삼았다. 기존 담당자 데이터베이스와 실제 원본을 사용한 시험은 아니다.
 
 ## 4. Verification & Results
 

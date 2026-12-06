@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Date | 2026-12-06 KST |
-| Author | psalms5110 (작업자 보고 / AI 지원 정리) |
+| Author | L_kkkxn |
 | Work Area | Detection / Correlation |
 | Status | In Progress — scoped FD validation passed locally; integration pending |
 | Related | [#184](https://github.com/psalms5110/2026-fall-semester-capstone/pull/184), [#194](https://github.com/psalms5110/2026-fall-semester-capstone/pull/194) |
@@ -27,6 +27,20 @@
 | Local worktree | Clean after documentation commit |
 
 패치된 bpftrace 0.27.1과 private fixed child 실행 명령 조정을 사용한 제한 검증이다. 원본 시스템 bpftrace 교체나 일반 배포 CLI 검증으로 해석하지 않는다. capture completeness, independent child match, socket ownership은 false이며 DB 기록과 전체 Scenario B 검증도 없다. 원본 로그와 비공개 식별 정보는 이 문서에 추가하지 않는다.
+
+## 핵심 Probe 수정
+
+```text
+tracepoint:syscalls:sys_enter_socket
+/pid == cpid &&
+ args.family == 2 &&
+ args.protocol == 6 &&
+ (args.type == 1 || args.type == 524289)/
+```
+
+[실제 Probe](../../../detection-correlation/detection_engine/socket_observation_producer.py)의 socket 진입 predicate다. AF_INET=2, IPPROTO_TCP=6, SOCK_STREAM=1, Linux SOCK_CLOEXEC를 포함한 값 524289를 대상으로 고정한다. FD는 signed int64로 통일하고 SO_COOKIE의 optval/optlen은 각각 non-null 검사 후 성공한 반환의 길이가 8바이트인지 검사한다. 이로써 startup AF_UNIX socket을 실험용 FD 상태 머신에 포함하는 문제를 방지한다. 수집 범위를 제한하는 수정이며 일반 socket 수집기의 coverage를 늘리는 변경은 아니다.
+
+후속 실측은 [FD 기술 기록](../../technical/2026-12-06/s1-fd-lifecycle-live-validation.md) 및 [TCP·Same-child·Coordinated 기술 기록](../../technical/2026-12-06/s1-tcp-same-child-coordinated-live-validation.md)에 상세히 남겼다.
 
 ## Next steps
 

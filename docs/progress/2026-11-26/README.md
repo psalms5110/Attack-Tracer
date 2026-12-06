@@ -47,6 +47,12 @@
 - Process–Socket–Flow Phase 5 — 직접 자식 생성 Witness, 부모 DET-003과 자식 Flow 연결 검토 (#134; [상세 기록](../../technical/2026-11-26/scenario-b-child-flow-mapping.md))
 - Process–Socket–Flow Phase 6a — Witness 수집 가능성 inventory 및 운영자 보고 13/13 tracepoint 조회 (#135, #136, #137; [상세 기록](../../technical/2026-11-26/scenario-b-witness-collector-preflight.md))
 
+### 3.4. Flow 발생 구간과 보고 시각
+
+Suricata의 Flow report timestamp를 연결 발생 시각으로 해석하면 Host–Outbound 시간 조건이 어긋날 수 있다. 실제 별개 정상 관측에서 Flow 지속 시간은 약 21ms였지만 보고는 종료 후 약 66초 늦었다. 검증된 Flow interval이 존재할 때 관계 판정에는 시작 시각을 사용하고 Common Event timestamp는 기존 보고 시각으로 유지한다. interval이 없는 report-only 입력과 interval 기반 관계의 계약을 구분한다. 이는 지연 보고의 시간 해석 수정이지 시계 보정이나 수집 완전성 인증이 아니다. [Flow 시간 정책](../../technical/2026-11-26/scenario-b-flow-time-semantics.md).
+
+실제 정상 probe 5개 파일의 29개 기록 가운데 10개 Common Event를 생성했고 19개는 지원 범위 밖으로 분류했다. 지원 범위 밖 기록은 파싱 오류나 유실로 집계하지 않는다. DET-003/004 각 1건은 별개 정상 관측에서 규칙 조건이 일치한 결과다. [실제 개별 검증](../../technical/2026-11-26/scenario-b-real-probe-results.md).
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |

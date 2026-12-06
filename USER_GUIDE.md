@@ -6,13 +6,13 @@
 | --- | --- |
 | 프로그램 | Incident Log Analysis & Attack Trace Platform |
 | 문서 버전 | v0.7 사용자 가이드 |
-| 작성 기준 | 2026-11-30 KST |
-| 기능 검토 기준 | [develop/v0.7 · 001b75c](https://github.com/psalms5110/2026-fall-semester-capstone/tree/001b75cb7f4d6aebb4c4455089db3b56a6459861) |
+| 작성 기준 | 2026-12-07 KST |
+| 기능 검토 기준 | [main · 439b98b](https://github.com/psalms5110/2026-fall-semester-capstone/tree/439b98b817060e458ae657dfc4bacb0cca9466a0) |
 | 대상 | 보안 분석 입문자, 프로젝트 사용자, 시연 및 기술 검토 담당자 |
 | 실행 환경 | 개인 PC의 Docker 기반 독립 합성 시연 환경 |
-| 개발 상태 | 통합 후보, 운영 배포 및 실제 전체 Scenario B 검증 전 |
+| 개발 상태 | main 통합 완료, 운영 배포 및 실제 전체 Scenario B 미검증 |
 
-> 이 설명서는 현재 구현된 플랫폼의 사용 방법과 분석 결과의 해석 기준을 안내한다. main에 이 문서가 게시되어 있어도 최신 기능 코드가 main에 병합된 것은 아니다. 실행에는 develop/v0.7의 승인된 기준을 사용한다. 실제 보안 사고 대응에 사용하기 위한 운영 인증·인가, 실측 정확도, 연속 수집 및 배포 검증은 완료되지 않았다.
+> 이 설명서는 현재 구현된 플랫폼의 사용 방법과 분석 결과의 해석 기준을 안내한다. 최종 기능은 #183을 통해 main에 통합되었다. 실행에는 main의 검증 기준을 사용한다. 실제 보안 사고 대응에 사용하기 위한 운영 인증·인가, 실측 정확도, 연속 수집 및 배포 검증은 완료되지 않았다.
 
 ## 목차
 
@@ -178,7 +178,7 @@ Python과 Node.js는 Demo 이미지에서 준비되므로 시연만을 위해 �
 Git Bash, PowerShell 또는 Linux/macOS 터미널에서 실행한다. Docker를 먼저 시작한다.
 
 ```bash
-git clone --branch develop/v0.7 https://github.com/psalms5110/2026-fall-semester-capstone.git capstone-local-demo
+git clone --branch main https://github.com/psalms5110/2026-fall-semester-capstone.git capstone-local-demo
 cd capstone-local-demo
 git rev-parse HEAD
 git status --short
@@ -200,7 +200,7 @@ docker compose -f demo/compose.yaml ps
 
 [http://127.0.0.1:18080/?source=local](http://127.0.0.1:18080/?source=local)
 
-접속 시 상단에 Local API 데이터 모드가 표시되는지 확인한다. 빌드 및 기동 실패 시 [15절](#15-오류-해결-및-종료)을 참고한다. 자세한 실행 조건은 [Local Demo 가이드](https://github.com/psalms5110/2026-fall-semester-capstone/blob/001b75cb7f4d6aebb4c4455089db3b56a6459861/demo/README.md)를 따른다.
+접속 시 상단에 Local API 데이터 모드가 표시되는지 확인한다. 빌드 및 기동 실패 시 [15절](#15-오류-해결-및-종료)을 참고한다. 자세한 실행 조건은 [Local Demo 가이드](https://github.com/psalms5110/2026-fall-semester-capstone/blob/main/demo/README.md)를 따른다.
 
 ## 5. 화면 구성 및 데이터 모드
 
@@ -522,7 +522,7 @@ flowchart TD
     D -->|"근거 부족"| H["보류 / 추가 검토"]
 ```
 
-이 도식은 실제 데이터 검증 절차의 개요다. 승인되지 않은 외부 대상에 대한 실험, 공용 DB 쓰기 또는 센서 설정 변경을 포함하지 않는다. 담당자는 [현장 검증 실행서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/001b75cb7f4d6aebb4c4455089db3b56a6459861/docs/evaluation/scenario-b-field-runbook.md)와 [독립 평가 인수 체크시트](https://github.com/psalms5110/2026-fall-semester-capstone/blob/001b75cb7f4d6aebb4c4455089db3b56a6459861/docs/evaluation/scenario-b-field-evaluation-checksheet.md)를 따른다.
+이 도식은 실제 데이터 검증 절차의 개요다. 승인되지 않은 외부 대상에 대한 실험, 공용 DB 쓰기 또는 센서 설정 변경을 포함하지 않는다. 담당자는 [현장 검증 실행서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/main/docs/evaluation/scenario-b-field-runbook.md)와 [독립 평가 인수 체크시트](https://github.com/psalms5110/2026-fall-semester-capstone/blob/main/docs/evaluation/scenario-b-field-evaluation-checksheet.md)를 따른다.
 
 ### 14.2 보안 및 개인정보 보호
 
@@ -573,14 +573,15 @@ docker compose -f demo/compose.yaml down
 
 | 범위 | 현재 상태 |
 | --- | --- |
-| 합성 분석 파이프라인 및 저장 | 통합 후보에서 CI 검증 |
-| API·UI·Docker Demo | 공통 기능 기준 001b75c에서 4개 CI 성공 |
-| Kali 개인 PC | db/api/web 기동 및 주요 UI 8개 표시 작업자 보고 |
+| 합성 분석 파이프라인 및 저장 | 최종 통합 CI 검증 완료 |
+| API·UI·Docker Demo | #194 / #183 각각 CI 5/5 성공 |
+| Kali 개인 PC | 기존 db/api/web 및 UI 확인, 최종 합성 시연 기대 결과 확인(작업자 보고) |
 | 다른 개인 PC / OS | 각자 별도 검증 필요 |
 | 개별 실제 로그 및 kernel probe | 제한된 관측과 부분 실측 기록 존재 |
-| 실제 전체 Scenario B 및 독립 Witness Collector | 진행 중 |
+| 실제 전체 Scenario B | 제한 Witness 진단 완료, 실제 전체 연결과 독립 평가 미검증 |
 | 실제 정확도 및 운영 인증·인가 | 미완료 |
-| main 기능 코드 병합 및 운영 배포 | 미완료 |
+| main 기능 코드 병합 | 완료, 검증 후보와 tree 동일 |
+| 운영 배포 | 미실행 |
 
 해당 상태는 작성 기준 커밋에 한정한다. 새 기능 변경 이후에는 별도의 CI 및 실행 검증이 필요하다.
 
@@ -588,15 +589,15 @@ docker compose -f demo/compose.yaml down
 
 | 문서 | 용도 |
 | --- | --- |
-| [README](https://github.com/psalms5110/2026-fall-semester-capstone/blob/001b75cb7f4d6aebb4c4455089db3b56a6459861/README.md) | 프로젝트 개요 및 기능 범위 |
-| [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/blob/001b75cb7f4d6aebb4c4455089db3b56a6459861/demo/README.md) | 설치·실행 및 격리 조건 |
-| [API Contract](https://github.com/psalms5110/2026-fall-semester-capstone/blob/001b75cb7f4d6aebb4c4455089db3b56a6459861/docs/specs/api-contract.md) | 조회 API와 응답·필터·표시 계약 |
-| [Common Event Schema](https://github.com/psalms5110/2026-fall-semester-capstone/blob/001b75cb7f4d6aebb4c4455089db3b56a6459861/docs/specs/common-event-schema.md) | 정규화 Event 구조 |
-| [Detection Result Schema](https://github.com/psalms5110/2026-fall-semester-capstone/blob/001b75cb7f4d6aebb4c4455089db3b56a6459861/docs/specs/detection-result-schema.md) | 탐지 결과 구조 및 판정 의미 |
-| [Incident Model](https://github.com/psalms5110/2026-fall-semester-capstone/blob/001b75cb7f4d6aebb4c4455089db3b56a6459861/docs/specs/incident-model.md) | Incident, Reason, Timeline 및 Path 관계 |
-| [팀 작업 요청서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/001b75cb7f4d6aebb4c4455089db3b56a6459861/docs/roles/v07-team-handoff-20261130.md) | 담당자별 개발 및 검증 기준 |
-| [현장 검증 실행서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/001b75cb7f4d6aebb4c4455089db3b56a6459861/docs/evaluation/scenario-b-field-runbook.md) | 승인된 실제 데이터 수집 및 분석 절차 |
-| [개발 진행 기록](https://github.com/psalms5110/2026-fall-semester-capstone/blob/001b75cb7f4d6aebb4c4455089db3b56a6459861/docs/progress/README.md) | 실제 구현 및 검증 이력 |
+| [README](https://github.com/psalms5110/2026-fall-semester-capstone/blob/main/README.md) | 프로젝트 개요 및 기능 범위 |
+| [Local Demo](https://github.com/psalms5110/2026-fall-semester-capstone/blob/main/demo/README.md) | 설치·실행 및 격리 조건 |
+| [API Contract](https://github.com/psalms5110/2026-fall-semester-capstone/blob/main/docs/specs/api-contract.md) | 조회 API와 응답·필터·표시 계약 |
+| [Common Event Schema](https://github.com/psalms5110/2026-fall-semester-capstone/blob/main/docs/specs/common-event-schema.md) | 정규화 Event 구조 |
+| [Detection Result Schema](https://github.com/psalms5110/2026-fall-semester-capstone/blob/main/docs/specs/detection-result-schema.md) | 탐지 결과 구조 및 판정 의미 |
+| [Incident Model](https://github.com/psalms5110/2026-fall-semester-capstone/blob/main/docs/specs/incident-model.md) | Incident, Reason, Timeline 및 Path 관계 |
+| [팀 작업 요청서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/main/docs/roles/v07-team-handoff-20261130.md) | 담당자별 개발 및 검증 기준 |
+| [현장 검증 실행서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/main/docs/evaluation/scenario-b-field-runbook.md) | 승인된 실제 데이터 수집 및 분석 절차 |
+| [개발 진행 기록](https://github.com/psalms5110/2026-fall-semester-capstone/blob/main/docs/progress/README.md) | 실제 구현 및 검증 이력 |
 | [통합 검토 PR #183](https://github.com/psalms5110/2026-fall-semester-capstone/pull/183) | 공통 개발 후보 및 변경 이력 |
 
 상세 기술 문서의 역사적 상태는 해당 작성 시점의 기록으로 해석한다. 이 설명서는 사용자 관점의 개요이며 내부 기술 계약이나 실제 검증 결과를 대체하지 않는다.

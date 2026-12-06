@@ -1,4 +1,6 @@
-# Technical Document Index — 2026-11-25
+# Technical Document Index
+
+> 최종 통합 기준(2026-12-07): main `439b98b`. 현재 구현·검증 범위는 [종합 기술 설계](scenario-b-technical-design.md), [최종 검증 기록](project-status-2026-12-07.md) 및 [날짜별 기술 기록](technical/README.md)을 참고한다. 아래 11월 색인은 작성 당시의 원본 PR과 검증 상태를 보존한다.
 
 > 2026-11-28 v0.6: [중간 개발 현황 및 통합 검증 보고서](project-status-2026-11-28.md) · [평가 Case ID 무결성](technical/2026-11-28/evaluation-case-id-integrity.md). #162 CI 2종/4 jobs 성공; 실측 및 팀 인수 별도.
 

@@ -1,5 +1,7 @@
 # AWS Witness Child Launch Compatibility
 
+- Author: L_kkkxn
+
 - Baseline: `7230bfc0d688354c0cdb0b4e8718dd7ab11219a6`
 - Environment (operator-reported): AWS x86_64, kernel 7.0.0-1014-aws, Python 3.14.4, stock bpftrace 0.25.0.
 - P1 original producer/decoder: PASS, one EXEC, 115 transport bytes, 113 record bytes.
@@ -33,3 +35,16 @@ AWS operator reports, stock bpftrace 0.25.0, kernel 7.0.0-1014-aws, no runtime c
 | Coordinated | Disposable loopback namespace, empty baseline, snapshot 1, notifications 8 datagrams/8 observations, direct tuple and notification pair matched, blockers 0, exact owned tuple delete exit 0, outside scope unchanged, isolated process success |
 
 All four stages PASS; all ten tracked restricted AWS diagnostic checkpoints PASS. Raw private evidence was not independently inspected. #200 merged into the integration candidate at `14ea99ee5a2846f99d7e80f14a470cc6f9669967`, exact source tree unchanged. No claim of actual operation-time attribution, general socket ownership, capture completeness, NAT validity, natural expiry, audit serial binding, same-Run Scenario B or real DB persistence. These are not prerequisite claims for a labeled synthetic submission demo.
+
+## Implementation detail
+
+In [fixed_child_launch.py](../../../detection-correlation/detection_engine/fixed_child_launch.py), the original fixed Python program and validated internal arguments are placed in a temporary script instead of passing a quoted multiline program to the bpftrace command parser. The critical source statements are:
+
+```python
+script = "import sys\nsys.argv[1:] = " + repr(list(arguments)) + "\n" + source
+compile(script, "fixed-child.py", "exec")
+```
+
+The helper uses an owner-only temporary directory (0700) and exclusive regular script creation with `O_EXCL | O_NOFOLLOW`, mode 0600. Only a validated whitespace-free path enters the child invocation. Each producer retains the context while the tracer is supervised; the file is removed during normal context unwind. The fixed trusted source and internal argument contract are essential; this is not a sandbox for arbitrary Python.
+
+The initial AWS error demonstrates why tracer exit 0 is insufficient: the child itself failed before the expected S1 records were produced. The successful committed diagnostic required valid native framing, strict stderr and decoder checks, and the exact expected operations, rather than suppressing the warning or accepting a partial trace. [Launcher tests](../../../detection-correlation/tests/test_fixed_child_launch.py).

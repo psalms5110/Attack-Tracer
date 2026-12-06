@@ -1,6 +1,6 @@
 # v0.7 — isolated integration validation candidate
 
-2026-12-03 KST. Team review candidate; not a release, shared branch merge or field approval.
+2026-12-03 KST. Historical integration-candidate record. Final functional merge completed on 2026-12-07; field approval remains separate. See the final checkpoint below.
 
 ## Exact inputs
 
@@ -95,3 +95,9 @@ Kali 제한 로컬 Witness 9/9 및 Detection 777/777 PASS(작업자 보고, `4f7
 ## 2026-12-07 — submission candidate scope
 
 #200 `eb1bc06a9a39cda775bd95cafcaca2ef7877cc3e` passed 797 local regression tests (operator report), all three exact-head CI workflows and four committed AWS fixed-child stages on stock bpftrace. Merged into this candidate at `14ea99ee5a2846f99d7e80f14a470cc6f9669967` with identical tree. See [AWS evidence](../technical/2026-12-07/aws-witness-child-launch-validation.md). Host Tailscale outbound benign HTTP 200 and HTTP/Flow same-ID matched; direct container/ens5 capture and NAT remain unverified. [Submission checkpoint](../project-status-2026-12-07.md) distinguishes actual component diagnostics from synthetic E2E. Actual complete same-Run, independent labels and real DB/UI are deferred, not passed; team approval and final candidate CI remain necessary. Do not merge overlapping historical drafts separately.
+
+## 2026-12-07 — final integration result
+
+PR #194 exact head `74615df5fdca87e5df9eaf2751c20c9148b25e22`: Detection [47677197253](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47677197253), Quality [47677197252](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47677197252), Lab [47677197174](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47677197174), Demo [47677197214](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47677197214), PG/API [47677197165](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47677197165) — 5/5 success. Merged into develop at `7e5d9242389e04edf34c9c31406002fdd8f83dc1`.
+
+PR #183 exact head CI 5/5: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47683013008), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47683013089), [Lab](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47683013106), [Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47683013122), [PG/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47683013140). Final main `439b98b817060e458ae657dfc4bacb0cca9466a0` has the same tree as the validated candidate. Local Demo result match was reported by the operator. No additional field Run, independent accuracy measurement or production deployment is claimed. See [final integration record](../progress/2026-12-07/final-witness-and-integration.md).

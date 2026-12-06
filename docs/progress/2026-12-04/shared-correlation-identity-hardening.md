@@ -7,7 +7,7 @@
 | Field | Value |
 | --- | --- |
 | Date | 2026-12-04 KST |
-| Author | psalms5110 |
+| Author | L_kkkxn |
 | Work Area | Shared |
 | Task | DET-002 및 교차 소스 Correlation 식별자 무결성 개선 |
 | Status | Completed |
@@ -24,6 +24,24 @@
 - 교차 소스 Event ID 및 eligible Detection ID 중복 거부, 비객체 입력 오류 처리, 과대 정수 window 범위 검사 순서 수정.
 - 정상 Unicode 및 기존 rule/version/hash/매칭·ambiguity 정책 유지. 신규 회귀 7개(DET-002 2, correlation 5).
 - 별도 개발 사용자 가이드 유지; 발표 전용 자료는 사용자 범위 지정에 따라 제외. 실제 분석 결과나 평가값은 생성하지 않음.
+
+### 3.1 공통 식별자 검증 구현
+
+```python
+def valid_identity_text(value):
+    if (not isinstance(value, str) or not value.strip()
+            or value != value.strip() or "\x00" in value):
+        return False
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+```
+
+[identity_text.py](../../../detection-correlation/detection_engine/identity_text.py)의 공통 검사다. 빈 문자열, 공백만 있는 문자열, 바깥 공백, NUL, UTF-8로 인코딩할 수 없는 고립 surrogate를 거부한다. 한글 등 유효한 Unicode는 허용한다. PostgreSQL text에 NUL을 저장할 수 없고, 원본 식별자를 자동 trim/replace하면 서로 다른 입력이 같은 참조로 합쳐질 수 있으므로 수정하지 않고 실패 처리한다. 개별 Detection ID와 Event ID의 중복 검사는 이 문자열 검증과 별개의 조건이다.
+
+이 변경은 탐지 패턴, 후보 매칭 시간창, 탐지 점수를 조정하지 않는다. 신규 회귀는 기존 정상 계약을 보존하면서 잘못된 입력이 관계 생성 전에 거부되는지 확인한다.
 
 ## 4. Verification & Results
 

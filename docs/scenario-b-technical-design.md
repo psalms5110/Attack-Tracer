@@ -384,6 +384,24 @@ $$
 
 #157 [paired 실측](technical/2026-11-28/scenario-b-batch-page-optimization.md) CI 3종 성공, Detection100 129.859→16.580ms 및 Incident32 106.073→19.169ms. [상세/Timeline batch 설계](technical/2026-11-28/scenario-b-batch-detail-optimization.md)는 Reason 참조와 Timeline의 네 필드 projection만 ID 1000개 단위로 조회. Timeline 순서 및 오류 계약 유지(잘못된 ID 명시적 거부 추가), Path 저장 그래프 유지. 신규 CI 및 담당자 검토 대기.
 
-## 12. 최신 통합 검증 기준 (2026-11-28, Phase 07-H)
+## 12. 통합 검증 기준 (2026-11-28, 역사적 Phase 07-H)
 
 이 문서의 기존 본문은 #149 당시 설계 기준과 후속 변경 이력이다. 현재 검토 대상 기능 기준은 #158 `de23033532d7cc07fbfc69c6f267936d110c4190`이며 [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422565) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422618) · [PG/API/Chromium + benchmark](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46025422564) 모두 성공. [상세/Timeline 실측](technical/2026-11-28/scenario-b-batch-detail-optimization.md)과 [종합 검증·인수 보고서](evaluation/scenario-b-consolidated-validation-20261128.md)가 현재 상태를 우선한다. 아래처럼 구분한다: 합성 기능/계약/회귀/성능은 검증됨; 실제 공격 인과관계, witness authenticity, capture completeness, 독립 실측 labels, 팀 DB 운영, production auth/RBAC/TLS 및 승인 미완료. 이전 본문에서 CI 대기라고 기록된 부분은 해당 시점 기록이다. 신규 RC는 문서만 변경하며 기능 기준의 검증 결과를 신규 head 실행으로 간주하지 않는다.
+
+## 13. 최종 Witness 구현 및 통합 검증 (2026-12-07)
+
+기능 기준 main `439b98b`의 소스 트리는 검증 후보 `74615df`와 동일하다. 이 절은 기존 설계를 유지하면서 12월 1~7일에 구현한 독립 관측 경계를 설명한다.
+
+| 관측 계층 | 실제 구현 | 해석 |
+| --- | --- | --- |
+| Process (P1) | 고정 child exec trace 및 프로세스 식별 | 제한된 exec 관측 |
+| Socket (S1) | FD lifecycle 및 cookie, TCP connect replay | 고정 workload의 관측 및 상태 전이 |
+| Independent user (U1) | child 자체 참조 및 FD/cookie/tuple 기록 | 별도 입력 채널, 암호학적 인증 아님 |
+| Conntrack | IPv4 snapshot 및 bounded NEW/UPDATE/DESTROY replay | 해당 scope의 관측 대응 |
+| Coordinator | 연결 유지 중 snapshot, 독립 비교, 승인된 test tuple 삭제 | 격리 loopback direct 관계 진단 |
+
+P1/S1과 U1은 독립적으로 decode한 뒤 의미가 동일한 operation을 대응시킨다. 각 operation의 lag는 `t_user - t_kernel`이며 0~100,000,000 ns 범위에서만 허용된다. 이 상한은 정확도 측정값이 아니다. snapshot은 양쪽 connect 관측 이후, release 및 close 이전에 포함되어야 한다. [Same-child](technical/2026-12-02/same-child-connect.md), [Coordinated](technical/2026-12-02/coordinated-witness.md).
+
+AWS stock bpftrace의 multiline child 실행 오류는 private fixed script로 해결했다. 기존 probe/decoder 및 격리 조건은 변경하지 않았다. Kali 회귀 797/797, AWS 제한 진단 10/10, 수정된 FD/TCP/Same-child/Coordinated 4/4, 최종 통합 PR #194 및 #183 CI 각 5/5. Kali 합성 Local Demo는 실행자가 기대값 일치를 확인했다. [AWS 수정 검증](technical/2026-12-07/aws-witness-child-launch-validation.md) · [최종 개발 기록](progress/2026-12-07/final-witness-and-integration.md).
+
+실제 동일 Run의 request–process–socket–Flow 연결, NAT validity, operation-time identity, lossless capture 및 독립 Ground Truth는 여전히 미검증이다. 실제 Precision/Recall/F1은 산출하지 않는다. 합성 전체 경로와 실제 개별 진단을 분리하여 [최종 검증 기록](project-status-2026-12-07.md)에 기록한다.

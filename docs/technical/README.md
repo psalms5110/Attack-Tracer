@@ -1,9 +1,17 @@
 # Technical Record Archive
 
-> 2026-12-06 최신 [중간점검](../project-status-2026-12-06.md) 및 원격 Detection 기술 기록: [FD 검증](https://github.com/psalms5110/2026-fall-semester-capstone/blob/96b9b72ce7b2ba77d4f607068c78a5436fe394b9/docs/technical/2026-12-06/s1-fd-lifecycle-live-validation.md) · [TCP/Same-child/Coordinated 검증](https://github.com/psalms5110/2026-fall-semester-capstone/blob/96b9b72ce7b2ba77d4f607068c78a5436fe394b9/docs/technical/2026-12-06/s1-tcp-same-child-coordinated-live-validation.md). #199 반영 전이므로 정확한 원격 커밋 링크를 사용한다. 아래 기존 기술 기록은 보존한다.
+기능 설계, 구현 변경, 오류 원인, 실험 방법 및 검증 결과의 세부 기록을 날짜별로 관리한다. [Development Progress](../progress/README.md)는 작업 이력의 진입점이고, 본 기록은 개별 기술 근거를 제공한다. 각 문서의 작성 당시 상태와 후속 검증을 구분한다.
 
+최종 기능 통합: main `439b98b`, #194 및 #183 CI 각각 5/5 성공. 실제 전체 Scenario B 및 독립 평가, 운영 배포는 미검증이다. [최종 개발 및 검증 기록](../project-status-2026-12-07.md).
 
-2026-11-23~29의 세부 구현·검증 기록을 원래 날짜와 파일명으로 보존한다. 기본 진입점은 [Development Log Index](../progress/README.md)다. 아래 문서는 과거 시점의 상태 및 검증 범위를 기록하며 실제 전체 Scenario B의 독립 검증 완료를 의미하지 않는다. [이동 전 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/tree/ddded3ebc174f8bee3a229364366370532defab6/docs/progress).
+## 2026-12-07
+
+- [AWS Witness child launch compatibility](2026-12-07/aws-witness-child-launch-validation.md)
+
+## 2026-12-06
+
+- [S1 FD Lifecycle live validation](2026-12-06/s1-fd-lifecycle-live-validation.md)
+- [S1 TCP, Same-child 및 Coordinated live validation](2026-12-06/s1-tcp-same-child-coordinated-live-validation.md)
 
 ## 2026-12-05
 

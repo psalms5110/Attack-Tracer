@@ -28,6 +28,12 @@ Recon-Web 분석 결과를 저장·평가 계약과 연결하고 Local API 상�
 
 - Local Incident·Event 상세 및 Evidence 보안 경계 (#76, #79, #80, #81, #82; [상세 기록](../../technical/2026-11-23/local-results-and-evidence-security-integration.md))
 
+### 3.3. 저장 계약과 평가의 연결
+
+Recon–Web 후보의 최소 합성 입력은 Event 5개, Detection 2개, Reason 1개이며 동일 HTTP 요청의 Nginx 관측을 포함할 경우 6/3/2로 확장된다. Backend validator에 canonical Reason의 미영속화 provenance를 그대로 넣지 않고, 저장 가능 필드와 별도 검토 근거를 분리했다. #78은 6/3/2 후보를 일회용 PostgreSQL에 저장한 뒤 FastAPI 상세 및 Timeline을 재조회하고, 아직 저장하지 않은 Attack Path는 404인지 검사했다. #75는 DB 연결 없이 계약만 검증했다.
+
+평가기는 독립 레이블과 예측을 동일한 평가 기회 단위에서 비교한다. Precision = TP / (TP + FP), Recall = TP / (TP + FN), F1 = 2 × Precision × Recall / (Precision + Recall). 분모가 0이면 해당 지표는 미산정이다. 합성 레이블은 실제 탐지 정확도의 근거가 아니다. [저장·평가 설계와 정확한 CI](../../technical/2026-11-23/detection-backend-contract-and-evaluation.md).
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
