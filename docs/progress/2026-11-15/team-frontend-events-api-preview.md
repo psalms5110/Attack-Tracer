@@ -6,7 +6,7 @@
 | --- | --- |
 | 작성일 | 2026-11-15 (KST) |
 | 영역 | 팀 통합 / Frontend·Backend 계약 |
-| 작업자 | L_kkkxn |
+| Author | L_kkkxn |
 | Frontend 담당 | nagyeong-lee |
 | PR | [#49](https://github.com/psalms5110/2026-fall-semester-capstone/pull/49) |
 | 상태 | 코드 구현 및 자동 계약 테스트 통과 / 실DB·브라우저 E2E 미검증 |

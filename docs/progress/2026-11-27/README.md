@@ -46,6 +46,20 @@
 - 안정화 Phase 07-F3 — DET-001 lazy suffix bound, 기존 선택 보존 및 original/eager/lazy 성능 비교 (#154; [상세 기록](../../technical/2026-11-27/scenario-b-det001-lazy-bound.md))
 - 안정화 Phase 07-G — 저장 Attack Path의 방향 그래프·관측/추론 표시 및 브라우저 회귀 (#155; [상세 기록](../../technical/2026-11-27/scenario-b-attack-path-graph.md))
 
+### 3.4. DET-001 최적화의 조건과 측정
+
+기존 greedy 선택을 바꾸지 않고, 첫 실패 이후 필요한 suffix bound를 한 번만 계산하는 lazy 방식으로 개선했다. 해당 시간창에서 필요한 고유 포트와 Flow 집합을 확보할 수 없는 경우에만 불가능한 시작점을 제외한다. 경쟁 후보로 인한 최악 O(n²)은 남으며 추가 공간은 O(n)이다.
+
+동일 CI 실행의 2,048개 합성 Event, 방법별 3회 측정 중앙값:
+
+| Workload | Original (ms) | Eager (ms) | Lazy (ms) |
+| --- | ---: | ---: | ---: |
+| 단일 포트 밀집 | 360.900 | 18.355 | 18.658 |
+| 4포트 밀집 | 24.160 | 27.357 | 23.962 |
+| 양성/음성 혼합 | 108.341 | 24.584 | 24.070 |
+
+감소율 = (기존 중앙값 - 변경 중앙값) / 기존 중앙값 × 100. 단일 포트에서 lazy는 94.83% 감소했지만 eager보다는 1.65% 느렸다. 512개 4포트 밀집에서는 기존 대비 0.73% 느렸다. 600개 seeded differential 테스트와 3자 결과 동등성을 통해 탐지 결과가 동일한지 확인했다. [#154 전체 비교표와 CI](../../technical/2026-11-27/scenario-b-det001-lazy-bound.md).
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |

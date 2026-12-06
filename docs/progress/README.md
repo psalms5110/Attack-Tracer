@@ -69,6 +69,7 @@
 | 2026-11-14 | Detection / Correlation | Phase 5~6 — Recon → Web Verified-Run Correlation Gate | L_kkkxn | In Progress | [View log](2026-11-14/detection-correlation-recon-web-gate.md) |
 | 2026-11-12 | Detection / Correlation | Phase 7 — WEB-001 Incident 후보 생성 및 전체 테스트 검증 | L_kkkxn | In Progress | [View log](2026-11-12/detection-correlation-phase7-incident-candidate-validation.md) |
 | 2026-11-12 | Detection / Correlation | DET-001 Suricata Recon 후보 구현 (Phase 3~4, Phase 5~6 선행) | L_kkkxn | In Progress | [View log](2026-11-12/detection-correlation-det001-recon-initial.md) |
+| 2026-11-11 | Telemetry / Lab | Phase 8 Host–Network 교차 검증 기록 | kimmin | Completed | [View log](2026-11-11/scenari-b-telemetry-correlatrion.md) |
 | 2026-11-10 | Backend / Data | Phase 9 — Evidence Traceability 개선 및 검증 | somm3122 | In Progress | [View log](2026-11-10/backend-data-phase9-evidence-traceability.md) |
 | 2026-11-09 | Backend / Data | Phase 8 — FastAPI Read-only API 구현 및 검증 | somm3122 | In Progress | [View log](2026-11-09/backend-data-phase8-fastapi-api.md) |
 | 2026-11-05 | Backend / Data | Phase 7 — Result Repository 구현 및 검증 | somm3122 | Completed | [View log](2026-11-05/backend-data-phase7-result-repository.md) |
@@ -80,6 +81,7 @@
 | 2026-10-31 | Frontend / Visualization | Phase 1~3 — 화면 흐름, 정보 구조, Wireframe 및 Mock Data | nagyeong-lee | Completed | [View log](2026-10-31/frontend-visualization-screen-flow-and-mock.md) |
 | 2026-10-25 | Telemetry / Lab | Kali 실습 결과 정리 및 후속 작업 인계 문서 작성 | L_kkkxn | Completed | [View log](2026-10-25/telemetry-lab-kali-handoff.md) |
 | 2026-10-25 | Telemetry / Lab | NOISE-001 · RECON-001 · WEB-001 · WEB-002 · OUTBOUND-001 — Kali 개별 실험 및 로그 관측 | L_kkkxn | Completed | [View log](2026-10-25/telemetry-lab-kali-scenario-execution.md) |
+| 2026-10-15 | Detection / Telemetry Correlation | Phase 9~10 정적 시뮬레이션 및 검증 기록 | kimmin | Completed | [View log](2026-11-15/scenario-b-detection-validation.md) |
 | 2026-10-14 | Telemetry / Lab | BASE-001 — Normal Traffic Baseline | L_kkkxn | Completed | [View log](2026-10-14/telemetry-lab-baseline.md) |
 
 > 2026-10-25 기록의 `Completed`는 **문서 작성과 Kali 개별 실험·확인된 로그 관측 범위**에만 적용한다. 익명화 샘플, 요청별 Ground Truth, auditd 검증, Scenario B 연속 재현 및 통합 검증은 별도 후속 작업이다.
@@ -137,7 +139,7 @@ docs/
 
 2026-11-23~29의 세부 기술 기록 79개는 [Technical Record Archive](../technical/README.md)로 분리했다. progress에는 날짜별 통합 개발 기록과 팀원별 기록을 유지한다. 이전 날짜의 독립 작업과 별도 과거 기록은 그대로 보존한다.
 
-기존 인덱스에 별도 연결되지 않은 과거 기록: [11-11 Host–Network 교차 검증](2026-11-11/scenari-b-telemetry-correlatrion.md) · [Phase 9~10 탐지 검증 및 정적 텔레메트리 시뮬레이션](2026-11-15/scenario-b-detection-validation.md). 후자는 본문 날짜(2026-10-15)와 폴더 날짜(2026-11-15)가 다르므로 임의 수정하지 않았다. 두 기록은 기존 작성자 보고 및 과거 실험 범위로 유지하며 현행 전체 Scenario B의 독립 실측이나 정확도 근거로 전용하지 않는다.
+추가로 연결한 과거 기록: [11-11 Host–Network 교차 검증](2026-11-11/scenari-b-telemetry-correlatrion.md) · [Phase 9~10 탐지 검증 및 정적 텔레메트리 시뮬레이션](2026-11-15/scenario-b-detection-validation.md). 후자는 본문 날짜(2026-10-15)와 폴더 날짜(2026-11-15)가 다르므로 임의 수정하지 않았다. 두 기록은 기존 작성자 보고 및 과거 실험 범위로 유지하며 현행 전체 Scenario B의 독립 실측이나 정확도 근거로 전용하지 않는다.
 
 향후 기록은 작업한 날짜에 해당하는 디렉터리 아래 추가한다.
 

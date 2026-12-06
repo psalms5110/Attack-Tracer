@@ -39,6 +39,18 @@
 - v0.6 Phase 02 — #164 Lab 기록 반영 merge, DET-001 원본 locator 검증 및 참여 Event 회귀 (#165; [상세 기록](../../technical/2026-11-28/v06-main-sync-det001-traceability.md))
 - v0.6 Phase 03 — DET-002 비정상 source_type·URL 원문 제어문자 처리 및 인코딩 회귀 3개 (#166; [상세 기록](../../technical/2026-11-28/v06-det002-input-boundary.md))
 
+### 3.4. 조회 비용의 감소 원리
+
+Incident 상세는 Reason마다 Event 참조를 반복 조회하고 Timeline은 Event별 전체 행을 읽었다. 이를 Reason 링크의 최대 1,000개 단위 일괄 조회와 Timeline의 네 열(event_id, timestamp, event_action, event_category) projection으로 바꿨다. 기존 정렬, 참조 검증 및 응답 모델을 유지한다.
+
+r = Reason 수, e = 고유 Event 수일 때 기존/변경 Timeline의 SQL cursor 실행 수는 다음과 같다.
+
+$
+Q_{old}=4+r+e,\qquad Q_{new}=4+\lceil r/1000\rceil+\lceil e/1000\rceil
+$
+
+r=3, e=7인 fixture는 14→6회다. 32개 Incident가 저장된 격리 DB의 Timeline paired 측정 20회에서 P50은 10.452→5.561ms(46.79% 감소), P95는 10.933→6.314ms로 확인됐다. 실제 운영 네트워크 지연이나 동시 변경 성능이 아니다. [#158 상세 측정과 회귀](../../technical/2026-11-28/scenario-b-batch-detail-optimization.md).
+
 ## 4. Verification & Results
 
 | Check | Method / Evidence | Result |
