@@ -1,11 +1,11 @@
 # Detection / Correlation
 
-> 최종 기능 통합(2026-12-07): main `439b98b`. DET-001~004, 검토 기반 Scenario B 후보 조합, Witness 및 독립 평가 도구, 저장/API/UI 연계가 통합됐다. #200 회귀 797/797 및 AWS 제한 진단 10/10(실행자 보고), #194와 #183 CI 각각 5/5. 실제 전체 Run 및 독립 평가·운영 배포 미검증. [최종 검증 기록](../docs/project-status-2026-12-07.md). 이하 날짜가 붙은 이전 상태는 역사적 기록이다.
+> 최종 기능 통합(2026-12-07): main `439b98b`. DET-001~004, 검토 기반 Scenario B 후보 조합, Witness 및 독립 평가 도구, 저장/API/UI 연계가 통합됐다. #200 회귀 797/797 및 AWS 제한 진단 10/10(실행자 보고), #194와 #183 CI 각각 5/5. 실제 전체 Run 및 독립 평가·운영 배포 미검증. [최종 검증 기록](../docs/validation.md). 이하 날짜가 붙은 이전 상태는 역사적 기록이다.
 
-> 2026-12-06 최신 체크포인트: Kali 제한 로컬 Witness 9/9 및 Detection 777/777 PASS(작업자 보고, `4f71b93`); #198 `96b9b72` CI 3/3 성공 및 Detection 병합 `9d0a712`. #199 통합 후보 반영/신규 CI 대기. 실제 동일 Run, 독립 Ground Truth, DB/UI 인수, 운영 배포는 미검증. 패치 bpftrace 및 고정 child 실험에 한정하며 capture completeness, ownership, NAT validity, stock CLI는 미검증. [중간점검](../docs/project-status-2026-12-06.md) · [재개 지침](../docs/evaluation/v08-detection-resume-and-handoff.md). 아래 이전 기록은 보존한다.
+> 2026-12-06 최신 체크포인트: Kali 제한 로컬 Witness 9/9 및 Detection 777/777 PASS(작업자 보고, `4f71b93`); #198 `96b9b72` CI 3/3 성공 및 Detection 병합 `9d0a712`. #199 통합 후보 반영/신규 CI 대기. 실제 동일 Run, 독립 Ground Truth, DB/UI 인수, 운영 배포는 미검증. 패치 bpftrace 및 고정 child 실험에 한정하며 capture completeness, ownership, NAT validity, stock CLI는 미검증. [중간점검](../docs/history/project-status-2026-12-06.md) · [재개 지침](../docs/evaluation/v08-detection-resume-and-handoff.md). 아래 이전 기록은 보존한다.
 
 
-> 2026-11-28 최신 통합 후보 #159: CI 3종/6 jobs 성공. [설치 및 실행 재현 가이드](../docs/reproduction-guide.md)가 최신 코드 기준, 환경, DB 없는 검증 및 격리 CI/현장 실행의 구분을 안내한다. 아래 날짜가 명시된 설명은 기존 시점의 역사적 기록이며 현재 기능 상태는 최신 가이드와 [종합 검증](../docs/evaluation/scenario-b-consolidated-validation-20261128.md)을 우선한다. main 미병합, 실제 Lab 및 운영 승인 별도.
+> 2026-11-28 최신 통합 후보 #159: CI 3종/6 jobs 성공. [설치 및 실행 재현 가이드](../docs/history/reproduction-guide.md)가 최신 코드 기준, 환경, DB 없는 검증 및 격리 CI/현장 실행의 구분을 안내한다. 아래 날짜가 명시된 설명은 기존 시점의 역사적 기록이며 현재 기능 상태는 최신 가이드와 [종합 검증](../docs/evaluation/scenario-b-consolidated-validation-20261128.md)을 우선한다. main 미병합, 실제 Lab 및 운영 승인 별도.
 
 이 디렉터리는 Backend가 생성한 **Common Event v0.1.0**을 해석하여 Detection Result를 생성하고, 서로 다른 로그 소스의 관측 관계를 설명 가능한 후보로 연결하는 구현을 관리한다.
 
@@ -19,9 +19,9 @@
 | Full Scenario B / Attack Path / Storage Handoff | 합성 CI · Draft | [#91](https://github.com/psalms5110/2026-fall-semester-capstone/pull/91) / [#92](https://github.com/psalms5110/2026-fall-semester-capstone/pull/92) / [#93](https://github.com/psalms5110/2026-fall-semester-capstone/pull/93) |
 | PostgreSQL / API / UI | 합성 통합 CI · Draft | [#94](https://github.com/psalms5110/2026-fall-semester-capstone/pull/94) / [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95) |
 | RAW auditd → DET-003 | 독립 합성 CI · Draft | [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96) |
-| 정량 평가 | 평가 도구 Draft, 실제 Ground Truth 필요 | [#77](https://github.com/psalms5110/2026-fall-semester-capstone/pull/77) / [평가 계획](../docs/evaluation-and-demo-plan.md) |
+| 정량 평가 | 평가 도구 Draft, 실제 Ground Truth 필요 | [#77](https://github.com/psalms5110/2026-fall-semester-capstone/pull/77) / [평가 계획](../docs/history/evaluation-and-demo-plan.md) |
 
-네 가지 Rule과 세 단계 관계의 초기 구현은 합성 검증됐다. 실제 Host/Outbound 근거, 전체 실측, 정책 승인, 통합 병합은 남아 있다. [상세 상태와 CI](../docs/project-status-2026-11-25.md). 아래 표와 주의사항은 11/15 작성 당시의 기록이며 최신 검증 결과와 구별한다.
+네 가지 Rule과 세 단계 관계의 초기 구현은 합성 검증됐다. 실제 Host/Outbound 근거, 전체 실측, 정책 승인, 통합 병합은 남아 있다. [상세 상태와 CI](../docs/history/project-status-2026-11-25.md). 아래 표와 주의사항은 11/15 작성 당시의 기록이며 최신 검증 결과와 구별한다.
 
 ## 기존 구현 스냅샷 (2026-11-15)
 
@@ -97,7 +97,7 @@ PYTHONPATH=detection-correlation python3 -m detection_engine.cli \
 
 평가 모듈 `evaluation.py`는 검토된 판정 기회별 TP/FP/TN/FN, Precision/Recall/F1, FPR/FNR을 계산한다. 분모 0은 미산정으로 표시한다. #77의 후속 `evaluation_report.py`는 검토자가 작성한 JSON의 평가/제외 상태를 받아 DET-001, DET-002, CORR-RECON-WEB별 결과를 분리하고 원본이나 Case ID를 출력하지 않는다. 이 CLI의 지원 대상은 현재 네 탐지 규칙 전체가 아니며 실측 정량 평가도 미수행이다. 명령과 입력 계약은 위 평가 문서의 9절에서 확인한다.
 
-모든 추가 기능은 원본 PR의 합성 검증 범위에서 읽는다. 현재 main 실행 명령과 구별하며 실제 데이터 수집·통합 실행 전에는 [실측 평가 계획](../docs/evaluation-and-demo-plan.md)을 따른다.
+모든 추가 기능은 원본 PR의 합성 검증 범위에서 읽는다. 현재 main 실행 명령과 구별하며 실제 데이터 수집·통합 실행 전에는 [실측 평가 계획](../docs/history/evaluation-and-demo-plan.md)을 따른다.
 
 ## Scenario B Offline Runner (Draft #101)
 

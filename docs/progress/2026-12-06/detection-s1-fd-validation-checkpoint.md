@@ -44,7 +44,7 @@ tracepoint:syscalls:sys_enter_socket
 
 ## Next steps
 
-TCP Connect guarded compile/live → independent same-child → coordinated field gate → 전체 회귀/CI 및 인수. 기존 엄격한 검증 경계와 별도 현장 승인 유지. 자세한 전체 상태는 [2026-12-06 중간점검](../../project-status-2026-12-06.md).
+TCP Connect guarded compile/live → independent same-child → coordinated field gate → 전체 회귀/CI 및 인수. 기존 엄격한 검증 경계와 별도 현장 승인 유지. 자세한 전체 상태는 [2026-12-06 중간점검](../../history/project-status-2026-12-06.md).
 
 ## Follow-up — same day
 

@@ -18,9 +18,9 @@ GitHub Actions 기록에서 확인했다.
 
 ## Deliverables
 
-- [현재 구현 및 검증 기준선](../../project-status-2026-11-25.md)
-- [통합/릴리스 계획](../../release-readiness.md)
-- [실측 평가 및 데모 계획](../../evaluation-and-demo-plan.md)
+- [현재 구현 및 검증 기준선](../../history/project-status-2026-11-25.md)
+- [통합/릴리스 계획](../../history/release-readiness.md)
+- [실측 평가 및 데모 계획](../../history/evaluation-and-demo-plan.md)
 
 ## Limitations
 

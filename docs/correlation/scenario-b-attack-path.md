@@ -1,6 +1,6 @@
 # Full Scenario B Attack Path — integration preview v0.1.0
 
-> **문서 통합 주석 (2026-11-25 KST):** [PR #92](https://github.com/psalms5110/2026-fall-semester-capstone/pull/92)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/0d77b65b459fc26ceb9ef02ebb2e205ecbf0384c/docs/correlation/scenario-b-attack-path.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45411790219)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. 후속 #93–95의 합성 저장 인계 및 DB/API/Chromium 검증과 구분한다. [최신 검증 기준선](../project-status-2026-11-25.md).
+> **문서 통합 주석 (2026-11-25 KST):** [PR #92](https://github.com/psalms5110/2026-fall-semester-capstone/pull/92)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/0d77b65b459fc26ceb9ef02ebb2e205ecbf0384c/docs/correlation/scenario-b-attack-path.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45411790219)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. 후속 #93–95의 합성 저장 인계 및 DB/API/Chromium 검증과 구분한다. [최신 검증 기준선](../history/project-status-2026-11-25.md).
 
 
 Status: prototype and synthetic tests authored; CI pending. Based on #91.

@@ -1,8 +1,10 @@
 # Scenario B 실측 평가 및 Demo 검증 계획
 
-> 2026-12-07 최종 기능 통합: #194/#183 CI 각 5종 성공, main `439b98b`. 합성 Local Demo와 개별 AWS/Kali 실측은 구분한다. 실제 전체 Scenario B 동일 Run, 독립 labels 및 정량 정확도는 미검증이다. 현재 시연은 [최종 시연 실행서](evaluation/scenario-b-demo-runbook.md), 결과 및 한계는 [최종 상태](project-status-2026-12-07.md)를 따른다. 아래 11월 계획은 당시의 목표와 검증 조건을 보존한다.
+> Historical record — 작성 당시의 개발 계획·검토·검증 기록이다. 현재 사용 및 검증 기준은 [Documentation](../README.md), [Validation](../validation.md), [Integration Guide](../integration-guide.md)를 참고한다.
 
-> 2026-11-28 후속 기준: #159 exact CI 3종/6 jobs 성공. [설치·실행 재현 가이드](reproduction-guide.md) 및 [종합 검증](evaluation/scenario-b-consolidated-validation-20261128.md) 참조. Sample 화면과 disposable CI 전체 합성 통합 결과, 실제 Run을 구분한다. 현재 전체 실제 Run 미확보이며 합성 시연은 실제 공격 검증이 아니다.
+> 2026-12-07 최종 기능 통합: #194/#183 CI 각 5종 성공, main `439b98b`. 합성 Local Demo와 개별 AWS/Kali 실측은 구분한다. 실제 전체 Scenario B 동일 Run, 독립 labels 및 정량 정확도는 미검증이다. 현재 시연은 [최종 시연 실행서](../evaluation/scenario-b-demo-runbook.md), 결과 및 한계는 [최종 상태](project-status-2026-12-07.md)를 따른다. 아래 11월 계획은 당시의 목표와 검증 조건을 보존한다.
+
+> 2026-11-28 후속 기준: #159 exact CI 3종/6 jobs 성공. [설치·실행 재현 가이드](reproduction-guide.md) 및 [종합 검증](../evaluation/scenario-b-consolidated-validation-20261128.md) 참조. Sample 화면과 disposable CI 전체 합성 통합 결과, 실제 Run을 구분한다. 현재 전체 실제 Run 미확보이며 합성 시연은 실제 공격 검증이 아니다.
 
 기준일: 2026-11-25. 계획서이며 새 실험이나 정량 결과를 기록한 문서가 아니다.
 [현재 검증 기준선](project-status-2026-11-25.md) 및 [통합 계획](release-readiness.md)과 함께 사용한다.
@@ -76,7 +78,7 @@ TP/FP/TN/FN과 Precision/Recall/F1 계산을 준비했으며 실측 데이터가
 | Correlation 관계별 | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
 
 성능 평가 시 입력 규모, 환경, 반복 횟수, 평균/P95, DB 포함 여부를 기록한다.
-[기존 Backend Phase 12 측정](progress/2026-11-24/backend-data-phase12-data-quality-performance.md)은
+[기존 Backend Phase 12 측정](../progress/2026-11-24/backend-data-phase12-data-quality-performance.md)은
 별도 기준이며 전체 실측 성능과 합산하지 않는다.
 
 ## 4. 발표 및 데모 흐름
@@ -98,4 +100,4 @@ Recon-Web 범위와 합성 전체 결과를 각각 제시하고 전체 실측 �
 
 ## 5. 실측 실행 준비 — 후속 작업
 
-[PR #107](https://github.com/psalms5110/2026-fall-semester-capstone/pull/107) (`09911f4`, #106 기반)에서 평가 JSON schema 1.1을 추가해 DET-001–004, CORR-RECON-WEB, CORR-WEB-HOST, CORR-HOST-OUTBOUND, SCENARIO-B-COMPLETE를 각각 집계한다. 1.0 계약은 그대로 유지. 신규 CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619705124): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619705074): success. #106 PG/Chromium 조회: Disposable PostgreSQL, Repository and FastAPI: success; Chromium browser + Vite + FastAPI + disposable PostgreSQL: success. 독립 Ground Truth와 판정 기회 목록이 필요하며 실측·정확도 수치·공용 DB 변경 없음. [실측 인수 및 실행 양식](evaluation/scenario-b-lab-handoff.md). 기존 실제 평가 절차와 안전 경계를 유지하며 8개 평가 단위를 구분한다.
+[PR #107](https://github.com/psalms5110/2026-fall-semester-capstone/pull/107) (`09911f4`, #106 기반)에서 평가 JSON schema 1.1을 추가해 DET-001–004, CORR-RECON-WEB, CORR-WEB-HOST, CORR-HOST-OUTBOUND, SCENARIO-B-COMPLETE를 각각 집계한다. 1.0 계약은 그대로 유지. 신규 CI: [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619705124): in_progress; [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45619705074): success. #106 PG/Chromium 조회: Disposable PostgreSQL, Repository and FastAPI: success; Chromium browser + Vite + FastAPI + disposable PostgreSQL: success. 독립 Ground Truth와 판정 기회 목록이 필요하며 실측·정확도 수치·공용 DB 변경 없음. [실측 인수 및 실행 양식](../evaluation/scenario-b-lab-handoff.md). 기존 실제 평가 절차와 안전 경계를 유지하며 8개 평가 단위를 구분한다.

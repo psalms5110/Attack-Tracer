@@ -1,6 +1,6 @@
 # RAW auditd execution ingestion — prototype v0.1.0
 
-> **문서 통합 주석 (2026-11-25 KST):** [PR #96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/6a751035ba7dbe85177645d66bfe61c79a14f85e/docs/data/auditd-execution-ingestion.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427943112)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. #87 기반 독립 CI 검증이며 #95와 결합된 RAW→UI 검증이 아니다. [최신 검증 기준선](../project-status-2026-11-25.md).
+> **문서 통합 주석 (2026-11-25 KST):** [PR #96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/6a751035ba7dbe85177645d66bfe61c79a14f85e/docs/data/auditd-execution-ingestion.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427943112)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. #87 기반 독립 CI 검증이며 #95와 결합된 RAW→UI 검증이 아니다. [최신 검증 기준선](../history/project-status-2026-11-25.md).
 
 
 Status: implementation and synthetic tests authored; CI pending. Based on

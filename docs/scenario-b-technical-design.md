@@ -1,6 +1,6 @@
-# Incident Log Analysis & Attack Trace Platform — 종합 기술 설계서
+# Attack Tracer — Technical Design
 
-2026 Fall Semester Capstone Design · Scenario B v0.5
+Scenario B 중심의 기술 설계 및 구현 발전 기록
 
 | 구분 | 기준 |
 | --- | --- |
@@ -9,7 +9,7 @@
 | 검증 기준 | [PR #149](https://github.com/psalms5110/2026-fall-semester-capstone/pull/149), commit `0b4f6701fdafb2b1ff845a5ada7fb5c58389aa7f` |
 | 기능 기준 | #148, ee80a5f |
 | 검증 상태 | 기준 head CI 3종 성공; 실제 단일 Run / 독립 Witness / 운영 배포 미검증 |
-| 문서 성격 | 구현 기준 기술 설명 및 팀 검토용; 배포 승인, 새 요구사항 또는 실측 성능 보고서 아님 |
+| 문서 성격 | 구현 기준 기술 설명 및 검증 기록; 배포 승인, 새 요구사항 또는 실측 성능 보고서 아님 |
 
 ## 1. 설계 목적과 범위
 
@@ -350,7 +350,7 @@ $$
 | 운영 보안 | 사용자 인증, RBAC, audit, TLS/proxy 검토 | 미완료 |
 | 최종 Release | 최신 main 비교, 팀 승인, 실제 검증/시연 범위 결정 | 대기 |
 
-상세 실행과 승인 조건은 [Field runbook](evaluation/scenario-b-field-runbook.md), [RC](scenario-b-v05-release-candidate.md), [Release readiness](release-readiness.md)를 따른다. 설계서는 기준 코드를 설명하며 기존 계약을 변경하지 않는다. 신규 기능 구현, 실제 실험, 배포 또는 main 병합을 의미하지 않는다.
+상세 실행과 승인 조건은 [Field runbook](evaluation/scenario-b-field-runbook.md), [RC](history/scenario-b-v05-release-candidate.md), [Release readiness](history/release-readiness.md)를 따른다. 설계서는 기준 코드를 설명하며 기존 계약을 변경하지 않는다. 신규 기능 구현, 실제 실험, 배포 또는 main 병합을 의미하지 않는다.
 
 ### 후속 성능 분석 (Phase 07-E)
 
@@ -404,4 +404,4 @@ P1/S1과 U1은 독립적으로 decode한 뒤 의미가 동일한 operation을 �
 
 AWS stock bpftrace의 multiline child 실행 오류는 private fixed script로 해결했다. 기존 probe/decoder 및 격리 조건은 변경하지 않았다. Kali 회귀 797/797, AWS 제한 진단 10/10, 수정된 FD/TCP/Same-child/Coordinated 4/4, 최종 통합 PR #194 및 #183 CI 각 5/5. Kali 합성 Local Demo는 실행자가 기대값 일치를 확인했다. [AWS 수정 검증](technical/2026-12-07/aws-witness-child-launch-validation.md) · [최종 개발 기록](progress/2026-12-07/final-witness-and-integration.md).
 
-실제 동일 Run의 request–process–socket–Flow 연결, NAT validity, operation-time identity, lossless capture 및 독립 Ground Truth는 여전히 미검증이다. 실제 Precision/Recall/F1은 산출하지 않는다. 합성 전체 경로와 실제 개별 진단을 분리하여 [최종 검증 기록](project-status-2026-12-07.md)에 기록한다.
+실제 동일 Run의 request–process–socket–Flow 연결, NAT validity, operation-time identity, lossless capture 및 독립 Ground Truth는 여전히 미검증이다. 실제 Precision/Recall/F1은 산출하지 않는다. 합성 전체 경로와 실제 개별 진단을 분리하여 [최종 검증 기록](validation.md)에 기록한다.

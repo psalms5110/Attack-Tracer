@@ -1,5 +1,7 @@
 # Capstone 제출 준비 및 최종 검증 범위 — 2026-12-07 (KST)
 
+> Historical record — 작성 당시의 개발·검증 근거다. 현재 기준은 [Documentation](../README.md), [Validation](../validation.md), [Integration Guide](../integration-guide.md)를 참고한다.
+
 최종 기능 통합 및 검증 범위 기록. 신규 기능을 동결하고 실제 전체 Scenario B와 독립 평가를 후속 검증으로 분리했다. #194와 #183은 프로젝트 책임자의 진행 승인에 따라 병합했으며 별도 팀원 GitHub Review는 없었다. 운영 배포 또는 공식 버전 선언을 의미하지 않는다.
 
 ## 1. 코드 기준과 검증 근거
@@ -37,11 +39,11 @@
 | Outbound | tailscale0 Host→Kali HTTP 200, EVE HTTP 및 Flow 동일 ID | 해당 경로에 한정. ens5/Docker 직접 관측 및 NAT 미검증 |
 | Backend/Frontend | 격리 PostgreSQL/FastAPI/React 저장 및 조회, API/브라우저 자동 검증 | 합성 자료, 실제 팀 DB/운영 배포 아님 |
 
-[실제 개별 센서 기록](technical/2026-11-26/scenario-b-real-probe-results.md) · [AWS Witness 수정 검증](technical/2026-12-07/aws-witness-child-launch-validation.md) · [기존 기술 설계](scenario-b-technical-design.md). 원본 로그/독립 정답은 외부 비공개 자료이며 본 문서는 실행자 출력과 CI 결과로 확인한 집계다.
+[실제 개별 센서 기록](../technical/2026-11-26/scenario-b-real-probe-results.md) · [AWS Witness 수정 검증](../technical/2026-12-07/aws-witness-child-launch-validation.md) · [기존 기술 설계](../scenario-b-technical-design.md). 원본 로그/독립 정답은 외부 비공개 자료이며 본 문서는 실행자 출력과 CI 결과로 확인한 집계다.
 
 ## 3. 제출용 독립 Local Demo
 
-[실행 가이드](../demo/README.md) · [화면 사용법](user-guide-v07.md) · [발표 실행서](evaluation/scenario-b-demo-runbook.md).
+[실행 가이드](../../demo/README.md) · [화면 사용법](user-guide-v07.md) · [발표 실행서](../evaluation/scenario-b-demo-runbook.md).
 
 최종 main 또는 동일 소스 트리의 승인된 고정 커밋으로 개인 PC 로컬 Docker에서 실행한다. 기존 동일 프로젝트 및 포트 18080 충돌이 없음을 확인한 후 `docker compose -f demo/compose.yaml up --build -d --wait --wait-timeout 180` 실행. 브라우저 `http://127.0.0.1:18080/?source=local`. 실제 DB/API를 사용하지만 fixture와 review는 합성이다.
 

@@ -1,6 +1,6 @@
 # Scenario B v0.5 — 최종 발표 및 시연 실행서
 
-> 2026-12-06: [최신 중간점검](../project-status-2026-12-06.md) 및 [v0.7 사용자 가이드](../user-guide-v07.md)를 우선 확인한다. 실제 전체 Scenario B가 미완료이면 합성 Local Demo를 명시하고 별도의 제한 실측을 구분하여 발표한다. 최종 승인 SHA 및 리허설 결과는 별도 기록한다.
+> 2026-12-06: [최신 중간점검](../history/project-status-2026-12-06.md) 및 [v0.7 사용자 가이드](../integration-guide.md)를 우선 확인한다. 실제 전체 Scenario B가 미완료이면 합성 Local Demo를 명시하고 별도의 제한 실측을 구분하여 발표한다. 최종 승인 SHA 및 리허설 결과는 별도 기록한다.
 
 
 2026-11-28 KST · Phase 07-J · 팀 검토용 / 리허설 미실행
@@ -38,7 +38,7 @@ CI 종료 후 해당 서버 주소는 열리지 않으며 저장된 screenshot/v
 
 ## 3. 리허설 사전 준비
 
-- 정확한 승인 SHA, private repo 접근, Node 24/Python 3.11 및 lockfile, 실행 환경 확인. [재현 가이드](../reproduction-guide.md) 기준을 따른다.
+- 정확한 승인 SHA, private repo 접근, Node 24/Python 3.11 및 lockfile, 실행 환경 확인. [재현 가이드](../history/reproduction-guide.md) 기준을 따른다.
 - Sample 화면은 별도 개발 서버의 loopback 포트에서만 시작한다. 공유 PC에 DB 비밀값/실제 로그/토큰을 복사하지 않는다.
 - Local 화면은 Backend 담당자의 별도 격리 DB 및 schema/migration/복구 승인, 준비된 fixture의 expected Incident ID 및 종류가 있어야 한다. 실제 자료를 올리기 전에 비공개 검토한다.
 - 발표 전 A/B 실행 성공 여부 및 C의 exact workflow success를 확인하고, 실제 화면을 캡처할 경우 개인정보/ID/비밀값/로그를 검토한다. 검증 기록에 존재하지 않는 캡처를 만들어 실측 화면으로 제시하지 않는다.
@@ -134,4 +134,4 @@ C 근거: [#159 Chromium job](https://github.com/psalms5110/2026-fall-semester-c
 
 ## 최종 통합 시연 기준 — 2026-12-07 KST
 
-#194와 #183 각각 정확한 head의 CI 5/5 성공, main `439b98b` 병합 완료 및 동일 소스 트리 확인. Kali 최종 합성 Local Demo 기대 결과는 실행자 보고로 확인했다. 개별 화면 캡처/API 원문은 독립 열람하지 않았다. 최신 실행은 [Local Demo](../../demo/README.md) 및 [최종 검증 현황](../project-status-2026-12-07.md)을 따른다. 실제 전체 Run 및 독립 정량 지표는 미검증이다. 위 리허설 빈 양식은 당시 준비용 기록으로 보존한다.
+#194와 #183 각각 정확한 head의 CI 5/5 성공, main `439b98b` 병합 완료 및 동일 소스 트리 확인. Kali 최종 합성 Local Demo 기대 결과는 실행자 보고로 확인했다. 개별 화면 캡처/API 원문은 독립 열람하지 않았다. 최신 실행은 [Local Demo](../../demo/README.md) 및 [최종 검증 현황](../validation.md)을 따른다. 실제 전체 Run 및 독립 정량 지표는 미검증이다. 위 리허설 빈 양식은 당시 준비용 기록으로 보존한다.

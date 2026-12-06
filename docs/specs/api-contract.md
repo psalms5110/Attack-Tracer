@@ -94,7 +94,7 @@
 - 원본 참조 및 정제 본문을 반환하는 기존 Evidence 경로는 승인된 폐쇄형 서버의 `EVIDENCE_READ_TOKEN`(32~512자, ASCII bearer-token 문자만 허용; 아래 보안 보강 제안 참고)과 Authorization Bearer 일치가 필요하다. 미설정/설정 오류는 503, 누락/불일치는 401. 두 Evidence 성공 응답은 `Cache-Control: no-store`. 전체 Evidence는 인증 전 Repository 조회를 차단하며 401에 `WWW-Authenticate: Bearer`를 반환한다.
 - 토큰을 URL/Git/문서의 실제 값/브라우저 JavaScript/로그에 넣지 않는다.
 - 임시 Gate는 사용자 인증·RBAC·객체별 인가·감사·HTTPS가 아니며 일반 조회 API와 metadata의 사용자별 접근 통제도 미완료다. 외부 공개 금지, 호환성 및 팀 승인 필요.
-- #94의 UTC Timeline 정렬 수정 및 Reason 참조 저장 검증은 별도 Draft다. [통합·릴리스 검토](../release-readiness.md).
+- #94의 UTC Timeline 정렬 수정 및 Reason 참조 저장 검증은 별도 Draft다. [통합·릴리스 검토](../history/release-readiness.md).
 
 ### 2026-11-27 — API boundary hardening (검토 후보)
 

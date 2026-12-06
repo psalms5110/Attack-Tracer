@@ -6,7 +6,7 @@
 
 ## 실행
 
-Attack-Tracer의 main을 새로 clone하여 실행한다. 2026-12-07 원본 기능 통합 기준 `439b98b`는 [과거 검증 기록](../docs/project-status-2026-12-07.md)에 보존되어 있으며 정제된 저장소의 SHA와 다르다. 기존 작업 트리는 변경하지 않는다.
+Attack-Tracer의 main을 새로 clone하여 실행한다. 2026-12-07 원본 기능 통합 기준 `439b98b`는 [과거 검증 기록](../docs/validation.md)에 보존되어 있으며 정제된 저장소의 SHA와 다르다. 기존 작업 트리는 변경하지 않는다.
 
 Git과 Docker Desktop(Windows/macOS, Linux containers 모드) 또는 Docker Engine + Compose v2(Linux)를 설치하고 Docker를 시작한다. 저장소가 비공개 상태인 경우 접근 권한이 있는 본인 계정으로 인증한다. 비밀번호나 토큰을 명령어 또는 저장소에 기록하지 않는다.
 
@@ -30,7 +30,7 @@ Docker context가 개인 PC의 로컬 엔진임을 먼저 확인한다. 프로�
 
 ## 시연 순서
 
-2026-12-07 최종 통합 이후 [최종 검증 현황](../docs/project-status-2026-12-07.md)과 [사용자 가이드](../USER_GUIDE.md)를 따른다. 실제 단일 Run 자료가 없어도 합성 시연은 가능하며 실제 공격 검증으로 표현하지 않는다.
+2026-12-07 최종 통합 이후 [최종 검증 현황](../docs/validation.md)과 [사용자 가이드](../USER_GUIDE.md)를 따른다. 실제 단일 Run 자료가 없어도 합성 시연은 가능하며 실제 공격 검증으로 표현하지 않는다.
 
 1. Dashboard의 Events 8, Detections 5, Incidents 1 및 Rule 분포 1/2/1/1을 확인한다.
 2. DET-002 분포를 선택하여 필터된 2개 Detection으로 이동하고 상세 및 관련 Event를 확인한다.

@@ -70,12 +70,12 @@ close → owned test tuple deletion → notification replay
 
 AWS 진단과 Local Demo는 실행자 보고, GitHub CI 및 tree는 원격 조회를 통해 확인했다. 원본 private trace나 브라우저 캡처를 독립적으로 열람한 것은 아니다.
 
-Local Demo의 기대 계약은 Events 8, Detections 5, Incidents 1, Reasons 4, Timeline 8, Attack Path 9 Nodes/11 Edges다. 실제 PostgreSQL과 FastAPI를 사용하지만 입력 및 review는 합성이다. [최종 CI 및 커밋 목록](../../project-status-2026-12-07.md).
+Local Demo의 기대 계약은 Events 8, Detections 5, Incidents 1, Reasons 4, Timeline 8, Attack Path 9 Nodes/11 Edges다. 실제 PostgreSQL과 FastAPI를 사용하지만 입력 및 review는 합성이다. [최종 CI 및 커밋 목록](../../history/project-status-2026-12-07.md).
 
 ## 5. Deliverables
 
 - [AWS Child Launch 기술 기록](../../technical/2026-12-07/aws-witness-child-launch-validation.md)
-- [최종 통합 현황](../../project-status-2026-12-07.md)
+- [최종 통합 현황](../../history/project-status-2026-12-07.md)
 - [Local Demo](../../../demo/README.md)
 - [최종 main 기능 기준](https://github.com/psalms5110/2026-fall-semester-capstone/tree/439b98b817060e458ae657dfc4bacb0cca9466a0)
 

@@ -1,11 +1,9 @@
-# 침해사고 로그 분석 및 공격 추적 플랫폼
+# Attack Tracer — Project Overview
 
 Incident Log Analysis & Attack Trace Platform
 
 > 문서 목적: 프로젝트의 기준 방향, 구현 범위, 아키텍처, 검증 방식 및 팀 협업 기준을 정리한다.  
-> 예상 기간: 3~4개월  
-> 개발 인원: 4명  
-> 현재 검증 기준(2026-12-07): 최종 기능 통합 #183, main `439b98b`. 합성 E2E와 제한된 개별 실환경 검증을 완료했다. 실제 전체 Scenario B, 독립 정답 및 운영 배포는 미검증이다. [최종 현황](project-status-2026-12-07.md) · [개발 기록](progress/README.md).
+> 현재 검증 기준(2026-12-07): 최종 기능 통합 #183, main `439b98b`. 합성 E2E와 제한된 개별 실환경 검증을 완료했다. 실제 전체 Scenario B, 독립 정답 및 운영 배포는 미검증이다. [최종 현황](validation.md) · [개발 기록](progress/README.md).
 
 ---
 
@@ -581,7 +579,7 @@ Node / Edge를 선택했을 때 해당 관계를 구성한 Evidence를 확인할
 
 ## 12. Current Validation Status
 
-최종 검증 근거는 [Project Status](project-status-2026-12-07.md)에 정리한다. #183의 정확한 head에서 CI 5/5 성공, main 병합 이후 소스 트리 동일성을 확인했다. Kali 797개 회귀와 제한 AWS Witness 10/10은 실행자 보고다. 실제 전체 Run의 독립 관계 근거와 정확도는 미확보이다. 아래 서버 Onboarding 기록은 초기 환경 검증 이력이며, 전체 Scenario B의 실측 성공을 뜻하지 않는다.
+최종 검증 근거는 [Project Status](validation.md)에 정리한다. #183의 정확한 head에서 CI 5/5 성공, main 병합 이후 소스 트리 동일성을 확인했다. Kali 797개 회귀와 제한 AWS Witness 10/10은 실행자 보고다. 실제 전체 Run의 독립 관계 근거와 정확도는 미확보이다. 아래 서버 Onboarding 기록은 초기 환경 검증 이력이며, 전체 Scenario B의 실측 성공을 뜻하지 않는다.
 
 팀원 Onboarding 전에 Lab Server를 4단계로 점검하였다.
 
@@ -616,7 +614,7 @@ Node / Edge를 선택했을 때 해당 관계를 구성한 Evidence를 확인할
 
 ## 13. Evaluation
 
-실측 판정 단위, 지표 산식, 제외 기준 및 기록 양식은 [실측 평가 및 Demo 계획](evaluation-and-demo-plan.md)을 따른다. 다음 항목은 기존 평가 목표다.
+실측 판정 단위, 지표 산식, 제외 기준 및 기록 양식은 [실측 평가 및 Demo 계획](history/evaluation-and-demo-plan.md)을 따른다. 다음 항목은 기존 평가 목표다.
 
 ### Parser
 
@@ -762,7 +760,7 @@ All
 
 ## 17. Development Plan
 
-최종 통합 결과 및 후속 인수 조건은 [릴리스 기록](release-readiness.md)을 참고한다. 아래는 초기 계획의 역사적 단계다.
+현재 구현과 검증 한계는 [Validation](validation.md)을 참고한다. 아래는 초기 개발 계획의 역사적 기록이다.
 
 초기 Lab 구축·Onboarding과 독립적인 실험 기록은 확보했다. 2026-11-04 현재 정규화·저장소·초기 탐지/상관분석 구현이 진행됐으나, 아래 목록은 **최초 개발 계획의 단계 순서**이며 개별 항목의 현재 완료 상태를 뜻하지 않는다. 최신 구현·검증 상태는 루트 [README](../README.md)와 [Development Progress](progress/README.md)를 참고한다.
 

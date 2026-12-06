@@ -54,7 +54,7 @@ def valid_identity_text(value):
 ## 5. Deliverables
 
 - [rules.py](../../../detection-correlation/detection_engine/rules.py), [correlation.py](../../../detection-correlation/detection_engine/correlation.py), [identity_text.py](../../../detection-correlation/detection_engine/identity_text.py)
-- [통합 검증 기록](../../evaluation/v07-integrated-validation.md), [개발 사용자 가이드](../../user-guide-v07.md)
+- [통합 검증 기록](../../evaluation/v07-integrated-validation.md), [개발 사용자 가이드](../../history/user-guide-v07.md)
 
 ## 6. Issues & Limitations
 

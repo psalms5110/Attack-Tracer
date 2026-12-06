@@ -1,5 +1,7 @@
 # Development Workflow
 
+> Historical record — 작성 당시의 개발 계획·검토·검증 기록이다. 현재 사용 및 검증 기준은 [Documentation](../README.md), [Validation](../validation.md), [Integration Guide](../integration-guide.md)를 참고한다.
+
 침해사고 로그 분석 및 공격 추적 플랫폼  
 Incident Log Analysis & Attack Trace Platform
 

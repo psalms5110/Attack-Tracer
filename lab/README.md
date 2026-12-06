@@ -1,6 +1,6 @@
 # Telemetry / Lab — 실험 환경, 로그, Ground Truth
 
-> 2026-12-07 최종 기능 통합: main `439b98b`, #194/#183 CI 각 5종 성공. AWS 제한 Witness 10/10과 Kali 제한 Witness 9/9는 작업자 보고에 근거한 개별 실측이다. 동일 Run 전체 수집, 독립 Ground Truth, 실제 DB/UI 인수와 운영 배포는 미검증이다. [최종 상태](../docs/project-status-2026-12-07.md) · [현장 검증 실행서](../docs/evaluation/scenario-b-field-runbook.md). 아래 날짜별 인계 상태는 당시 기록이다.
+> 2026-12-07 최종 기능 통합: main `439b98b`, #194/#183 CI 각 5종 성공. AWS 제한 Witness 10/10과 Kali 제한 Witness 9/9는 작업자 보고에 근거한 개별 실측이다. 동일 Run 전체 수집, 독립 Ground Truth, 실제 DB/UI 인수와 운영 배포는 미검증이다. [최종 상태](../docs/validation.md) · [현장 검증 실행서](../docs/evaluation/scenario-b-field-runbook.md). 아래 날짜별 인계 상태는 당시 기록이다.
 
 
 이 디렉터리는 침해사고 로그 분석 및 공격 추적 플랫폼의 **통제된 실습 환경**에서 생성한 로그와 시나리오 자료를 관리한다. DVWA는 공격 트래픽을 관찰하기 위한 취약 실험 대상이며, 최종 보안 분석 웹 애플리케이션 자체가 아니다.
@@ -22,7 +22,7 @@
 
 - [단일 RECON-WEB 실측 기록](../docs/progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md): 동일 Run 후보 1건, Event 7 / Detection 3 / Incident 0. 전체 Host/Outbound 연결은 미검증.
 - 저장소의 `scenarios/scenario-b/auditd-events.log`는 합성 CSV이며 실제 RAW SYSCALL이 아니다. [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96)의 RAW 입력 지원은 합성 CI로만 검증되었으며 실제 서비스 EUID/host/원본 검토가 필요하다.
-- [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95)의 합성 UI 검증과 실제 Lab 관측을 구별한다. 다음 인계는 [실측 평가 및 Demo 계획](../docs/evaluation-and-demo-plan.md)의 검토 자료 및 판정 조건을 따른다. 원본 로그와 비밀값을 Git에 올리지 않는다.
+- [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95)의 합성 UI 검증과 실제 Lab 관측을 구별한다. 다음 인계는 [실측 평가 및 Demo 계획](../docs/history/evaluation-and-demo-plan.md)의 검토 자료 및 판정 조건을 따른다. 원본 로그와 비밀값을 Git에 올리지 않는다.
 
 ## 1. 환경과 데이터 흐름
 

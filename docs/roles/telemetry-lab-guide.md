@@ -846,7 +846,7 @@ Timeline / Attack Path / Evidence 시각화
 - [Project README](../../README.md) — 프로젝트 목표 및 전체 파이프라인
 - [Project Overview](../project-overview.md) — 전체 구조 및 역할 연계
 - [Project Scope](../project-scope.md) — 범위와 대표 시나리오
-- [Git / GitHub Guide](../git-github-guide.md) — 브랜치·PR 운영 규칙
+- [Git / GitHub Guide](../history/git-github-guide.md) — 브랜치·PR 운영 규칙
 - [Infrastructure Docs](../infrastructure/) — 서버 구성, 접근 방식, 검증 결과
 - [Lab Scenario Docs](../../lab/scenarios/) — 실험별 재현 절차, Ground Truth, 관찰 결과
 - [Development Progress](../progress/README.md) — 날짜별 작업 기록

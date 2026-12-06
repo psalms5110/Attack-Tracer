@@ -1,6 +1,6 @@
 # Web → Host Correlation — 검토 기반 초기 게이트 v0.1.0
 
-> **문서 통합 주석 (2026-11-25 KST):** [PR #89](https://github.com/psalms5110/2026-fall-semester-capstone/pull/89)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/2cdd25029df9912844daf28eb2817fa116e2025e/docs/correlation/web-host-evidence-gate.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45408532517)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. 외부 연결 검토와 단일 Run 실측이 필요하다. [최신 검증 기준선](../project-status-2026-11-25.md).
+> **문서 통합 주석 (2026-11-25 KST):** [PR #89](https://github.com/psalms5110/2026-fall-semester-capstone/pull/89)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/2cdd25029df9912844daf28eb2817fa116e2025e/docs/correlation/web-host-evidence-gate.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45408532517)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. 외부 연결 검토와 단일 Run 실측이 필요하다. [최신 검증 기준선](../history/project-status-2026-11-25.md).
 
 
 상태: 합성 테스트 작성, CI 미확인. PR #87의 DET-003을 기반으로 하는 별도 검토 브랜치.

@@ -1,6 +1,6 @@
 # Detection / Correlation 정량 평가 준비 v0.1
 
-> **문서 통합 주석 (2026-11-25 KST):** [PR #77](https://github.com/psalms5110/2026-fall-semester-capstone/pull/77)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/e42c0d753f9afd4341e599b0a93a1626dcb17b22/docs/evaluation/detection-correlation-evaluation.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45371890375)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. 평가 계산과 Offline Report CLI의 원래 대상은 DET-001, DET-002, CORR-RECON-WEB에 한정된다. 실제 평가 및 DET-003/004 평가 도구 확장은 별도다. [최신 검증 기준선](../project-status-2026-11-25.md).
+> **문서 통합 주석 (2026-11-25 KST):** [PR #77](https://github.com/psalms5110/2026-fall-semester-capstone/pull/77)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/e42c0d753f9afd4341e599b0a93a1626dcb17b22/docs/evaluation/detection-correlation-evaluation.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45371890375)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. 평가 계산과 Offline Report CLI의 원래 대상은 DET-001, DET-002, CORR-RECON-WEB에 한정된다. 실제 평가 및 DET-003/004 평가 도구 확장은 별도다. [최신 검증 기준선](../history/project-status-2026-11-25.md).
 
 
 작성일: 2026-11-23  

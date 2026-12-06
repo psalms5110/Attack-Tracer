@@ -1,6 +1,6 @@
 # DET-004 — Outbound Network Activity (proposal v0.1.0)
 
-> **문서 통합 주석 (2026-11-25 KST):** [PR #88](https://github.com/psalms5110/2026-fall-semester-capstone/pull/88)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/a7cd80b0fd6f5761d4dca9ca880d3a25ae1f90af/docs/detection/outbound-det004.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45404810023)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. #90에 원래 규칙 파일이 재사용되었다. 실제 통신 및 인과관계는 미검증이다. [최신 검증 기준선](../project-status-2026-11-25.md).
+> **문서 통합 주석 (2026-11-25 KST):** [PR #88](https://github.com/psalms5110/2026-fall-semester-capstone/pull/88)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/a7cd80b0fd6f5761d4dca9ca880d3a25ae1f90af/docs/detection/outbound-det004.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45404810023)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. #90에 원래 규칙 파일이 재사용되었다. 실제 통신 및 인과관계는 미검증이다. [최신 검증 기준선](../history/project-status-2026-11-25.md).
 
 
 Status: independent prototype, synthetic tests written; CI pending at authoring.

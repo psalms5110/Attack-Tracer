@@ -1,13 +1,13 @@
 # Backend / Data — Parser, Normalizer & Repository
 
-> 2026-12-07 최종 기능 통합: #194 및 #183의 정확한 head CI 각 5종 성공, main `439b98b`에 통합 완료. PostgreSQL/FastAPI의 합성 검증과 동시 저장·조회 결과는 [통합 검증](../docs/evaluation/v07-integrated-validation.md), 실행 기준은 [사용자 가이드](../docs/user-guide-v07.md)를 따른다. 실제 Run 인수·운영 인증·공용 DB 적용은 미검증이다. 아래 날짜별 기록 및 구현표는 작성 당시의 상태를 보존한다.
+> 2026-12-07 최종 기능 통합: #194 및 #183의 정확한 head CI 각 5종 성공, main `439b98b`에 통합 완료. PostgreSQL/FastAPI의 합성 검증과 동시 저장·조회 결과는 [통합 검증](../docs/evaluation/v07-integrated-validation.md), 실행 기준은 [사용자 가이드](../docs/integration-guide.md)를 따른다. 실제 Run 인수·운영 인증·공용 DB 적용은 미검증이다. 아래 날짜별 기록 및 구현표는 작성 당시의 상태를 보존한다.
 
 
-> 2026-11-28 최신 통합 후보 #159: CI 3종/6 jobs 성공. [설치 및 실행 재현 가이드](../docs/reproduction-guide.md)가 최신 코드 기준, 환경, DB 없는 검증 및 격리 CI/현장 실행의 구분을 안내한다. 아래 날짜가 명시된 설명은 기존 시점의 역사적 기록이며 현재 기능 상태는 최신 가이드와 [종합 검증](../docs/evaluation/scenario-b-consolidated-validation-20261128.md)을 우선한다. main 미병합, 실제 Lab 및 운영 승인 별도.
+> 2026-11-28 최신 통합 후보 #159: CI 3종/6 jobs 성공. [설치 및 실행 재현 가이드](../docs/history/reproduction-guide.md)가 최신 코드 기준, 환경, DB 없는 검증 및 격리 CI/현장 실행의 구분을 안내한다. 아래 날짜가 명시된 설명은 기존 시점의 역사적 기록이며 현재 기능 상태는 최신 가이드와 [종합 검증](../docs/evaluation/scenario-b-consolidated-validation-20261128.md)을 우선한다. main 미병합, 실제 Lab 및 운영 승인 별도.
 
 본 디렉터리는 `Nginx Access Log`와 `Suricata EVE JSON`을 정규화하고, Common Event와 이후 분석 결과를 PostgreSQL에 저장·조회하는 구현 영역이다.
 
-> 기존 구현표 기준: 2026-11-15. 최신 검증(2026-11-25)은 아래 별도 요약 및 [Project Status](../docs/project-status-2026-11-25.md)를 따른다. 운영 배포와 합성 CI는 별개다.
+> 기존 구현표 기준: 2026-11-15. 최신 검증(2026-11-25)은 아래 별도 요약 및 [Project Status](../docs/history/project-status-2026-11-25.md)를 따른다. 운영 배포와 합성 CI는 별개다.
 
 ## 이전 통합 검증 (2026-11-25)
 
@@ -117,7 +117,7 @@ PYTHONPATH=backend python3 -m pytest -q backend/tests/test_api.py backend/tests/
 - 기존 전체 Evidence는 서버에 설정된 32자 이상의 `EVIDENCE_READ_TOKEN`을 요구하며, 미설정은 503, 미인증·불일치는 401, 성공 시 `Cache-Control: no-store`. 토큰은 문서·Git·로그·Frontend에 넣지 않는다.
 - Backend 임시 Gate와 metadata 응답은 main dfa5688 구현 기준이다. 소민씨의 로컬 검증은 126 passed / 28 skipped이며 전체 통합 CI는 별도다. Frontend의 metadata-only 조회는 [PR #99](https://github.com/psalms5110/2026-fall-semester-capstone/pull/99) 통합 검증 대상이다. 정적 토큰은 사용자별 인증/인가, 감사, HTTPS를 대신하지 않는다. 격리 개발 환경 외에 노출하지 않는다.
 
-[Evidence API 계약](../docs/specs/api-contract.md#evidence-api-접근-경계--main-구현) 및 [릴리스 계획](../docs/release-readiness.md) 참조.
+[Evidence API 계약](../docs/specs/api-contract.md#evidence-api-접근-경계--main-구현) 및 [릴리스 계획](../docs/history/release-readiness.md) 참조.
 
 ## 선택적 auditd CLI 통합 (Draft #100, 2026-11-25)
 
