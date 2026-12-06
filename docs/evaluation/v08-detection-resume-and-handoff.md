@@ -127,3 +127,7 @@ After the section 7 pause, operator-reported A–D and E–H (local variable, ty
 ## 9. 2026-12-06 — Socket Cookie 재개 및 upstream 호환성 진단
 
 운영자 보고 clean detached 7098088, kernel 7.2.15+kali-amd64, Python 3.14.8, bpftrace 0.27.1. 최초 Cookie dry-run exit 0이나 $len == 8 비교 경고로 차단; cast 두 종류, subtraction, XOR 네 조건 모두 같은 경고, accepted 0/4. Live 미실행. 공식 [bpftrace #5470](https://github.com/bpftrace/bpftrace/pull/5470) 2026-12-03 병합, Boolean 결과의 주소 공간 결합 전 반환 수정 및 회귀 확인. 조회한 master CHANGELOG에서 Unreleased, 0.27.1에 포함되지 않음. 실제 패치 바이너리 호환성 미검증. 패키지 후보/빌드 도구 조회 후 별도 검토; strict stderr 유지. S1/G3/G4 및 I2는 미완료. [상세 개발 일지](../progress/2026-12-06/detection-correlation-socket-cookie-diagnostic.md).
+
+### 9.1 Patch build and limited live success
+
+운영자 보고: 최소 apt simulation 0 upgrade/17 new/0 remove, CMake 4.3.4/Ninja 1.13.2/LLVM 21.1.8, v0.27.1 + PR #5470 2-file diff, separate Release binary SHA256 4c88c5ec6f43ff868e495c7e3f4bd7c604e5cf3e65547e05ef92d20307411cdf. Original/patched dry-run 차이에서 Addrspace warnings 3개 위치 제거, nested pointer checks 후 patched compile/live exit 0, stderr empty, one kernel/one user, FD/Cookie/length match true. 기존 producer 소스 미변경, 전체 S1 FD/TCP/same-child/coordinated 및 I2 pending. 상세 빌드 경고와 검증 한계는 [개발 일지](../progress/2026-12-06/detection-correlation-socket-cookie-diagnostic.md).
