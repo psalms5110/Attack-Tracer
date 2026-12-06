@@ -1,5 +1,8 @@
 # Telemetry / Lab — 실험 환경, 로그, Ground Truth
 
+> 2026-12-06 최신 체크포인트: main #196 Lab PR 병합, 기존 #194 `5b969e0` CI 5종 성공. Kali 제한 로컬 Witness 9/9 성공과 #198 병합은 실제 AWS 동일 Run 또는 독립 현장 증거가 아니다. 센서 범위·Run 승인·원본·독립 labels 대기. [중간점검](../docs/project-status-2026-12-06.md) · [재개 지침](../docs/evaluation/v08-detection-resume-and-handoff.md).
+
+
 이 디렉터리는 침해사고 로그 분석 및 공격 추적 플랫폼의 **통제된 실습 환경**에서 생성한 로그와 시나리오 자료를 관리한다. DVWA는 공격 트래픽을 관찰하기 위한 취약 실험 대상이며, 최종 보안 분석 웹 애플리케이션 자체가 아니다.
 
 > 2026-11-04 기준. 이전 날짜에 작성한 실험 기록은 당시의 관측 상태를 보존한다. 이후 진행 상황은 [개발 기록](../docs/progress/README.md)을 참고한다.

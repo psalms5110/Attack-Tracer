@@ -1,5 +1,10 @@
 # Integration & Release Readiness — review proposal
 
+## 2026-12-06 — 최신 통합 후보 및 제출 준비 (팀 검토 전)
+
+[중간점검 보고서](project-status-2026-12-06.md)를 최신 상태의 진입점으로 사용한다. Kali 제한 로컬 Witness 9/9 및 Detection 777/777 PASS(작업자 보고, `4f71b93`); #198 `96b9b72` CI 3/3 성공 및 Detection 병합 `9d0a712`. #199 통합 후보 반영/신규 CI 대기. 실제 동일 Run, 독립 Ground Truth, DB/UI 인수, 운영 배포는 미검증. #194와 기존 Draft의 중복 병합 금지, 최신 main/develop 대조 및 팀 승인 필요. I2/G0~G6, 동일 Run, 독립 평가, 실제 DB/UI 인수와 운영 배포는 대기. 이하 기존 검토 기록은 역사로 보존한다.
+
+
 기준일: 2026-11-25 (KST). 이 문서는 팀 합의 전 병합 계획이며 실제 병합
 지시나 승인 기록이 아니다. 초기 기준선은 `main` 4b2ff58 및 Draft PR 25건이었다.
 [검증 기준선](project-status-2026-11-25.md)을 먼저 확인한다.

@@ -1,5 +1,8 @@
 # Backend / Data — Parser, Normalizer & Repository
 
+> 2026-12-06 최신 체크포인트: #194 `5b969e0` Quality/PG/API 등 CI 5종 성공. 이전 exact 6c73288의 합성 동시 저장/조회 및 보존 검사 결과와 신규 scalar query 중복 거부 경계를 [통합 검증](../docs/evaluation/v07-integrated-validation.md) 및 [중간점검](../docs/project-status-2026-12-06.md)에서 구분한다. 실제 Run 인수·운영 인증·공용 DB 적용 미완료. 아래 이전 기록은 역사적 범위를 유지한다.
+
+
 > 2026-11-28 최신 통합 후보 #159: CI 3종/6 jobs 성공. [설치 및 실행 재현 가이드](../docs/reproduction-guide.md)가 최신 코드 기준, 환경, DB 없는 검증 및 격리 CI/현장 실행의 구분을 안내한다. 아래 날짜가 명시된 설명은 기존 시점의 역사적 기록이며 현재 기능 상태는 최신 가이드와 [종합 검증](../docs/evaluation/scenario-b-consolidated-validation-20261128.md)을 우선한다. main 미병합, 실제 Lab 및 운영 승인 별도.
 
 본 디렉터리는 `Nginx Access Log`와 `Suricata EVE JSON`을 정규화하고, Common Event와 이후 분석 결과를 PostgreSQL에 저장·조회하는 구현 영역이다.

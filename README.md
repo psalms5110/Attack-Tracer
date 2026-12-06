@@ -5,8 +5,8 @@
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
-> 현재 단계(2026-12-03 KST): 공통 개발 기준 `614acd1` CI 4종 성공. 별도 통합 후보 #194의 `01a0868`에서 Detection·Backend·Frontend 및 Lab 인수 회귀를 결합한 CI 4종 성공. 실제 Kali Conntrack Lifecycle 및 U1 TCP Connect는 제한적 성공, S1 FD는 Addrspace mismatch 진단 대기. 실제 동일 Run·독립 Ground Truth·실제 DB/UI 인수·운영 인가·main 최종 병합은 미완료. [통합 검증 근거](docs/evaluation/v07-integrated-validation.md) · [사용자 가이드](docs/user-guide-v07.md).
-> 공식 진행률 스냅샷 기준일: 2026-11-15 (KST). 최신 검증과 별도 잠정 판단은 [Project Status](docs/project-status-2026-11-25.md) 참조.
+> 현재 단계(2026-12-06 KST): 공통 개발 기준 `377f652` CI 4종, 기존 통합 후보 #194 `5b969e0` CI 5종 성공. Kali 제한 로컬 Witness 9/9 및 Detection 777/777 PASS(작업자 보고, `4f71b93`); #198 `96b9b72` CI 3/3 성공 및 Detection 병합 `9d0a712`. #199 통합 후보 반영/신규 CI 대기. 실제 동일 Run, 독립 Ground Truth, DB/UI 인수, 운영 배포는 미검증. [최신 중간점검](docs/project-status-2026-12-06.md) · [통합 검증 근거](docs/evaluation/v07-integrated-validation.md).
+> 공식 진행률 스냅샷 기준일: 2026-11-15 (KST), 역사적 기록 유지. 최신 상태 및 별도 로컬 작업 집계는 [2026-12-06 Project Status](docs/project-status-2026-12-06.md) 참조. 실측 완성도나 팀 공식 합의 수치로 환산하지 않는다.
 
 ## 팀 개발 기준 (v0.7)
 

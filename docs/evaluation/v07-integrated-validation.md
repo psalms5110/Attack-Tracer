@@ -81,3 +81,13 @@ Retain existing 1/8/32 synthetic mapping benchmark, append two 512-Event single-
 ## 2026-12-06 — performance checkpoint and scalar query boundary
 
 Exact 6c73288 all five workflows passed, PG/API https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47532803257 includes successful PERF_CONCURRENT: 1024 writes, 192 reads, zero errors, existing rows/response/read-only checks true. Actual results in [technical record](../technical/2026-12-05/backend-concurrent-workload.md). New API list duplicate known scalar query keys reject 422 before repository reads; legitimate single keys and unknown keys retain behavior. Two new regression methods, exact CI pending. No general auth or public deployment claim, no Phase 16. [PROGRESS](../progress/2026-12-06/shared-backend-api-boundary-review.md).
+
+## 2026-12-06 — exact-head CI and separate local FD checkpoint
+
+Exact `5b969e058ca8ce7669f9ec13e30c2db35ee7096a` (PR #194) workflow status queried: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47629195021), [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47629195018), [PG/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47629195052), [Compose](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47629195022), [Lab](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47629195012) all completed/success. This resolves the prior exact-CI pending statement for that head, not a new execution or a fresh inspection of every job log. The local FD fix `1cd15d5` passed limited live validation by operator report and is not included in this remote CI evidence. TCP Connect live, same-child, coordinated, actual field Run, independent labels and team approval remain pending. [Current project checkpoint](../project-status-2026-12-06.md).
+
+## 2026-12-06 — local Witness complete; Detection merged
+
+Kali 제한 로컬 Witness 9/9 및 Detection 777/777 PASS(작업자 보고, `4f71b93`); #198 `96b9b72` CI 3/3 성공 및 Detection 병합 `9d0a712`. #199 통합 후보 반영/신규 CI 대기. 실제 동일 Run, 독립 Ground Truth, DB/UI 인수, 운영 배포는 미검증.
+
+[FD 검증](https://github.com/psalms5110/2026-fall-semester-capstone/blob/96b9b72ce7b2ba77d4f607068c78a5436fe394b9/docs/technical/2026-12-06/s1-fd-lifecycle-live-validation.md) · [TCP/Same-child/Coordinated 검증](https://github.com/psalms5110/2026-fall-semester-capstone/blob/96b9b72ce7b2ba77d4f607068c78a5436fe394b9/docs/technical/2026-12-06/s1-tcp-same-child-coordinated-live-validation.md). #199 base `5b969e0` already contains old Detection `99390ec`; only six new files, +404/-12. New integrated candidate validation is required. Previous sections are historical evidence only.

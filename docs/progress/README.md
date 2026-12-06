@@ -1,5 +1,8 @@
 ﻿# Development Progress
 
+> 최신 전체 중간점검: [2026-12-06 Project Status](../project-status-2026-12-06.md). 로컬 실측, 원격 CI, 팀 통합 및 현장 승인을 구분한다.
+
+
 침해사고 로그 분석 및 공격 추적 플랫폼의 개발 진행 기록을 관리한다.
 
 이 디렉터리는 팀 전체의 작업 이력(Development History)을 남기기 위한 곳이다. 서버 구성·실험 절차·구현 사양에 관한 상세 기술 문서를 대체하지 않으며, **언제, 누가, 무엇을 수행했고, 무엇을 검증했는지**를 기록하고 해당 결과물에 연결한다.
@@ -12,6 +15,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 | Detection / Correlation | 제한 로컬 Witness 9/9, 777/777 회귀; #198 병합, #199 대기 | psalms5110 | In Progress (통합 대기) | [View log](2026-12-06/detection-s1-fd-validation-checkpoint.md) · [최신 상태](../project-status-2026-12-06.md) |
 | 2026-12-06 | Detection / Correlation | Socket Cookie 진단 차단 및 upstream Addrspace 수정 조사 | psalms5110 | Blocked | [View log](2026-12-06/detection-correlation-socket-cookie-diagnostic.md) |
 | 2026-12-06 | Shared | Backend 동시 성능 실측 결과 정리 및 API 입력 경계 보완 | psalms5110 | In Progress | [View log](2026-12-06/shared-backend-api-boundary-review.md) |
 | 2026-12-05 | Shared | Lab 오프라인 안정화, RAW 인수 및 Backend Snapshot·동시 저장 회귀 검증 (지원 브랜치; 실제 Run 대기) | psalms5110 | In Progress | [View log](2026-12-05/shared-lab-backend-stabilization.md) |
