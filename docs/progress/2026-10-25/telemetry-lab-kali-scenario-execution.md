@@ -5,7 +5,7 @@
 | Field | Value |
 | --- | --- |
 | Date | 2026-10-25 (KST); 실제 실험 로그 2026-10-24 (UTC) |
-| Author | L_kkkxn (실제 수행자; GitHub ID/표기 팀 기준 확인) |
+| Author | L_kkkxn |
 | Work Area | Telemetry / Lab (Kali 측 실험 지원) |
 | Task | NOISE-001 · RECON-001 · WEB-001 · WEB-002 · OUTBOUND-001 |
 | Status | Completed (Kali에서 수행한 개별 실험 및 확인된 수집 검증에 한함) |

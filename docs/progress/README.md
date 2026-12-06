@@ -1,6 +1,6 @@
 ﻿# Development Progress
 
-> 최신 전체 중간점검: [2026-12-06 Project Status](../project-status-2026-12-06.md). 로컬 실측, 원격 CI, 팀 통합 및 현장 승인을 구분한다.
+> 최신 전체 검증: [2026-12-07 Project Status](../project-status-2026-12-07.md). main 통합 완료, 실제 개별 실측과 합성 통합 검증을 구분한다.
 
 
 침해사고 로그 분석 및 공격 추적 플랫폼의 개발 진행 기록을 관리한다.
@@ -9,26 +9,27 @@
 
 ## Development Log Index
 
-> 문서 공개 기준: 2026-11-30, 개발 후보 [#181 / 20ae3d4](https://github.com/psalms5110/2026-fall-semester-capstone/pull/181). 이 Index와 개발 기록·기술 자료만 main에 반영하며 기능 구현은 각 PR의 후보 상태를 유지한다. 후보에서만 존재하는 코드·문서는 해당 정확한 커밋 링크로 확인한다. 실제 전체 Scenario B 및 개인 PC 검증은 미완료다.
-
-최신 지원 후보 #194의 2026-12-01~05 소급 정리·지원 기록은 후보 브랜치에서 작성되었으며 main 반영 여부와 별개다. 11-30 장기 상세 기록 §3.47~3.67은 원본 그대로 보존하고 날짜별 요약으로 연결한다. 날짜·작업 영역·작성자·상태를 기준으로 개발 이력을 관리한다. 2026-11-23 이후 같은 작성자가 연속적으로 수행한 관련 Scenario B 작업은 날짜별 통합 기록으로 연결한다. 개별 PR·Commit·CI 및 실행 세부 내용은 각 기록의 본문과 연결된 상세 기록에서 확인한다. `Completed`는 기록에 명시된 작업 범위의 완료이며 main 병합·전체 실측·운영 배포를 의미하지 않는다. `In Progress`는 남은 구현 또는 검증 조건이 있는 상태다.
+날짜·작업 영역·작업명·작성자·상태를 기록한다. `Completed`는 해당 기록의 범위에서 완료된 작업을 뜻하며 과거 기록의 상태는 작성 당시 기준이다. 기술 상세, 코드, PR, CI, 검증 결과와 한계는 각 본문에 둔다. Log 열은 View log 링크 하나만 사용한다.
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Detection / Correlation | 제한 로컬 Witness 9/9, 777/777 회귀; #198 병합, #199 대기 | psalms5110 | In Progress (통합 대기) | [View log](2026-12-06/detection-s1-fd-validation-checkpoint.md) · [최신 상태](../project-status-2026-12-06.md) |
-| 2026-12-06 | Detection / Correlation | Socket Cookie 진단 차단 및 upstream Addrspace 수정 조사 | psalms5110 | Blocked | [View log](2026-12-06/detection-correlation-socket-cookie-diagnostic.md) |
-| 2026-12-06 | Shared | Backend 동시 성능 실측 결과 정리 및 API 입력 경계 보완 | psalms5110 | In Progress | [View log](2026-12-06/shared-backend-api-boundary-review.md) |
-| 2026-12-05 | Shared | Lab 오프라인 안정화, RAW 인수 및 Backend Snapshot·동시 저장 회귀 검증 (지원 브랜치; 실제 Run 대기) | psalms5110 | In Progress | [View log](2026-12-05/shared-lab-backend-stabilization.md) |
-| 2026-12-05 | Frontend / Visualization | Phase 13 화면 연결·오류 경계, Phase 14 사용성·접근성·그래프 규모 검증 (Docker 합성 데이터) | nagyeong-lee | Completed | [View log](2026-12-05/ui-stability-verification.md) |
-| 2026-12-04 | Shared | DET-002 및 교차 소스 Correlation 식별자 무결성 개선 (합성 CI) | psalms5110 | Completed | [View log](2026-12-04/shared-correlation-identity-hardening.md) |
-| 2026-12-03 | Shared | Witness 제한 실측, DB 백업·UI 지원 및 통합 검증 | psalms5110 | In Progress | [View log](2026-12-03/shared-witness-integration-validation.md) |
+| 2026-12-07 | Shared · Detection / Correlation | AWS Witness 호환성 수정·실환경 관측 및 최종 통합 | L_kkkxn | Completed | [View log](2026-12-07/final-witness-and-integration.md) |
+| 2026-12-06 | Detection / Correlation | 제한 로컬 Witness 9/9, 777/777 회귀; #198 병합, #199 대기 | L_kkkxn | In Progress (통합 대기) | [View log](2026-12-06/detection-s1-fd-validation-checkpoint.md) |
+| 2026-12-06 | Detection / Correlation | Socket Cookie 진단 차단 및 upstream Addrspace 수정 조사 | L_kkkxn | Blocked | [View log](2026-12-06/detection-correlation-socket-cookie-diagnostic.md) |
+| 2026-12-06 | Shared | Backend 동시 성능 실측 결과 정리 및 API 입력 경계 보완 | L_kkkxn | In Progress | [View log](2026-12-06/shared-backend-api-boundary-review.md) |
+| 2026-12-06 | Telemetry / Lab | AWS 센서 관측 범위 검토 | kimmi | In Progress | [View log](2026-12-06/telemetry-lab-phase13-sensor-observability.md) |
+| 2026-12-06 | Telemetry / Lab | 실제 Run 원본 인수 및 독립 평가 준비 | kimmi | In Progress | [View log](2026-12-06/telemetry-lab-phase14-run-collection-prep.md) |
+| 2026-12-05 | Shared | Lab 오프라인 안정화, RAW 인수 및 Backend Snapshot·동시 저장 회귀 검증 (지원 브랜치; 실제 Run 대기) | L_kkkxn | In Progress | [View log](2026-12-05/shared-lab-backend-stabilization.md) |
+| 2026-12-05 | Frontend / Visualization | Phase 13 화면 연결·오류 경계, Phase 14 사용성·접근성·그래프 규모 검증 (Docker 합성 데이터) | nagyeong-lee | 기록 본문 미확인 | [View log](2026-12-05/ui-stability-verification.md) |
+| 2026-12-04 | Shared | DET-002 및 교차 소스 Correlation 식별자 무결성 개선 (합성 CI) | L_kkkxn | Completed | [View log](2026-12-04/shared-correlation-identity-hardening.md) |
+| 2026-12-03 | Shared | Witness 제한 실측, DB 백업·UI 지원 및 통합 검증 | L_kkkxn | In Progress | [View log](2026-12-03/shared-witness-integration-validation.md) |
 | 2026-12-03 | Backend / Data | Phase 15 데이터 품질·성능 재측정 및 API 계약·Incident 통계 검토 | somm3122 | Completed | [View log](2026-12-03/backend-data-phase15-api-performance-review.md) |
 | 2026-12-03 | Backend / Data | Phase 14 PostgreSQL 백업·복구 및 데이터 무결성 검증 (개인 로컬 테스트 DB) | somm3122 | Completed | [View log](2026-12-03/backend-data-phase14-postgres-backup-restore.md) |
 | 2026-12-03 | Backend / Data | Phase 13 API 응답 보안 및 접근 경계 검토 (로컬 PostgreSQL 및 Ephemeral PostgreSQL CI 검증 완료) | somm3122 | Completed | [View log](2026-12-03/backend-data-phase13-api-security-review.md) |
-| 2026-12-02 | Detection / Correlation | 독립 Witness Collector 기반 및 제한 Kali 실측 | psalms5110 | In Progress | [View log](2026-12-02/detection-correlation-witness-collectors.md) |
-| 2026-12-01 | Detection / Correlation | Conntrack mixed protocol 및 Lifecycle offline 구현 | psalms5110 | Completed | [View log](2026-12-01/detection-correlation-conntrack-foundations.md) |
-| 2026-12-01 | Frontend / Visualization | Phase 12 사용성 개선 | nagyeong-lee | Completed | [Log](2026-12-01/phase12-usability-improvements.md) |
-| 2026-12-01 | Frontend / Visualization | Phase 11-1 Local Demo UI 검증 | nagyeong-lee | Completed | [Log](2026-12-01/local-demo-verification.md) |
+| 2026-12-02 | Detection / Correlation | 독립 Witness Collector 기반 및 제한 Kali 실측 | L_kkkxn | In Progress | [View log](2026-12-02/detection-correlation-witness-collectors.md) |
+| 2026-12-01 | Detection / Correlation | Conntrack mixed protocol 및 Lifecycle offline 구현 | L_kkkxn | Completed | [View log](2026-12-01/detection-correlation-conntrack-foundations.md) |
+| 2026-12-01 | Frontend / Visualization | Phase 12 사용성 개선 | nagyeong-lee | Completed | [View log](2026-12-01/phase12-usability-improvements.md) |
+| 2026-12-01 | Frontend / Visualization | Phase 11-1 Local Demo UI 검증 | nagyeong-lee | Completed | [View log](2026-12-01/local-demo-verification.md) |
 | 2026-11-30 | Shared | Frontend Local 통합, 독립 시연 환경, 문서 구조 정리 및 v0.7 API 안정화 | L_kkkxn | In Progress | [View log](2026-11-30/shared-frontend-local-integration.md) |
 | 2026-11-29 | Shared | DET-003/004 식별자 및 Flow ID 입력 경계 안정화 | L_kkkxn | Completed | [View log](2026-11-29/README.md) |
 | 2026-11-28 | Frontend / Visualization | Sample/Local 데이터 모드, Dashboard·목록·상세·Timeline·Attack Path·Log Source 연동 | nagyeong-lee | In Progress | [View log](2026-11-28/frontend-local-data-integration.md) |
@@ -40,8 +41,8 @@
 | 2026-11-25 | Telemetry / Lab | Incident v0.1.0 계약 매퍼 점검 — 예제 5개, RAW→Incident 6건, Preflight 43건 (담당자 로컬 검증; 실측 대기) | kimmi | In Progress | [View log](2026-11-25/telemetry-lab-contract-and-preflight-check.md) |
 | 2026-11-25 | Backend / Data | Evidence API 임시 접근 게이트 및 메타데이터 API 구현·로컬 테스트 (임시 접근 경계; 운영 인증·인가 및 실제 Scenario B 미완료) | somm3122 | Completed | [View log](2026-11-25/backend-data-evidence-access-boundary.md) |
 | 2026-11-25 | Shared Integration · Backend / Frontend | Ephemeral PostgreSQL → FastAPI → Chromium E2E CI 재검증 (Run #54) (CI 통합 검증; 합성 데이터) | somm3122 | Completed | [View log](2026-11-25/ephemeral-postgres-api-ci-verification.md) |
-| 2026-11-25 | Shared Documentation | 이전 Draft 기술 문서·상세 검증 기록 통합 (문서 작성 범위; 기능 미병합) | 미기재 | Completed | [View log](2026-11-25/team-technical-document-reconciliation.md) |
-| 2026-11-25 | Shared Documentation / Detection | 최신 검증 기준선, PR 통합 및 실측 평가·Demo 계획 문서화 (#97) | 미기재 | Completed | [View log](2026-11-25/team-documentation-release-readiness.md) |
+| 2026-11-25 | Shared Documentation | 이전 Draft 기술 문서·상세 검증 기록 통합 (문서 작성 범위; 기능 미병합) | L_kkkxn | Completed | [View log](2026-11-25/team-technical-document-reconciliation.md) |
+| 2026-11-25 | Shared Documentation / Detection | 최신 검증 기준선, PR 통합 및 실측 평가·Demo 계획 문서화 (#97) | L_kkkxn | Completed | [View log](2026-11-25/team-documentation-release-readiness.md) |
 | 2026-11-24 | Shared | Scenario B 탐지·상관분석·Attack Path 및 DB/API 통합 | L_kkkxn | Completed | [View log](2026-11-24/README.md) |
 | 2026-11-24 | Backend / Data | Phase 11 — 파이프라인 통합 Backend 독립 검증 및 Common Event 정규화 계약 테스트 보강 (Backend 독립 검증 완료; 실제 Scenario B 원본 로그 및 Frontend 연동 미완료) | somm3122 | In Progress | [View log](2026-11-20/backend-data-phase11-integration.md) |
 | 2026-11-24 | Backend / Data | Backend API 오류 응답 및 Event Repository 페이지네이션 경계 테스트 보강 | somm3122 | Completed | [View log](2026-11-24/backend-data-api-repository-test-hardening.md) |
@@ -127,7 +128,8 @@ docs/
 │   ├── 2026-12-03/ (4 Markdown records)
 │   ├── 2026-12-04/ (1 Markdown records)
 │   ├── 2026-12-05/ (2 Markdown records)
-│   └── 2026-12-06/ (2 Markdown records)
+│   ├── 2026-12-06/ (5 Markdown records)
+│   └── 2026-12-07/ (1 Markdown record)
 └── technical/
     ├── README.md
     └── YYYY-MM-DD/ (historical technical details)
@@ -158,14 +160,14 @@ docs/progress/YYYY-MM-DD/<work-area>-<task>.md
 ## Recording Rules
 
 1. [TEMPLATE.md](TEMPLATE.md)를 복사하여 동일한 항목과 상태값을 사용한다.
-2. `Author`에는 실제 작업자의 GitHub 닉네임만 기입한다. 직책이나 역할을 덧붙이지 않으며, 담당 영역은 `Work Area`에 따로 기록한다. 담당 영역과 실제 작업자가 다를 수 있으므로 둘을 구분한다.
+2. `Author`에는 실제 작업자의 지정된 작성자 표기만 기입한다. L_kkkxn의 작업은 `L_kkkxn`으로 통일하며 GitHub 링크의 계정명은 변경하지 않는다. 직책이나 역할을 덧붙이지 않으며, 담당 영역은 `Work Area`에 따로 기록한다. 담당 영역과 실제 작업자가 다를 수 있으므로 둘을 구분한다.
 3. `Work Area`는 작업 내용의 성격을 기준으로 선택한다. 단순히 작성자의 고정 담당 역할로 결정하지 않는다.
 4. `Status`는 `Completed`, `In Progress`, `Blocked` 중 하나를 사용한다. 계획 단계의 작업은 실제 작업 기록으로 등록하지 않는다.
 5. 수행 내용과 검증 결과를 구별한다. 실제로 확인하지 않은 성공·탐지·공격 성립 여부를 완료했다고 기재하지 않는다.
 6. 작업 결과물의 저장소 상대 경로 및 관련 Issue / Commit / PR 링크를 가능한 범위에서 연결한다. 링크가 아직 없다면 `N/A`로 표시한다.
 7. 오류, 해결 내용, 미해결 한계와 후속 검증 조건을 기록한다. 별다른 문제가 없었다면 `특이사항 없음`이라고 기입한다.
 8. 문서는 외부 기술 검토자도 독립적으로 이해할 수 있도록 문제 정의, 기술적 판단, 실제 변경 사항, 재현 명령, 검증 결과와 한계를 중심으로 구성한다. 특정 인원에게 전달하거나 작업을 요청하는 내부 인계·지시 문구보다 검증 가능한 기술적 사실과 기준을 서술한다.
-9. 명령어·코드·예상 결과는 현재 저장소에 존재하는 실제 경로와 계약을 기준으로 작성하고, 과거 실행 결과·합성 데이터·실측 검증·아직 수행하지 않은 절차를 명확히 구분한다.
+9. 핵심 구현 코드, 검증에 필요한 수식, 실제 출력과 결과 해석을 본문 또는 직접 연결한 상세 기술 기록에 담는다. 의미 없는 수식이나 반복 설명을 추가하지 않는다. 명령어·코드·예상 결과는 현재 저장소에 존재하는 실제 경로와 계약을 기준으로 작성하고, 과거 실행 결과·합성 데이터·실측 검증·아직 수행하지 않은 절차를 명확히 구분한다.
 10. 의미 있는 기능·검증 단위로 기록한다. 하나의 PR이나 커밋마다 새 로그를 만들지 않고 같은 작업의 구현·수정·회귀를 기존 기록에 통합한다. 관련 PR/Commit/CI는 기록 본문에 연결하며 Index의 Log 열은 `View log` 한 개로 유지한다.
 11. 작업에 대응하는 코드·데이터·기술 문서가 있으면 가능한 한 동일한 PR에 개발 기록과 Index 변경을 포함한다. 이미 병합된 작업은 기록만 별도 PR로 추가할 수 있다.
 12. 비밀번호, 개인키, 토큰, 실제 세션 ID, 비익명화된 민감 로그를 개발 기록에 포함하거나 커밋하지 않는다.

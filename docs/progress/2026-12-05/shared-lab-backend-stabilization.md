@@ -5,7 +5,7 @@
 | Field | Value |
 | --- | --- |
 | Date | 2026-12-05 KST (이전 지원 체크포인트 포함) |
-| Author | psalms5110 |
+| Author | L_kkkxn |
 | Work Area | Shared |
 | Task | v0.7 통합 후보 — Lab 오프라인 및 Backend 안정화 |
 | Status | In Progress |
@@ -55,6 +55,18 @@ A–D 비교식 및 E–H local/map 변형에서 exit 0이어도 Addrspace misma
 기존 CI가 1/8/32개 합성 Incident의 mapping persistence 및 순차 API 조회를 측정하는 구조를 유지한다. Phase 15의 미검증 범위인 대규모 단일 행 저장 및 제한적 동시 조회를 추가한다. Worker 1/4의 Event 저장 각 512건, Worker 1/4/8의 API 조회 각 64건으로 고정한다. 두 저장 tier는 서로 다른 ID를 사용하고 각 tier 전후 모든 테이블의 기존 행을 비교하며 신규 저장 행의 모든 컬럼을 기대값과 비교한다. 읽기 workload는 1280 Event/128 Detection/32 Incident의 고정 DB에서 순차 baseline과 byte 단위로 응답을 대조하고 알려진 private marker/field 및 no-store를 검사한다. 읽기 후 DB snapshot 불변을 확인한다.
 
 측정값은 처리량, mean/P50/P95/max 및 전체 wall time으로 기록한다. 기존 guarded CI의 disposable DB 이외 실행은 차단한다. 최초 구현 당시에는 미측정이었으며, 2026-12-06 후속 조회로 exact 6c73288의 성공 결과를 확보했다. 아래 §4에 기록한다. 자세한 측정 방법 및 제약은 [기술 문서](../../technical/2026-12-05/backend-concurrent-workload.md) 참조.
+
+### 3.7 동시 작업의 측정값 해석
+
+개별 저장 또는 요청의 elapsed time을 d_i, 전체 workload의 wall time을 T_wall이라고 하면 처리량은 N/T_wall, 평균 지연은 sum(d_i)/N, P50은 중앙값이며 P95는 정렬된 지연 목록의 ceil(0.95N)번째 관측값이다. 단위는 구현의 perf_counter_ns를 기준으로 하고 결과 표에서 ms 및 건/s로 변환한다.
+
+```text
+Throughput (/s) = N × 10^9 / T_wall(ns)
+Mean latency = Σ d_i / N
+P95 = sorted(d)[ceil(0.95 × N) - 1]
+```
+
+[측정 코드](../../../backend/tests/benchmark_ci_concurrent.py). 개별 latency에는 결과 검증 시간을 포함하지 않지만 wall time에는 스레드 준비와 검증 비용도 포함한다. Worker 1과 4의 저장 tier는 초기 Event 수가 서로 다르므로 단순 개선율을 운영 성능 향상으로 발표할 수 없다. API 조회는 동일한 고정 데이터셋과 동일 요청 구성을 사용하며, 응답의 내용 일치까지 검사한다.
 
 ## 4. Verification & Results
 

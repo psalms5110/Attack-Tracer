@@ -3,6 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Date | 2026-11-25 (KST) |
+| Author | L_kkkxn |
 | Work Area | Detection / Correlation · Shared Documentation |
 | Status | Documentation merged (#97); feature code merge / real Lab pending |
 | Basis | main 4b2ff58, #95 6444614, #96 6a75103 |

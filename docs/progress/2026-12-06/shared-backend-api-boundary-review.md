@@ -5,7 +5,7 @@
 | Field | Value |
 | --- | --- |
 | Date | 2026-12-06 KST |
-| Author | psalms5110 |
+| Author | L_kkkxn |
 | Work Area | Shared |
 | Task | Backend 성능 검증 결과 확정 및 API 입력 경계 안정화 |
 | Status | In Progress |
@@ -36,6 +36,17 @@
 세 목록 경로에 Request 기반 helper를 적용한다. Event의 source_type/from/to/src_ip/limit/offset, Detection의 rule_id/severity/limit/offset, Incident의 severity/status/limit/offset만 대상으로 한다. Starlette의 decoded query getlist로 개수를 검사해 같은 값 반복도 422로 거부한다. 입력값을 오류 메시지에 반영하지 않으며 기존 no-store 정책이 적용된다. Repository 조회 전에 차단하지만 FastAPI dependency resolution 자체가 실행되지 않는다는 보장은 아니다. 기존 정상 단일 값 요청, 알 수 없는 key 처리, 응답 모델, 저장 로직은 유지한다.
 
 신규 회귀 두 메서드: 모든 14개 알려진 key에 대한 동일 값 중복, percent-encoded 이름 및 상충 입력, Repository 호출 차단, 422/no-store/민감 marker 비노출 확인; 정상 단일 값 및 기존 unknown key 동작 유지. API contract에도 해당 제한을 기록했다. 신규 exact-head CI 전에는 통과로 기록하지 않는다.
+
+### 3.4 실제 입력 검증 코드
+
+```python
+def _reject_duplicate_query_values(request: Request, names: tuple[str, ...]) -> None:
+    """Do not silently choose between multiple values for a scalar filter."""
+    if any(len(request.query_params.getlist(name)) > 1 for name in names):
+        raise HTTPException(422, "Duplicate request parameters")
+```
+
+[API 구현](../../../backend/app/api/routes.py). 각 목록 endpoint는 자신의 scalar 필터 이름만 전달한다. 예를 들어 limit 값이 두 번 주어지면 두 값이 같더라도 HTTP 422를 반환한다. 입력값을 메시지에 반영하지 않으며 URL decoding 후의 key를 검사한다. 이는 사용자별 인가나 SQL injection 방어 전체를 대신하는 기능이 아니다.
 
 ## 4. Verification & Results
 

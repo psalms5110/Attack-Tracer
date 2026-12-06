@@ -8,7 +8,7 @@
 | Field | Value |
 | --- | --- |
 | Date | 2026-12-06 KST |
-| Author | psalms5110 |
+| Author | L_kkkxn |
 | Work Area | Detection / Correlation |
 | Task | Socket Cookie 독립 관측 진단 및 bpftrace 호환성 원인 조사 |
 | Status | Blocked |

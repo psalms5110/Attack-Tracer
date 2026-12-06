@@ -3,6 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Date | 2026-11-25 (KST) |
+| Author | L_kkkxn |
 | Work Area | Shared Documentation · Detection / Correlation |
 | Status | Documentation-only integration |
 | Basis | main `8cae673` (#97 문서 병합 직후), 기존 Draft PR #13/#14/#20/#21 및 #75–#96 |
