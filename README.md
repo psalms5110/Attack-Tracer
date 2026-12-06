@@ -5,8 +5,8 @@
 침해사고 로그 분석 및 공격 추적 플랫폼
 
 > 2026 Fall Semester Capstone Design · 4인 팀 프로젝트  
-> 현재 단계(2026-12-06 KST): 공통 개발 기준 `377f652` CI 4종, 기존 통합 후보 #194 `5b969e0` CI 5종 성공. Kali 제한 로컬 Witness 9/9 및 Detection 777/777 PASS(작업자 보고, `4f71b93`); #198 `96b9b72` CI 3/3 성공 및 Detection 병합 `9d0a712`. #199 통합 후보 반영/신규 CI 대기. 실제 동일 Run, 독립 Ground Truth, DB/UI 인수, 운영 배포는 미검증. [최신 중간점검](docs/project-status-2026-12-06.md) · [통합 검증 근거](docs/evaluation/v07-integrated-validation.md).
-> 공식 진행률 스냅샷 기준일: 2026-11-15 (KST), 역사적 기록 유지. 최신 상태 및 별도 로컬 작업 집계는 [2026-12-06 Project Status](docs/project-status-2026-12-06.md) 참조. 실측 완성도나 팀 공식 합의 수치로 환산하지 않는다.
+> 현재 단계(2026-12-07 KST): 제출용 단일 통합 후보 [#194](https://github.com/psalms5110/2026-fall-semester-capstone/pull/194). #200 Child Launch 호환성 수정 병합 완료(`14ea99e`, 검증된 `eb1bc06`과 동일 소스 트리). Kali Detection 회귀 797/797, #200 CI 3/3, AWS 제한 Witness 10/10 및 Tailscale Host Outbound HTTP/Flow 대응 PASS(작업자 보고). 최종 시연은 격리 PostgreSQL/FastAPI/React 합성 데이터로 진행한다. 실제 동일 Run, 독립 Ground Truth·정량 탐지 정확도, 실제 DB/UI 인수 및 운영 배포는 후속 검증 대상이다. [제출 준비 현황 및 검증 근거](docs/project-status-2026-12-07.md). 최종 후보 CI와 팀 병합 승인은 별도 확인한다.
+> 공식 진행률 스냅샷 기준일: 2026-11-15 (KST), 역사적 기록 유지. 최신 상태는 [2026-12-07 Project Status](docs/project-status-2026-12-07.md), 이전 별도 로컬 작업 집계는 [2026-12-06 Project Status](docs/project-status-2026-12-06.md) 참조. 실측 완성도나 팀 공식 합의 수치로 환산하지 않는다.
 
 ## 팀 개발 기준 (v0.7)
 
@@ -127,6 +127,13 @@ DVWA는 공격 및 정상 트래픽을 재현하기 위한 의도적으로 취�
 Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으며, auditd 서비스의 기본 기록 기능도 확인했다. 다만 Docker 내부의 특정 공격 행위가 auditd의 어떤 Host Event로 기록되는지는 추가 검증 대상이다.
 
 ## Current Progress
+
+### 2026-12-07 제출 준비 (최신)
+
+- #200 수정 커밋 `eb1bc06`의 797개 회귀 및 CI 3종 성공, AWS 기본 bpftrace 0.25.0에서 FD/TCP/Same-child/Coordinated 검증 성공. 통합 후보에 병합했다.
+- Tailscale Host Outbound HTTP와 Flow의 동일 Flow ID를 확인했다. `ens5` 및 Docker 직접 Outbound, NAT 유효성은 미검증이다.
+- 제출 경로는 실제 개별 관측 근거 + 격리 합성 E2E 시연으로 동결한다. 실제 단일 Scenario B와 독립 평가를 완료했다고 주장하지 않는다. 최종 후보의 정확한 CI/리허설 및 팀 승인 후 공통 브랜치 병합을 검토한다.
+- [최종 체크리스트](docs/project-status-2026-12-07.md). 이하 이전 기록의 PR 대기 상태와 작업률은 당시의 역사적 기록이다.
 
 ### 2026-12-03 통합 준비 현황
 

@@ -15,6 +15,21 @@
 
 Use a private mode-0700 temporary directory and mode-0600 fixed Python script for the bpftrace child command in FD, TCP Connect, Same-child and Coordinated Witness. Pass only the whitespace-free script path through bpftrace -c. Internal arguments are represented as Python literals in the script, preserving their values. Retain existing tracer flags, time limits, process-group supervision, strict diagnostics, record decoders, loopback restrictions and coordinated isolation/approval requirements.
 
-## Open gates
+## Initial open gates (historical, before committed validation)
 
 The operator-reported success was a diagnostic command override, not a live test of this proposed commit. Offline regression, exact-head CI and original public capture functions on AWS still require verification. Independent child identity, operation-time validation, completeness, socket ownership, NAT validity, actual Scenario B, review and database persistence are not established. No host network reconfiguration or database writes are authorized by this change.
+
+## Committed validation checkpoint — 2026-12-07 KST
+
+Source `eb1bc06a9a39cda775bd95cafcaca2ef7877cc3e`; archive SHA256 `ef2beb94cc576842524bb095377e722e5c386e198d7b6db839c0ab28592162c5`. Kali Python 3.14.8 regression: 797 tests in 11.473 s, OK, clean. Exact-head CI: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47669496952), [Demo](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47669496949), [PG/API](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/47669496944) all success.
+
+AWS operator reports, stock bpftrace 0.25.0, kernel 7.0.0-1014-aws, no runtime command/probe/decoder overrides or replacement binary:
+
+| Stage | Result |
+| --- | --- |
+| S1 FD | P1 1, S1 9, REJECT 0, FD reused, decoder passed; 1177 bytes |
+| TCP Connect | P1 1, S1 3, K1 1, X1 1, REJECT 0, 4 operations, peer matched, 0 open tracked FDs; 673 bytes |
+| Same-child | Process, operation and peer match; 4 operations; max observation lag 35881 ns; kernel 673 bytes, user 727 bytes |
+| Coordinated | Disposable loopback namespace, empty baseline, snapshot 1, notifications 8 datagrams/8 observations, direct tuple and notification pair matched, blockers 0, exact owned tuple delete exit 0, outside scope unchanged, isolated process success |
+
+All four stages PASS; all ten tracked restricted AWS diagnostic checkpoints PASS. Raw private evidence was not independently inspected. #200 merged into the integration candidate at `14ea99ee5a2846f99d7e80f14a470cc6f9669967`, exact source tree unchanged. No claim of actual operation-time attribution, general socket ownership, capture completeness, NAT validity, natural expiry, audit serial binding, same-Run Scenario B or real DB persistence. These are not prerequisite claims for a labeled synthetic submission demo.

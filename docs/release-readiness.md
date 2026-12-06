@@ -1,5 +1,9 @@
 # Integration & Release Readiness — review proposal
 
+## 2026-12-07 — 제출 우선 통합 기준
+
+[최신 제출 준비 체크포인트](project-status-2026-12-07.md). #200은 검증된 `eb1bc06` 소스 트리를 통합 후보에 병합했다(`14ea99e`). AWS 제한 Witness 10/10, 수정 모듈 4/4, Host Outbound HTTP/Flow 대응과 Kali 회귀 797/797은 작업자 보고이며, #200 CI 3/3은 조회 확인이다. 기존 기능과 검증 정책을 유지하고 실제 전체 Run/독립 평가/실제 DB 인수는 후속 과제로 제안한다. 제출용 시연은 격리 합성 E2E로 명시한다. #194만 통합 검토하고 기존 중복 PR을 개별 병합하지 않는다. 최종 head CI 및 팀 승인 전 develop/main 병합이나 배포를 진행하지 않는다. 아래 12월 6일 이전 기록은 역사적 상태다.
+
 ## 2026-12-06 — 최신 통합 후보 및 제출 준비 (팀 검토 전)
 
 [중간점검 보고서](project-status-2026-12-06.md)를 최신 상태의 진입점으로 사용한다. Kali 제한 로컬 Witness 9/9 및 Detection 777/777 PASS(작업자 보고, `4f71b93`); #198 `96b9b72` CI 3/3 성공 및 Detection 병합 `9d0a712`. #199 통합 후보 반영/신규 CI 대기. 실제 동일 Run, 독립 Ground Truth, DB/UI 인수, 운영 배포는 미검증. #194와 기존 Draft의 중복 병합 금지, 최신 main/develop 대조 및 팀 승인 필요. I2/G0~G6, 동일 Run, 독립 평가, 실제 DB/UI 인수와 운영 배포는 대기. 이하 기존 검토 기록은 역사로 보존한다.
