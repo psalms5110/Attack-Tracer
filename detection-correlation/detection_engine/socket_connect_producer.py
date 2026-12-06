@@ -50,7 +50,11 @@ def _build_probe():
     # actual kernel-function vs syscall timestamps. K1 contains no U1 data.
     # Match unsigned tracepoint FD arguments to signed return/sentinel maps.
     return start + EXEC_PROBE + r"""
-tracepoint:syscalls:sys_enter_socket /pid == cpid/
+tracepoint:syscalls:sys_enter_socket
+/pid == cpid &&
+ args.family == 2 &&
+ args.protocol == 6 &&
+ (args.type == 1 || args.type == 524289)/
 {
     @pending = 1;
     @family = args.family;
@@ -68,10 +72,14 @@ tracepoint:syscalls:sys_exit_socket /pid == cpid && @pending == 1/
 }
 tracepoint:syscalls:sys_enter_getsockopt /pid == cpid && args.level == 1 && args.optname == 57/
 {
-    @pending = 2;
-    @fd = (int64)args.fd;
-    @optval = (uint64)args.optval;
-    @optlen = (uint64)args.optlen;
+    if (args.optval) {
+        if (args.optlen) {
+            @pending = 2;
+            @fd = (int64)args.fd;
+            @optval = (uint64)args.optval;
+            @optlen = (uint64)args.optlen;
+        } else { printf("REJECT\n"); }
+    } else { printf("REJECT\n"); }
 }
 tracepoint:syscalls:sys_exit_getsockopt /pid == cpid && @pending == 2/
 {
@@ -85,9 +93,12 @@ tracepoint:syscalls:sys_exit_getsockopt /pid == cpid && @pending == 2/
     } else { printf("REJECT\n"); }
     @pending = 0;
 }
-tracepoint:syscalls:sys_enter_connect /pid == cpid/
+tracepoint:syscalls:sys_enter_connect
+/pid == cpid &&
+ @socketfd >= 0 &&
+ (int64)args.fd == @socketfd/
 {
-    if (@phase == 2 && (int64)args.fd == @socketfd && @pending == 0) {
+    if (@phase == 2 && @pending == 0) {
         @pending = 3;
         @fd = (int64)args.fd;
     } else { printf("REJECT\n"); }

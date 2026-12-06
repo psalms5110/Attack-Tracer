@@ -45,6 +45,31 @@ class KernelConnectTests(unittest.TestCase):
         self.assertNotIn("@fd = args.fd;", p.PROBE)
         self.assertIn("45001", cmd[-1])
 
+    def test_fixed_socket_and_connect_scope(self):
+        self.assertIn(
+            "args.family == 2 &&\n"
+            " args.protocol == 6 &&\n"
+            " (args.type == 1 || args.type == 524289)/",
+            p.PROBE,
+        )
+        self.assertIn(
+            "@socketfd >= 0 &&\n"
+            " (int64)args.fd == @socketfd/",
+            p.PROBE,
+        )
+        self.assertNotIn(
+            "sys_enter_connect /pid == cpid/",
+            p.PROBE,
+        )
+
+    def test_cookie_pointer_guards(self):
+        self.assertIn(
+            "if (args.optval) {\n"
+            "        if (args.optlen) {\n"
+            "            @pending = 2;",
+            p.PROBE,
+        )
+
     def test_join_and_transport(self):
         for trailer in (b"", b"\n\n"):
             data = output()+trailer
