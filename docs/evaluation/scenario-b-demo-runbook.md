@@ -1,5 +1,8 @@
 # Scenario B v0.5 — 최종 발표 및 시연 실행서
 
+> 2026-12-06: [최신 중간점검](../project-status-2026-12-06.md) 및 [v0.7 사용자 가이드](../user-guide-v07.md)를 우선 확인한다. 실제 전체 Scenario B가 미완료이면 합성 Local Demo를 명시하고 별도의 제한 실측을 구분하여 발표한다. 최종 승인 SHA 및 리허설 결과는 별도 기록한다.
+
+
 2026-11-28 KST · Phase 07-J · 팀 검토용 / 리허설 미실행
 
 기능 기준은 #158 `de23033532d7cc07fbfc69c6f267936d110c4190`, 최신 main 대상 통합 후보는 [#159](https://github.com/psalms5110/2026-fall-semester-capstone/pull/159) `113b4389719fd15e7976d8b82191d0123e8fe7bd` (3 workflows / 6 jobs success). 실행 문서는 [#160](https://github.com/psalms5110/2026-fall-semester-capstone/pull/160) `92fad5d97d446f6f21718ebee9500b2558e7295c`; 조회 시 [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032543015): completed/success · [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032543153): completed/success · [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032542981): completed/success. 새 문서의 CI 및 팀 승인 별도. 실제 전체 Run·독립 Ground Truth·승인된 시연 DB 미확보. 시연을 위한 공격 실행, DB 쓰기, AWS 변경, 배포를 이 문서가 수행하지 않는다.
@@ -124,3 +127,7 @@ C 근거: [#159 Chromium job](https://github.com/psalms5110/2026-fall-semester-c
 | 발표 시간 단축 | 목표 → UI Sample → 실제 C 근거 → 한계 순서 유지 |
 
 리허설 기록 (미실행): 날짜/실행자 ___ · exact SHA ___ · mode ___ · DB 승인 및 fixture 유형 ___ · expected/actual Incident ID(비공개) ___ · 각 체크포인트 PASS/FAIL/NOT RUN ___ · 근거 위치(비공개) ___ · 실패 대체 방식 ___ · 담당자 승인 ___ . 최종 팀 합의 없이 시연 범위 확정, main 병합, 공개 배포하지 않는다.
+
+## v0.7 후속 시연 기준 — 2026-12-03 KST
+
+위 v0.5 기록과 fixture 수치는 역사적 검증 근거로 보존한다. 최신 공통 v0.7의 독립 합성 [Local Demo](../../demo/README.md)는 AWS·Tailscale·공유 DB 없이 개인 PC Docker에서 실행할 수 있다. 해당 Compose fixture 기준은 Events 8 / Detections 5 / Incidents 1, rule 1/2/1/1, Reason 4, Timeline 8, graph 9/11이다. 위 RAW/mapping fixture의 7/4/3 membership과 혼합하지 않는다. 공통 614acd1의 CI 4개 및 별도 지원 PR의 검증 결과, 아직 필요한 승인과 리허설은 [최종 통합·시연 준비 현황](v07-final-readiness-20261203.md)을 따른다. 실제 동일 Run과 독립 평가가 확보되지 않으면 합성 시연과 제한 실측을 분리한다. 이 갱신은 리허설 수행이나 실제 시연 승인 기록이 아니다.

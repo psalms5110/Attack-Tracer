@@ -1,6 +1,39 @@
 # Technical Record Archive
 
+> 2026-12-06 최신 [중간점검](../project-status-2026-12-06.md) 및 원격 Detection 기술 기록: [FD 검증](https://github.com/psalms5110/2026-fall-semester-capstone/blob/96b9b72ce7b2ba77d4f607068c78a5436fe394b9/docs/technical/2026-12-06/s1-fd-lifecycle-live-validation.md) · [TCP/Same-child/Coordinated 검증](https://github.com/psalms5110/2026-fall-semester-capstone/blob/96b9b72ce7b2ba77d4f607068c78a5436fe394b9/docs/technical/2026-12-06/s1-tcp-same-child-coordinated-live-validation.md). #199 반영 전이므로 정확한 원격 커밋 링크를 사용한다. 아래 기존 기술 기록은 보존한다.
+
+
 2026-11-23~29의 세부 구현·검증 기록을 원래 날짜와 파일명으로 보존한다. 기본 진입점은 [Development Log Index](../progress/README.md)다. 아래 문서는 과거 시점의 상태 및 검증 범위를 기록하며 실제 전체 Scenario B의 독립 검증 완료를 의미하지 않는다. [이동 전 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/tree/ddded3ebc174f8bee3a229364366370532defab6/docs/progress).
+
+## 2026-12-05
+
+- [backend-concurrent-workload.md](2026-12-05/backend-concurrent-workload.md)
+
+## 2026-12-03
+
+- [reason-event-api-boundary-review.md](2026-12-03/reason-event-api-boundary-review.md)
+
+## 2026-12-02
+
+- [backend-phase14-backup-restore.md](2026-12-02/backend-phase14-backup-restore.md)
+- [conntrack-notification-listener.md](2026-12-02/conntrack-notification-listener.md)
+- [coordinated-witness.md](2026-12-02/coordinated-witness.md)
+- [process-identity-foundation.md](2026-12-02/process-identity-foundation.md)
+- [process-observation-producer.md](2026-12-02/process-observation-producer.md)
+- [same-child-connect.md](2026-12-02/same-child-connect.md)
+- [socket-connect-producer.md](2026-12-02/socket-connect-producer.md)
+- [socket-observation-producer.md](2026-12-02/socket-observation-producer.md)
+- [witness-foundations-batch.md](2026-12-02/witness-foundations-batch.md)
+- [witness-harness-local-connect.md](2026-12-02/witness-harness-local-connect.md)
+- [witness-harness-local-fd.md](2026-12-02/witness-harness-local-fd.md)
+
+## 2026-12-01
+
+- [conntrack-acquisition-foundation.md](2026-12-01/conntrack-acquisition-foundation.md)
+- [conntrack-decoder-foundation.md](2026-12-01/conntrack-decoder-foundation.md)
+- [conntrack-lifecycle-replay.md](2026-12-01/conntrack-lifecycle-replay.md)
+- [conntrack-mixed-projection.md](2026-12-01/conntrack-mixed-projection.md)
+- [conntrack-transport-foundation.md](2026-12-01/conntrack-transport-foundation.md)
 
 ## 2026-11-29
 

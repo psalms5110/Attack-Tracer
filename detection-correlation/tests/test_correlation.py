@@ -143,6 +143,39 @@ class CorrelationTests(unittest.TestCase):
                 nd=[self.nd, detection("evt_n2", "det_n")],
             )
 
+    def test_duplicate_event_id_across_sources_rejected_even_without_detections(self):
+        self.s["event_id"] = self.n["event_id"]
+        with self.assertRaisesRegex(ValueError, "duplicate event_id across sources"):
+            self.run_pair(nd=[], sd=[])
+
+    def test_duplicate_detection_id_across_sources_rejected(self):
+        self.sd["detection_id"] = self.nd["detection_id"]
+        with self.assertRaisesRegex(ValueError, "duplicate DET-002 detection_id across sources"):
+            self.run_pair()
+
+    def test_invalid_identity_text_rejected_before_pairing(self):
+        for bad in ("", " ", " evt", "evt ", "a\x00b", "\ud800", "\udfff", None, 7):
+            with self.subTest(identity=repr(bad)):
+                with self.assertRaisesRegex(ValueError, "invalid event_id"):
+                    self.run_pair(n=[dict(self.n, event_id=bad)])
+                with self.assertRaisesRegex(ValueError, "invalid detection_id"):
+                    self.run_pair(nd=[dict(self.nd, detection_id=bad)])
+                with self.assertRaisesRegex(ValueError, "exactly one existing Event"):
+                    self.run_pair(nd=[dict(self.nd, event_ids=[bad])])
+
+    def test_nonobject_input_rejected_cleanly(self):
+        for bad in (None, [], 7, "PRIVATE_CANARY"):
+            with self.subTest(kind=type(bad).__name__):
+                with self.assertRaisesRegex(ValueError, "expected Event object"):
+                    self.run_pair(n=[bad])
+                with self.assertRaisesRegex(ValueError, "expected Detection object"):
+                    self.run_pair(nd=[bad])
+
+    def test_oversized_integer_window_rejected_without_overflow(self):
+        with self.assertRaisesRegex(ValueError, "window_seconds"):
+            correlate_det002([self.n], [self.s], [self.nd], [self.sd],
+                             window_seconds=10**1000)
+
     def test_nonstring_event_reference_rejected_cleanly(self):
         invalid = {"rule_id": "DET-002", "detection_id": "det_n", "event_ids": [["evt_n"]]}
         with self.assertRaisesRegex(ValueError, "exactly one existing Event"):

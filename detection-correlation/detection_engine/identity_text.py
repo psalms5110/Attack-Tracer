@@ -1,4 +1,4 @@
-"""Shared text boundary for reviewed DET-003/004 identifiers."""
+"""Shared text boundary for identifiers used by detection and correlation."""
 
 def valid_identity_text(value):
     # Identifiers must be usable as UTF-8 text in the downstream contract.

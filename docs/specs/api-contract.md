@@ -27,7 +27,7 @@
 
 ### 목록 조회 정책
 
-모든 목록 조회는 `limit`(기본 20, 최대 100), `offset`(기본 0, 허용 범위 0~2,147,483,647)을 사용한다. 범위를 벗어난 offset은 목록 Repository 조회 전에 422로 거부한다. 이 상한은 정수 전달 범위의 방어 기준이며 대규모 OFFSET 조회의 비용 제한을 보장하지 않는다. Event 검색에서 `source_type`, `from`, `to`, `src_ip`는 선택 필터이며 범위/포맷은 Backend에서 검증한다. 목록 응답은 다음 형태로 통일한다.
+모든 목록 조회는 `limit`(기본 20, 최대 100), `offset`(기본 0, 허용 범위 0~2,147,483,647)을 사용한다. 범위를 벗어난 offset은 목록 Repository 조회 전에 422로 거부한다. v0.7 지원 후보에서는 Event/Detection/Incident 목록의 알려진 단일 값 필터와 limit/offset을 중복 전달한 경우(같은 값 반복 및 percent-decoding 후 동일 이름 포함)에도 Repository 조회 전에 422를 반환한다. 알 수 없는 query key의 기존 처리 및 정상 단일 값 요청은 유지한다. 이 상한은 정수 전달 범위의 방어 기준이며 대규모 OFFSET 조회의 비용 제한을 보장하지 않는다. Event 검색에서 `source_type`, `from`, `to`, `src_ip`는 선택 필터이며 범위/포맷은 Backend에서 검증한다. 목록 응답은 다음 형태로 통일한다.
 
 ```json
 {

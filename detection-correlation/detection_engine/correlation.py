@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from collections.abc import Mapping
 from datetime import datetime
 import hashlib
 import json
@@ -16,6 +17,8 @@ import math
 from pathlib import Path
 import sys
 from typing import Any
+
+from .identity_text import valid_identity_text
 
 RULE_ID = "DET-002"
 REASON_VERSION = "0.1.0"
@@ -41,9 +44,11 @@ def _load_jsonl(path: Path) -> list[dict[str, Any]]:
 def _event_index(events: list[dict[str, Any]], source: str) -> dict[str, dict[str, Any]]:
     index = {}
     for event in events:
+        if not isinstance(event, Mapping):
+            raise ValueError(f"{source}: expected Event object")
         event_id = event.get("event_id")
-        if not isinstance(event_id, str) or not event_id:
-            raise ValueError(f"{source}: event_id is missing")
+        if not valid_identity_text(event_id):
+            raise ValueError(f"{source}: invalid event_id")
         if event.get("source_type") != source:
             raise ValueError(f"{source}: unexpected source_type")
         if event_id in index:
@@ -58,6 +63,8 @@ def _detected_events(detections: list[dict[str, Any]], index: dict[str, dict[str
     seen_event_ids = set()
     seen_detection_ids = set()
     for det in detections:
+        if not isinstance(det, Mapping):
+            raise ValueError("expected Detection object")
         if det.get("rule_id") != RULE_ID:
             continue
         ids = det.get("event_ids")
@@ -65,12 +72,12 @@ def _detected_events(detections: list[dict[str, Any]], index: dict[str, dict[str
         if (
             not isinstance(ids, list)
             or len(ids) != 1
-            or not isinstance(ids[0], str)
+            or not valid_identity_text(ids[0])
             or ids[0] not in index
         ):
             raise ValueError("DET-002 must reference exactly one existing Event")
-        if not isinstance(det_id, str) or not det_id:
-            raise ValueError("DET-002 is missing detection_id")
+        if not valid_identity_text(det_id):
+            raise ValueError("DET-002 has invalid detection_id")
         if ids[0] in seen_event_ids:
             raise ValueError("duplicate DET-002 for the same Event")
         if det_id in seen_detection_ids:
@@ -140,12 +147,19 @@ def correlate_det002(
     if (
         isinstance(window_seconds, bool)
         or not isinstance(window_seconds, (int, float))
-        or not math.isfinite(window_seconds)
         or not 0 <= window_seconds <= 10
+        or not math.isfinite(window_seconds)
     ):
         raise ValueError("window_seconds must be a finite number between 0 and 10")
-    nginx = _detected_events(nginx_detections, _event_index(nginx_events, "nginx"))
-    suricata = _detected_events(suricata_detections, _event_index(suricata_events, "suricata"))
+    nginx_index = _event_index(nginx_events, "nginx")
+    suricata_index = _event_index(suricata_events, "suricata")
+    if nginx_index.keys() & suricata_index.keys():
+        raise ValueError("duplicate event_id across sources")
+    nginx = _detected_events(nginx_detections, nginx_index)
+    suricata = _detected_events(suricata_detections, suricata_index)
+    if ({det["detection_id"] for _, det in nginx}
+            & {det["detection_id"] for _, det in suricata}):
+        raise ValueError("duplicate DET-002 detection_id across sources")
     candidates = []
     for i, (n_event, _) in enumerate(nginx):
         for j, (s_event, _) in enumerate(suricata):

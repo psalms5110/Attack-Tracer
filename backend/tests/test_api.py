@@ -1075,3 +1075,46 @@ def test_invalid_response_model_returns_generic_no_store_json(monkeypatch):
         assert response.json() == {"error": {"code": "HTTP_ERROR",
                                              "message": "Internal server error"}}
         assert "PRIVATE-INVALID-SOURCE" not in response.text
+
+
+def test_duplicate_scalar_query_parameters_rejected_before_repository_read(monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Duplicate scalar parameters reached repository")
+
+    monkeypatch.setattr(FakeEvents, "list_events", forbidden)
+    monkeypatch.setattr(FakeDetections, "list_page", forbidden)
+    monkeypatch.setattr(FakeIncidents, "list_page", forbidden)
+    groups = {
+        "events": {"source_type": "nginx", "from": "2026-10-14T00:00:00Z",
+                   "to": "2026-10-15T00:00:00Z", "src_ip": "192.0.2.10",
+                   "limit": "20", "offset": "0"},
+        "detections": {"rule_id": "DET-002", "severity": "high", "limit": "20", "offset": "0"},
+        "incidents": {"severity": "unknown", "status": "candidate", "limit": "20", "offset": "0"},
+    }
+    with client() as c:
+        for resource, fields in groups.items():
+            for name, value in fields.items():
+                response = c.get(f"/api/v1/{resource}", params=[(name, value), (name, value)])
+                assert response.status_code == 422
+                assert response.headers["cache-control"] == "no-store"
+                assert response.json() == {"error": {"code": "HTTP_ERROR",
+                                                      "message": "Duplicate request parameters"}}
+        # A percent-encoded name is the same decoded query key. Do not echo
+        # rejected values, even when one value would be individually valid.
+        for path in ("/events?%6cimit=1&limit=20",
+                     "/events?src_ip=PRIVATE-INVALID&src_ip=192.0.2.10",
+                     "/detections?rule_id=DET-001&rule_id=DET-002",
+                     "/incidents?status=closed&status=candidate"):
+            response = c.get("/api/v1" + path)
+            assert response.status_code == 422
+            assert response.headers["cache-control"] == "no-store"
+            assert "PRIVATE-INVALID" not in response.text
+
+
+def test_single_scalar_and_unknown_query_behavior_preserved():
+    with client() as c:
+        for resource in ("events", "detections", "incidents"):
+            baseline = c.get(f"/api/v1/{resource}?limit=1&offset=0")
+            extra = c.get(f"/api/v1/{resource}?limit=1&offset=0&unused=a&unused=b")
+            assert baseline.status_code == extra.status_code == 200
+            assert baseline.json() == extra.json()
