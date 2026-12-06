@@ -584,3 +584,7 @@ Sample Log는 익명화하거나 실습 환경에서 생성된 데이터를 사�
 ## 16. MVP 완료 기준 검토 (2026-11-25)
 
 기존 Scope를 확대하지 않는다. [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95)의 합성 전체 후보·DB/API·관계 목록 표시와 [#96](https://github.com/psalms5110/2026-fall-semester-capstone/pull/96)의 독립 auditd 합성 검증은 개발 성과이며 전체 실측 완료가 아니다. 그래프 캔버스와 추가 분석 기능은 필수 여부를 팀이 결정하고, 실제 원본부터 검증 가능한 하나의 후보·권한·저장 정책·실측 평가를 우선한다. [최신 검증 기준선](project-status-2026-11-25.md) / [완료 조건](release-readiness.md).
+
+## 17. 최종 구현 범위 (2026-12-07)
+
+[최종 통합 #183](https://github.com/psalms5110/2026-fall-semester-capstone/pull/183)으로 합성 Scenario B 분석·저장·조회·시각화 및 제한 Witness 진단 구현을 main에 반영했다. 실제 단일 Run의 전체 관계 입증, 정량 평가 및 운영 배포는 범위 확대 없이 후속 검증으로 유지한다. [최종 검증 현황](project-status-2026-12-07.md). 위 16절은 당시 검토 기준이다.

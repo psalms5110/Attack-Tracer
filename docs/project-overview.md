@@ -5,7 +5,7 @@ Incident Log Analysis & Attack Trace Platform
 > 문서 목적: 프로젝트의 기준 방향, 구현 범위, 아키텍처, 검증 방식 및 팀 협업 기준을 정리한다.  
 > 예상 기간: 3~4개월  
 > 개발 인원: 4명  
-> 현재 검증 기준(2026-11-25): main의 실측 Recon-Web 후보와 부분 조회 기능, Draft #95의 합성 전체 Scenario B DB/API/Chromium 검증, 독립 Draft #96의 auditd 입력 검증을 구분한다. 전체 RAW→UI 결합 및 실측은 미완료. [최신 기준선](project-status-2026-11-25.md), [개발 기록](progress/README.md) 참조.
+> 현재 검증 기준(2026-12-07): 최종 기능 통합 #183, main `439b98b`. 합성 E2E와 제한된 개별 실환경 검증을 완료했다. 실제 전체 Scenario B, 독립 정답 및 운영 배포는 미검증이다. [최종 현황](project-status-2026-12-07.md) · [개발 기록](progress/README.md).
 
 ---
 
@@ -355,28 +355,40 @@ Authentication / System Log는 다음 경우 보조적으로 활용한다.
 
 ## 6. Common Event Model
 
-예상 공통 Event Schema:
+공통 Event는 관측 사실을 표현하며 Detection의 공격 판단이나 severity와 분리한다. 데이터 계약은 [Common Event Schema v0.1.0](specs/common-event-schema.md)을 기준으로 한다. 아래는 저장소의 BASE-001 Nginx 정규화 기대 예제이다. 실제 실행 결과를 새로 생성한 것이 아니다.
 
 ```json
 {
-  "event_id": "",
-  "timestamp": "",
-  "source_type": "",
-  "host": "",
-  "src_ip": "",
+  "schema_version": "0.1.0",
+  "event_id": "evt_base001_nginx_001",
+  "timestamp": "2026-10-14T12:48:02Z",
+  "source_type": "nginx",
+  "event_category": "web",
+  "event_action": "http_request",
+  "host": null,
+  "user": null,
+  "process": null,
+  "src_ip": "192.0.2.10",
   "src_port": null,
-  "dst_ip": "",
+  "dst_ip": null,
   "dst_port": null,
-  "user": "",
-  "process": "",
-  "event_category": "",
-  "event_action": "",
-  "severity": "",
-  "raw_event": {}
+  "http": {
+    "method": "GET",
+    "url_path": "/",
+    "status_code": 200
+  },
+  "source_fields": {
+    "request_time_seconds": 0.003
+  },
+  "raw_ref": {
+    "source_id": "BASE-001",
+    "record_locator": "lab/samples/nginx/baseline-001.log#L1"
+  },
+  "raw_event": "192.0.2.10 - - [14/Oct/2026:12:48:02 +0000] \"GET / HTTP/1.1\" 200 2444 \"http://192.0.2.20/security.php\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36\" Session:\"REDACTED\" X_Forwarded_For:\"-\" Req_Time:0.003"
 }
 ```
 
-정규화된 핵심 Field는 PostgreSQL 일반 Column으로 저장하고, 소스별 추가 정보 또는 원본 Event는 JSONB를 이용해 보존하는 방안을 우선 검토한다.
+`event_id`는 Event 식별자이며 Suricata flow_id와 다르다. `raw_ref`는 원본 레코드의 참조, `raw_event`는 정제본 또는 null이다. 관측되지 않은 정보는 null로 두며 HTTP 요청과 Flow, process_exec의 출처와 의미를 구분한다. PostgreSQL의 정형 필드와 JSONB로 관측 정보·참조를 보존한다. 자세한 컬럼·제약은 [DB Schema](data/database-schema.md)에서 관리한다.
 
 ---
 
@@ -440,7 +452,7 @@ Scenario B 우선 Detection 후보:
 
 ### 8.2 Web Attack Attempt
 
-Nginx Request에서 공격성 Pattern이 확인되는 경우 Event를 생성한다.
+Nginx 또는 Suricata의 정규화된 HTTP Event에서 공격성 패턴이 확인되면 DET-002 Detection 후보를 생성한다. 원래 Event는 변경하지 않는다.
 
 예:
 
@@ -456,13 +468,13 @@ Command Injection Pattern
 
 auditd에서 웹 서비스 또는 관련 Process의 비정상 Command / Process / File Activity가 관찰되는 경우 분석한다.
 
-정확한 Rule은 실제 Dockerized DVWA Scenario를 실행한 뒤 관찰 결과를 기준으로 설계한다.
+DET-003은 검토된 서비스 identity와 auditd process_exec 관측을 기반으로 실행 후보를 판단한다. 실제 컨테이너 내부 행위와 요청의 인과관계는 별도 근거가 필요하다. [DET-003](detection/host-det003.md).
 
 ### 8.4 Outbound Network Event
 
 Host Activity 이후 서버에서 외부 Endpoint로 발생한 Network Connection을 분석한다.
 
-Suricata의 실제 Capture 범위는 Scenario 실행 결과를 기반으로 조정한다.
+DET-004는 검토된 endpoint와 정규화된 Suricata Flow를 기준으로 판단한다. Host 실행과 Flow의 인과관계는 독립 Process/Socket/Flow 근거를 요구한다. [DET-004](detection/outbound-det004.md).
 
 ---
 
@@ -569,7 +581,7 @@ Node / Edge를 선택했을 때 해당 관계를 구성한 Evidence를 확인할
 
 ## 12. Current Validation Status
 
-2026-11-25 기준 최신 검증 근거는 [Project Status](project-status-2026-11-25.md)에 정리한다. 아래 서버 Onboarding 기록은 초기 환경 검증 이력이며, 전체 Scenario B의 실측 성공을 뜻하지 않는다.
+최종 검증 근거는 [Project Status](project-status-2026-12-07.md)에 정리한다. #183의 정확한 head에서 CI 5/5 성공, main 병합 이후 소스 트리 동일성을 확인했다. Kali 797개 회귀와 제한 AWS Witness 10/10은 실행자 보고다. 실제 전체 Run의 독립 관계 근거와 정확도는 미확보이다. 아래 서버 Onboarding 기록은 초기 환경 검증 이력이며, 전체 Scenario B의 실측 성공을 뜻하지 않는다.
 
 팀원 Onboarding 전에 Lab Server를 4단계로 점검하였다.
 
@@ -639,24 +651,25 @@ Expected Log Source
 Expected Detection
 ```
 
-이 기록을 분석 결과와 비교한다.
+이 기록과 독립적으로 검토된 Event membership/labels를 분석 결과와 대조한다. 평가 대상별 P=TP/(TP+FP), R=TP/(TP+FN), F1=2PR/(P+R), FPR=FP/(FP+TN)을 산출하며 분모가 0인 경우 N/A로 처리한다. 실제 동일 Run의 독립 labels가 없어 실측 지표는 N/A다. 자세한 정책은 [종합 기술 설계](scenario-b-technical-design.md) 및 [예측 대조 계약](evaluation/scenario-b-prediction-matching.md)을 따른다.
 
 ---
 
-## 14. Expected Tech Stack
+## 14. Tech Stack
 
 ```text
 Cloud / Lab     AWS EC2
 Private Access  Tailscale
-Language        Python
-Backend         FastAPI
+Language        Python / JavaScript
+Backend         FastAPI / SQLAlchemy / psycopg
 Database        PostgreSQL
 Host Telemetry  auditd
 Web Server      Nginx
 Network IDS     Suricata
+Witness         bpftrace / procfs / conntrack / Netlink
 Test Web App    DVWA
-Frontend        React
-Visualization   Chart.js / Cytoscape.js
+Frontend        React / Vite / Tailwind CSS / React Router
+Visualization   React / CSS / SVG Attack Path
 Container       Docker / Docker Compose
 Version Control Git / GitHub
 ```
@@ -673,6 +686,7 @@ Version Control Git / GitHub
 ├── detection-correlation/
 ├── frontend/
 ├── lab/
+├── demo/
 ├── docs/
 │   ├── infrastructure/
 │   │   ├── aws-lab-server-validation.md
@@ -682,8 +696,9 @@ Version Control Git / GitHub
 │   │   ├── detection-correlation-guide.md
 │   │   ├── frontend-visualization-guide.md
 │   │   └── telemetry-lab-guide.md
-│   ├── submissions/
-│   │   └── capstone-team-plan.hwp
+│   ├── progress/
+│   ├── technical/
+│   ├── evaluation/
 │   ├── git-github-guide.md
 │   ├── project-overview.md
 │   ├── project-scope.md
@@ -747,7 +762,7 @@ All
 
 ## 17. Development Plan
 
-최신 통합 순서와 인수 조건은 [릴리스 계획](release-readiness.md)을 기준으로 팀에서 검토한다. 아래는 초기 계획의 역사적 단계다.
+최종 통합 결과 및 후속 인수 조건은 [릴리스 기록](release-readiness.md)을 참고한다. 아래는 초기 계획의 역사적 단계다.
 
 초기 Lab 구축·Onboarding과 독립적인 실험 기록은 확보했다. 2026-11-04 현재 정규화·저장소·초기 탐지/상관분석 구현이 진행됐으나, 아래 목록은 **최초 개발 계획의 단계 순서**이며 개별 항목의 현재 완료 상태를 뜻하지 않는다. 최신 구현·검증 상태는 루트 [README](../README.md)와 [Development Progress](progress/README.md)를 참고한다.
 

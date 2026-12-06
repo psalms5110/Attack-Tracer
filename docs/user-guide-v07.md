@@ -1,6 +1,6 @@
 # v0.7 사용자 가이드 — 침해사고 로그 분석 및 공격 추적 플랫폼
 
-2026-12-03 KST / 통합 검토 후보 #194 / 기능 기준 `01a0868ff6b565a3dd919054f288fdcd927ec79c`. 해당 head의 자동 CI 4종 성공. 문서 작성 중 실제 개인 PC 리허설은 수행하지 않았다. 최신 승인 SHA 및 CI는 [통합 검증 기록](evaluation/v07-integrated-validation.md)을 확인한다.
+2026-12-07 KST / main 기능 통합 #183 `439b98b`. #194·#183 각각 CI 5/5 통과 및 최종 Kali Local Demo 실행자 확인. [최종 검증 현황](project-status-2026-12-07.md).
 
 ## 1. 무엇을 사용할 수 있는가
 
@@ -19,10 +19,10 @@ Local API라는 표시만으로 실측 데이터라고 판단하지 않는다. S
 
 필수: Git, 개인 PC Docker Engine + Compose v2 또는 Docker Desktop(Linux containers), 저장소 접근 권한, 이미지 다운로드 인터넷. Windows/macOS/Linux 사용을 고려했으나 모든 OS에서 수동 검증한 것은 아니다. Python/Node/별도 PostgreSQL 설치, AWS/Tailscale 또는 팀 DB 비밀값은 이 경로에 필요하지 않다.
 
-[Local Demo 원본 실행 가이드](../demo/README.md)를 우선한다. 아래는 승인된 #194 후보를 선택한 경우의 별도 clone 예시다. 팀이 공통 develop를 승인했다면 해당 브랜치와 승인 SHA를 사용한다. 기존 작업 폴더를 초기화하지 않는다.
+[Local Demo 원본 실행 가이드](../demo/README.md)를 우선한다. 아래는 최종 main을 사용하는 별도 clone 예시다. 기존 작업 폴더를 초기화하지 않는다.
 
 ```bash
-git clone --branch support/v07-integrated-validation https://github.com/psalms5110/2026-fall-semester-capstone.git capstone-review-demo
+git clone --branch main https://github.com/psalms5110/2026-fall-semester-capstone.git capstone-review-demo
 cd capstone-review-demo
 git rev-parse HEAD
 git status --short

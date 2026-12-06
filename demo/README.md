@@ -6,12 +6,12 @@
 
 ## 실행
 
-공통 개발 기준 `develop/v0.7`의 새 clone에서 실행한다. 팀장에게 공지된 정확한 SHA와 일치하는지 먼저 확인한다. 기준 CI가 확인되기 전에는 수정 작업을 시작하지 않는다. 기존 작업 트리는 변경하지 않는다.
+최종 main의 새 clone에서 실행한다. 2026-12-07 기능 통합 기준 `439b98b`와 [최종 검증 기록](../docs/project-status-2026-12-07.md)을 확인한다. 기존 작업 트리는 변경하지 않는다.
 
 Git과 Docker Desktop(Windows/macOS, Linux containers 모드) 또는 Docker Engine + Compose v2(Linux)를 설치하고 Docker를 시작한다. GitHub 비공개 저장소에 접근 가능한 본인 계정으로 인증한다. 비밀번호나 토큰을 명령어 또는 저장소에 기록하지 않는다.
 
 ```bash
-git clone --branch develop/v0.7 https://github.com/psalms5110/2026-fall-semester-capstone.git capstone-local-demo
+git clone --branch main https://github.com/psalms5110/2026-fall-semester-capstone.git capstone-local-demo
 cd capstone-local-demo
 git rev-parse HEAD
 docker context show
@@ -30,9 +30,7 @@ Docker context가 개인 PC의 로컬 엔진임을 먼저 확인한다. 프로�
 
 ## 시연 순서
 
-2026-12-07 제출 후보: [#194](https://github.com/psalms5110/2026-fall-semester-capstone/pull/194)와 [최신 체크포인트](../docs/project-status-2026-12-07.md)를 사용한다. 팀이 후보 시연을 승인했다면 새 clone 또는 별도 worktree에서 `support/v07-integrated-validation`의 정확한 승인 SHA를 고정한다. 아래 이전 기준의 CI는 역사적 기록이며 최신 후보의 CI 및 수동 리허설과 구별한다. 실제 단일 Run 자료가 없어도 합성 시연은 가능하다. 실제 공격 검증으로 표현하지 않는다.
-
-[v0.7 사용자 가이드](../docs/user-guide-v07.md)에서 화면별 사용 방법, 정확한 SHA 확인, 오류 대응 및 종료 조건을 확인한다. #194 통합 후보의 01a0868 CI 4종은 성공했으나 공통 develop에 병합되지 않았다. 별도 후보를 시연할 경우 팀 승인 후 새 clone에서 해당 브랜치와 정확한 SHA를 확인한다. 기존 공통 실행 명령을 임의 변경하지 않는다.
+2026-12-07 최종 통합 이후 [최종 검증 현황](../docs/project-status-2026-12-07.md)과 [사용자 가이드](../USER_GUIDE.md)를 따른다. 실제 단일 Run 자료가 없어도 합성 시연은 가능하며 실제 공격 검증으로 표현하지 않는다.
 
 1. Dashboard의 Events 8, Detections 5, Incidents 1 및 Rule 분포 1/2/1/1을 확인한다.
 2. DET-002 분포를 선택하여 필터된 2개 Detection으로 이동하고 상세 및 관련 Event를 확인한다.
@@ -55,7 +53,7 @@ DB 및 API에는 host port를 게시하지 않고 웹만 127.0.0.1:18080에 게�
 
 ## 검증
 
-새 Compose 전용 GitHub Actions에서 이미지 빌드, 실제 포트 노출 검사, 합성 DB/API 및 Chromium 화면·필터·그래프·새로고침·Evidence gate를 검사하도록 구성했다. 신규 exact-head CI 결과는 PR에서 확인한다. #181 exact head에서 네 CI가 통과했고 Kali 개인 PC에서 db/api/web healthy 및 주요 UI 8/8 표시가 작업자 보고로 확인됐다. 차트 수치·필터·참조 수동 검증과 다른 OS는 별도다. 새 공통 head의 CI 및 main 병합은 별도다.
+새 Compose 전용 GitHub Actions에서 이미지 빌드, 실제 포트 노출 검사, 합성 DB/API 및 Chromium 화면·필터·그래프·새로고침·Evidence gate를 검사하도록 구성했다. 신규 exact-head CI 결과는 PR에서 확인한다. #181 exact head에서 네 CI가 통과했고 Kali 개인 PC에서 db/api/web healthy 및 주요 UI 8/8 표시가 작업자 보고로 확인됐다. 차트 수치·필터·참조 수동 검증과 다른 OS는 별도다. 최종 #194 및 #183 각각 CI 5/5 성공, main 병합 및 동일 소스 트리 확인. 최종 Kali 리허설의 기대 결과는 실행자 보고로 확인했다.
 
 ## 담당자별 개발 브랜치
 
