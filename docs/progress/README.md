@@ -13,6 +13,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 | Shared | 저장소 보안 감사·Git 이력 정제·무결성 및 회귀 검증·Attack Tracer 이전 | L_kkkxn | Completed (정제 및 비공개 이전) | [View log](2026-12-07/shared-repository-security-and-migration.md) |
 | 2026-12-07 | Shared · Detection / Correlation | AWS Witness 호환성 수정·실환경 관측 및 최종 통합 | L_kkkxn | Completed | [View log](2026-12-07/final-witness-and-integration.md) |
 | 2026-12-06 | Detection / Correlation | 제한 로컬 Witness 9/9, 777/777 회귀; #198 병합, #199 대기 | L_kkkxn | In Progress (통합 대기) | [View log](2026-12-06/detection-s1-fd-validation-checkpoint.md) |
 | 2026-12-06 | Detection / Correlation | Socket Cookie 진단 차단 및 upstream Addrspace 수정 조사 | L_kkkxn | Blocked | [View log](2026-12-06/detection-correlation-socket-cookie-diagnostic.md) |
@@ -131,7 +132,7 @@ docs/
 │   ├── 2026-12-04/ (1 Markdown records)
 │   ├── 2026-12-05/ (2 Markdown records)
 │   ├── 2026-12-06/ (5 Markdown records)
-│   └── 2026-12-07/ (1 Markdown record)
+│   └── 2026-12-07/ (2 Markdown records)
 └── technical/
     ├── README.md
     └── YYYY-MM-DD/ (historical technical details)
