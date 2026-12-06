@@ -1,5 +1,8 @@
 # v0.8 Detection — 실측 재개 및 최종 인수 지침
 
+> 최신 재개 지점: [2026-12-06 S1 FD 검증 이후 체크포인트](#10-2026-12-06--s1-fd-committed-live-checkpoint). 아래 1~9절은 진단 이력으로 보존한다. 실제 재개는 로컬 수정 브랜치와 새 검증 기준을 확인한 후 수행한다.
+
+
 2026-12-02 KST / 구현 후보 및 실측 준비 / 팀 승인 또는 실제 전체 검증 기록 아님.
 
 ## 1. 재개 기준
@@ -131,3 +134,9 @@ After the section 7 pause, operator-reported A–D and E–H (local variable, ty
 ### 9.1 Patch build and limited live success
 
 운영자 보고: 최소 apt simulation 0 upgrade/17 new/0 remove, CMake 4.3.4/Ninja 1.13.2/LLVM 21.1.8, v0.27.1 + PR #5470 2-file diff, separate Release binary SHA256 4c88c5ec6f43ff868e495c7e3f4bd7c604e5cf3e65547e05ef92d20307411cdf. Original/patched dry-run 차이에서 Addrspace warnings 3개 위치 제거, nested pointer checks 후 patched compile/live exit 0, stderr empty, one kernel/one user, FD/Cookie/length match true. 기존 producer 소스 미변경, 전체 S1 FD/TCP/same-child/coordinated 및 I2 pending. 상세 빌드 경고와 검증 한계는 [개발 일지](../progress/2026-12-06/detection-correlation-socket-cookie-diagnostic.md).
+
+## 10. 2026-12-06 — S1 FD committed live checkpoint
+
+작업자 보고: `fix/s1-fd-socket-scope` 로컬 소스 커밋 `1cd15d58df775fe89b0c4fab2c85db263fea90cf`, 문서 커밋 `8d0c514`, clean. AF_UNIX 혼입 및 FD 재사용으로 발생한 REJECT 26건을 IPv4 TCP scope filter와 pointer guard로 수정. 기존 Decoder 그대로 9/9 offline, 무경고 compile, P1 1/S1 9/REJECT 0, fd_reused true, live PASS. 검증된 별도 patched binary 및 fixed child script 실행 명령을 사용했다. 이전 detached `7098088`은 역사적 baseline으로 보존. 로컬 수정의 원격 반영과 exact-head CI는 아직 미확인.
+
+다음은 TCP Connect: 기존 offline 5/5 PASS; guarded compile/live는 미수행. 기존 strict stderr, 원본 decoder, 제한 loopback/고정 child 및 승인 조건 유지. 이후 same-child, coordinated 순차 검증. 독립 child match, capture completeness, ownership, 실제 Run, G3/G4/I2 완료를 선언하지 않는다. [새 개발 기록](../progress/2026-12-06/detection-s1-fd-validation-checkpoint.md) · [중간점검](../project-status-2026-12-06.md).

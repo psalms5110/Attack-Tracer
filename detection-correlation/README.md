@@ -1,5 +1,8 @@
 # Detection / Correlation
 
+> 2026-12-06 최신 체크포인트: #194 `5b969e0` 통합 후보 CI 5/5 성공. 로컬 S1 FD 수정 커밋 `1cd15d5` 제한 실측 PASS 및 9/9 회귀(작업자 보고, 원격 미반영 확인). TCP Connect offline 5/5, 실측 대기. 독립 child/ownership/completeness 및 실제 Scenario B는 미검증. [중간점검](../docs/project-status-2026-12-06.md) · [재개 지침](../docs/evaluation/v08-detection-resume-and-handoff.md). 아래 날짜별 이전 기록은 보존한다.
+
+
 > 2026-11-28 최신 통합 후보 #159: CI 3종/6 jobs 성공. [설치 및 실행 재현 가이드](../docs/reproduction-guide.md)가 최신 코드 기준, 환경, DB 없는 검증 및 격리 CI/현장 실행의 구분을 안내한다. 아래 날짜가 명시된 설명은 기존 시점의 역사적 기록이며 현재 기능 상태는 최신 가이드와 [종합 검증](../docs/evaluation/scenario-b-consolidated-validation-20261128.md)을 우선한다. main 미병합, 실제 Lab 및 운영 승인 별도.
 
 이 디렉터리는 Backend가 생성한 **Common Event v0.1.0**을 해석하여 Detection Result를 생성하고, 서로 다른 로그 소스의 관측 관계를 설명 가능한 후보로 연결하는 구현을 관리한다.

@@ -1,5 +1,8 @@
 # Development Log — 2026-12-06
 
+> 후속 상태(2026-12-06): 이 문서는 최초 Cookie/컴파일 진단 당시의 차단 및 제한 성공 이력을 보존한다. 이후 로컬 S1 FD 전체 고정 workload가 제한 실측 PASS한 결과는 [후속 체크포인트](detection-s1-fd-validation-checkpoint.md)를 참조한다. 일반 현장 승인 및 독립 검증은 계속 대기.
+
+
 ## 1. General Information
 
 | Field | Value |

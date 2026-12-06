@@ -1,5 +1,8 @@
 # Frontend — 침해사고 로그 분석 및 공격 추적 플랫폼
 
+> 2026-12-06 최신 체크포인트: #194 `5b969e0` Quality, Local Demo 포함 CI 5종 성공. 합성 데이터 시연과 승인된 실제 데이터 대조는 별개다. 최종 SHA 리허설 및 실제 Run UI 인수는 미완료. [중간점검](../docs/project-status-2026-12-06.md) · [사용자 가이드](../docs/user-guide-v07.md). 아래 이전 기록은 보존한다.
+
+
 > 2026-11-30 통합 검토 후보: #170과 담당자 `feat/frontend-local-data` (7bd45f0)를 통합한다. 신규 CI 및 Local 실제 API 화면은 아직 검증 전이다. 기존 #159 CI 및 설치 절차는 [재현 가이드](../docs/reproduction-guide.md), [종합 검증](../docs/evaluation/scenario-b-consolidated-validation-20261128.md) 참조. 그래프는 Sample과 Local 구현을 구분하며, Local은 기존 #155의 제한·선택·zoom·관계 목록 및 검증된 projection을 유지한다.
 
 침해사고 로그 분석 결과(Event, Detection, Incident, Evidence, Attack Path)를 분석가가 읽기 쉽게 보여주는 웹 화면입니다.

@@ -1,5 +1,8 @@
 # Scenario B v0.5 — 최종 발표 및 시연 실행서
 
+> 2026-12-06: [최신 중간점검](../project-status-2026-12-06.md) 및 [v0.7 사용자 가이드](../user-guide-v07.md)를 우선 확인한다. 실제 전체 Scenario B가 미완료이면 합성 Local Demo를 명시하고 별도의 제한 실측을 구분하여 발표한다. 최종 승인 SHA 및 리허설 결과는 별도 기록한다.
+
+
 2026-11-28 KST · Phase 07-J · 팀 검토용 / 리허설 미실행
 
 기능 기준은 #158 `de23033532d7cc07fbfc69c6f267936d110c4190`, 최신 main 대상 통합 후보는 [#159](https://github.com/psalms5110/2026-fall-semester-capstone/pull/159) `113b4389719fd15e7976d8b82191d0123e8fe7bd` (3 workflows / 6 jobs success). 실행 문서는 [#160](https://github.com/psalms5110/2026-fall-semester-capstone/pull/160) `92fad5d97d446f6f21718ebee9500b2558e7295c`; 조회 시 [Frontend and Backend API Quality Checks](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032543015): completed/success · [Detection Correlation Unit and Contract Tests](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032543153): completed/success · [Ephemeral PostgreSQL to FastAPI Integration](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46032542981): completed/success. 새 문서의 CI 및 팀 승인 별도. 실제 전체 Run·독립 Ground Truth·승인된 시연 DB 미확보. 시연을 위한 공격 실행, DB 쓰기, AWS 변경, 배포를 이 문서가 수행하지 않는다.
