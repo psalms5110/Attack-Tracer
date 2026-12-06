@@ -11,7 +11,6 @@ from dataclasses import dataclass, field
 import hashlib
 import os
 import selectors
-import shlex
 import subprocess
 
 from .conntrack_acquisition import AcquisitionError, _clock_sample, _check_clock
@@ -23,6 +22,7 @@ from .process_observation_producer import (
     PROBE as EXEC_PROBE, ProducerError, _abort, _remaining, MAX_RUN_NS,
 )
 from .socket_identity_replay import SocketReplay, SocketReplayError, replay_socket_operations
+from .fixed_child_launch import _fixed_python_command
 
 MAX_STDOUT = 8192
 _SEQUENCE = ("SOCKET", "COOKIE", "DUP", "COOKIE", "CLOSE",
@@ -157,8 +157,8 @@ tracepoint:syscalls:sys_exit_close /pid == cpid && @pending == 4/
 
 
 PROBE = _build_probe()
-COMMAND = ("/usr/bin/bpftrace", "-q", "-k", "-B", "line", "-e", PROBE,
-           "-c", shlex.join(("/usr/bin/python3", "-I", "-B", "-c", _CHILD)))
+def _command():
+    return _fixed_python_command(PROBE, _CHILD)
 
 
 @dataclass(frozen=True)
@@ -231,7 +231,12 @@ def _read_output(proc, deadline):
 
 
 def _run_fixed(deadline):
-    proc = subprocess.Popen(COMMAND, stdin=subprocess.DEVNULL,
+    with _command() as command:
+        return _run_command(deadline, command)
+
+
+def _run_command(deadline, command):
+    proc = subprocess.Popen(command, stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False,
         start_new_session=True, close_fds=True, cwd="/",
         env={"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"})

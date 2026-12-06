@@ -88,13 +88,16 @@ class SameChildTests(unittest.TestCase):
 
     def test_fixed_command_and_child_source(self):
         path = Path("/tmp/private test/child.u1")
-        cmd = s._command(45001, path)
-        self.assertEqual(cmd[0], "/usr/bin/bpftrace")
-        self.assertIn("-k", cmd)
-        self.assertNotIn("--unsafe", cmd)
-        self.assertIn("same_child_connect import _child_main", cmd[-1])
-        self.assertIn(str(path), cmd[-1])
-        self.assertIn("45001", cmd[-1])
+        with s._command(45001, path) as cmd:
+            self.assertEqual(cmd[0], "/usr/bin/bpftrace")
+            self.assertIn("-k", cmd)
+            self.assertNotIn("--unsafe", cmd)
+            child = Path(cmd[-1].split()[3])
+            source = child.read_text()
+            self.assertIn("same_child_connect import _child_main", source)
+            self.assertIn(str(path), source)
+            self.assertIn("45001", source)
+        self.assertFalse(child.exists())
         with self.assertRaises(ValueError):
             s._command(0, path)
 

@@ -120,8 +120,13 @@ class CoordinatedTests(unittest.TestCase):
             self.assertFalse((path/(c._READY+".tmp")).exists())
             with self.assertRaises(c.ProducerError):
                 c._publish(path, c._READY)
-            self.assertIn("coordinated_witness import _child_main",
-                          c._command(LOCAL[1], path/c.same._FILENAME)[-1])
+            with c._command(LOCAL[1], path/c.same._FILENAME) as cmd:
+                child = Path(cmd[-1].split()[3])
+                source = child.read_text()
+                self.assertIn("coordinated_witness import _child_main", source)
+                self.assertIn(str(path/c.same._FILENAME), source)
+                self.assertIn(str(LOCAL[1]), source)
+            self.assertFalse(child.exists())
 
     def test_wait_event_and_early_failure(self):
         event = threading.Event()
