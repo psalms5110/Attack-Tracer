@@ -31,3 +31,7 @@
 ## Next steps
 
 TCP Connect guarded compile/live → independent same-child → coordinated field gate → 전체 회귀/CI 및 인수. 기존 엄격한 검증 경계와 별도 현장 승인 유지. 자세한 전체 상태는 [2026-12-06 중간점검](../../project-status-2026-12-06.md).
+
+## Follow-up — same day
+
+Kali 제한 로컬 Witness 9/9 및 Detection 777/777 PASS(작업자 보고, `4f71b93`); #198 `96b9b72` CI 3/3 성공 및 Detection 병합 `9d0a712`. #199 통합 후보 반영/신규 CI 대기. 실제 동일 Run, 독립 Ground Truth, DB/UI 인수, 운영 배포는 미검증. 위 FD checkpoint는 당시 기록으로 보존한다. [FD 검증](https://github.com/psalms5110/2026-fall-semester-capstone/blob/96b9b72ce7b2ba77d4f607068c78a5436fe394b9/docs/technical/2026-12-06/s1-fd-lifecycle-live-validation.md) · [TCP/Same-child/Coordinated 검증](https://github.com/psalms5110/2026-fall-semester-capstone/blob/96b9b72ce7b2ba77d4f607068c78a5436fe394b9/docs/technical/2026-12-06/s1-tcp-same-child-coordinated-live-validation.md).

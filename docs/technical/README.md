@@ -1,6 +1,6 @@
 # Technical Record Archive
 
-> 2026-12-06 최신 [중간점검](../project-status-2026-12-06.md) 및 [S1 FD 검증 기록](../progress/2026-12-06/detection-s1-fd-validation-checkpoint.md). 로컬 FD 상세 기술 문서는 아직 원격 반영을 확인하지 못했으므로 링크를 만들지 않는다. 아래 12월 기술 기록은 #194 기준 실제 존재하는 파일을 연결한다.
+> 2026-12-06 최신 [중간점검](../project-status-2026-12-06.md) 및 원격 Detection 기술 기록: [FD 검증](https://github.com/psalms5110/2026-fall-semester-capstone/blob/96b9b72ce7b2ba77d4f607068c78a5436fe394b9/docs/technical/2026-12-06/s1-fd-lifecycle-live-validation.md) · [TCP/Same-child/Coordinated 검증](https://github.com/psalms5110/2026-fall-semester-capstone/blob/96b9b72ce7b2ba77d4f607068c78a5436fe394b9/docs/technical/2026-12-06/s1-tcp-same-child-coordinated-live-validation.md). #199 반영 전이므로 정확한 원격 커밋 링크를 사용한다. 아래 기존 기술 기록은 보존한다.
 
 
 2026-11-23~29의 세부 구현·검증 기록을 원래 날짜와 파일명으로 보존한다. 기본 진입점은 [Development Log Index](../progress/README.md)다. 아래 문서는 과거 시점의 상태 및 검증 범위를 기록하며 실제 전체 Scenario B의 독립 검증 완료를 의미하지 않는다. [이동 전 스냅샷](https://github.com/psalms5110/2026-fall-semester-capstone/tree/ddded3ebc174f8bee3a229364366370532defab6/docs/progress).

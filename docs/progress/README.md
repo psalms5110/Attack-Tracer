@@ -15,7 +15,7 @@
 
 | Date | Work Area | Task | Author | Status | Log |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 | Detection / Correlation | S1 FD 제한 실측 및 회귀 9/9; TCP offline 5/5 | psalms5110 | In Progress (로컬 검증 완료, 원격 통합 대기) | [View log](2026-12-06/detection-s1-fd-validation-checkpoint.md) |
+| 2026-12-06 | Detection / Correlation | 제한 로컬 Witness 9/9, 777/777 회귀; #198 병합, #199 대기 | psalms5110 | In Progress (통합 대기) | [View log](2026-12-06/detection-s1-fd-validation-checkpoint.md) · [최신 상태](../project-status-2026-12-06.md) |
 | 2026-12-06 | Detection / Correlation | Socket Cookie 진단 차단 및 upstream Addrspace 수정 조사 | psalms5110 | Blocked | [View log](2026-12-06/detection-correlation-socket-cookie-diagnostic.md) |
 | 2026-12-06 | Shared | Backend 동시 성능 실측 결과 정리 및 API 입력 경계 보완 | psalms5110 | In Progress | [View log](2026-12-06/shared-backend-api-boundary-review.md) |
 | 2026-12-05 | Shared | Lab 오프라인 안정화, RAW 인수 및 Backend Snapshot·동시 저장 회귀 검증 (지원 브랜치; 실제 Run 대기) | psalms5110 | In Progress | [View log](2026-12-05/shared-lab-backend-stabilization.md) |
