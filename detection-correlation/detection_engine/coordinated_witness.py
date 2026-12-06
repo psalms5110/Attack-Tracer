@@ -10,7 +10,6 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 import os
 from pathlib import Path
-import shlex
 import socket
 import subprocess
 import sys
@@ -30,6 +29,7 @@ from .conntrack_decode import TcpTuple
 from .process_identity import _check_scope, _number, read_process_scope, read_self_reference
 from .process_observation_producer import ProducerError, _remaining, MAX_RUN_NS
 from .witness_diagnostic import WitnessDiagnostic, compare_witness_diagnostics
+from .fixed_child_launch import _fixed_python_command
 
 LISTEN_NS = 25_000_000_000
 TOTAL_NS = 28_000_000_000
@@ -125,9 +125,14 @@ def _command(port, path):
     root = str(Path(__file__).resolve().parent.parent)
     script = ("import sys; sys.path.insert(0, " + repr(root) + "); "
               "from detection_engine.coordinated_witness import _child_main; _child_main()")
-    return ("/usr/bin/bpftrace", "-q", "-k", "-B", "line", "-e", kernel.PROBE,
-            "-c", shlex.join(("/usr/bin/python3", "-I", "-B", "-c",
-                              script, str(port), str(path))))
+    return _fixed_python_command(kernel.PROBE, script,
+                                 arguments=(str(port), str(path)))
+
+
+def _run_fixed(deadline, port, path):
+    # Keep the script alive in the worker until tracer supervision has ended.
+    with _command(port, path) as command:
+        return same._run_command(deadline, command)
 
 
 def _single_snapshot(snapshot, expected_tuple):
@@ -229,7 +234,7 @@ def capture_coordinated_connect(*, expected_scope, outside_scope,
                                  ready_event=ready, new_event=new)
                 _wait_event(ready, work_deadline, nf)
                 launch_ns = time.monotonic_ns()
-                tf = pool.submit(same._run_command, work_deadline, _command(local[1], path))
+                tf = pool.submit(_run_fixed, work_deadline, local[1], path)
                 _wait_marker(directory, _READY, euid, work_deadline, nf, tf)
                 _wait_event(new, work_deadline, nf, tf)
                 server.settimeout(_remaining(work_deadline))

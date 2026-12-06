@@ -9,7 +9,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import hashlib
 from pathlib import Path
-import shlex
 import socket
 import subprocess
 import sys
@@ -29,6 +28,7 @@ from .socket_observation_producer import (
     _emit, _IDENTITY, _ID_ARGS, _read_output, MAX_STDOUT,
 )
 from .socket_identity_replay import SocketReplay, SocketReplayError, replay_socket_operations
+from .fixed_child_launch import _fixed_python_command
 
 _LOOPBACK = "127.0.0.1"
 _CHILD = """import socket,sys
@@ -147,8 +147,7 @@ PROBE = _build_probe()
 def _command(port):
     # Private helper: only called with port of our own bound listener.
     _port(port)
-    return ("/usr/bin/bpftrace", "-q", "-k", "-B", "line", "-e", PROBE,
-            "-c", shlex.join(("/usr/bin/python3", "-I", "-B", "-c", _CHILD, str(port))))
+    return _fixed_python_command(PROBE, _CHILD, arguments=(str(port),))
 
 
 @dataclass(frozen=True)
@@ -212,7 +211,12 @@ def _decode(raw, *, expected_scope, start_ns, end_ns, clk_tck,
 
 
 def _run_fixed(deadline, port):
-    proc = subprocess.Popen(_command(port), stdin=subprocess.DEVNULL,
+    with _command(port) as command:
+        return _run_command(deadline, command)
+
+
+def _run_command(deadline, command):
+    proc = subprocess.Popen(command, stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False,
         start_new_session=True, close_fds=True, cwd="/",
         env={"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"})

@@ -1,5 +1,6 @@
 """Offline fixed S1 source and replay tests; no actual bpftrace or network."""
 import hashlib
+from pathlib import Path
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -20,10 +21,14 @@ def decode(data):
 
 class KernelFdProducerTests(unittest.TestCase):
     def test_fixed_source(self):
-        self.assertEqual(p.COMMAND[0], "/usr/bin/bpftrace")
-        self.assertIn("-k", p.COMMAND)
-        self.assertNotIn("--unsafe", p.COMMAND)
-        self.assertIn("/usr/bin/python3", p.COMMAND[-1])
+        with p._command() as cmd:
+            self.assertEqual(cmd[0], "/usr/bin/bpftrace")
+            self.assertIn("-k", cmd)
+            self.assertNotIn("--unsafe", cmd)
+            self.assertEqual(cmd[-1].split()[:3], ["/usr/bin/python3", "-I", "-B"])
+            child = Path(cmd[-1].split()[3])
+            self.assertTrue(child.read_text().endswith(p._CHILD))
+        self.assertFalse(child.exists())
         for op in ("socket", "getsockopt", "fcntl", "close"):
             self.assertIn("sys_enter_" + op, p.PROBE)
             self.assertIn("sys_exit_" + op, p.PROBE)
@@ -68,7 +73,10 @@ class KernelFdProducerTests(unittest.TestCase):
               patch.object(p, "_remaining", return_value=1),
               patch.object(p, "_abort") as abort):
             self.assertEqual(p._run_fixed(100), output())
-        self.assertEqual(launch.call_args.args, (p.COMMAND,))
+        cmd, = launch.call_args.args
+        self.assertEqual(cmd[:-1], ("/usr/bin/bpftrace", "-q", "-k", "-B", "line",
+                                    "-e", p.PROBE, "-c"))
+        self.assertFalse(Path(cmd[-1].split()[3]).exists())
         self.assertFalse(launch.call_args.kwargs["shell"])
         self.assertTrue(launch.call_args.kwargs["start_new_session"])
         abort.assert_not_called()

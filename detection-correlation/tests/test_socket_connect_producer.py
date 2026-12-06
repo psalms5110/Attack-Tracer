@@ -1,5 +1,6 @@
 """Synthetic kernel connect transport and fixed probe contracts."""
 import hashlib
+from pathlib import Path
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -36,14 +37,17 @@ class KernelConnectTests(unittest.TestCase):
             self.assertIn(term, p.PROBE)
         self.assertIn("127.0.0.1", p._CHILD)
         self.assertNotIn("send", p._CHILD)
-        cmd = p._command(45001)
-        self.assertEqual(cmd[0], "/usr/bin/bpftrace")
-        self.assertIn("-k", cmd)
-        self.assertNotIn("--unsafe", cmd)
+        with p._command(45001) as cmd:
+            self.assertEqual(cmd[0], "/usr/bin/bpftrace")
+            self.assertIn("-k", cmd)
+            self.assertNotIn("--unsafe", cmd)
+            child = Path(cmd[-1].split()[3])
+            self.assertIn("sys.argv[1:] = ['45001']", child.read_text())
+            self.assertTrue(child.read_text().endswith(p._CHILD))
+        self.assertFalse(child.exists())
         self.assertEqual(p.PROBE.count("@fd = (int64)args.fd;"), 3)
         self.assertEqual(p.PROBE.count("(int64)args.fd == @socketfd"), 2)
         self.assertNotIn("@fd = args.fd;", p.PROBE)
-        self.assertIn("45001", cmd[-1])
 
     def test_fixed_socket_and_connect_scope(self):
         self.assertIn(
@@ -109,7 +113,10 @@ class KernelConnectTests(unittest.TestCase):
               patch.object(p, "_remaining", return_value=1),
               patch.object(p, "_abort") as abort):
             self.assertEqual(p._run_fixed(100, 45001), output())
-        self.assertEqual(launch.call_args.args, (p._command(45001),))
+        cmd, = launch.call_args.args
+        self.assertEqual(cmd[:-1], ("/usr/bin/bpftrace", "-q", "-k", "-B", "line",
+                                    "-e", p.PROBE, "-c"))
+        self.assertFalse(Path(cmd[-1].split()[3]).exists())
         self.assertFalse(launch.call_args.kwargs["shell"])
         self.assertTrue(launch.call_args.kwargs["start_new_session"])
         abort.assert_not_called()

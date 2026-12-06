@@ -11,7 +11,6 @@ from dataclasses import dataclass, field
 import hashlib
 import os
 from pathlib import Path
-import shlex
 import socket
 import stat
 import subprocess
@@ -28,6 +27,7 @@ from .process_identity import (
 from .process_observation_producer import ProducerError, _abort, _remaining, MAX_RUN_NS
 from .socket_identity_replay import SocketReplay, replay_socket_operations
 from .witness_diagnostic import MAX_REFERENCE_LAG_NS
+from .fixed_child_launch import _fixed_python_command
 
 _FILENAME = "child.u1"
 _MAX_FRAME = len(user._MAGIC) + user._LENGTH.size + SIZE + user._MAX_OPERATIONS
@@ -96,13 +96,13 @@ def _command(port, path):
     root = str(Path(__file__).resolve().parent.parent)
     script = ("import sys; sys.path.insert(0, " + repr(root) + "); "
               "from detection_engine.same_child_connect import _child_main; _child_main()")
-    return ("/usr/bin/bpftrace", "-q", "-k", "-B", "line", "-e", kernel.PROBE,
-            "-c", shlex.join(("/usr/bin/python3", "-I", "-B", "-c",
-                              script, str(port), str(path))))
+    return _fixed_python_command(kernel.PROBE, script,
+                                 arguments=(str(port), str(path)))
 
 
 def _run_fixed(deadline, port, path):
-    return _run_command(deadline, _command(port, path))
+    with _command(port, path) as command:
+        return _run_command(deadline, command)
 
 
 def _run_command(deadline, command):
