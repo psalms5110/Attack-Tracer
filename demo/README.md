@@ -1,18 +1,18 @@
-# Local Demo — 독립 합성 시연 환경
+# Attack Tracer — Local Demo (독립 합성 시연 환경)
 
 ## 목적 및 범위
 
-팀원 개인 PC에서 AWS, Tailscale, SSH, 팀 PostgreSQL 비밀번호 없이 현재 통합 후보를 실행한다. 실제 DB에 합성 데이터를 넣지 않는다. Python/Node는 이미지 내부에 설치된다. Docker Engine + Compose v2 (Linux containers) 또는 Docker Desktop이 필요하다. Windows/macOS/Linux에서 사용할 수 있도록 구성했지만 각 OS 실사용 검증은 별도다. 로컬 개인 PC 전용; 공유 PC, 공개 서버, 원격 Docker context에 실행하지 않는다.
+개인 PC에서 AWS, Tailscale, SSH, 팀 PostgreSQL 비밀번호 없이 현재 통합 후보를 실행한다. 실제 DB에 합성 데이터를 넣지 않는다. Python/Node는 이미지 내부에 설치된다. Docker Engine + Compose v2 (Linux containers) 또는 Docker Desktop이 필요하다. Windows/macOS/Linux에서 사용할 수 있도록 구성했지만 각 OS 실사용 검증은 별도다. 로컬 개인 PC 전용; 공유 PC, 공개 서버, 원격 Docker context에 실행하지 않는다.
 
 ## 실행
 
-최종 main의 새 clone에서 실행한다. 2026-12-07 기능 통합 기준 `439b98b`와 [최종 검증 기록](../docs/project-status-2026-12-07.md)을 확인한다. 기존 작업 트리는 변경하지 않는다.
+Attack-Tracer의 main을 새로 clone하여 실행한다. 2026-12-07 원본 기능 통합 기준 `439b98b`는 [과거 검증 기록](../docs/project-status-2026-12-07.md)에 보존되어 있으며 정제된 저장소의 SHA와 다르다. 기존 작업 트리는 변경하지 않는다.
 
-Git과 Docker Desktop(Windows/macOS, Linux containers 모드) 또는 Docker Engine + Compose v2(Linux)를 설치하고 Docker를 시작한다. GitHub 비공개 저장소에 접근 가능한 본인 계정으로 인증한다. 비밀번호나 토큰을 명령어 또는 저장소에 기록하지 않는다.
+Git과 Docker Desktop(Windows/macOS, Linux containers 모드) 또는 Docker Engine + Compose v2(Linux)를 설치하고 Docker를 시작한다. 저장소가 비공개 상태인 경우 접근 권한이 있는 본인 계정으로 인증한다. 비밀번호나 토큰을 명령어 또는 저장소에 기록하지 않는다.
 
 ```bash
-git clone --branch main https://github.com/psalms5110/2026-fall-semester-capstone.git capstone-local-demo
-cd capstone-local-demo
+git clone --branch main https://github.com/psalms5110/Attack-Tracer.git attack-tracer
+cd attack-tracer
 git rev-parse HEAD
 docker context show
 docker compose version

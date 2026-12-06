@@ -1,18 +1,20 @@
-# Incident Log Analysis & Attack Trace Platform — User Guide
+# Attack Tracer — User Guide
 
 침해사고 로그 분석 및 공격 추적 플랫폼 사용자 설명서
 
 | 항목 | 내용 |
 | --- | --- |
-| 프로그램 | Incident Log Analysis & Attack Trace Platform |
+| 프로그램 | Attack Tracer (Incident Log Analysis & Attack Trace Platform) |
 | 문서 버전 | v0.7 사용자 가이드 |
 | 작성 기준 | 2026-12-07 KST |
-| 기능 검토 기준 | [main · 439b98b](https://github.com/psalms5110/2026-fall-semester-capstone/tree/439b98b817060e458ae657dfc4bacb0cca9466a0) |
+| 원본 기능 검토 기준 | [main · 439b98b](https://github.com/psalms5110/2026-fall-semester-capstone/tree/439b98b817060e458ae657dfc4bacb0cca9466a0) |
 | 대상 | 보안 분석 입문자, 프로젝트 사용자, 시연 및 기술 검토 담당자 |
 | 실행 환경 | 개인 PC의 Docker 기반 독립 합성 시연 환경 |
 | 개발 상태 | main 통합 완료, 운영 배포 및 실제 전체 Scenario B 미검증 |
 
 > 이 설명서는 현재 구현된 플랫폼의 사용 방법과 분석 결과의 해석 기준을 안내한다. 최종 기능은 #183을 통해 main에 통합되었다. 실행에는 main의 검증 기준을 사용한다. 실제 보안 사고 대응에 사용하기 위한 운영 인증·인가, 실측 정확도, 연속 수집 및 배포 검증은 완료되지 않았다.
+
+> 저장소 이전 안내: 아래 설치 명령은 Attack-Tracer 저장소를 사용한다. 과거 PR, CI 링크 및 SHA는 원본 비공개 저장소의 역사적 검증 기록이며 외부에서 접근하지 못할 수 있다. 정제 후 로컬 회귀 검증 범위는 [README](README.md)를 참고한다.
 
 ## 목차
 
@@ -178,8 +180,8 @@ Python과 Node.js는 Demo 이미지에서 준비되므로 시연만을 위해 �
 Git Bash, PowerShell 또는 Linux/macOS 터미널에서 실행한다. Docker를 먼저 시작한다.
 
 ```bash
-git clone --branch main https://github.com/psalms5110/2026-fall-semester-capstone.git capstone-local-demo
-cd capstone-local-demo
+git clone --branch main https://github.com/psalms5110/Attack-Tracer.git attack-tracer
+cd attack-tracer
 git rev-parse HEAD
 git status --short
 docker context show

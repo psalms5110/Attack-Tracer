@@ -1,20 +1,26 @@
-# Incident Log Analysis & Attack Trace Platform
+# Attack Tracer
+
+Incident Log Analysis & Attack Trace Platform
 
 침해사고 로그 분석 및 공격 추적 플랫폼
 
-2026 Fall Semester Capstone Design · 4인 팀 프로젝트
+2026 Fall Semester Capstone Design에서 시작한 4인 팀 보안 소프트웨어 개발 프로젝트
 
 서로 다른 Web·Network·Host 로그를 공통 이벤트로 변환하고, 규칙 기반 탐지와 근거에 기반한 상관분석으로 침해사고 후보를 재구성한다. 조회 API와 웹 화면을 통해 탐지 결과, 증거 참조, 공격 타임라인 및 추정 공격 경로를 분석한다.
 
 최종 기능 통합: 2026-12-07 KST · [PR #183](https://github.com/psalms5110/2026-fall-semester-capstone/pull/183) · `439b98b817060e458ae657dfc4bacb0cca9466a0`. 실제 동일 Run의 전체 인과관계 및 독립 Ground Truth는 미검증이며, 통합 시연은 격리 합성 데이터로 수행했다.
+
+> 저장소 이전 안내: Attack Tracer는 기존 캡스톤의 정제된 main 이력을 이전한 저장소다. 아래의 과거 PR, CI 링크 및 커밋 SHA는 원본 비공개 저장소의 당시 검증 근거이며 외부에서 접근하지 못할 수 있다. 원본 이력의 SHA와 정제된 이력의 SHA는 다르다.
+>
+> 정제 후 로컬 검증 기준: `04aa0759aea3955c36e90f00708ef37e7088b5f3`. Detection 797/797, Backend 79/79, Lab 31/31 회귀 테스트 통과(총 907개), Frontend lint 오류 0건(경고 3건), production build 성공(실행자 보고). 신규 GitHub Actions 실행, 실제 PostgreSQL/AWS 통합 재검증 및 전체 실측 Scenario B 검증을 의미하지 않는다.
 
 ## Quick Start — Local Demo
 
 개인 PC의 Docker Engine / Docker Desktop(Linux containers), Compose v2, Git 및 이미지 다운로드 인터넷이 필요하다. AWS·Tailscale·팀 PostgreSQL은 사용하지 않는다. 로컬 Docker context, 기존 동일 프로젝트 및 포트 18080 충돌이 없는지 먼저 확인한다.
 
 ```bash
-git clone --branch main https://github.com/psalms5110/2026-fall-semester-capstone.git capstone-local-demo
-cd capstone-local-demo
+git clone --branch main https://github.com/psalms5110/Attack-Tracer.git attack-tracer
+cd attack-tracer
 git rev-parse HEAD
 docker context show
 docker compose version
