@@ -1,0 +1,167 @@
+name: Temporary Report Screenshots
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/report-screenshots.yml'
+permissions:
+  contents: read
+concurrency:
+  group: report-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compose-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate dedicated Compose configuration
+        run: docker compose -f demo/compose.yaml config --quiet
+      - name: Build and run disposable synthetic stack
+        run: docker compose -f demo/compose.yaml up --build -d --wait --wait-timeout 180
+      - name: Verify loopback exposure and no database or API host ports
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          base = ["docker", "compose", "-f", "demo/compose.yaml"]
+          for service in ("db", "api", "web"):
+              ident = subprocess.check_output(base + ["ps", "-q", service], text=True).strip()
+              data = json.loads(subprocess.check_output(["docker", "inspect", ident]))[0]
+              bindings = data["HostConfig"]["PortBindings"] or {}
+              if service == "web":
+                  assert bindings == {"8080/tcp": [{"HostIp": "127.0.0.1", "HostPort": "18080"}]}
+              else:
+                  assert not bindings
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install CI-only Chromium driver
+        working-directory: frontend
+        run: |
+          npm ci
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify standalone built UI against real disposable API
+        working-directory: frontend
+        run: node e2e/ci-local-demo.mjs
+      - name: Capture real Local API UI with synthetic data
+        working-directory: frontend
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { mkdir, writeFile } from 'node:fs/promises';
+          import { chromium } from 'playwright';
+          const origin = 'http://127.0.0.1:18080';
+          const dir = '../report-screenshots';
+          await mkdir(dir, { recursive: true });
+          const browser = await chromium.launch({headless: true});
+          const captured = [];
+          try {
+            const page = await browser.newPage({viewport:{width:1600,height:1000},deviceScaleFactor:1});
+            const get = async path => {
+              const response = await page.request.get(origin + path);
+              assert.equal(response.status(),200);
+              return response.json();
+            };
+            const events = await get('/api/v1/events?limit=100');
+            const detections = await get('/api/v1/detections?limit=100');
+            const incidents = await get('/api/v1/incidents?limit=100');
+            assert.deepEqual([events.total,detections.total,incidents.total],[8,5,1]);
+            const incident = incidents.items[0];
+            const incidentPath = '/incidents/' + encodeURIComponent(incident.incident_id);
+            const stored = await get('/api/v1' + incidentPath);
+            const graph = await get('/api/v1' + incidentPath + '/attack-path');
+            assert.equal(stored.correlation_reasons.length,4);
+            assert.deepEqual([graph.nodes.length,graph.edges.length],[9,11]);
+            async function open(path, ready) {
+              await page.setViewportSize({width:1600,height:1000});
+              await page.goto(origin+path);
+              await ready();
+              await page.waitForLoadState('networkidle');
+              await page.evaluate(async()=>{await document.fonts.ready;});
+            }
+            async function capture(name, expand=true) {
+              if(expand){
+                const delta=await page.locator('main').evaluate(el=>Math.max(0,el.scrollHeight-el.clientHeight));
+                if(delta>0) await page.setViewportSize({width:1600,height:Math.min(2600,1000+delta+24)});
+              }
+              await page.locator('main').evaluate(el=>{el.scrollTop=0});
+              await page.screenshot({path:dir+'/'+name,animations:'disabled'});
+              captured.push(name);
+              console.log('Captured '+name+' '+page.url());
+            }
+            await open('/?source=local', async()=>{
+              const charts=page.getByTestId('local-detection-statistics').getByTestId('detection-statistics');
+              await charts.waitFor();
+              assert.equal(await charts.getAttribute('data-total'),'5');
+              await page.getByTestId('local-log-source-chart').waitFor();
+              for(const id of ['events','detections','incidents']) await page.getByTestId('local-total-'+id).waitFor();
+            });
+            await capture('01-dashboard.png');
+            await open('/events?source=local',async()=>{
+              await page.locator('main tbody tr').first().waitFor();
+              assert.equal(await page.locator('main tbody tr').count(),8);
+            });
+            await capture('02-events.png',false);
+            await open('/detections?source=local',async()=>{
+              const rows=page.getByTestId('local-detection-table').locator('tbody tr');
+              await rows.first().waitFor();
+              assert.equal(await rows.count(),5);
+            });
+            await capture('03-detections.png',false);
+            const det=detections.items.find(d=>d.rule_id==='DET-002') ?? detections.items[0];
+            await open('/detections/'+encodeURIComponent(det.detection_id)+'?source=local',async()=>{
+              await page.getByTestId('local-detection-detail').getByRole('heading',{name:/Related Events/}).waitFor();
+            });
+            await capture('04-detection-detail.png');
+            await open('/incidents?source=local',async()=>{
+              const rows=page.getByTestId('local-incident-table').locator('tbody tr');
+              await rows.first().waitFor();
+              assert.equal(await rows.count(),1);
+            });
+            await capture('05-incidents.png',false);
+            await open(incidentPath+'?source=local',async()=>{
+              await page.getByRole('heading',{name:'Correlation Reasons (4)',exact:true}).waitFor();
+            });
+            await capture('06-incident-overview.png');
+            await open(incidentPath+'?source=local&tab=timeline',async()=>{
+              const timeline=page.getByTestId('local-detail-timeline');
+              await timeline.waitFor();
+              assert.equal(await timeline.locator(':scope > li').count(),8);
+            });
+            await capture('07-timeline.png');
+            await open(incidentPath+'?source=local&tab=path',async()=>{
+              const panel=page.getByTestId('local-attack-path-graph');
+              await panel.waitFor();
+              assert.equal(await panel.getByTestId('graph-node').count(),9);
+              assert.equal(await panel.getByTestId('graph-edge').count(),11);
+            });
+            await capture('08-attack-path.png',false);
+            await page.getByTestId('local-attack-path-graph').screenshot({path:dir+'/08b-attack-path-graph.png',animations:'disabled'});
+            captured.push('08b-attack-path-graph.png');
+            await open('/events/web_n?source=local',async()=>{
+              const detail=page.getByTestId('local-event-detail');
+              await detail.getByTestId('controlled-event-action').waitFor();
+              await detail.getByRole('button',{name:'Load evidence metadata'}).click();
+              await detail.getByText('Raw reference exists',{exact:true}).waitFor();
+            });
+            await capture('09-evidence.png');
+            await writeFile(dir+'/capture-manifest.json',JSON.stringify({source:'Disposable Local Demo; synthetic fixtures; actual browser screenshots',base_commit:'f1b5e4c058060059c6c818140d44328cd12b87e2',workflow_commit:process.env.GITHUB_SHA,run_id:process.env.GITHUB_RUN_ID,events:8,detections:5,incidents:1,reasons:4,nodes:9,edges:11,files:captured},null,2));
+          } finally { await browser.close(); }
+          JS
+      - name: Upload report screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: attack-tracer-report-screenshots
+          path: report-screenshots/
+          if-no-files-found: warn
+          retention-days: 3
+      - name: Print bounded synthetic stack logs on failure
+        if: failure()
+        run: docker compose -f demo/compose.yaml logs --tail 35
+      - name: Stop and remove only demo containers and networks
+        if: always()
+        run: docker compose -f demo/compose.yaml down
