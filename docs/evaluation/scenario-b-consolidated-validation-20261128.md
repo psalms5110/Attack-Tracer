@@ -86,11 +86,11 @@ Source references: [Evidence gate](../../backend/app/api/evidence_access.py), [A
 - DB migration/복구 및 운영 접근: 미승인
 - main 병합/배포 결정: 미승인
 
-[Release readiness](../release-readiness.md) 및 [최종 검토](../scenario-b-final-review.md) 참조. 과거 개별 PR은 팀 합의 전 별도 병합/종료하지 않는다. 공식 진척도나 배포 여부를 변경하는 문서가 아니다.
+[Release readiness](../history/release-readiness.md) 및 [최종 검토](../history/scenario-b-final-review.md) 참조. 과거 개별 PR은 팀 합의 전 별도 병합/종료하지 않는다. 공식 진척도나 배포 여부를 변경하는 문서가 아니다.
 
 ## 8. #159 exact integration candidate verification and reproduction
 
-Exact head `113b4389719fd15e7976d8b82191d0123e8fe7bd`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194739) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194901) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194915) all completed/success, all 6 jobs success. #159 adds Markdown only over #158; current code benchmark and CI results remain separate from real Lab. [설치·실행 재현 가이드](../reproduction-guide.md) records exact observed dependencies, CI result counts, known three lint warnings, no-DB local commands and CI-only seed boundary. G2 CI verified at #159; team approval remains pending. New guide PR head is separate; no local run or final approval claim.
+Exact head `113b4389719fd15e7976d8b82191d0123e8fe7bd`: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194739) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194901) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194915) all completed/success, all 6 jobs success. #159 adds Markdown only over #158; current code benchmark and CI results remain separate from real Lab. [설치·실행 재현 가이드](../history/reproduction-guide.md) records exact observed dependencies, CI result counts, known three lint warnings, no-DB local commands and CI-only seed boundary. G2 CI verified at #159; team approval remains pending. New guide PR head is separate; no local run or final approval claim.
 
 ## 9. Phase 07-J 시연 준비
 

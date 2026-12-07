@@ -1,6 +1,6 @@
 # Full Scenario B Incident Reconstruction — integration preview v0.1.0
 
-> **문서 통합 주석 (2026-11-25 KST):** [PR #91](https://github.com/psalms5110/2026-fall-semester-capstone/pull/91)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/cb629abaf26a1c0b650ea9b577818902f4bc446e/docs/correlation/scenario-b-incident-reconstruction.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45411250748)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. 후속 #92–95에서 합성 Path·저장 인계·DB/API·브라우저 검증을 진행했다. 실제 원본 입력부터의 전체 검증은 남아 있다. [최신 검증 기준선](../project-status-2026-11-25.md).
+> **문서 통합 주석 (2026-11-25 KST):** [PR #91](https://github.com/psalms5110/2026-fall-semester-capstone/pull/91)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/cb629abaf26a1c0b650ea9b577818902f4bc446e/docs/correlation/scenario-b-incident-reconstruction.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45411250748)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. 후속 #92–95에서 합성 Path·저장 인계·DB/API·브라우저 검증을 진행했다. 실제 원본 입력부터의 전체 검증은 남아 있다. [최신 검증 기준선](../history/project-status-2026-11-25.md).
 
 
 Status: synthetic prototype, tests authored; CI pending at authoring.

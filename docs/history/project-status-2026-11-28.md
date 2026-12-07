@@ -1,5 +1,7 @@
 # Capstone 중간 개발 현황 및 통합 검증 보고서 — v0.6
 
+> Historical record — 작성 당시의 개발·검증 근거다. 현재 기준은 [Documentation](../README.md), [Validation](../validation.md), [Integration Guide](../integration-guide.md)를 참고한다.
+
 2026-11-28 (KST) · 팀 내부 검토용 · 공식 진척률 및 병합 승인 기록 아님
 
 ## 1. 프로젝트 목표 및 현재 단계
@@ -42,7 +44,7 @@
 - 직접 평가기, JSON v1.0/v1.1(제외 행 포함), CSV에서 빈 ID·경계 공백·NUL 거부.
 - 자동 trim/병합 없이 잘못된 입력을 거부. 정상 opaque ID, 대소문자 구분, 내부 공백 및 서로 다른 target의 ID 재사용 유지.
 - 기존 지표 계산식, 출력 schema, provenance flag 유지. 이전에 허용된 잘못된 JSON/direct ID는 호환성 변경 대상이다.
-- 실제 중복 집계 발생 또는 기존 실측 지표 왜곡이 확인되었다는 의미는 아니다. [상세 변경 기록](technical/2026-11-28/evaluation-case-id-integrity.md).
+- 실제 중복 집계 발생 또는 기존 실측 지표 왜곡이 확인되었다는 의미는 아니다. [상세 변경 기록](../technical/2026-11-28/evaluation-case-id-integrity.md).
 
 ### #162 정확한 head의 CI 결과
 
@@ -65,9 +67,9 @@ Detection job 로그에서 609 tests OK, Backend Incident 11 tests OK, shared co
 | Incident page 32 rows | 106.073 → 19.169 ms | #157, cursor 226 → 6 |
 | Timeline 7 Events / 3 Reasons | 10.452 → 5.561 ms | #158, cursor 14 → 6 |
 
-위 수치는 이전 동일 runner 내 paired 합성 결과이며 #162의 새 수치로 재명명하지 않는다. SQL cursor 실행 수는 실제 network round-trip 수가 아니다. 작은 입력에서의 회귀, 운영 동시성·실측 처리량·SLA 미검증 등 한계는 [성능 종합 보고서](evaluation/scenario-b-synthetic-performance-summary.md) 및 [종합 검증 보고서](evaluation/scenario-b-consolidated-validation-20261128.md)를 따른다.
+위 수치는 이전 동일 runner 내 paired 합성 결과이며 #162의 새 수치로 재명명하지 않는다. SQL cursor 실행 수는 실제 network round-trip 수가 아니다. 작은 입력에서의 회귀, 운영 동시성·실측 처리량·SLA 미검증 등 한계는 [성능 종합 보고서](../evaluation/scenario-b-synthetic-performance-summary.md) 및 [종합 검증 보고서](../evaluation/scenario-b-consolidated-validation-20261128.md)를 따른다.
 
-실제 관측은 11/19 Recon-Web 단일 실행(7 Common Events, DET-001 1, DET-002 2, inferred 후보 1, Incident 0)과 11/26 별개 정상 probe(5 files/29 lines, 10 Events, 지원 밖 19, 수집/schema 오류 0, DET-003/004 각 1)로 구분한다. 서로 다른 실행을 합치지 않는다. 정상 probe의 규칙 일치는 침해 성공이 아니다. [Recon-Web 기록](progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md) · [정상 probe 기록](technical/2026-11-26/scenario-b-real-probe-results.md).
+실제 관측은 11/19 Recon-Web 단일 실행(7 Common Events, DET-001 1, DET-002 2, inferred 후보 1, Incident 0)과 11/26 별개 정상 probe(5 files/29 lines, 10 Events, 지원 밖 19, 수집/schema 오류 0, DET-003/004 각 1)로 구분한다. 서로 다른 실행을 합치지 않는다. 정상 probe의 규칙 일치는 침해 성공이 아니다. [Recon-Web 기록](../progress/2026-11-19/detection-correlation-recon-web-single-run-real-evidence-validation.md) · [정상 probe 기록](../technical/2026-11-26/scenario-b-real-probe-results.md).
 
 실제 Precision / Recall / F1 / FPR은 독립 Ground Truth와 판정 기회가 확보되기 전까지 N/A이다.
 
@@ -82,17 +84,17 @@ Detection job 로그에서 609 tests OK, Backend Incident 11 tests OK, shared co
 | P1 | Frontend 인수 및 리허설 | 승인 데이터로 UI 수동 검토, 동일 Incident 참조, 실패 대체안 | 대기 |
 | P1 | 최종 제출 및 병합 | 팀 합의, 검증 범위·한계 명시, 승인된 병합/복구 결정 | 미승인 |
 
-기존 G1–G7의 판정은 [종합 검증](evaluation/scenario-b-consolidated-validation-20261128.md)을 따른다. 새 Phase 01 CI 성공은 G3–G7의 실측/담당자 승인 완료가 아니다. Lab, Backend, Frontend, Detection 담당 분담은 유지한다. 운영 인증/RBAC/audit/TLS 미완료이므로 공개 배포를 승인하지 않는다. 실제 증거·비밀값은 비공개 보존한다.
+기존 G1–G7의 판정은 [종합 검증](../evaluation/scenario-b-consolidated-validation-20261128.md)을 따른다. 새 Phase 01 CI 성공은 G3–G7의 실측/담당자 승인 완료가 아니다. Lab, Backend, Frontend, Detection 담당 분담은 유지한다. 운영 인증/RBAC/audit/TLS 미완료이므로 공개 배포를 승인하지 않는다. 실제 증거·비밀값은 비공개 보존한다.
 
 ## 7. 팀 회의 및 다음 작업 인계
 
 회의에서 확인할 사항: 최신 후보 선택, Lab 실측 가능 범위, 독립 레이블 검토자, 격리 시연 DB, 발표에서 합성/실측 구분, 역할별 인수 일정과 승인 여부. 실제 날짜나 담당자 승인값은 합의 후 기입한다.
 
-- [기술 설계서](scenario-b-technical-design.md)
+- [기술 설계서](../scenario-b-technical-design.md)
 - [설치·재현 가이드](reproduction-guide.md)
-- [실제 Lab 실행서](evaluation/scenario-b-field-runbook.md)
-- [최종 시연 실행서](evaluation/scenario-b-demo-runbook.md)
+- [실제 Lab 실행서](../evaluation/scenario-b-field-runbook.md)
+- [최종 시연 실행서](../evaluation/scenario-b-demo-runbook.md)
 - [Release Readiness](release-readiness.md)
-- [개발 이력](progress/README.md)
+- [개발 이력](../progress/README.md)
 
 본 중간 보고서는 확인된 기존 자료와 CI를 묶은 문서 스냅샷이다. 공식 진행률을 새로 산정하지 않으며, 기능 변경·신규 실험·팀 DB 접근·배포·main 병합을 수행한 기록이 아니다.

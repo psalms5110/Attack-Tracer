@@ -139,7 +139,7 @@ After the section 7 pause, operator-reported A–D and E–H (local variable, ty
 
 작업자 보고: `fix/s1-fd-socket-scope` 로컬 소스 커밋 `1cd15d58df775fe89b0c4fab2c85db263fea90cf`, 문서 커밋 `8d0c514`, clean. AF_UNIX 혼입 및 FD 재사용으로 발생한 REJECT 26건을 IPv4 TCP scope filter와 pointer guard로 수정. 기존 Decoder 그대로 9/9 offline, 무경고 compile, P1 1/S1 9/REJECT 0, fd_reused true, live PASS. 검증된 별도 patched binary 및 fixed child script 실행 명령을 사용했다. 이전 detached `7098088`은 역사적 baseline으로 보존. 로컬 수정의 원격 반영과 exact-head CI는 아직 미확인.
 
-다음은 TCP Connect: 기존 offline 5/5 PASS; guarded compile/live는 미수행. 기존 strict stderr, 원본 decoder, 제한 loopback/고정 child 및 승인 조건 유지. 이후 same-child, coordinated 순차 검증. 독립 child match, capture completeness, ownership, 실제 Run, G3/G4/I2 완료를 선언하지 않는다. [새 개발 기록](../progress/2026-12-06/detection-s1-fd-validation-checkpoint.md) · [중간점검](../project-status-2026-12-06.md).
+다음은 TCP Connect: 기존 offline 5/5 PASS; guarded compile/live는 미수행. 기존 strict stderr, 원본 decoder, 제한 loopback/고정 child 및 승인 조건 유지. 이후 same-child, coordinated 순차 검증. 독립 child match, capture completeness, ownership, 실제 Run, G3/G4/I2 완료를 선언하지 않는다. [새 개발 기록](../progress/2026-12-06/detection-s1-fd-validation-checkpoint.md) · [중간점검](../history/project-status-2026-12-06.md).
 
 ## 11. 2026-12-06 — Completed local Witness and remote integration
 

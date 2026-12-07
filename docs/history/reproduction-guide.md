@@ -1,13 +1,15 @@
 # Scenario B v0.5 — 설치 및 실행 재현 가이드
 
-> 2026-12-07 최종 기능 통합: main `439b98b`에 #183 병합 완료. 현재 합성 실행은 [사용자 가이드](user-guide-v07.md) 및 [Local Demo](../demo/README.md), 정확한 검증 근거와 한계는 [최종 상태](project-status-2026-12-07.md)를 따른다. 아래 #159 기준 환경 및 명령은 2026-11-28 당시의 재현 기록이다. 합성 검증은 실제 동일 Run의 검증이 아니다.
+> Historical record — 작성 당시의 개발 계획·검토·검증 기록이다. 현재 사용 및 검증 기준은 [Documentation](../README.md), [Validation](../validation.md), [Integration Guide](../integration-guide.md)를 참고한다.
+
+> 2026-12-07 최종 기능 통합: main `439b98b`에 #183 병합 완료. 현재 합성 실행은 [사용자 가이드](user-guide-v07.md) 및 [Local Demo](../../demo/README.md), 정확한 검증 근거와 한계는 [최종 상태](project-status-2026-12-07.md)를 따른다. 아래 #159 기준 환경 및 명령은 2026-11-28 당시의 재현 기록이다. 합성 검증은 실제 동일 Run의 검증이 아니다.
 
 
 2026-11-28 KST · Phase 07-I · 팀 검토용
 
 검증된 기준: [PR #159](https://github.com/psalms5110/2026-fall-semester-capstone/pull/159), `113b4389719fd15e7976d8b82191d0123e8fe7bd`. main에 아직 병합하지 않았다. 정확한 head의 CI 3종 / 6 jobs 성공: [Detection](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194739) · [Quality](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194901) · [PG/API/Chromium](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/46027194915). 이 문서는 당시 통합 후보의 사용법을 기록하며 각 모듈 README의 날짜가 표시된 이전 기록을 대체하거나 삭제하지 않는다. 새 가이드 작성자가 로컬/Codespaces/Windows에서 명령을 재실행한 결과는 아니다.
 
-> 2026-11-30 후속 후보: #176까지의 통합 CI 3종 성공. 독립 합성 DB/API/Frontend 실행은 신규 [Local Demo](../demo/README.md) 가이드를 사용한다. 아래 #159 실행 기준은 역사적 검증 기록이며, 기존 CI seed guard는 변경하지 않는다. 신규 Compose CI 및 개인 PC 결과는 별도 확인한다.
+> 2026-11-30 후속 후보: #176까지의 통합 CI 3종 성공. 독립 합성 DB/API/Frontend 실행은 신규 [Local Demo](../../demo/README.md) 가이드를 사용한다. 아래 #159 실행 기준은 역사적 검증 기록이며, 기존 CI seed guard는 변경하지 않는다. 신규 Compose CI 및 개인 PC 결과는 별도 확인한다.
 
 ## 1. 실행 목적에 따른 선택
 
@@ -18,7 +20,7 @@
 | C. 전체 합성 통합 검증 | 기존 GitHub Actions | CI 전용 PG16; AWS 불필요 | 동일 합성 RAW/Mapping → DB → API → Chromium |
 | D. 실제 Run 분석 및 시연 | 승인된 Lab, 원본·독립 review/labels, 별도 승인 DB | 필요 | 실제 수집, 관계 근거 및 정량 정확도 |
 
-A/B는 Lab 접근이 없어도 가능하다. C의 seed는 CI 전용이며 로컬에서 guard를 해제하거나 GITHUB_ACTIONS 값을 위조하여 실행하지 않는다. D는 [Field runbook](evaluation/scenario-b-field-runbook.md)과 [팀 인수 보고서](evaluation/scenario-b-consolidated-validation-20261128.md)를 따르며 현장 승인 전 진행하지 않는다.
+A/B는 Lab 접근이 없어도 가능하다. C의 seed는 CI 전용이며 로컬에서 guard를 해제하거나 GITHUB_ACTIONS 값을 위조하여 실행하지 않는다. D는 [Field runbook](../evaluation/scenario-b-field-runbook.md)과 [팀 인수 보고서](../evaluation/scenario-b-consolidated-validation-20261128.md)를 따르며 현장 승인 전 진행하지 않는다.
 
 ## 2. 검증된 도구 및 의존성
 
@@ -164,4 +166,4 @@ curl -f 'http://127.0.0.1:8000/api/v1/events?limit=1&offset=0'
 
 ## 9. 발표 시연 연결 (Phase 07-J)
 
-[최종 시연 실행서](evaluation/scenario-b-demo-runbook.md)에서 A/B/C/D의 발표 흐름, no-DB 최소 회귀, Local 클릭 경로, 성공/중단 조건을 확인한다. CI seed guard는 변경하지 않는다. 실제 시연 DB 및 리허설은 별도 승인 후 진행하며 기존 #159 CI를 live 시연 성공으로 간주하지 않는다.
+[최종 시연 실행서](../evaluation/scenario-b-demo-runbook.md)에서 A/B/C/D의 발표 흐름, no-DB 최소 회귀, Local 클릭 경로, 성공/중단 조건을 확인한다. CI seed guard는 변경하지 않는다. 실제 시연 DB 및 리허설은 별도 승인 후 진행하며 기존 #159 CI를 live 시연 성공으로 간주하지 않는다.

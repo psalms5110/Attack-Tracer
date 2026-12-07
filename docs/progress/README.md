@@ -1,6 +1,6 @@
 ﻿# Development Progress
 
-> 최신 전체 검증: [2026-12-07 Project Status](../project-status-2026-12-07.md). main 통합 완료, 실제 개별 실측과 합성 통합 검증을 구분한다.
+> 현행 검증 범위: [Validation & Limitations](../validation.md). 실제 개별 실측과 합성 통합 검증을 구분한다.
 
 
 침해사고 로그 분석 및 공격 추적 플랫폼의 개발 진행 기록을 관리한다.
@@ -179,13 +179,13 @@ docs/progress/YYYY-MM-DD/<work-area>-<task>.md
 
 | Location | Purpose |
 | --- | --- |
-| Repository [`README.md`](https://github.com/psalms5110/2026-fall-semester-capstone/blob/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/README.md) | 프로젝트 개요와 핵심 문서 안내 |
-| [`docs/infrastructure/`](https://github.com/psalms5110/2026-fall-semester-capstone/tree/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/infrastructure) | AWS 및 팀 실습 환경의 구축·검증 문서 |
-| [`docs/roles/`](https://github.com/psalms5110/2026-fall-semester-capstone/tree/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/docs/roles) | 영역별 책임과 개발 가이드 |
+| Repository [`README.md`](../../README.md) | 프로젝트 개요와 핵심 문서 안내 |
+| [`docs/infrastructure/`](../infrastructure) | AWS 및 팀 실습 환경의 구축·검증 문서 |
+| [`docs/roles/`](../roles) | 영역별 책임과 개발 가이드 |
 | `docs/progress/` | 날짜·작업·실제 수행자 기준의 개발 이력 |
 | [`docs/technical/`](../technical/README.md) | 과거 세부 기술·검증 기록 보존 및 참조 |
-| [`lab/scenarios/`](https://github.com/psalms5110/2026-fall-semester-capstone/tree/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/lab/scenarios) | 시나리오별 실험 절차·Ground Truth |
-| [`lab/samples/`](https://github.com/psalms5110/2026-fall-semester-capstone/tree/20ae3d4f0b5834bc4a53e8ecf932940e026f8b55/lab/samples) | 공유 가능한 익명화 로그 샘플 |
+| [`lab/scenarios/`](../../lab/scenarios) | 시나리오별 실험 절차·Ground Truth |
+| [`lab/samples/`](../../lab/samples) | 공유 가능한 익명화 로그 샘플 |
 
 ## Initial Milestone
 

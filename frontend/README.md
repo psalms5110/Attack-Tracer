@@ -1,9 +1,9 @@
 # Frontend — 침해사고 로그 분석 및 공격 추적 플랫폼
 
-> 2026-12-07 최종 기능 통합: #194 및 #183 CI 각 5종 성공, main `439b98b`에 통합 완료. [사용자 가이드](../docs/user-guide-v07.md)와 [Local Demo](../demo/README.md)를 실행 기준으로 사용한다. 합성 Demo 결과 일치는 작업자 보고이며 실제 Run UI 인수와 운영 인증은 미검증이다. 아래 이전 기록은 역사적 검증 범위로 보존한다.
+> 2026-12-07 최종 기능 통합: #194 및 #183 CI 각 5종 성공, main `439b98b`에 통합 완료. [사용자 가이드](../docs/integration-guide.md)와 [Local Demo](../demo/README.md)를 실행 기준으로 사용한다. 합성 Demo 결과 일치는 작업자 보고이며 실제 Run UI 인수와 운영 인증은 미검증이다. 아래 이전 기록은 역사적 검증 범위로 보존한다.
 
 
-> 2026-11-30 통합 검토 후보: #170과 담당자 `feat/frontend-local-data` (7bd45f0)를 통합한다. 신규 CI 및 Local 실제 API 화면은 아직 검증 전이다. 기존 #159 CI 및 설치 절차는 [재현 가이드](../docs/reproduction-guide.md), [종합 검증](../docs/evaluation/scenario-b-consolidated-validation-20261128.md) 참조. 그래프는 Sample과 Local 구현을 구분하며, Local은 기존 #155의 제한·선택·zoom·관계 목록 및 검증된 projection을 유지한다.
+> 2026-11-30 통합 검토 후보: #170과 담당자 `feat/frontend-local-data` (7bd45f0)를 통합한다. 신규 CI 및 Local 실제 API 화면은 아직 검증 전이다. 기존 #159 CI 및 설치 절차는 [재현 가이드](../docs/history/reproduction-guide.md), [종합 검증](../docs/evaluation/scenario-b-consolidated-validation-20261128.md) 참조. 그래프는 Sample과 Local 구현을 구분하며, Local은 기존 #155의 제한·선택·zoom·관계 목록 및 검증된 projection을 유지한다.
 
 침해사고 로그 분석 결과(Event, Detection, Incident, Evidence, Attack Path)를 분석가가 읽기 쉽게 보여주는 웹 화면입니다.
 
@@ -12,13 +12,13 @@
 
 ## 사용 기준 (v0.7)
 
-[사용자 가이드](../docs/user-guide-v07.md)는 #194 `01a0868`의 성공한 통합 CI 및 실제 컴포넌트/라우팅을 기준으로 작성했다. 독립 합성 [Local Demo](../demo/README.md)로 Dashboard, 서버 필터/페이지, Detection/Event 상세, Incident Reason 링크, Timeline, SVG 관계 그래프 및 metadata를 조회할 수 있다. Local 오류 시 Sample로 자동 대체하지 않는다. 현재 표준 화면은 제어된 표시 코드·HTTP method/status 등 허용 필드만 보여주며 원문 Evidence 및 임의 자유 텍스트는 일반 UI에 표시하지 않는다. #194는 최종 통합되었으며 운영 인증 및 실제 Run 화면 대조는 미완료다.
+[사용자 가이드](../docs/integration-guide.md)는 #194 `01a0868`의 성공한 통합 CI 및 실제 컴포넌트/라우팅을 기준으로 작성했다. 독립 합성 [Local Demo](../demo/README.md)로 Dashboard, 서버 필터/페이지, Detection/Event 상세, Incident Reason 링크, Timeline, SVG 관계 그래프 및 metadata를 조회할 수 있다. Local 오류 시 Sample로 자동 대체하지 않는다. 현재 표준 화면은 제어된 표시 코드·HTTP method/status 등 허용 필드만 보여주며 원문 Evidence 및 임의 자유 텍스트는 일반 UI에 표시하지 않는다. #194는 최종 통합되었으며 운영 인증 및 실제 Run 화면 대조는 미완료다.
 
 아래 날짜별 과거 구현/Preview 설명은 당시의 기록이다. 특히 선택적 Local Preview만 지원하던 시기의 설명을 현재 전체 Local 모드 제약으로 읽지 않는다. 최신 실행 방법과 화면 흐름은 위 사용자 가이드를 우선한다.
 
 ## 이전 통합 검증 (2026-11-25)
 
-main의 선택적 Event/Detection/Incident/Timeline 조회와 별개로 [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95)에서 Local Incident 상세 및 Attack Path 관계 목록을 포함한 전체 합성 Scenario B 브라우저 검증이 통과했다 ([CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427638459)). 기존 Mock과 실제 데이터는 분리하며, 전체 후보는 8 Event/5 Detection/4 Reason, 9 Node/11 Edge(Observed 8 / Inferred 3)인 합성 fixture다. 그래프 캔버스나 실제 Event/Evidence drill-down은 이 PR의 구현 범위가 아니다. [#82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82) Evidence metadata/접근 보호는 별도 검토가 필요하다. 아직 main 미병합이며, 아래 설명은 기존 main 구현 기준이다. [전체 기준선](../docs/project-status-2026-11-25.md).
+main의 선택적 Event/Detection/Incident/Timeline 조회와 별개로 [#95](https://github.com/psalms5110/2026-fall-semester-capstone/pull/95)에서 Local Incident 상세 및 Attack Path 관계 목록을 포함한 전체 합성 Scenario B 브라우저 검증이 통과했다 ([CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45427638459)). 기존 Mock과 실제 데이터는 분리하며, 전체 후보는 8 Event/5 Detection/4 Reason, 9 Node/11 Edge(Observed 8 / Inferred 3)인 합성 fixture다. 그래프 캔버스나 실제 Event/Evidence drill-down은 이 PR의 구현 범위가 아니다. [#82](https://github.com/psalms5110/2026-fall-semester-capstone/pull/82) Evidence metadata/접근 보호는 별도 검토가 필요하다. 아직 main 미병합이며, 아래 설명은 기존 main 구현 기준이다. [전체 기준선](../docs/history/project-status-2026-11-25.md).
 
 ## 기술 스택
 

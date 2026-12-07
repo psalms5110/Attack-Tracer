@@ -5,7 +5,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 프로그램 | Attack Tracer (Incident Log Analysis & Attack Trace Platform) |
-| 문서 버전 | v0.7 사용자 가이드 |
+| 문서 | Attack Tracer 사용자 가이드 |
 | 작성 기준 | 2026-12-07 KST |
 | 원본 기능 검토 기준 | [main · 439b98b](https://github.com/psalms5110/2026-fall-semester-capstone/tree/439b98b817060e458ae657dfc4bacb0cca9466a0) |
 | 대상 | 보안 분석 입문자, 프로젝트 사용자, 시연 및 기술 검토 담당자 |

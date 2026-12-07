@@ -1,6 +1,6 @@
 # Detection 첫 실습: DET-002
 
-> 2026-12-07 최종 기능 통합: main `439b98b`에 병합되었으며 #194/#183 CI 각 5종 성공. 이 문서는 DET-002 기초 실습용이며 전체 분석·실행 방법은 [사용자 가이드](../docs/user-guide-v07.md), 과거 검증의 환경과 실행 근거는 [재현 가이드](../docs/reproduction-guide.md)를 참고한다. 실제 동일 Run 및 운영 승인은 별도다.
+> 2026-12-07 최종 기능 통합: main `439b98b`에 병합되었으며 #194/#183 CI 각 5종 성공. 이 문서는 DET-002 기초 실습용이며 전체 분석·실행 방법은 [사용자 가이드](../docs/integration-guide.md), 과거 검증의 환경과 실행 근거는 [재현 가이드](../docs/history/reproduction-guide.md)를 참고한다. 실제 동일 Run 및 운영 승인은 별도다.
 
 이 문서는 프로젝트 루트(`2026-fall-semester-capstone/`)를 기준으로 한다.
 현재 구현은 **정규화된 Common Event**를 입력으로 받으며, Kali 공격 명령이나

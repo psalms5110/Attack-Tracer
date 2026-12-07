@@ -1,5 +1,7 @@
 # Git / GitHub 협업 가이드
 
+> Historical record — 작성 당시의 개발 계획·검토·검증 기록이다. 현재 사용 및 검증 기준은 [Documentation](../README.md), [Validation](../validation.md), [Integration Guide](../integration-guide.md)를 참고한다.
+
 ## 1. 문서 목적
 
 본 문서는 「침해사고 로그 분석 및 공격 추적 플랫폼」 프로젝트에서 팀원 전원이 동일한 방식으로 Git과 GitHub를 사용하기 위한 공통 협업 가이드이다.

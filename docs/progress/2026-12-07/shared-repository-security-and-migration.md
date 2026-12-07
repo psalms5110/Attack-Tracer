@@ -137,7 +137,7 @@ Python 회귀 테스트 합계는 907개다. 로컬 수치와 결과는 작업�
 ## 8. References
 
 - [기존 기능 통합 및 검증 범위](final-witness-and-integration.md)
-- [프로젝트 최종 검증 현황](../../project-status-2026-12-07.md)
+- [프로젝트 최종 검증 현황](../../history/project-status-2026-12-07.md)
 - [Gitleaks](https://github.com/gitleaks/gitleaks)
 - [git-filter-repo](https://github.com/newren/git-filter-repo)
 - [Git rev-list](https://git-scm.com/docs/git-rev-list)

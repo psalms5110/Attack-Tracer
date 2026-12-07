@@ -49,7 +49,7 @@ UTC inputs must end in Z; start before end. As of stabilization Phase 03, summar
 | Backend | approved isolated DB and migration/rollback readiness | no shared DB write without approval |
 | Frontend | actual Incident/Timeline/Path comparison | distinguish mock, synthetic and real |
 
-After intake, follow [RAW prepare/analyze](../technical/2026-11-26/scenario-b-raw-workflow.md), [RC checklist](../scenario-b-v05-release-candidate.md), [independent labels](scenario-b-prediction-matching.md) and [persistence](../technical/2026-11-26/scenario-b-persistence-workflow.md). The preflight summary is not a preserved prepare package, and does not authorize analyze or insert. Six synthetic regression methods cover local intake, permissions/missing files, symlinks/Git, UTC window, parse/empty coverage, CLI status and privacy. New CI pending. Real Lab host readiness and evidence acquisition remain external.
+After intake, follow [RAW prepare/analyze](../technical/2026-11-26/scenario-b-raw-workflow.md), [RC checklist](../history/scenario-b-v05-release-candidate.md), [independent labels](scenario-b-prediction-matching.md) and [persistence](../technical/2026-11-26/scenario-b-persistence-workflow.md). The preflight summary is not a preserved prepare package, and does not authorize analyze or insert. Six synthetic regression methods cover local intake, permissions/missing files, symlinks/Git, UTC window, parse/empty coverage, CLI status and privacy. New CI pending. Real Lab host readiness and evidence acquisition remain external.
 
 ## 2026-12-03 integrated intake readiness
 

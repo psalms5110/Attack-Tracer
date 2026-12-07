@@ -1,6 +1,6 @@
 # Scenario B Reason identity / storage handoff proposal v0.1.0
 
-> **문서 통합 주석 (2026-11-25 KST):** [PR #93](https://github.com/psalms5110/2026-fall-semester-capstone/pull/93)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/607b1a2361895c0739c1b3b68b8b93c837b4d369/docs/correlation/scenario-b-storage-handoff.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45414321350)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. 후속 #94에서 합성 저장 공존과 충돌 rollback을 검증했다. binding 영속화 및 결합 트랜잭션 정책은 미확정이다. [최신 검증 기준선](../project-status-2026-11-25.md).
+> **문서 통합 주석 (2026-11-25 KST):** [PR #93](https://github.com/psalms5110/2026-fall-semester-capstone/pull/93)의 [원본 문서](https://github.com/psalms5110/2026-fall-semester-capstone/blob/607b1a2361895c0739c1b3b68b8b93c837b4d369/docs/correlation/scenario-b-storage-handoff.md)를 보존한다. 해당 head의 [CI](https://github.com/psalms5110/2026-fall-semester-capstone/actions/runs/45414321350)는 성공했으나 구현 코드는 아직 main에 병합되지 않았다. 아래 본문의 상태·실행 예시·후속 작업은 작성 당시 해당 PR 기준이며, main에서 바로 실행할 수 있다는 뜻이 아니다. 후속 #94에서 합성 저장 공존과 충돌 rollback을 검증했다. binding 영속화 및 결합 트랜잭션 정책은 미확정이다. [최신 검증 기준선](../history/project-status-2026-11-25.md).
 
 
 Status: prototype, synthetic tests authored; CI pending. Backend review required.

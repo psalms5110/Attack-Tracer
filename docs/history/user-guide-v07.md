@@ -1,5 +1,7 @@
 # v0.7 사용자 가이드 — 침해사고 로그 분석 및 공격 추적 플랫폼
 
+> Historical record — 작성 당시의 개발·검증 근거다. 현재 기준은 [Documentation](../README.md), [Validation](../validation.md), [Integration Guide](../integration-guide.md)를 참고한다.
+
 2026-12-07 KST / main 기능 통합 #183 `439b98b`. #194·#183 각각 CI 5/5 통과 및 최종 Kali Local Demo 실행자 확인. [최종 검증 현황](project-status-2026-12-07.md).
 
 ## 1. 무엇을 사용할 수 있는가
@@ -19,7 +21,7 @@ Local API라는 표시만으로 실측 데이터라고 판단하지 않는다. S
 
 필수: Git, 개인 PC Docker Engine + Compose v2 또는 Docker Desktop(Linux containers), 저장소 접근 권한, 이미지 다운로드 인터넷. Windows/macOS/Linux 사용을 고려했으나 모든 OS에서 수동 검증한 것은 아니다. Python/Node/별도 PostgreSQL 설치, AWS/Tailscale 또는 팀 DB 비밀값은 이 경로에 필요하지 않다.
 
-[Local Demo 원본 실행 가이드](../demo/README.md)를 우선한다. 아래는 최종 main을 사용하는 별도 clone 예시다. 기존 작업 폴더를 초기화하지 않는다.
+[Local Demo 원본 실행 가이드](../../demo/README.md)를 우선한다. 아래는 최종 main을 사용하는 별도 clone 예시다. 기존 작업 폴더를 초기화하지 않는다.
 
 ```bash
 git clone --branch main https://github.com/psalms5110/2026-fall-semester-capstone.git capstone-review-demo
@@ -107,4 +109,4 @@ DB tmpfs의 합성 데이터는 종료 시 사라지고 이미지 캐시는 남�
 
 ## 6. 실제 데이터 분석은 별도 경로
 
-이 가이드는 수집 명령, 실제 공격 실행, DB insert 또는 승인 절차를 대체하지 않는다. [현장 실행서](evaluation/scenario-b-field-runbook.md), [RAW 인수 체크표](evaluation/v07-lab-sensor-intake-checksheet.md)와 [역할 지침](roles/v07-followup/README.md)을 따른다. 동일 Run의 원본 및 독립 증거가 부족하면 partial/inconclusive로 유지한다. 실제 성능/정확도와 전체 현장 실행은 합성 CI로 확정하지 않는다.
+이 가이드는 수집 명령, 실제 공격 실행, DB insert 또는 승인 절차를 대체하지 않는다. [현장 실행서](../evaluation/scenario-b-field-runbook.md), [RAW 인수 체크표](../evaluation/v07-lab-sensor-intake-checksheet.md)와 [역할 지침](../roles/v07-followup/README.md)을 따른다. 동일 Run의 원본 및 독립 증거가 부족하면 partial/inconclusive로 유지한다. 실제 성능/정확도와 전체 현장 실행은 합성 CI로 확정하지 않는다.

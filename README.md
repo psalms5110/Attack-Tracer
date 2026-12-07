@@ -4,13 +4,11 @@ Incident Log Analysis & Attack Trace Platform
 
 침해사고 로그 분석 및 공격 추적 플랫폼
 
-2026 Fall Semester Capstone Design에서 시작한 4인 팀 보안 소프트웨어 개발 프로젝트
-
 서로 다른 Web·Network·Host 로그를 공통 이벤트로 변환하고, 규칙 기반 탐지와 근거에 기반한 상관분석으로 침해사고 후보를 재구성한다. 조회 API와 웹 화면을 통해 탐지 결과, 증거 참조, 공격 타임라인 및 추정 공격 경로를 분석한다.
 
 최종 기능 통합: 2026-12-07 KST · [PR #183](https://github.com/psalms5110/2026-fall-semester-capstone/pull/183) · `439b98b817060e458ae657dfc4bacb0cca9466a0`. 실제 동일 Run의 전체 인과관계 및 독립 Ground Truth는 미검증이며, 통합 시연은 격리 합성 데이터로 수행했다.
 
-> 저장소 이전 안내: Attack Tracer는 기존 캡스톤의 정제된 main 이력을 이전한 저장소다. 아래의 과거 PR, CI 링크 및 커밋 SHA는 원본 비공개 저장소의 당시 검증 근거이며 외부에서 접근하지 못할 수 있다. 원본 이력의 SHA와 정제된 이력의 SHA는 다르다.
+> 저장소 이전 안내: Attack Tracer는 이전 공동 개발 저장소의 정제된 main 이력을 계승한 프로젝트다. 아래의 과거 PR, CI 링크 및 커밋 SHA는 원본 비공개 저장소의 당시 검증 근거이며 외부에서 접근하지 못할 수 있다. 원본 이력의 SHA와 정제된 이력의 SHA는 다르다.
 >
 > 정제 후 로컬 검증 기준: `04aa0759aea3955c36e90f00708ef37e7088b5f3`. Detection 797/797, Backend 79/79, Lab 31/31 회귀 테스트 통과(총 907개), Frontend lint 오류 0건(경고 3건), production build 성공(실행자 보고). 신규 GitHub Actions 실행, 실제 PostgreSQL/AWS 통합 재검증 및 전체 실측 Scenario B 검증을 의미하지 않는다.
 
@@ -170,7 +168,7 @@ Nginx·Suricata에서 일부 동일 HTTP 요청의 대응 기록을 확인했으
 | main 통합 | 검증 후보와 동일 Git tree | `439b98b817060e458ae657dfc4bacb0cca9466a0` |
 | 최종 Local Demo | 기대 결과 확인 (Kali 실행자 보고) | 합성 fixture; 개별 화면 증거는 별도 |
 
-[최종 검증 현황](docs/project-status-2026-12-07.md) · [종합 기술 설계](docs/scenario-b-technical-design.md) · [개발 일지](docs/progress/README.md) · [기술 기록](docs/technical/README.md).
+[최종 검증 현황](docs/validation.md) · [종합 기술 설계](docs/scenario-b-technical-design.md) · [개발 일지](docs/progress/README.md) · [기술 기록](docs/technical/README.md).
 
 ### 미검증 범위
 
@@ -256,25 +254,13 @@ Task Branch → Commit → Pull Request / Review → develop/v0.7 → main
 
 ## Documentation
 
-- [Project Status & Verification](docs/project-status-2026-12-07.md) — 최종 병합, 검증 근거 및 한계
-- [Technical Design](docs/scenario-b-technical-design.md) — 알고리즘, 관계 검증, DB 및 평가 설계
-- [Technical Record Archive](docs/technical/README.md) — 구현 코드와 검증 상세
-- [Integration & Release Readiness](docs/release-readiness.md) — PR 의존 관계, 통합·병합·제출 조건
-- [Evaluation & Demo Plan](docs/evaluation-and-demo-plan.md) — Ground Truth, 평가 단위, 결과 양식, 시연 계획
-- [Project Overview](docs/project-overview.md) — 프로젝트 목표, 구조, 검증 방식 및 설계 배경
-- [Project Scope](docs/project-scope.md) — MVP 범위와 제외·확장 항목
-- [Team Roles](docs/team-roles.md) — 영역별 책임과 협업 관계
-- [Backend Module](backend/README.md) / [Detection Module](detection-correlation/README.md) / [Lab Guide](lab/README.md) — 구현·실험 자료 및 실행 위치
-- [Data & API Contracts v0.1](docs/specs/README.md) — Common Event, Detection, Incident, API 초안과 예시
-- [Development Progress](docs/progress/README.md) — 실제 실행·검증 및 미완료 이력
-- [Telemetry / Lab Guide](docs/roles/telemetry-lab-guide.md)
-- [Backend / Data Guide](docs/roles/backend-data-guide.md)
-- [Detection / Correlation Guide](docs/roles/detection-correlation-guide.md)
-- [Frontend / Visualization Guide](docs/roles/frontend-visualization-guide.md)
-- [v0.7 후속 통합 개발 지침서](docs/roles/v07-followup/README.md) — 담당자별 후속 Phase, 통합 Gate 및 최종 검증 기준
-- [AWS Lab Server Validation](docs/infrastructure/aws-lab-server-validation.md)
-- [Team Access Guide](docs/infrastructure/team-access-guide.md)
-- [Git / GitHub Guide](docs/git-github-guide.md)
+전체 문서의 진입점은 [Documentation](docs/README.md)이다.
+
+- [Project Overview](docs/project-overview.md) · [Scope](docs/project-scope.md)
+- [User Guide](USER_GUIDE.md) · [Integration Guide](docs/integration-guide.md)
+- [Technical Design](docs/scenario-b-technical-design.md) · [Specifications](docs/specs/README.md)
+- [Validation & Limitations](docs/validation.md) · [Development Progress](docs/progress/README.md)
+- [Technical Records](docs/technical/README.md) · [Historical Records](docs/history/README.md)
 
 ## Security Notes
 

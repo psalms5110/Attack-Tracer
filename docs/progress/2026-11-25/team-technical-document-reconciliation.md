@@ -17,7 +17,7 @@
 - 열린 기존 Draft 25건의 Markdown 변경 파일을 비교하여 새 기술 문서·상세 개발 기록 20개를 보존했다. 초기 #14 README는 현재 Backend README를 덮어쓰지 않고 역사적 문서로 분리했다.
 - 원본 PR 및 commit, 당시 상태, 확인한 CI와 후속 변경을 명시했다. 초기 Lab 도구는 실행·검증되지 않은 역사적 문서로 표시했다.
 - 루트 및 모듈 README, 규칙 카탈로그, API 계약, Frontend 화면 흐름에 미병합 변경안을 별도 구획으로 정리했다. #77의 Offline 평가 CLI 세부 계약도 포함한다.
-- Progress 요약과 복원한 상세 이력을 연결하고 [Technical Document Index](../../technical-document-index.md)를 추가했다.
+- Progress 요약과 복원한 상세 이력을 연결하고 [Technical Document Index](../../history/technical-document-index.md)를 추가했다.
 
 ## 3. Verification & Limitations
 
